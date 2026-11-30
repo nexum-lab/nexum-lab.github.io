@@ -11,7 +11,7 @@ PUBLICAÇÃO
    - assets/body-female.webp e assets/body-male.webp  (antes estavam embutidos no index.html)
    - icon-180.png, icon-192.png, icon-512.png          (ícones do app e das notificações)
    - docs/SUPABASE_CHECKLIST.md
-   Mantenha index.html, service-worker.js e manifest.webmanifest na MESMA pasta.
+   Mantenha index.html, styles.css, app.js, service-worker.js, manifest.webmanifest e a pasta vendor/ na MESMA pasta.
 3. Aguarde 1–2 minutos o GitHub Pages atualizar e abra o site. Se parecer a versão antiga,
    recarregue com Ctrl+F5 (PC) ou feche e reabra o app (celular).
 4. No iPhone/Android, o ícone novo só aparece se você remover o atalho e adicionar de novo
@@ -25,8 +25,8 @@ NOTIFICAÇÕES PUSH
   Para conferir tabelas e permissões do seu Supabase, use docs/SUPABASE_CHECKLIST.md.
 
 QUANDO PUBLICAR NOVAS VERSÕES
-- Abra service-worker.js e troque o valor de CACHE_VERSION (ex.: caverna-v4-...). Isso
-  garante que o modo offline entregue a versão nova para todo mundo.
+- Rode `npm run stamp` (ou peça para o CI conferir). Isso atualiza CACHE_VERSION em
+  service-worker.js e garante que o modo offline entregue a versão nova para todo mundo.
 
 O QUE MUDOU
 - Veja ATUALIZACAO-2026-11-27.md.
