@@ -173,8 +173,12 @@ function setSyncStatus(state, detail) {
 }
 function markDirty() {
   syncRev++;
-  localStorage.setItem(SYNC.dirty, "1");
-  localStorage.setItem(SYNC.dirtyUser, currentUser.id);
+  try {
+    localStorage.setItem(SYNC.dirty, "1");
+    localStorage.setItem(SYNC.dirtyUser, currentUser.id);
+  } catch (e) {
+    console.warn(e);
+  }
   setSyncStatus("pending", "Salvando na sua conta…");
 }
 function isDirtyFor(userId) {
@@ -731,8 +735,20 @@ const defaultHabits = [
   },
 ];
 let data = normalizeData(readLocalData());
+let saveFailWarned = false;
 function save() {
-  localStorage.setItem("cavernaData", JSON.stringify(data));
+  try {
+    localStorage.setItem("cavernaData", JSON.stringify(data));
+  } catch (e) {
+    console.error("Falha ao salvar localmente", e);
+    if (!saveFailWarned) {
+      saveFailWarned = true;
+      toast(
+        "Não foi possível salvar neste aparelho (armazenamento cheio?). Exporte um backup em Configurações.",
+        "err",
+      );
+    }
+  }
   renderAll();
   if (currentUser) {
     markDirty();
@@ -754,6 +770,7 @@ function showPage(p) {
     return;
   }
   page.classList.remove("hidden");
+  if (p === "training") setTimeout(checkTrainingDraft, 0);
   document
     .querySelectorAll("nav button, .nexum-subnav button")
     .forEach((b) => b.classList.toggle("active", b.dataset.page === p));
@@ -2162,6 +2179,7 @@ function trainingNavigate(screen) {
     renderDayTabs();
   }
   window.scrollTo({ top: 0, behavior: "smooth" });
+  checkTrainingDraft();
 }
 function renderTrainingProgressScreen() {
   const target = $("trainingProgressContent");
@@ -2300,6 +2318,7 @@ async function openProgramDay(id, key) {
   if (activeTraining && activeTraining.programId !== p.id) {
     activeTraining = null;
     stopRestTimer();
+    clearTrainingDraft();
   }
   $("trainingHome").classList.add("hidden");
   $("trainingDayView").classList.remove("hidden");
@@ -2337,6 +2356,7 @@ $("backToTrainingLibrary").onclick = async () => {
     activeTraining = null;
     stopRestTimer();
     restRemaining = 0;
+    clearTrainingDraft();
   }
   showTrainingHome();
   renderTraining();
@@ -2368,6 +2388,7 @@ $("startSelectedDay").onclick = async () => {
       actualReps: {},
     })),
   };
+  persistTrainingDraft();
   $("activeTrainingPanel").classList.remove("hidden");
   renderActiveTraining();
   $("activeTrainingPanel").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -2497,7 +2518,7 @@ window.addActiveTrainingExercise = () => {
         actualReps: {},
       };
       activeTraining.exercises.push(ex);
-      save();
+      persistTrainingDraft();
       renderActiveTraining();
       const details = [...$("activeTraining").querySelectorAll(".exercise-accordion")];
       details.forEach((el, i) => (el.open = i === details.length - 1));
@@ -2518,6 +2539,7 @@ window.updateTrainingLoad = (ei, value) => {
   const ex = activeTraining.exercises[ei];
   if (!ex) return;
   ex.currentLoad = value;
+  persistTrainingDraft();
 };
 window.updateSetField = (ei, si, field, value) => {
   if (!activeTraining) return;
@@ -2530,14 +2552,14 @@ window.updateSetField = (ei, si, field, value) => {
     ex.actualReps = ex.actualReps || {};
     ex.actualReps[si] = value;
   }
-  save();
+  persistTrainingDraft();
 };
 window.addTrainingSet = (ei) => {
   if (!activeTraining) return;
   const ex = activeTraining.exercises[ei];
   if (!ex) return;
   ex.sets = (Number(ex.sets) || 0) + 1;
-  save();
+  persistTrainingDraft();
   renderActiveTraining();
 };
 window.removeTrainingSet = (ei) => {
@@ -2549,7 +2571,7 @@ window.removeTrainingSet = (ei) => {
   ex.doneSets = (ex.doneSets || []).filter((i) => Number(i) < last);
   if (ex.actualLoads) delete ex.actualLoads[last];
   if (ex.actualReps) delete ex.actualReps[last];
-  save();
+  persistTrainingDraft();
   renderActiveTraining();
 };
 window.completeTrainingSet = (ei, si) => {
@@ -2563,7 +2585,7 @@ window.completeTrainingSet = (ei, si) => {
         ? ex.currentLoad
         : (ex.load ?? "");
   ex.doneSets.push(si);
-  save();
+  persistTrainingDraft();
   const rest = Number(ex.rest) || 0;
   if (rest > 0) {
     startRestTimer(rest, ex.name, si + 1);
@@ -2584,32 +2606,104 @@ async function notifyRestTimerFinished(exerciseName) {
     console.warn("Não foi possível exibir a notificação de descanso", e);
   }
 }
-function startRestTimer(seconds, exerciseName, setNumber) {
+/* ===== Treino: rascunho persistente, timer por horário final e Wake Lock ===== */
+const TRAIN_DRAFT = "cavernaActiveTraining";
+let restEndAt = 0,
+  restExerciseName = "",
+  restSetNumber = 0,
+  restWake = null;
+async function trainingWakeLock(on) {
+  try {
+    if (on) {
+      if (!("wakeLock" in navigator) || restWake || document.visibilityState !== "visible") return;
+      restWake = await navigator.wakeLock.request("screen");
+      restWake.addEventListener("release", () => {
+        restWake = null;
+      });
+    } else if (restWake) {
+      const w = restWake;
+      restWake = null;
+      await w.release();
+    }
+  } catch (e) {
+    restWake = null;
+  }
+}
+function persistTrainingDraft() {
+  if (!activeTraining) return;
+  try {
+    localStorage.setItem(
+      TRAIN_DRAFT,
+      JSON.stringify({
+        uid: currentUser ? currentUser.id : null,
+        savedAt: Date.now(),
+        t: activeTraining,
+        rest: restInterval && !restPaused ? { endAt: restEndAt, name: restExerciseName, set: restSetNumber } : null,
+      }),
+    );
+  } catch (e) {
+    console.warn("Não foi possível salvar o rascunho do treino", e);
+  }
+  trainingWakeLock(true);
+}
+function clearTrainingDraft() {
+  try {
+    localStorage.removeItem(TRAIN_DRAFT);
+  } catch (_) {}
+  trainingWakeLock(false);
+}
+function readTrainingDraft() {
+  try {
+    const r = JSON.parse(localStorage.getItem(TRAIN_DRAFT) || "null");
+    if (!r || !r.t || !Array.isArray(r.t.exercises) || !currentUser || r.uid !== currentUser.id) return null;
+    if (Date.now() - r.savedAt > 36 * 3600 * 1000) {
+      clearTrainingDraft();
+      return null;
+    }
+    return r;
+  } catch (e) {
+    return null;
+  }
+}
+function restSecondsLeft() {
+  return restPaused ? restRemaining : Math.max(0, Math.ceil((restEndAt - Date.now()) / 1000));
+}
+function startRestTimer(seconds, exerciseName, setNumber, endAt) {
   stopRestTimer();
-  restRemaining = seconds;
   restPaused = false;
   lastBeepSecond = null;
+  restExerciseName = exerciseName;
+  restSetNumber = setNumber;
+  restEndAt = endAt || Date.now() + seconds * 1000;
+  restRemaining = restSecondsLeft();
   $("timerCaption").textContent = "Descanso · " + exerciseName;
   $("timerMessage").textContent = "Série " + setNumber + " concluída. Respire e prepare-se para a próxima.";
   $("timerPauseBtn").textContent = "Pausar";
   $("trainingTimer").classList.remove("hidden");
   updateTimerDisplay();
-  restInterval = setInterval(() => {
-    if (restPaused) return;
-    restRemaining = Math.max(0, restRemaining - 1);
+  restInterval = setInterval(restTick, 250);
+  persistTrainingDraft();
+}
+function restTick() {
+  if (!restInterval || restPaused) return;
+  const prev = restRemaining;
+  restRemaining = restSecondsLeft();
+  if (restRemaining !== prev) {
     if (restRemaining <= 3 && restRemaining > 0 && lastBeepSecond !== restRemaining) {
       lastBeepSecond = restRemaining;
       playRestBeep(restRemaining === 1 ? 1100 : restRemaining === 2 ? 950 : 820);
     }
     updateTimerDisplay();
-    if (restRemaining <= 0) {
-      stopRestTimer();
-      $("timerMessage").textContent = "Descanso encerrado. Vamos para a próxima série.";
-      $("trainingTimer").classList.remove("hidden");
-      playRestFinishedSignal();
-      notifyRestTimerFinished(exerciseName);
-    }
-  }, 1000);
+  }
+  if (restRemaining <= 0) {
+    const name = restExerciseName;
+    stopRestTimer();
+    $("timerMessage").textContent = "Descanso encerrado. Vamos para a próxima série.";
+    $("trainingTimer").classList.remove("hidden");
+    playRestFinishedSignal();
+    notifyRestTimerFinished(name);
+    persistTrainingDraft();
+  }
 }
 function updateTimerDisplay() {
   const n = $("timerNumber");
@@ -2629,8 +2723,11 @@ function stopRestTimer() {
 $("timerPauseBtn").onclick = () => {
   if (!restInterval) return;
   restPaused = !restPaused;
+  if (restPaused) restRemaining = Math.max(0, Math.ceil((restEndAt - Date.now()) / 1000));
+  else restEndAt = Date.now() + restRemaining * 1000;
   $("timerPauseBtn").textContent = restPaused ? "Continuar" : "Pausar";
   $("timerMessage").textContent = restPaused ? "Descanso pausado." : "Descanso em andamento.";
+  persistTrainingDraft();
 };
 $("timerSkipBtn").onclick = () => {
   stopRestTimer();
@@ -2638,7 +2735,75 @@ $("timerSkipBtn").onclick = () => {
   $("timerMessage").textContent = "Descanso pulado. Pode continuar.";
   $("trainingTimer").classList.add("hidden");
   playRestBeep(1100);
+  persistTrainingDraft();
 };
+function resumeTrainingDraft() {
+  const r = readTrainingDraft();
+  if (!r) return;
+  sanitizeData(r.t);
+  activeTraining = r.t;
+  selectedProgramDay = {
+    programId: r.t.programId,
+    programName: r.t.programName,
+    day: r.t.day,
+    dayLabel: r.t.dayLabel || "",
+    exercises: r.t.exercises.map((x) => ({ ...x })),
+  };
+  $("trainingHome").classList.add("hidden");
+  $("trainingDayView").classList.remove("hidden");
+  $("selectedDayTitle").textContent =
+    r.t.programName + " · Dia " + r.t.day + (r.t.dayLabel ? " — " + r.t.dayLabel : "");
+  $("selectedDaySubtitle").textContent = "Treino retomado.";
+  $("selectedDayExercises").innerHTML = r.t.exercises
+    .map((x, i) => `<div class="training-day"><strong>${i + 1}. ${esc(x.name)}</strong></div>`)
+    .join("");
+  $("activeTrainingPanel").classList.remove("hidden");
+  renderActiveTraining();
+  const rs = r.rest;
+  if (rs && rs.endAt > Date.now()) startRestTimer(0, rs.name, rs.set, rs.endAt);
+  persistTrainingDraft();
+  const b = $("trainingResume");
+  if (b) b.remove();
+}
+function checkTrainingDraft() {
+  const host = $("trainingHome");
+  if (!host) return;
+  let b = $("trainingResume");
+  const r = activeTraining ? null : readTrainingDraft();
+  if (!r) {
+    if (b) b.remove();
+    return;
+  }
+  const t = r.t,
+    total = t.exercises.reduce((n, x) => n + (Number(x.sets) || 0), 0),
+    done = t.exercises.reduce((n, x) => n + (Array.isArray(x.doneSets) ? x.doneSets.length : 0), 0),
+    mins = Math.max(1, Math.round((Date.now() - r.savedAt) / 60000));
+  if (!b) {
+    b = document.createElement("div");
+    b.id = "trainingResume";
+    b.className = "training-resume card";
+    host.prepend(b);
+  }
+  b.innerHTML = `<div><span class="training-eyebrow">TREINO EM ANDAMENTO</span><strong>${esc(t.programName)} · Dia ${esc(t.day)}</strong><div class="meta">${done} de ${total} séries · salvo há ${mins} min</div></div><div class="actions"><button type="button" class="primary" id="resumeTrainingBtn">Retomar</button><button type="button" class="danger" id="discardTrainingBtn">Descartar</button></div>`;
+  $("resumeTrainingBtn").onclick = resumeTrainingDraft;
+  $("discardTrainingBtn").onclick = async () => {
+    if (
+      await askConfirm("Descartar o treino em andamento? O progresso não salvo será perdido.", {
+        ok: "Descartar",
+        danger: true,
+      })
+    ) {
+      clearTrainingDraft();
+      checkTrainingDraft();
+    }
+  };
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") {
+    if (activeTraining) trainingWakeLock(true);
+    restTick();
+  }
+});
 $("finishTrainingBtn").onclick = async () => {
   if (!activeTraining) return;
   const total = activeTraining.exercises.reduce((n, x) => n + (Number(x.sets) || 0), 0),
@@ -2703,6 +2868,7 @@ $("finishTrainingBtn").onclick = async () => {
   activeTraining = null;
   stopRestTimer();
   restRemaining = 0;
+  clearTrainingDraft();
   save();
   renderActiveTraining();
   toast(`Treino registrado no histórico do dia ${session.date}: ${done} de ${total} séries concluídas.`, "ok");
@@ -2973,12 +3139,12 @@ const pageVisible = (p) => {
   return !!e && !e.classList.contains("hidden");
 };
 function renderAll() {
-  renderToday();
-  renderHabits();
+  if (pageVisible("today")) renderToday();
+  if (pageVisible("habits")) renderHabits();
   if (pageVisible("physical")) renderPhysical();
-  renderBooks();
-  renderGratitude();
-  renderFailures();
+  if (pageVisible("books")) renderBooks();
+  if (pageVisible("gratitude")) renderGratitude();
+  if (pageVisible("failures")) renderFailures();
   if (pageVisible("training")) renderTraining();
   if (pageVisible("independencia")) renderIndependencia();
   if (pageVisible("nutrition")) renderNutrition();

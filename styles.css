@@ -5823,3 +5823,23 @@ button.primary {
     transition: none;
   }
 }
+.training-resume {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  padding: 16px;
+  border-radius: 18px;
+  border: 1px solid rgba(128, 201, 163, 0.45);
+  background: linear-gradient(160deg, rgba(128, 201, 163, 0.1), #0f0e15);
+}
+.training-resume strong {
+  display: block;
+  font-size: 16px;
+  margin: 3px 0;
+}
+.toast.err {
+  border-color: rgba(225, 123, 139, 0.7);
+}
