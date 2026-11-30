@@ -780,19 +780,21 @@ function showPage(p) {
       ? "finance"
       : p === "today"
         ? "today"
-        : "mind";
+        : p === "habits"
+          ? "habits"
+          : "more";
   setNexumArea(area);
   renderAll();
   if (p === "nutrition") renderNutrition();
   if (p === "mentor") loadMentorHistory();
 }
 window.showPage = showPage;
-setNexumArea("mind");
+setNexumArea("today");
 function setNexumArea(area) {
   document.querySelectorAll(".area-tab").forEach((b) => b.classList.toggle("active", b.dataset.area === area));
   $("nexumSubnavMind").classList.toggle("hidden", area !== "mind");
   $("nexumSubnavBody").classList.toggle("hidden", area !== "body");
-  document.querySelectorAll("#nav button[data-page]").forEach((b) => {
+  document.querySelectorAll("#nav button[data-page]:not([data-page=admin])").forEach((b) => {
     const pg = b.dataset.page;
     b.classList.toggle("hidden", ["books", "gratitude", "habits", "training", "physical", "nutrition"].includes(pg));
   });
@@ -800,7 +802,7 @@ function setNexumArea(area) {
 document.getElementById("nexumAreas").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-area]");
   if (!b) return;
-  const target = { today: "today", mind: "gratitude", body: "training", finance: "independencia" }[b.dataset.area];
+  const target = { today: "today", habits: "habits", body: "training", finance: "independencia" }[b.dataset.area];
   showPage(target);
 });
 document.getElementById("nexumSubnavMind").addEventListener("click", (e) => {
@@ -1234,7 +1236,7 @@ function renderHabits() {
     ? data.habits
         .map(
           (h) =>
-            `<div class="listitem"><div class="row"><div><strong>${esc(h.name)}</strong><div class="meta">${esc(h.category)} · ${h.frequency === "daily" ? "Diário" : (h.days || []).map((d) => ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"][d]).join(", ")} ${h.time ? "· " + esc(h.time) : ""}</div></div><div class="actions"><button class="small" data-on-click="editHabit('${h.id}')">Editar</button><button class="small" data-on-click="toggleActive('${h.id}')">${h.active === false ? "Ativar" : "Pausar"}</button><button class="small danger" data-on-click="deleteHabit('${h.id}')">Excluir</button></div></div></div>`,
+            `<div class="listitem"><div class="row"><div><strong>${esc(h.name)}</strong><div class="meta">${esc(h.category)} · ${h.frequency === "daily" ? "Diário" : (h.days || []).map((d) => ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"][d]).join(", ")} ${h.time ? "· " + esc(h.time) : ""}</div></div><details class="row-menu"><summary aria-label="Ações do hábito">⋯</summary><div class="row-menu-pop"><button class="small" data-on-click="editHabit('${h.id}')">Editar</button><button class="small" data-on-click="toggleActive('${h.id}')">${h.active === false ? "Ativar" : "Pausar"}</button><button class="small danger" data-on-click="deleteHabit('${h.id}')">Excluir</button></div></details></div></div>`,
         )
         .join("")
     : '<div class="empty">Nenhum hábito cadastrado.</div>';
@@ -1242,6 +1244,7 @@ function renderHabits() {
 window.editHabit = (id) => {
   let h = data.habits.find((x) => x.id === id);
   if (!h) return;
+  $("habitFold").open = true;
   $("habitId").value = h.id;
   $("habitName").value = h.name;
   $("habitCategory").value = h.category;
@@ -1565,6 +1568,7 @@ $("bookForm").onsubmit = (e) => {
 };
 window.editBook = (id) => {
   let b = data.books.find((x) => x.id === id);
+  $("bookFold").open = true;
   $("bookId").value = b.id;
   $("bookTitle").value = b.title;
   $("bookAuthor").value = b.author;
@@ -2394,6 +2398,10 @@ $("startSelectedDay").onclick = async () => {
   $("activeTrainingPanel").scrollIntoView({ behavior: "smooth", block: "start" });
 };
 function renderActiveTraining() {
+  {
+    const dv = $("trainingDayView");
+    if (dv) dv.classList.toggle("is-live", !!activeTraining);
+  }
   const box = $("activeTraining"),
     finish = $("finishTrainingBtn"),
     timer = $("trainingTimer");
@@ -2586,6 +2594,7 @@ window.completeTrainingSet = (ei, si) => {
         : (ex.load ?? "");
   ex.doneSets.push(si);
   persistTrainingDraft();
+  renderActiveTraining();
   const rest = Number(ex.rest) || 0;
   if (rest > 0) {
     startRestTimer(rest, ex.name, si + 1);
@@ -3210,7 +3219,7 @@ renderAll();
   const sheet = $("moreSheet"),
     btn = $("moreBtn");
   if (!sheet || !btn) return;
-  const hiddenPages = ["mentor", "independencia", "books", "gratitude", "failures", "settings", "admin"];
+  const hiddenPages = ["mentor", "books", "gratitude", "failures", "settings", "admin"];
   let lastFocus = null;
   const items = () => [...sheet.querySelectorAll(".more-item:not([hidden]),.more-logout")];
   function openMore() {
@@ -3438,6 +3447,101 @@ $("constancyGrid").addEventListener("click", (e) => {
   const d = constancyStats().days.find((x) => x.date === c.dataset.date);
   if (d) $("constancyDetail").textContent = cnLabel(d);
 });
+
+/* ===== UI v3 ===== */
+(function () {
+  const wide = () => matchMedia("(min-width:761px)").matches;
+  if (wide()) document.querySelectorAll("details.fold").forEach((d) => (d.open = true));
+  document.addEventListener(
+    "submit",
+    (e) => {
+      const d = e.target.closest && e.target.closest("details.fold");
+      if (d) {
+        d.dataset.pending = "1";
+        setTimeout(() => {
+          delete d.dataset.pending;
+        }, 0);
+      }
+    },
+    true,
+  );
+  const _save = save;
+  save = function () {
+    const r = _save.apply(this, arguments);
+    if (!wide())
+      document.querySelectorAll('details.fold[data-pending="1"]').forEach((d) => {
+        d.open = false;
+        delete d.dataset.pending;
+      });
+    return r;
+  };
+  document.addEventListener("click", (e) => {
+    document.querySelectorAll("details.row-menu[open]").forEach((d) => {
+      if (!d.contains(e.target)) d.open = false;
+    });
+  });
+  function nextWorkout() {
+    const progs = (data.workoutPrograms || [])
+      .map(normalizeProgram)
+      .filter((p) => p.days.some((d) => d.exercises.length));
+    if (!progs.length) return null;
+    const sess = (data.workoutSessions || []).slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+    const last = sess[0];
+    const prog = (last && progs.find((p) => p.id === last.programId)) || progs[0];
+    const days = prog.days.filter((d) => d.exercises.length);
+    const doneToday = sess.some((s) => s.date === today());
+    let idx = 0;
+    if (last && prog.id === last.programId) {
+      const i = days.findIndex((d) => d.key === last.day);
+      idx = i < 0 ? 0 : (i + 1) % days.length;
+    }
+    return { prog, day: days[idx], doneToday };
+  }
+  function renderTodayWorkout() {
+    const box = $("todayWorkout");
+    if (!box) return;
+    const live = activeTraining ? { t: activeTraining } : readTrainingDraft();
+    if (live) {
+      const t = live.t;
+      box.innerHTML = `<div class="today-workout live"><div><span class="tw-eyebrow">TREINO EM ANDAMENTO</span><strong>${esc(t.programName)} · Dia ${esc(t.day)}</strong></div><button type="button" class="primary" id="twResume">Continuar</button></div>`;
+      $("twResume").onclick = () => {
+        showPage("training");
+        if (activeTraining) {
+          $("trainingHome").classList.add("hidden");
+          $("trainingDayView").classList.remove("hidden");
+        } else resumeTrainingDraft();
+      };
+      return;
+    }
+    const w = nextWorkout();
+    if (!w) {
+      box.innerHTML = "";
+      return;
+    }
+    if (w.doneToday) {
+      box.innerHTML = `<div class="today-workout done"><div><span class="tw-eyebrow">TREINO DE HOJE</span><strong>✓ Concluído</strong><small>${esc(w.prog.name)}</small></div></div>`;
+      return;
+    }
+    const d = w.day,
+      n = d.exercises.length;
+    box.innerHTML = `<div class="today-workout"><div><span class="tw-eyebrow">TREINO DE HOJE</span><strong>${esc(d.label || "Dia " + d.key)}</strong><small>${esc(w.prog.name)} · Dia ${esc(d.key)} · ${n} exercício${n === 1 ? "" : "s"}</small></div><button type="button" class="primary" id="twStart">Iniciar</button></div>`;
+    $("twStart").onclick = () => {
+      showPage("training");
+      startProgramDay(w.prog.id, d.key);
+    };
+  }
+  const _rt = renderToday;
+  renderToday = function () {
+    _rt();
+    renderTodayWorkout();
+  };
+  const _rp = renderPhysical;
+  renderPhysical = function () {
+    _rp();
+    const pg = $("page-physical");
+    if (pg) pg.classList.toggle("has-model", !!(data.profile && data.profile.bodyGender));
+  };
+})();
 registerCavernaSW();
 bootAuth();
 

@@ -93,7 +93,7 @@ test('app logado: selo "Salvo", navegação por ação declarativa e hábito sin
 
   // data-on-change="toggleHabit('id',this.checked)" -> grava e envia ao (falso) Supabase
   await page.locator('#page-today').waitFor({ state: 'attached' });
-  await page.locator('[data-on-click="showPage(\'today\')"], nav [data-page="today"]').first().click();
+  await page.locator('#nexumAreas [data-area="today"]').click();
   const box = page.locator('#todayHabits input[type=checkbox]').first();
   await box.waitFor();
   const before = await page.evaluate(() => window.__store.upserts);

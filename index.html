@@ -27,7 +27,7 @@
   <div class="brand"><div class="mark">⌁</div><div><h1>NEXUM LAB</h1><p>DIMENSÃO DE DESENVOLVIMENTO</p></div></div>
   <div class="actions"><span id="userEmail" class="meta"></span><span id="syncStatus" class="sync-badge" role="status" aria-live="polite" tabindex="0" title="Toque para tentar sincronizar agora"></span><button id="logoutBtn" class="small">Sair</button></div>
 </header>
-<div id="nexumAreas" class="nexum-area-switch"><button type="button" class="area-tab" data-area="today">☼ HOJE</button><button type="button" class="area-tab active" data-area="mind">◈ MENTE</button><button type="button" class="area-tab" data-area="body">◈ CORPO</button><button type="button" class="area-tab" data-area="finance">◇ FINANÇAS</button></div>
+<div id="nexumAreas" class="nexum-area-switch"><button type="button" class="area-tab active" data-area="today" aria-label="Hoje"><span class="ti">☼</span><span class="tl">Hoje</span></button><button type="button" class="area-tab" data-area="habits" aria-label="Hábitos"><span class="ti">✓</span><span class="tl">Hábitos</span></button><button type="button" class="area-tab" data-area="body" aria-label="Corpo"><span class="ti">✦</span><span class="tl">Corpo</span></button><button type="button" class="area-tab" data-area="finance" aria-label="Finanças"><span class="ti">◇</span><span class="tl">Finanças</span></button><button type="button" id="moreBtn" class="area-tab" aria-haspopup="dialog" aria-expanded="false" aria-controls="moreSheet" aria-label="Mais"><span class="ti">⋯</span><span class="tl">Mais</span></button></div>
 <div id="nexumSubnavMind" class="nexum-subnav"><span class="area-caption">MENTE · CONHECIMENTO E REFLEXÃO</span><button data-page="gratitude">Gratidão</button><button data-page="books">Biblioteca</button><button data-page="habits">Hábitos</button></div>
 <div id="nexumSubnavBody" class="nexum-subnav hidden"><span class="area-caption">CORPO · MOVIMENTO E NUTRIÇÃO</span><button data-page="training">Treinos</button><button data-page="physical">Evolução física</button><button data-page="nutrition">Alimentação</button></div>
 <nav id="nav">
@@ -42,7 +42,6 @@
 <button data-page="failures">Falhas</button>
 <button data-page="settings">Configurações</button>
 <button data-page="admin" id="adminNavBtn" class="hidden">Administração</button>
-<button type="button" id="moreBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="moreSheet"><span>Mais</span></button>
 </nav>
 <div id="moreSheet" class="more-sheet" role="dialog" aria-modal="true" aria-labelledby="moreTitle">
  <div class="more-backdrop" data-more-close></div>
@@ -51,8 +50,7 @@
   <h2 id="moreTitle">Mais</h2>
   <div class="more-grid">
    <button type="button" class="more-item violet" data-more-page="mentor"><span class="mi" aria-hidden="true">☠</span><span>Mentor</span></button>
-   <button type="button" class="more-item gold" data-more-page="independencia"><span class="mi" aria-hidden="true">◇</span><span>Finanças</span></button>
-   <button type="button" class="more-item" data-more-page="books"><span class="mi" aria-hidden="true">▤</span><span>Biblioteca</span></button>
+      <button type="button" class="more-item" data-more-page="books"><span class="mi" aria-hidden="true">▤</span><span>Biblioteca</span></button>
    <button type="button" class="more-item" data-more-page="gratitude"><span class="mi" aria-hidden="true">♡</span><span>Gratidão</span></button>
    <button type="button" class="more-item" data-more-page="failures"><span class="mi" aria-hidden="true">↗</span><span>Falhas</span></button>
    <button type="button" class="more-item" data-more-page="settings"><span class="mi" aria-hidden="true">⚙</span><span>Configurações</span></button>
@@ -65,7 +63,7 @@
 <section id="page-today">
   <div class="dashboard-welcome">
   <div class="dashboard-welcome-copy">
-    <span class="dashboard-eyebrow"><i></i> NEON NOIR · LIFE MANAGEMENT</span>
+    <span class="dashboard-eyebrow"><i></i> NEXUM LAB · HOJE</span>
     <h2>Seu espaço. Sua evolução.</h2>
     <p class="sub" id="todayDate"></p>
     <div><span class="streak-chip zero" id="streakChip"></span></div>
@@ -75,6 +73,7 @@
 </div>
   <div class="stats"><div class="stat"><strong id="doneCount">0</strong><span>Rituais cumpridos</span></div><div class="stat"><strong id="totalCount">0</strong><span>Rituais programados</span></div><div class="stat"><strong id="percentCount">0%</strong><span>Execução do dia</span></div></div>
   <div class="day-progress" role="progressbar" aria-label="Execução do dia" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="dayProgress"><i id="dayProgressBar"></i></div>
+  <div id="todayWorkout"></div>
   <div class="dashboard-shortcuts" aria-label="Acessos rápidos">
     <button type="button" class="shortcut-card" data-on-click="showPage('habits')"><span class="shortcut-icon">✧</span><span><strong>Rotina</strong><small>Hábitos e compromissos</small></span><b>↗</b></button>
     <button type="button" class="shortcut-card" data-on-click="showPage('training')"><span class="shortcut-icon">⌁</span><span><strong>Treino</strong><small>Fichas e evolução</small></span><b>↗</b></button>
@@ -94,14 +93,14 @@
 
 <section id="page-habits" class="hidden">
 <h2>Hábitos</h2><p class="sub">Crie, ajuste e acompanhe seus compromissos.</p>
-<div class="grid"><div class="card span4"><h3 id="habitFormTitle">Novo hábito</h3><form id="habitForm">
+<div class="grid"><details class="card span4 fold" id="habitFold"><summary><h3 id="habitFormTitle">Novo hábito</h3></summary><form id="habitForm">
 <input type="hidden" id="habitId"><label>Nome do hábito</label><input id="habitName" required placeholder="Ex.: Ler 10 páginas">
 <label>Categoria</label><select id="habitCategory"><option>Rotina</option><option>Saúde</option><option>Leitura</option><option>Espiritualidade</option><option>Casa</option><option>Trabalho</option><option>Outro</option></select>
 <label>Frequência</label><select id="habitFrequency"><option value="daily">Todos os dias</option><option value="weekly">Dias específicos</option></select>
 <div id="weekdayBox" class="hidden"><label>Dias da semana</label><div id="weekdays" class="actions"></div></div>
 <label>Horário (opcional)</label><input id="habitTime" type="time">
 <label>Meta/descrição (opcional)</label><input id="habitTarget" placeholder="Ex.: 10 páginas, 1 registro">
-<div class="actions" style="margin-top:14px"><button class="primary" type="submit">Salvar hábito</button><button type="button" id="cancelHabit" class="hidden">Cancelar edição</button></div></form></div>
+<div class="actions" style="margin-top:14px"><button class="primary" type="submit">Salvar hábito</button><button type="button" id="cancelHabit" class="hidden">Cancelar edição</button></div></form></details>
 <div class="card span8"><div class="row"><h3>Seus hábitos</h3><span class="pill" id="habitCount"></span></div><div id="habitList"></div></div></div>
 </section>
 
@@ -207,7 +206,7 @@
 
 <section id="page-books" class="hidden">
 <h2>Biblioteca</h2><p class="sub">Acompanhe a leitura atual, sessões e livros concluídos.</p>
-<div class="grid"><div class="card span4"><h3>Adicionar livro</h3><form id="bookForm"><input type="hidden" id="bookId"><label>Título</label><input id="bookTitle" required><label>Autor</label><input id="bookAuthor"><div class="formgrid"><div><label>Total de páginas</label><input id="bookTotal" type="number" min="1"></div><div><label>Página atual</label><input id="bookCurrent" type="number" min="0" value="0"></div></div><label>Status</label><select id="bookStatus"><option value="reading">Lendo agora</option><option value="queue">Na fila</option><option value="finished">Concluído</option></select><button class="primary" style="margin-top:12px">Salvar livro</button></form></div>
+<div class="grid"><details class="card span4 fold" id="bookFold"><summary><h3>Adicionar livro</h3></summary><form id="bookForm"><input type="hidden" id="bookId"><label>Título</label><input id="bookTitle" required><label>Autor</label><input id="bookAuthor"><div class="formgrid"><div><label>Total de páginas</label><input id="bookTotal" type="number" min="1"></div><div><label>Página atual</label><input id="bookCurrent" type="number" min="0" value="0"></div></div><label>Status</label><select id="bookStatus"><option value="reading">Lendo agora</option><option value="queue">Na fila</option><option value="finished">Concluído</option></select><button class="primary" style="margin-top:12px">Salvar livro</button></form></details>
 <div class="card span8"><h3>Seus livros</h3><div id="bookList"></div></div>
 <div class="card span12"><h3>Registrar sessão de leitura</h3><form id="readingForm"><div class="formgrid"><div><label>Livro</label><select id="readingBook" required></select></div><div><label>Data</label><input id="readingDate" type="date" required></div><div><label>Páginas lidas</label><input id="readingPages" type="number" min="1" required></div><div><label>Nota (opcional)</label><input id="readingNote" placeholder="Ideia ou trecho para lembrar"></div></div><button class="primary" style="margin-top:12px">Registrar leitura</button></form><div id="readingHistory"></div></div></div>
 </section>
@@ -219,7 +218,7 @@
 
 <section id="page-failures" class="hidden">
 <h2>Registro de falhas</h2><p class="sub">Encare o ocorrido. Identifique a causa. Defina a correção.</p>
-<div class="grid"><div class="card span6"><h3>Registrar falha</h3><form id="failureForm"><label>Data</label><input id="failureDate" type="date" required><label>O que aconteceu?</label><textarea id="failureWhat" required></textarea><label>Área relacionada</label><select id="failureArea"><option>Treino</option><option>Alimentação</option><option>Rotina</option><option>Leitura</option><option>Casa</option><option>Trabalho</option><option>Outro</option></select><label>Por que aconteceu?</label><textarea id="failureWhy"></textarea><label>Qual será a correção?</label><textarea id="failureFix"></textarea><button class="primary" style="margin-top:12px">Registrar falha</button></form></div><div class="card span6"><h3>Histórico</h3><div id="failureHistory"></div></div></div>
+<div class="grid"><details class="card span6 fold" id="failureFold"><summary><h3>Registrar falha</h3></summary><form id="failureForm"><label>Data</label><input id="failureDate" type="date" required><label>O que aconteceu?</label><textarea id="failureWhat" required></textarea><label>Área relacionada</label><select id="failureArea"><option>Treino</option><option>Alimentação</option><option>Rotina</option><option>Leitura</option><option>Casa</option><option>Trabalho</option><option>Outro</option></select><label>Por que aconteceu?</label><textarea id="failureWhy"></textarea><label>Qual será a correção?</label><textarea id="failureFix"></textarea><button class="primary" style="margin-top:12px">Registrar falha</button></form></details><div class="card span6"><h3>Histórico</h3><div id="failureHistory"></div></div></div>
 </section>
 
 <section id="page-settings" class="hidden">
@@ -234,7 +233,7 @@
 </div></div></section>
 <section id="page-independencia" class="hidden">
  <header class="fin-header">
-  <div><p class="fin-eyebrow">Caverna / Gestão pessoal</p><h2>Finanças</h2><p class="sub">Organize seu dinheiro e acompanhe seus planos.</p></div>
+  <div><p class="fin-eyebrow">Gestão pessoal</p><h2>Finanças</h2><p class="sub">Organize seu dinheiro e acompanhe seus planos.</p></div>
   <span class="pill">CAMBÉ · LONDRINA</span>
  </header>
  <section class="fin-projects">

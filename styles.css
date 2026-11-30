@@ -100,11 +100,11 @@ label {
 }
 .brand h1 {
   font-size: 19px;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.1em;
   margin: 0;
 }
 .brand p {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   margin: 2px 0 0;
   letter-spacing: 0.13em;
@@ -370,7 +370,7 @@ h3 {
   }
 }
 .pill {
-  font-size: 11px;
+  font-size: 12px;
   border: 1px solid var(--line);
   padding: 3px 8px;
   border-radius: 99px;
@@ -391,7 +391,7 @@ h3 {
 footer {
   margin: 30px 0 5px;
   color: #66666f;
-  font-size: 11px;
+  font-size: 12px;
   text-align: center;
   letter-spacing: 0.08em;
 }
@@ -615,7 +615,7 @@ nav button[data-page="mentor"].active {
 .mentor-msg .meta {
   margin-bottom: 5px;
   display: block;
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.07em;
   color: #b7a4c7;
 }
@@ -670,7 +670,7 @@ nav button[data-page="mentor"].active {
 .mentor-status {
   min-height: 18px;
   color: #9c8da9;
-  font-size: 11px;
+  font-size: 12px;
   margin: 6px 4px 0;
 }
 .mentor-welcome {
@@ -817,12 +817,12 @@ label {
 }
 .brand h1 {
   font-size: 18px;
-  letter-spacing: 0.24em;
+  letter-spacing: 0.1em;
   font-weight: 800;
 }
 .brand p {
-  font-size: 10px;
-  letter-spacing: 0.2em;
+  font-size: 12px;
+  letter-spacing: 0.1em;
   color: #9d8caf;
 }
 .top .actions {
@@ -858,9 +858,9 @@ nav#nav::before {
   top: 34px;
   left: 22px;
   color: #d9c6f4;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
-  letter-spacing: 0.25em;
+  letter-spacing: 0.1em;
 }
 nav#nav button {
   width: 100%;
@@ -1031,7 +1031,7 @@ main section > h2 {
   color: #f1e8ff;
 }
 .stat span {
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: #a59bb4;
@@ -1153,7 +1153,7 @@ footer {
     font-size: 15px;
   }
   .brand p {
-    font-size: 9px;
+    font-size: 12px;
   }
   .top .actions {
     gap: 5px;
@@ -1164,7 +1164,7 @@ footer {
     display: none;
   }
   .top .actions button {
-    font-size: 11px;
+    font-size: 12px;
     padding: 7px 9px;
   }
   nav#nav {
@@ -1208,7 +1208,7 @@ footer {
     border: 1px solid transparent;
     border-radius: 11px;
     text-align: center;
-    font-size: 9px;
+    font-size: 12px;
     line-height: 1.1;
     white-space: nowrap;
   }
@@ -1281,7 +1281,7 @@ footer {
     font-size: 23px;
   }
   .stat span {
-    font-size: 9px;
+    font-size: 12px;
     line-height: 1.3;
   }
   .grid {
@@ -1312,7 +1312,7 @@ footer {
     padding-right: 11px;
   }
   .top .actions button {
-    font-size: 10px;
+    font-size: 12px;
     padding: 6px 7px;
   }
   nav#nav button {
@@ -1409,8 +1409,8 @@ footer {
 }
 .program-eyebrow,
 .progression-program {
-  font-size: 9px;
-  letter-spacing: 0.16em;
+  font-size: 12px;
+  letter-spacing: 0.1em;
   font-weight: 800;
   color: #b58be5;
   text-transform: uppercase;
@@ -1427,7 +1427,7 @@ footer {
   margin: 0;
 }
 .program-selected-mark {
-  font-size: 10px;
+  font-size: 12px;
   color: #c9a8f4;
   background: #332343;
   border: 1px solid #634780;
@@ -1458,7 +1458,7 @@ footer {
   font-size: 13px;
 }
 .program-day-title span {
-  font-size: 10px;
+  font-size: 12px;
   color: #91889d;
 }
 .program-exercises {
@@ -1469,7 +1469,7 @@ footer {
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  font-size: 11px;
+  font-size: 12px;
   color: #d7d0df;
 }
 .program-exercise-line small {
@@ -1487,7 +1487,7 @@ footer {
   align-items: center;
   gap: 8px;
   color: #a79caf;
-  font-size: 11px;
+  font-size: 12px;
   margin: 8px 0 13px;
 }
 .progression-dot {
@@ -1524,7 +1524,7 @@ footer {
   font-size: 12px;
 }
 .progression-current span {
-  font-size: 9px;
+  font-size: 12px;
   color: #9990a5;
 }
 .progression-chart-wrap {
@@ -1557,7 +1557,7 @@ footer {
   stroke-width: 2;
 }
 .progression-value {
-  font-size: 10px;
+  font-size: 12px;
   fill: #cdb4eb;
   font-weight: 700;
 }
@@ -1566,7 +1566,7 @@ footer {
   justify-content: space-between;
   gap: 8px;
   flex-wrap: wrap;
-  font-size: 10px;
+  font-size: 12px;
   color: #9e96a8;
 }
 .progression-footer b {
@@ -1590,7 +1590,7 @@ footer {
   padding-top: 9px;
 }
 .progression-details summary {
-  font-size: 11px;
+  font-size: 12px;
   color: #c7b2df;
   cursor: pointer;
 }
@@ -1600,7 +1600,7 @@ footer {
   gap: 8px;
   padding: 8px 0;
   border-bottom: 1px solid #282330;
-  font-size: 10px;
+  font-size: 12px;
   color: #aaa1b3;
 }
 .progression-history-row b {
@@ -1620,7 +1620,7 @@ footer {
     padding: 12px;
   }
   .progression-footer {
-    font-size: 9px;
+    font-size: 12px;
   }
   .progression-history-row {
     grid-template-columns: 1fr;
@@ -1641,7 +1641,7 @@ footer {
   gap: 8px;
   padding: 9px 11px;
   color: #c9a9ec;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 650;
   cursor: pointer;
   list-style: none;
@@ -1660,7 +1660,7 @@ footer {
 .exercise-progress-current {
   margin-left: auto;
   color: #e1c9ff;
-  font-size: 11px;
+  font-size: 12px;
 }
 .exercise-progress-content {
   padding: 2px 11px 11px;
@@ -1678,7 +1678,7 @@ footer {
   color: #e0c6ff;
 }
 .exercise-progress-stats small {
-  font-size: 10px;
+  font-size: 12px;
   color: #92899c;
 }
 .exercise-progress-content .progression-chart {
@@ -1696,7 +1696,7 @@ footer {
   gap: 8px;
   padding: 6px 0;
   border-top: 1px solid #292330;
-  font-size: 10px;
+  font-size: 12px;
   color: #9f96a9;
 }
 .exercise-progress-history b {
@@ -1730,7 +1730,7 @@ footer {
   margin-top: 8px;
 }
 .program-exercises-preview summary {
-  font-size: 10px;
+  font-size: 12px;
   color: #b7a7c8;
   cursor: pointer;
   padding: 5px 0;
@@ -1758,7 +1758,7 @@ footer {
   gap: 8px;
   padding: 10px 12px;
   color: #d7baf7;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 650;
   cursor: pointer;
   list-style: none;
@@ -1786,7 +1786,7 @@ footer {
   color: #d8baf6;
 }
 .exercise-progression-label small {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 400;
   color: #a99ab8;
 }
@@ -1804,7 +1804,7 @@ footer {
 }
 .exercise-progression-empty p {
   margin: 7px 0 0;
-  font-size: 10px;
+  font-size: 12px;
   color: #93899c;
 }
 .exercise-progress-content {
@@ -1823,7 +1823,7 @@ footer {
   color: #e0c6ff;
 }
 .exercise-progress-stats small {
-  font-size: 10px;
+  font-size: 12px;
   color: #92899c;
 }
 .exercise-progress-content .progression-chart {
@@ -1841,7 +1841,7 @@ footer {
   gap: 8px;
   padding: 6px 0;
   border-top: 1px solid #292330;
-  font-size: 10px;
+  font-size: 12px;
   color: #9f96a9;
 }
 .exercise-progress-history b {
@@ -1861,8 +1861,8 @@ footer {
   margin: 4px 0 0;
 }
 .water-eyebrow {
-  font-size: 9px;
-  letter-spacing: 0.18em;
+  font-size: 12px;
+  letter-spacing: 0.1em;
   font-weight: 800;
   color: #8fc9f3;
 }
@@ -1888,7 +1888,7 @@ footer {
   color: #d8efff;
 }
 .water-total span {
-  font-size: 11px;
+  font-size: 12px;
   color: #9aadc0;
 }
 .water-track {
@@ -1910,7 +1910,7 @@ footer {
   justify-content: space-between;
   gap: 8px;
   margin-top: 7px;
-  font-size: 10px;
+  font-size: 12px;
   color: #a5b7c8;
 }
 .water-quick-add {
@@ -1924,7 +1924,7 @@ footer {
   border-color: #38536a;
   background: #1b2a39;
   color: #c8eaff;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
 }
 .water-quick-add button:hover {
@@ -1939,11 +1939,11 @@ footer {
 .water-custom-form input {
   min-width: 0;
   flex: 1;
-  font-size: 11px;
+  font-size: 12px;
 }
 .water-custom-form button {
   white-space: nowrap;
-  font-size: 11px;
+  font-size: 12px;
   padding: 8px 11px;
 }
 .water-goal-settings {
@@ -1952,7 +1952,7 @@ footer {
   padding-top: 10px;
 }
 .water-goal-settings summary {
-  font-size: 10px;
+  font-size: 12px;
   color: #9fc9e6;
   cursor: pointer;
 }
@@ -1960,7 +1960,7 @@ footer {
   margin-top: 9px;
 }
 .water-goal-settings label {
-  font-size: 10px;
+  font-size: 12px;
 }
 .water-goal-edit {
   display: flex;
@@ -1971,12 +1971,12 @@ footer {
   min-width: 0;
 }
 .water-goal-edit button {
-  font-size: 10px;
+  font-size: 12px;
   padding: 7px 10px;
 }
 #waterStatus {
   margin: 10px 0 0;
-  font-size: 10px;
+  font-size: 12px;
   color: #9aadc0;
 }
 @media (max-width: 760px) {
@@ -1984,7 +1984,7 @@ footer {
     font-size: 27px;
   }
   .water-quick-add button {
-    font-size: 10px;
+    font-size: 12px;
   }
 }
 @media (max-width: 760px) {
@@ -2032,7 +2032,7 @@ footer {
     border-radius: 10px;
     white-space: normal;
     overflow: hidden;
-    font-size: 9px;
+    font-size: 12px;
     line-height: 1.05;
   }
   nav#nav button::before {
@@ -2096,7 +2096,7 @@ footer {
   nav#nav button {
     flex-basis: calc(20% - 3px);
     width: calc(20% - 3px);
-    font-size: 8px;
+    font-size: 12px;
   }
   nav#nav button::before {
     font-size: 15px;
@@ -2113,9 +2113,9 @@ footer {
 .physical-kicker {
   display: block;
   color: #b58be5;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 850;
-  letter-spacing: 0.19em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 #page-physical .physical-heading h2 {
@@ -2130,7 +2130,7 @@ footer {
   border-radius: 12px;
   background: #17131e;
   color: #bca4d4;
-  font-size: 10px;
+  font-size: 12px;
   white-space: nowrap;
 }
 .physical-profile-card {
@@ -2158,7 +2158,7 @@ footer {
 .physical-profile-copy label {
   display: block;
   margin: 14px 0 6px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .physical-profile-copy select {
   max-width: 270px;
@@ -2201,15 +2201,15 @@ footer {
 }
 .figure-caption {
   color: #8f829d;
-  font-size: 8px;
-  letter-spacing: 0.18em;
+  font-size: 12px;
+  letter-spacing: 0.1em;
   font-weight: 800;
 }
 .figure-legend {
   display: flex;
   gap: 12px;
   color: #a99ab8;
-  font-size: 9px;
+  font-size: 12px;
 }
 .physical-form {
   padding: 20px;
@@ -2230,7 +2230,7 @@ footer {
 }
 .physical-date-field {
   min-width: 155px;
-  font-size: 10px;
+  font-size: 12px;
 }
 .physical-date-field input {
   display: block;
@@ -2251,7 +2251,7 @@ footer {
 .physical-metric-card label {
   display: block;
   color: #b9a6cb;
-  font-size: 11px;
+  font-size: 12px;
   margin-bottom: 8px;
 }
 .physical-input-unit {
@@ -2272,7 +2272,7 @@ footer {
 }
 .physical-input-unit span {
   color: #a99ab7;
-  font-size: 10px;
+  font-size: 12px;
 }
 .physical-measure-layout {
   display: grid;
@@ -2284,7 +2284,7 @@ footer {
   font-size: 17px;
 }
 .physical-measure-intro p {
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.6;
   color: #988fa2;
   max-width: 220px;
@@ -2315,7 +2315,7 @@ footer {
   color: #e9ddf5;
 }
 .physical-group-title small {
-  font-size: 9px;
+  font-size: 12px;
   color: #8f8798;
 }
 .body-region-icon {
@@ -2336,7 +2336,7 @@ footer {
 }
 .physical-fields-grid label {
   display: block;
-  font-size: 10px;
+  font-size: 12px;
   color: #a79caf;
   margin-bottom: 4px;
 }
@@ -2349,7 +2349,7 @@ footer {
 }
 .physical-note-field label {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   margin-bottom: 5px;
 }
 .physical-save-row {
@@ -2361,7 +2361,7 @@ footer {
 }
 .physical-save-row .meta {
   max-width: 430px;
-  font-size: 10px;
+  font-size: 12px;
 }
 .physical-save-row button {
   white-space: nowrap;
@@ -2387,7 +2387,7 @@ footer {
   gap: 3px;
 }
 .physical-history-top small {
-  font-size: 9px;
+  font-size: 12px;
   color: #9886aa;
 }
 .physical-history-weight {
@@ -2406,7 +2406,7 @@ footer {
   border-radius: 8px;
   background: #17141e;
   color: #b9adbf;
-  font-size: 9px;
+  font-size: 12px;
 }
 .physical-workout-section {
   margin-top: 24px;
@@ -2538,8 +2538,8 @@ footer {
 .figure-caption {
   margin-top: 0;
   color: #9c8baa;
-  font-size: 8px;
-  letter-spacing: 0.2em;
+  font-size: 12px;
+  letter-spacing: 0.1em;
   font-weight: 800;
 }
 .figure-legend {
@@ -2547,7 +2547,7 @@ footer {
   gap: 14px;
   margin-top: 8px;
   color: #aa9bb8;
-  font-size: 9px;
+  font-size: 12px;
 }
 .figure-legend span {
   display: flex;
@@ -2610,8 +2610,8 @@ footer {
 .real-model-caption {
   margin-top: 6px;
   color: #9c8baa;
-  font-size: 8px;
-  letter-spacing: 0.19em;
+  font-size: 12px;
+  letter-spacing: 0.1em;
   font-weight: 800;
 }
 @media (max-width: 760px) {
@@ -2668,7 +2668,7 @@ footer {
 #page-training .workout-calendar-weekday {
   text-align: center;
   color: #887d95;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.08em;
   padding: 4px 0;
@@ -2741,7 +2741,7 @@ footer {
   flex-wrap: wrap;
   margin: 12px 0 4px;
   color: #95899f;
-  font-size: 10px;
+  font-size: 12px;
 }
 #page-training .workout-calendar-legend span {
   display: inline-flex;
@@ -2781,13 +2781,13 @@ footer {
   padding-left: 10px;
   border-left: 2px solid #70449a;
   color: #b8adbf;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.55;
 }
 #page-training .workout-day-session-meta {
   margin-top: 5px;
   color: #93869e;
-  font-size: 10px;
+  font-size: 12px;
 }
 @media (max-width: 480px) {
   #page-training .workout-calendar-grid {
@@ -2796,10 +2796,10 @@ footer {
   #page-training .workout-calendar-day {
     min-height: 47px;
     border-radius: 9px;
-    font-size: 11px;
+    font-size: 12px;
   }
   #page-training .workout-calendar-weekday {
-    font-size: 8px;
+    font-size: 12px;
   }
 }
 #page-training .physical-workout-section {
@@ -2869,7 +2869,7 @@ footer {
     white-space: nowrap;
   }
   #trainingTimer #timerMessage {
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1.3;
     margin-top: 7px;
   }
@@ -2888,7 +2888,7 @@ footer {
   }
   #trainingTimer .actions button {
     padding: 7px 8px;
-    font-size: 11px;
+    font-size: 12px;
   }
 }
 #page-independencia {
@@ -2909,7 +2909,7 @@ footer {
   margin: 8px 0 22px;
 }
 #page-independencia .fin-eyebrow {
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--fin-muted);
@@ -2972,7 +2972,7 @@ footer {
   font-size: 12px;
 }
 #page-independencia .fin-project-tag {
-  font-size: 10px;
+  font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.1em;
   color: var(--fin-accent);
@@ -3034,7 +3034,7 @@ footer {
   font-size: 13px;
 }
 #page-independencia .fin-panel label {
-  font-size: 11px;
+  font-size: 12px;
   margin: 9px 0 5px;
   color: #a5aab4;
 }
@@ -3071,7 +3071,7 @@ footer {
 }
 #page-independencia .fin-stage b {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--fin-accent);
   margin-bottom: 7px;
 }
@@ -3083,7 +3083,7 @@ footer {
 #page-independencia .fin-stage small {
   display: block;
   color: var(--fin-muted);
-  font-size: 11px;
+  font-size: 12px;
   margin-top: 4px;
   line-height: 1.4;
 }
@@ -3175,7 +3175,7 @@ footer {
 #page-independencia .fin-project-item summary small {
   display: block;
   color: var(--fin-muted);
-  font-size: 11px;
+  font-size: 12px;
   margin-top: 3px;
 }
 #page-independencia .fin-project-detail {
@@ -3352,8 +3352,8 @@ footer {
   margin-bottom: 12px;
 }
 #page-training .training-eyebrow {
-  font-size: 10px;
-  letter-spacing: 0.16em;
+  font-size: 12px;
+  letter-spacing: 0.1em;
   color: #b99add;
   font-weight: 750;
 }
@@ -3407,7 +3407,7 @@ footer {
   color: var(--text);
 }
 #page-training .training-action-card > summary small {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   margin-top: 3px;
 }
@@ -3463,7 +3463,7 @@ footer {
   flex-wrap: wrap;
 }
 #page-training .program-card-actions button {
-  font-size: 11px;
+  font-size: 12px;
   padding: 6px 9px;
 }
 #page-training .program-select-btn {
@@ -3528,8 +3528,8 @@ footer {
   margin-bottom: 16px;
 }
 #page-training .training-hub-kicker {
-  font-size: 10px;
-  letter-spacing: 0.18em;
+  font-size: 12px;
+  letter-spacing: 0.1em;
   color: #c5a5e8;
   font-weight: 800;
 }
@@ -3870,8 +3870,8 @@ footer {
 }
 .area-caption {
   width: 100%;
-  font-size: 9px;
-  letter-spacing: 0.18em;
+  font-size: 12px;
+  letter-spacing: 0.1em;
   color: #857b91;
   font-weight: 800;
   margin: 0 0 3px;
@@ -3887,7 +3887,7 @@ footer {
   margin: 0 0 5px;
 }
 .meal-row .meal-meta {
-  font-size: 11px;
+  font-size: 12px;
   color: #9aabb8;
 }
 .meal-row.done {
@@ -3906,8 +3906,8 @@ footer {
 }
 .nutrition-title {
   color: #9de5f0;
-  font-size: 10px;
-  letter-spacing: 0.17em;
+  font-size: 12px;
+  letter-spacing: 0.1em;
   font-weight: 800;
 }
 :root {
@@ -3974,13 +3974,13 @@ body {
 }
 .brand h1 {
   font-size: 17px;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.1em;
   color: #f4efff;
   font-weight: 800;
 }
 .brand p {
-  font-size: 9px;
-  letter-spacing: 0.2em;
+  font-size: 12px;
+  letter-spacing: 0.1em;
   color: #9588a8;
 }
 .top .actions {
@@ -4004,7 +4004,7 @@ nav#nav::before {
   top: 34px;
   left: 22px;
   font-size: 12px;
-  letter-spacing: 0.3em;
+  letter-spacing: 0.1em;
   color: #f1e7ff;
 }
 nav#nav::after {
@@ -4013,8 +4013,8 @@ nav#nav::after {
   top: 55px;
   left: 22px;
   color: #766b83;
-  font-size: 8px;
-  letter-spacing: 0.18em;
+  font-size: 12px;
+  letter-spacing: 0.1em;
   font-weight: 700;
 }
 nav#nav button {
@@ -4082,9 +4082,9 @@ main section > h2 {
   align-items: center;
   gap: 9px;
   color: #bd9be7;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 800;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.1em;
   margin-bottom: 15px;
 }
 .dashboard-eyebrow i {
@@ -4164,7 +4164,7 @@ main section > h2 {
   color: #f5edff;
 }
 .stat span {
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 0.12em;
   color: #a69ab4;
 }
@@ -4214,7 +4214,7 @@ main section > h2 {
   font-size: 12px;
 }
 .shortcut-card small {
-  font-size: 9px;
+  font-size: 12px;
   color: #92889d;
   white-space: nowrap;
 }
@@ -4318,10 +4318,10 @@ button.primary {
     font-size: 26px;
   }
   .dashboard-mantra {
-    font-size: 10px;
+    font-size: 12px;
   }
   .dashboard-eyebrow {
-    font-size: 8px;
+    font-size: 12px;
   }
   .stats {
     gap: 7px;
@@ -4334,7 +4334,7 @@ button.primary {
     font-size: 25px;
   }
   .stat span {
-    font-size: 8px;
+    font-size: 12px;
     letter-spacing: 0.06em;
   }
   .dashboard-shortcuts {
@@ -4351,10 +4351,10 @@ button.primary {
     flex-basis: 30px;
   }
   .shortcut-card strong {
-    font-size: 11px;
+    font-size: 12px;
   }
   .shortcut-card small {
-    font-size: 8px;
+    font-size: 12px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -4641,7 +4641,7 @@ body.more-open {
     height: auto;
     min-height: 50px;
     padding: 4px 2px;
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1.1;
     white-space: nowrap;
   }
@@ -4716,7 +4716,7 @@ body.more-open {
     font-size: 22px;
   }
   .stat span {
-    font-size: 11px;
+    font-size: 12px;
     letter-spacing: 0.04em;
     line-height: 1.25;
   }
@@ -4761,7 +4761,7 @@ body.more-open {
   line-height: 1.2;
 }
 .cn-stat span {
-  font-size: 11px;
+  font-size: 12px;
   color: #a69ab4;
   line-height: 1.25;
 }
@@ -4885,7 +4885,7 @@ nav#nav {
 }
 .brand p {
   color: #a58bc9;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.1em;
 }
 nav#nav::before {
   content: "NEXUM LAB";
@@ -5076,7 +5076,7 @@ button.primary {
   gap: 12px;
   margin-top: 12px;
   color: #837a8e;
-  font-size: 11px;
+  font-size: 12px;
 }
 .gratitude-empty {
   padding: 26px 28px 26px 62px;
@@ -5141,7 +5141,7 @@ button.primary {
     padding: 10px !important;
   }
   #nutritionSummary .nutrition-macro-card .meal-meta {
-    font-size: 10px;
+    font-size: 12px;
   }
   #nutritionSummary .nutrition-macro-meta {
     min-height: 3.4em;
@@ -5373,13 +5373,13 @@ button.primary {
   font-size: 12px;
 }
 #page-training .program-eyebrow {
-  font-size: 10px;
-  letter-spacing: 0.16em;
+  font-size: 12px;
+  letter-spacing: 0.1em;
   color: #b99add;
   font-weight: 750;
 }
 #page-training .program-selected-mark {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--tr-ok);
   border: 1px solid rgba(128, 201, 163, 0.4);
   border-radius: 99px;
@@ -5505,7 +5505,7 @@ button.primary {
 }
 #page-training .set-edit-row label {
   margin: 0;
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
@@ -5565,7 +5565,7 @@ button.primary {
   font-variant-numeric: tabular-nums;
 }
 #page-training #trainingTimer #timerCaption {
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: #b99add;
@@ -5579,9 +5579,11 @@ button.primary {
   border-color: #5b4580;
 }
 #page-training .workout-calendar-month {
-  text-transform: capitalize;
   font-size: 20px;
   font-weight: 700;
+}
+#page-training .workout-calendar-month::first-letter {
+  text-transform: uppercase;
 }
 #page-training .workout-calendar-day {
   aspect-ratio: 1;
@@ -5684,7 +5686,7 @@ button.primary {
 .ex-dialog label {
   display: grid;
   gap: 6px;
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: #9b92ad;
@@ -5741,7 +5743,7 @@ button.primary {
   gap: 8px;
 }
 .np-lbl {
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: #9b92ad;
@@ -5842,4 +5844,430 @@ button.primary {
 }
 .toast.err {
   border-color: rgba(225, 123, 139, 0.7);
+} /* ===== UI v3: navegação, cabeçalho, fluxo do treino, listas primeiro ===== */
+nav#nav,
+#nexumSubnavMind {
+  display: none !important;
+}
+#nexumAreas .area-tab .ti {
+  font-size: 20px;
+  line-height: 1;
+}
+#nexumAreas .area-tab .tl {
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0;
+  text-transform: none;
+}
+#moreBtn.area-tab span {
+  display: block;
+}
+.more-sheet.open {
+  display: block !important;
+}
+.nexum-subnav .area-caption {
+  display: none;
+} /* cabeçalho + abas: celular */
+@media (max-width: 760px) {
+  #nexumAreas.nexum-area-switch {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: auto;
+    width: auto;
+    z-index: 60;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2px;
+    margin: 0;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    background: rgba(13, 10, 21, 0.94);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    border-top: 1px solid #2d2640;
+  }
+  #nexumAreas .area-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 56px;
+    padding: 6px 2px;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
+    box-shadow: none;
+    color: #9a90ab;
+  }
+  #nexumAreas .area-tab.active {
+    background: rgba(168, 117, 245, 0.18);
+    color: #f0dcff;
+    box-shadow: inset 0 2px 0 #a875f5;
+  }
+  .shell {
+    padding-bottom: calc(92px + env(safe-area-inset-bottom));
+  }
+  header.top {
+    margin: 0 0 8px;
+    padding: 10px 0 6px;
+    min-height: 0;
+  }
+  header.top .brand p,
+  #userEmail,
+  #logoutBtn {
+    display: none;
+  }
+  header.top .mark {
+    width: 34px;
+    height: 34px;
+    font-size: 16px;
+    border-radius: 10px;
+  }
+  header.top .brand h1 {
+    font-size: 15px;
+    letter-spacing: 0.14em;
+  }
+  .dashboard-welcome {
+    padding: 16px 18px;
+  }
+  .dashboard-orb,
+  .dashboard-mantra {
+    display: none;
+  }
+  .dashboard-welcome h2 {
+    font-size: 22px;
+  }
+} /* desktop: barra lateral fixa */
+@media (min-width: 761px) {
+  header.top {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 64px;
+    z-index: 70;
+    margin: 0;
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(10, 8, 16, 0.92);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid #231d31;
+  }
+  #nexumAreas.nexum-area-switch {
+    position: fixed;
+    left: 0;
+    top: 64px;
+    bottom: 0;
+    width: 224px;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 18px 14px;
+    background: linear-gradient(180deg, #120e1c, #0b0911);
+    border-right: 1px solid #231d31;
+  }
+  #nexumAreas .area-tab {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 14px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    background: transparent;
+    box-shadow: none;
+    color: #a99ab8;
+    text-align: left;
+  }
+  #nexumAreas .area-tab .tl {
+    font-size: 14px;
+  }
+  #nexumAreas .area-tab:hover {
+    background: rgba(168, 117, 245, 0.08);
+  }
+  #nexumAreas .area-tab.active {
+    background: rgba(168, 117, 245, 0.18);
+    border-color: #6b4a9c;
+    color: #f0dcff;
+    box-shadow: none;
+  }
+  .shell {
+    max-width: none;
+    margin: 0;
+    padding: 88px 36px 48px 256px;
+  }
+  main {
+    max-width: 1040px;
+  }
+  .more-panel {
+    left: 50%;
+    right: auto;
+    bottom: auto;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: min(480px, 92vw);
+    border-radius: 22px;
+  }
+  #toastBox {
+    top: 76px;
+  }
+} /* sub-abas do Corpo */
+.nexum-subnav {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 4px;
+  margin: 0 0 16px;
+  padding: 4px;
+  background: #13101b;
+  border: 1px solid #272032;
+  border-radius: 14px;
+  scrollbar-width: none;
+}
+.nexum-subnav.hidden {
+  display: none !important;
+}
+.nexum-subnav button {
+  flex: 1 0 auto;
+  min-height: 40px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #a99ab8;
+  font-size: 13px;
+  padding: 8px 14px;
+  white-space: nowrap;
+}
+.nexum-subnav button.active {
+  background: rgba(168, 117, 245, 0.2);
+  color: #f3e7ff;
+} /* Hoje: treino do dia */
+.today-workout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 0 0 14px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  border: 1px solid #4a3a68;
+  background: linear-gradient(135deg, rgba(168, 117, 245, 0.2), #12101a);
+}
+.today-workout strong {
+  display: block;
+  font-size: 17px;
+  margin: 2px 0;
+}
+.today-workout small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+.today-workout .tw-eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: #c4a8ee;
+  font-weight: 750;
+}
+.today-workout button {
+  min-height: 46px;
+  padding: 10px 22px;
+  border-radius: 12px;
+}
+.today-workout.done {
+  border-color: rgba(128, 201, 163, 0.45);
+  background: linear-gradient(135deg, rgba(128, 201, 163, 0.12), #12101a);
+}
+.today-workout.live {
+  border-color: rgba(128, 201, 163, 0.45);
+} /* Treino: dia em execução */
+#trainingDayView.is-live > .card:not(.training-active-panel),
+#trainingDayView.is-live #selectedDaySubtitle {
+  display: none;
+}
+#page-training .exercise-progression-empty {
+  display: none;
+}
+#page-training .training-active-panel > .row:first-child {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  margin: -4px -2px 8px;
+  padding: 10px 2px;
+  background: linear-gradient(#0f0c16 72%, transparent);
+}
+@media (min-width: 761px) {
+  #page-training .training-active-panel > .row:first-child {
+    top: 64px;
+  }
+} /* listas primeiro: formulários recolhidos */
+details.fold {
+  padding: 0 !important;
+}
+details.fold > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 12px 18px;
+}
+details.fold > summary::-webkit-details-marker {
+  display: none;
+}
+details.fold > summary h3 {
+  margin: 0;
+  font-size: 16px;
+}
+details.fold > summary::before {
+  content: "＋";
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #d9c2ff, #a875f5);
+  color: #1a0f2e;
+  font-weight: 800;
+  transition: transform 0.18s;
+}
+details.fold[open] > summary::before {
+  transform: rotate(45deg);
+}
+details.fold > form {
+  padding: 0 18px 18px;
+}
+details.fold[open] {
+  border-color: #5b4580;
+}
+.row-menu {
+  position: relative;
+}
+.row-menu > summary {
+  list-style: none;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid #2f2940;
+  background: #1a1726;
+  font-size: 18px;
+}
+.row-menu > summary::-webkit-details-marker {
+  display: none;
+}
+.row-menu-pop {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 25;
+  min-width: 150px;
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+  background: #17131f;
+  border: 1px solid #3a2f50;
+  border-radius: 14px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.6);
+}
+.row-menu-pop button {
+  min-height: 42px;
+  text-align: left;
+} /* toque e leitura */
+button.small,
+.small {
+  min-height: 40px;
+  padding: 8px 14px;
+  font-size: 13px;
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+select {
+  min-height: 46px;
+}
+.habit input[type="checkbox"] {
+  width: 24px;
+  height: 24px;
+}
+.stat span {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 12px;
+} /* Alimentação: macros em 2x2 */
+#page-nutrition #nutritionSummary {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+}
+#page-nutrition #nutritionSummary .nutrition-macro-card {
+  padding: 14px !important;
+}
+#page-nutrition #nutritionSummary .nutrition-macro-card h3 {
+  white-space: normal;
+}
+#page-nutrition #nutritionSummary .nutrition-macro-card .meal-meta {
+  font-size: 12px !important;
+  min-height: 0 !important;
+} /* Evolução física: dados primeiro, escolha do modelo por último */
+#page-physical.has-model {
+  display: flex;
+  flex-direction: column;
+}
+#page-physical.has-model > * {
+  order: 5;
+}
+#page-physical.has-model > .physical-heading,
+#page-physical.has-model > .physical-date-chip {
+  order: 1;
+}
+#page-physical.has-model > .physical-profile-card {
+  order: 40;
+}
+#page-physical:not(.has-model) .physical-figure-wrap {
+  display: none;
+}
+main button {
+  min-height: 44px;
+}
+.workout-calendar-day,
+.meal-chips button,
+.nexum-subnav button {
+  min-height: 0;
+}
+.workout-calendar-day {
+  min-height: 40px;
+}
+#page-training .set-edit-row > button {
+  min-height: 44px;
+}
+#page-training .training-back {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.pill {
+  white-space: nowrap;
+}
+#page-training .training-home-header h2 {
+  font-size: 24px;
+  line-height: 1.15;
+}
+#page-training .program-detail-head {
+  display: none;
+}
+#page-training .training-library-shell {
+  background: none;
+  border: 0;
+  padding: 0;
+  box-shadow: none;
 }
