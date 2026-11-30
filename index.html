@@ -1585,7 +1585,10 @@ async function loadUserData(user){
    localStorage.setItem(SYNC.syncedAt,row.updated_at);clearDirty();
   }
  }else{
-  data=normalizeData(localRaw||freshData());localStorage.setItem("cavernaData",JSON.stringify(data));
+  // Conta sem registro remoto: nunca herdar payload/localStorage de outra conta neste aparelho.
+  // Só reaproveita dados locais se houver marca explícita de pendência para ESTE usuário.
+  data=normalizeData(dirty&&localRaw?localRaw:freshData());
+  localStorage.setItem("cavernaData",JSON.stringify(data));
   const at=await pushPayload(user.id,JSON.parse(JSON.stringify(data)));
   localStorage.setItem(SYNC.syncedAt,at);clearDirty();
  }
@@ -1603,7 +1606,7 @@ async function bootAuth(){
   if((!navigator.onLine||/fetch|network|failed to/i.test(String(e?.message||e)))&&readLocalData()){bootOffline(session.user)}
   else{authMsg("Erro ao carregar dados. Confira a tabela e as políticas RLS.");console.error(e)}
  }}
- sb.auth.onAuthStateChange((event)=>{if(event==="SIGNED_OUT"){clearTimeout(syncRetryTimer);const pending=localStorage.getItem(SYNC.dirty)==="1";currentUser=null;if(!pending){localStorage.removeItem("cavernaData");localStorage.removeItem(SYNC.syncedAt)}showAuth()}})
+ sb.auth.onAuthStateChange((event)=>{if(event==="SIGNED_OUT"){clearTimeout(syncRetryTimer);currentUser=null;clearDirty();localStorage.removeItem("cavernaData");localStorage.removeItem(SYNC.syncedAt);showAuth()}})
 }
 $("authSignup").onclick=()=>showAuth("signup");$("authReset").onclick=()=>showAuth("reset");
 $("authForm").onsubmit=async e=>{
