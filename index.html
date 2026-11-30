@@ -1372,19 +1372,8 @@ button.primary{background:linear-gradient(135deg,#c8a4ff,#8c72d8);border-color:#
   <div class="fin-stat"><span>Dívidas cadastradas</span><strong id="indDebtTotal">R$ 0,00</strong></div>
   <div class="fin-stat"><span>Reservas acumuladas</span><strong id="indSavings">R$ 0,00</strong></div>
  </div>
- <section class="fin-panel fin-wide" id="indCommandPanel" style="margin-bottom:14px">
-  <h3 style="color:#c5a875">CENTRO DE COMANDO · INDEPENDÊNCIA 2027</h3>
-  <div class="fin-personal-grid">
-   <div><small>Meta do imóvel</small><b id="indCmdProperty">—</b></div>
-   <div><small>FGTS projetado (disponível + depósitos)</small><b id="indCmdFgts">—</b></div>
-   <div><small>Parcelas consignadas mensais</small><b id="indCmdMonthly">—</b></div>
-   <div><small>Quitação estimada dos consignados</small><b id="indCmdSettlement">—</b></div>
-  </div>
-  <div style="margin-top:16px"><div class="fin-progress-head"><span>Progresso estimado do FGTS até o prazo</span><strong id="indCmdProgressLabel">—</strong></div><div class="progress"><i id="indCmdProgress" style="width:0%"></i></div></div>
-  <p class="meta" id="indCmdNote" style="margin-top:12px">Estimativas de planejamento; não representam aprovação de crédito nem saldo garantido.</p>
- </section>
  <div class="fin-content">
-  <details class="fin-panel fin-accordion fin-wide"  data-fin-accordion><summary class="fin-accordion-head"><span>Visão geral</span><span class="fin-accordion-toggle" aria-hidden="true">+</span></summary><div class="fin-accordion-body"><div class="fin-section-head"><div><p class="meta" style="margin:4px 0 0">Seus indicadores financeiros, sem objetivos predefinidos.</p></div></div><div class="fin-overview-note"><strong>Visão financeira</strong><p>Consulte e organize seus próprios dados financeiros nesta área privada da sua conta.</p></div><div class="fin-personal-grid fin-wide"><div class="fin-panel"><h4>Empréstimos consignados — ponto de partida</h4><div id="indLoanPlan"></div></div><div class="fin-panel"><h4>Projeção de parcelas do cartão</h4><div id="indCardForecast"></div></div><div class="fin-panel"><h4>Estratégia</h4><ul><li>Evitar novas parcelas e empréstimos.</li><li>Priorizar liberar fluxo mensal com dívidas menores, comparando custo e saldo de quitação.</li><li>Reavaliar o empréstimo maior antes de antecipá-lo.</li><li>Reservar o dinheiro liberado para entrada e custos do imóvel.</li></ul></div></div></div></details>
+  <details class="fin-panel fin-accordion fin-wide"  data-fin-accordion><summary class="fin-accordion-head"><span>Visão geral</span><span class="fin-accordion-toggle" aria-hidden="true">+</span></summary><div class="fin-accordion-body"><div class="fin-section-head"><div><p class="meta" style="margin:4px 0 0">Seus indicadores financeiros, sem objetivos predefinidos.</p></div></div><div class="fin-overview-note"><strong>Projeto Independência 2027</strong><p>Plano pessoal de reorganização financeira e preparação para a compra de um imóvel em Cambé/Londrina.</p><div class="fin-personal-grid"><div><small>Imóvel de referência</small><b>R$ 180.000</b></div><div><small>FGTS disponível informado</small><b>R$ 5.000</b></div><div><small>Depósito FGTS mensal médio</small><b>R$ 380</b></div><div><small>Meta de planejamento</small><b>Outubro/2027</b></div></div><p class="meta">Os dados abaixo são um ponto de partida editável, não uma garantia de financiamento ou saldo futuro.</p></div><div class="fin-personal-grid fin-wide"><div class="fin-panel"><h4>Empréstimos consignados — ponto de partida</h4><div id="indLoanPlan"></div></div><div class="fin-panel"><h4>Projeção de parcelas do cartão</h4><div id="indCardForecast"></div></div><div class="fin-panel"><h4>Estratégia</h4><ul><li>Evitar novas parcelas e empréstimos.</li><li>Priorizar liberar fluxo mensal com dívidas menores, comparando custo e saldo de quitação.</li><li>Reavaliar o empréstimo maior antes de antecipá-lo.</li><li>Reservar o dinheiro liberado para entrada e custos do imóvel.</li></ul></div></div></div></details>
   <details class="fin-panel fin-accordion "  data-fin-accordion><summary class="fin-accordion-head"><span>Registrar movimentação</span><span class="fin-accordion-toggle" aria-hidden="true">+</span></summary><div class="fin-accordion-body"><form id="indTransactionForm"><div class="formgrid"><div><label>Tipo</label><select id="indTxType"><option value="income">Receita</option><option value="expense">Despesa</option></select></div><div><label>Data</label><input id="indTxDate" type="date" required></div><div class="full"><label>Descrição</label><input id="indTxDescription" required placeholder="Ex.: salário, mercado, aluguel"></div><div><label>Categoria</label><select id="indTxCategory"><option>Salário</option><option>Moradia</option><option>Alimentação</option><option>Transporte</option><option>Saúde</option><option>Lazer</option><option>Cartão</option><option>Outros</option></select></div><div><label>Valor (R$)</label><input id="indTxAmount" type="number" min="0.01" step="0.01" required></div></div><button class="primary" style="margin-top:12px">Salvar movimentação</button></form></div></details>
   <details class="fin-panel fin-accordion "  data-fin-accordion><summary class="fin-accordion-head"><span>Cadastrar dívida</span><span class="fin-accordion-toggle" aria-hidden="true">+</span></summary><div class="fin-accordion-body"><form id="indDebtForm"><label>Nome da dívida</label><input id="indDebtName" required placeholder="Ex.: cartão, empréstimo"><div class="formgrid"><div><label>Saldo total (R$)</label><input id="indDebtAmount" type="number" min="0.01" step="0.01" required></div><div><label>Vencimento (opcional)</label><input id="indDebtDue" type="date"></div></div><button class="primary" style="margin-top:12px">Adicionar dívida</button></form></div></details>
   <details class="fin-panel fin-accordion "  data-fin-accordion><summary class="fin-accordion-head"><span>Metas financeiras</span><span class="fin-accordion-toggle" aria-hidden="true">+</span></summary><div class="fin-accordion-body"><form id="indGoalForm"><label>Nome da meta</label><input id="indGoalName" required placeholder="Ex.: Reserva de emergência"><div class="formgrid"><div><label>Valor desejado (R$)</label><input id="indGoalTarget" type="number" min="1" step="0.01" required></div><div><label>Já acumulado (R$)</label><input id="indGoalCurrent" type="number" min="0" step="0.01" value="0"></div></div><button class="primary" style="margin-top:12px">Salvar meta</button></form></div></details>
@@ -1416,7 +1405,10 @@ let currentUser=null, saveTimer=null;
 const SYNC={dirty:"cavernaDirty",dirtyUser:"cavernaDirtyUser",syncedAt:"cavernaSyncedAt"};
 let syncRev=0, syncBusy=false, syncAgain=false, syncRetryTimer=null, syncRetryCount=0;
 const sameTime=(a,b)=>new Date(a).getTime()===new Date(b).getTime();
-function readLocalData(){try{return JSON.parse(localStorage.getItem("cavernaData")||"null")}catch(_){return null}}
+function userStorageKey(userId){return userId?"cavernaData_user_"+userId:null}
+function syncStorageKey(base,userId=currentUser?.id){return userId?base+"_"+userId:base}
+function readLocalData(userId=currentUser?.id){try{const key=userStorageKey(userId);return JSON.parse(localStorage.getItem(key)||(!userId?localStorage.getItem("cavernaData"):"null")||"null")}catch(_){return null}}
+function writeLocalData(value,userId=currentUser?.id){const serialized=JSON.stringify(value);if(userId)localStorage.setItem(userStorageKey(userId),serialized);else localStorage.setItem("cavernaData",serialized)}
 function setSyncStatus(state,detail){
  const el=$("syncStatus");if(!el)return;
  const map={saved:["✓ Salvo","ok"],pending:["● Salvando…","warn"],error:["⚠ Não sincronizado","err"],offline:["⚠ Sem conexão","err"]};
@@ -1424,9 +1416,9 @@ function setSyncStatus(state,detail){
  el.textContent=txt;el.className="sync-badge "+cls;
  el.title=detail||(state==="saved"?"Tudo sincronizado com a sua conta.":"");
 }
-function markDirty(){syncRev++;localStorage.setItem(SYNC.dirty,"1");localStorage.setItem(SYNC.dirtyUser,currentUser.id);setSyncStatus("pending","Salvando na sua conta…")}
-function isDirtyFor(userId){return !!userId&&localStorage.getItem(SYNC.dirty)==="1"&&localStorage.getItem(SYNC.dirtyUser)===userId}
-function clearDirty(){localStorage.removeItem(SYNC.dirty);localStorage.removeItem(SYNC.dirtyUser)}
+function markDirty(){syncRev++;localStorage.setItem(syncStorageKey(SYNC.dirty,currentUser.id),"1");localStorage.setItem(syncStorageKey(SYNC.dirtyUser,currentUser.id),currentUser.id);setSyncStatus("pending","Salvando na sua conta…")}
+function isDirtyFor(userId){return !!userId&&localStorage.getItem(syncStorageKey(SYNC.dirty,userId))==="1"&&localStorage.getItem(syncStorageKey(SYNC.dirtyUser,userId))===userId}
+function clearDirty(userId=currentUser?.id){if(userId){localStorage.removeItem(syncStorageKey(SYNC.dirty,userId));localStorage.removeItem(syncStorageKey(SYNC.dirtyUser,userId));}else{localStorage.removeItem(SYNC.dirty);localStorage.removeItem(SYNC.dirtyUser)}}
 function downloadJSON(obj,name){try{const blob=new Blob([JSON.stringify(obj,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}catch(e){console.warn("Backup não pôde ser baixado",e)}}
 function scheduleSyncRetry(){
  clearTimeout(syncRetryTimer);
@@ -1446,11 +1438,11 @@ async function resolveConflict(){
  const useAccount=confirm("Sua conta recebeu alterações mais novas, salvas em outro dispositivo.\n\nOK = usar a versão da CONTA (descarta as alterações ainda não enviadas deste aparelho)\nCancelar = manter ESTE aparelho (substitui a versão da conta)\n\nBaixaremos uma cópia da versão que for descartada.");
  if(useAccount){
   downloadJSON(data,"caverna-backup-deste-aparelho-"+today()+".json");
-  data=normalizeData(row.payload);localStorage.setItem("cavernaData",JSON.stringify(data));
-  localStorage.setItem(SYNC.syncedAt,row.updated_at);clearDirty();setSyncStatus("saved");renderAll();return "remote";
+  data=normalizeData(row.payload);writeLocalData(data,currentUser?.id);
+  localStorage.setItem(syncStorageKey(SYNC.syncedAt,currentUser?.id),row.updated_at);clearDirty();setSyncStatus("saved");renderAll();return "remote";
  }
  downloadJSON(row.payload,"caverna-backup-da-conta-"+today()+".json");
- localStorage.setItem(SYNC.syncedAt,row.updated_at);return "local";
+ localStorage.setItem(syncStorageKey(SYNC.syncedAt,currentUser?.id),row.updated_at);return "local";
 }
 async function persistUserData(){
  if(!currentUser||!sb)return true;
@@ -1458,7 +1450,7 @@ async function persistUserData(){
  if(!navigator.onLine){setSyncStatus("offline","Sem internet. Suas alterações estão salvas neste aparelho e serão enviadas quando a conexão voltar.");scheduleSyncRetry();return false}
  syncBusy=true;
  try{
-  const synced=localStorage.getItem(SYNC.syncedAt);
+  const synced=localStorage.getItem(syncStorageKey(SYNC.syncedAt,currentUser?.id));
   if(synced){
    const {data:remote,error:re}=await sb.from("caverna_data").select("updated_at").eq("user_id",currentUser.id).maybeSingle();
    if(re)throw re;
@@ -1468,7 +1460,7 @@ async function persistUserData(){
   }
   const rev=syncRev;
   const at=await pushPayload(currentUser.id,JSON.parse(JSON.stringify(data)));
-  localStorage.setItem(SYNC.syncedAt,at);
+  localStorage.setItem(syncStorageKey(SYNC.syncedAt,currentUser?.id),at);
   if(rev===syncRev){clearDirty();syncRetryCount=0;clearTimeout(syncRetryTimer);setSyncStatus("saved")}
   return rev===syncRev;
  }catch(e){
@@ -1487,11 +1479,11 @@ async function pullIfRemoteNewer(){
  try{
   const {data:row,error}=await sb.from("caverna_data").select("payload,updated_at").eq("user_id",currentUser.id).maybeSingle();
   if(error||!row?.payload)return;
-  const synced=localStorage.getItem(SYNC.syncedAt);
-  if(!synced){localStorage.setItem(SYNC.syncedAt,row.updated_at);return}
+  const synced=localStorage.getItem(syncStorageKey(SYNC.syncedAt,currentUser?.id));
+  if(!synced){localStorage.setItem(syncStorageKey(SYNC.syncedAt,currentUser?.id),row.updated_at);return}
   if(sameTime(row.updated_at,synced)||isDirtyFor(currentUser.id))return;
-  data=normalizeData(row.payload);localStorage.setItem("cavernaData",JSON.stringify(data));
-  localStorage.setItem(SYNC.syncedAt,row.updated_at);setSyncStatus("saved");renderAll();
+  data=normalizeData(row.payload);writeLocalData(data,currentUser?.id);
+  localStorage.setItem(syncStorageKey(SYNC.syncedAt,currentUser?.id),row.updated_at);setSyncStatus("saved");renderAll();
  }catch(e){console.warn("Não foi possível verificar atualizações",e)}
 }
 window.addEventListener("online",()=>{if(!currentUser)return;if(isDirtyFor(currentUser.id))persistUserData();else{setSyncStatus("saved");pullIfRemoteNewer()}});
@@ -1561,11 +1553,10 @@ function normalizeDataRaw(d){let b=freshData();return {...b,...(d||{}),profile:{
 async function loadUserData(user){
  currentUser=user;
  const {data:row,error}=await sb.from("caverna_data").select("payload,updated_at").eq("user_id",user.id).maybeSingle();if(error)throw error;
- const localRaw=readLocalData();
- if(localStorage.getItem(SYNC.dirty)==="1"&&localStorage.getItem(SYNC.dirtyUser)!==user.id)clearDirty();
+ const localRaw=readLocalData(user.id);
  const dirty=isDirtyFor(user.id)&&!!localRaw;
  if(row?.payload){
-  const synced=localStorage.getItem(SYNC.syncedAt);
+  const synced=localStorage.getItem(syncStorageKey(SYNC.syncedAt,currentUser?.id));
   let useLocal=false;
   if(dirty){
    const remoteChanged=!synced||!sameTime(row.updated_at,synced);
@@ -1577,36 +1568,35 @@ async function loadUserData(user){
    }
   }
   if(useLocal){
-   data=normalizeData(localRaw);localStorage.setItem("cavernaData",JSON.stringify(data));
-   localStorage.setItem(SYNC.syncedAt,row.updated_at);syncRev++;
+   data=normalizeData(localRaw);writeLocalData(data,currentUser?.id);
+   localStorage.setItem(syncStorageKey(SYNC.syncedAt,currentUser?.id),row.updated_at);syncRev++;
    await persistUserData();
   }else{
-   data=normalizeData(row.payload);localStorage.setItem("cavernaData",JSON.stringify(data));
-   localStorage.setItem(SYNC.syncedAt,row.updated_at);clearDirty();
+   data=normalizeData(row.payload);writeLocalData(data,currentUser?.id);
+   localStorage.setItem(syncStorageKey(SYNC.syncedAt,currentUser?.id),row.updated_at);clearDirty();
   }
  }else{
-  // Conta sem registro remoto: nunca herdar payload/localStorage de outra conta neste aparelho.
-  // Só reaproveita dados locais se houver marca explícita de pendência para ESTE usuário.
-  data=normalizeData(dirty&&localRaw?localRaw:freshData());
-  localStorage.setItem("cavernaData",JSON.stringify(data));
+  // Conta sem registro remoto: iniciar do zero ou apenas do cache local dessa mesma conta.
+  // Nunca migrar o cache legado compartilhado para outra conta.
+  data=normalizeData(localRaw||freshData());writeLocalData(data,user.id);
   const at=await pushPayload(user.id,JSON.parse(JSON.stringify(data)));
-  localStorage.setItem(SYNC.syncedAt,at);clearDirty();
+  localStorage.setItem(syncStorageKey(SYNC.syncedAt,user.id),at);clearDirty(user.id);
  }
  setSyncStatus(isDirtyFor(user.id)?"pending":"saved");
  renderAll();
 }
 function cachedAuthUser(){try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^sb-.+-auth-token$/.test(k)){const v=JSON.parse(localStorage.getItem(k));const u=v?.user||v?.currentSession?.user;if(u?.id)return u}}}catch(_){}return null}
-function bootOffline(user){data=normalizeData(readLocalData());currentUser=user;renderAll();showApp(user);setSyncStatus("offline","Modo offline: usando os dados salvos neste aparelho. Eles serão enviados quando a conexão voltar.")}
+function bootOffline(user){data=normalizeData(readLocalData(user.id));currentUser=user;renderAll();showApp(user);setSyncStatus("offline","Modo offline: usando os dados salvos neste aparelho. Eles serão enviados quando a conexão voltar.")}
 async function bootAuth(){
  if(!supabaseConfigured){showAuth();authMsg("Configuração pendente: preencha SUPABASE_URL e SUPABASE_ANON_KEY no index.html.");$("authSubmit").disabled=true;$("authSignup").disabled=true;$("authReset").disabled=true;return}
  showAuth();let session=null;try{const r=await sb.auth.getSession();session=r?.data?.session||null}catch(e){console.warn("Sessão indisponível",e)}
  const offlineUser=!session?cachedAuthUser():null;
- if(!session&&!navigator.onLine&&offlineUser&&readLocalData()){bootOffline(offlineUser)}
+ if(!session&&!navigator.onLine&&offlineUser&&readLocalData(offlineUser.id)){bootOffline(offlineUser)}
  else if(session?.user){try{await loadUserData(session.user);showApp(session.user)}catch(e){
-  if((!navigator.onLine||/fetch|network|failed to/i.test(String(e?.message||e)))&&readLocalData()){bootOffline(session.user)}
+  if((!navigator.onLine||/fetch|network|failed to/i.test(String(e?.message||e)))&&readLocalData(session.user.id)){bootOffline(session.user)}
   else{authMsg("Erro ao carregar dados. Confira a tabela e as políticas RLS.");console.error(e)}
  }}
- sb.auth.onAuthStateChange((event)=>{if(event==="SIGNED_OUT"){clearTimeout(syncRetryTimer);currentUser=null;clearDirty();localStorage.removeItem("cavernaData");localStorage.removeItem(SYNC.syncedAt);showAuth()}})
+ sb.auth.onAuthStateChange((event)=>{if(event==="SIGNED_OUT"){clearTimeout(syncRetryTimer);const oldId=currentUser?.id;if(oldId&&!isDirtyFor(oldId)){localStorage.removeItem(syncStorageKey(SYNC.syncedAt,oldId));}currentUser=null;data=normalizeData(freshData());localStorage.removeItem("cavernaData");showAuth()}})
 }
 $("authSignup").onclick=()=>showAuth("signup");$("authReset").onclick=()=>showAuth("reset");
 $("authForm").onsubmit=async e=>{
@@ -1639,8 +1629,8 @@ const defaultHabits=[
 {name:"Orar",category:"Espiritualidade",frequency:"daily",days:[],time:"",target:""},
 {name:"Caderno de gratidão",category:"Espiritualidade",frequency:"daily",days:[],time:"",target:"1 registro"}
 ];
-let data=normalizeData(readLocalData());
-function save(){localStorage.setItem("cavernaData",JSON.stringify(data));renderAll();if(currentUser){markDirty();clearTimeout(saveTimer);saveTimer=setTimeout(()=>persistUserData(),500)}}
+let data=normalizeData(readLocalData(null)||freshData());
+function save(){writeLocalData(data,currentUser?.id);renderAll();if(currentUser){markDirty();clearTimeout(saveTimer);saveTimer=setTimeout(()=>persistUserData(),500)}}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function showPage(p){document.querySelectorAll("main > section[id^=\"page-\"]").forEach(s=>s.classList.add("hidden"));const page=$("page-"+p);if(!page){console.warn("Página não encontrada:",p);return}page.classList.remove("hidden");document.querySelectorAll("nav button, .nexum-subnav button").forEach(b=>b.classList.toggle("active",b.dataset.page===p));const area=["training","physical","nutrition"].includes(p)?"body":p==="independencia"?"finance":p==="today"?"today":"mind";setNexumArea(area);renderAll();if(p==="nutrition")renderNutrition();if(p==="mentor")loadMentorHistory()}
 window.showPage=showPage;setNexumArea("mind");
@@ -2025,10 +2015,9 @@ $("mentorRefresh").onclick=loadMentorHistory;
 $("mentorForm").onsubmit=async e=>{e.preventDefault();if(mentorBusy)return;const field=$("mentorInput"),message=field.value.trim();if(!message)return;if(!currentUser||!sb){mentorStatus("Entre na sua conta antes de conversar com o Mentor.");return}mentorBusy=true;$("mentorSend").disabled=true;mentorStatus("O Mentor está pensando...");const box=$("mentorMessages");const temp=document.createElement("div");temp.className="mentor-msg-row user";const tempBubble=document.createElement("div");tempBubble.className="mentor-msg user";tempBubble.innerHTML='<span class="meta">VOCÊ · agora</span>';tempBubble.appendChild(document.createTextNode(message));temp.appendChild(tempBubble);box.appendChild(temp);box.scrollTop=box.scrollHeight;field.value="";try{const {data:result,error}=await sb.functions.invoke("caverna-mentor",{body:{message}});if(error)throw error;if(result?.error)throw new Error(result.error);await loadMentorHistory();mentorStatus("Resposta recebida.")}catch(err){console.error("Erro no Mentor",err);field.value=message;mentorStatus("Não foi possível obter resposta. Verifique se a função caverna-mentor foi publicada e se a chave da IA está configurada nos segredos do Supabase. Detalhe: "+(err.message||"erro desconhecido"));}finally{mentorBusy=false;$("mentorSend").disabled=false;field.focus()}};
 
 // Módulo Finanças: projetos criados livremente pelo usuário e dados financeiros no payload sincronizado.
-function indData(){if(!data.independencia)data.independencia={transactions:[],debts:[],goals:[],cards:[],projects:[]};const x=data.independencia;x.transactions=Array.isArray(x.transactions)?x.transactions:[];x.debts=Array.isArray(x.debts)?x.debts:[];x.goals=Array.isArray(x.goals)?x.goals:[];x.cards=Array.isArray(x.cards)?x.cards:[];x.projects=Array.isArray(x.projects)?x.projects:[];if(!x.planSeeded){x.planSeeded=true;x.personalPlan={propertyTarget:0,deadline:'',fgtsAvailable:0,fgtsBlocked:0,fgtsMonthly:0};x.loanPlan=[];x.cardForecast=[];}return x}
+function indData(){if(!data.independencia)data.independencia={transactions:[],debts:[],goals:[],cards:[],projects:[]};const x=data.independencia;x.transactions=Array.isArray(x.transactions)?x.transactions:[];x.debts=Array.isArray(x.debts)?x.debts:[];x.goals=Array.isArray(x.goals)?x.goals:[];x.cards=Array.isArray(x.cards)?x.cards:[];x.projects=Array.isArray(x.projects)?x.projects:[];if(!x.planSeeded){x.planSeeded=true;x.personalPlan={propertyTarget:180000,deadline:'2027-10',fgtsAvailable:5000,fgtsBlocked:14000,fgtsMonthly:380};x.loanPlan=[{name:'Consignado 1',monthly:127.37,settlement:2099.33},{name:'Consignado 2',monthly:139.58,settlement:2373.59},{name:'Consignado 3',monthly:115.92,settlement:1971.22},{name:'Consignado 4',monthly:129.18,settlement:2010.23},{name:'Consignado 5',monthly:110.42,settlement:1179.40},{name:'Consignado principal',monthly:878.33,settlement:19645.01}];x.cardForecast=[{month:'Próxima fatura',value:1286.07},{month:'Janeiro/2027',value:1152.69},{month:'Fevereiro/2027',value:1039.88},{month:'Março/2027',value:759.88},{month:'Abril/2027',value:759.88},{month:'Maio/2027',value:759.88},{month:'Junho/2027',value:759.88},{month:'Julho/2027',value:260.34},{month:'Agosto/2027',value:115.08},{month:'Setembro/2027',value:0}];}return x}
 const indMoney=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
-function renderIndCommand(x){const plan=x.personalPlan||{},loans=x.loanPlan||[],monthly=loans.reduce((a,l)=>a+Number(l.monthly||0),0),settlement=loans.reduce((a,l)=>a+Number(l.settlement||0),0);const months=(()=>{const now=new Date(),deadline=String(plan.deadline||'2027-10').split('-');return Math.max(0,(Number(deadline[0])-now.getFullYear())*12+Number(deadline[1])-now.getMonth()-1)})();const projected=Number(plan.fgtsAvailable||0)+Number(plan.fgtsMonthly||0)*months;const pct=Math.min(100,Math.max(0,projected/Math.max(1,Number(plan.propertyTarget||180000))*100));$('indCmdProperty').textContent=Number(plan.propertyTarget)>0?indMoney(plan.propertyTarget)+' · '+(plan.deadline||'Prazo não definido'):'Não configurado';$('indCmdFgts').textContent=indMoney(projected);$('indCmdMonthly').textContent=indMoney(monthly);$('indCmdSettlement').textContent=indMoney(settlement);$('indCmdProgressLabel').textContent=Number(plan.propertyTarget)>0?pct.toFixed(1)+'% da meta do imóvel':'Meta não configurada';$('indCmdProgress').style.width=Number(plan.propertyTarget)>0?pct+'%':'0%';$('indCmdNote').textContent=Number(plan.propertyTarget)>0?'Projeção simplificada de '+months+' meses, usando FGTS informado de '+indMoney(plan.fgtsAvailable||0)+' e depósito médio de '+indMoney(plan.fgtsMonthly||0)+' por mês. Saldo bloqueado não incluído.':'Configure seus objetivos e dados para iniciar sua projeção financeira.';}
-function renderIndependencia(){const x=indData();renderIndCommand(x);const month=today().slice(0,7),tx=x.transactions.filter(t=>(t.date||'').slice(0,7)===month),income=tx.filter(t=>t.type==='income').reduce((a,t)=>a+Number(t.amount),0),expense=tx.filter(t=>t.type==='expense').reduce((a,t)=>a+Number(t.amount),0),debt=x.debts.reduce((a,d)=>a+Number(d.amount),0),saved=x.goals.reduce((a,g)=>a+Number(g.current),0);$('indBalance').textContent=indMoney(income-expense);$('indDebtTotal').textContent=indMoney(debt);$('indSavings').textContent=indMoney(saved);$('indTxCount').textContent=x.transactions.length+' registros';$('indTransactionList').innerHTML=x.transactions.length?[...x.transactions].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,12).map(t=>`<div class="listitem row"><div><strong>${esc(t.description)}</strong><div class="meta">${esc(t.date)} · ${esc(t.category||'Outros')}</div></div><strong style="color:${t.type==='income'?'#9aa99a':'#d58b8b'}">${t.type==='income'?'+':'−'} ${indMoney(t.amount)}</strong></div>`).join(''):'Nenhuma movimentação cadastrada.';
+function renderIndependencia(){const x=indData(),month=today().slice(0,7),tx=x.transactions.filter(t=>(t.date||'').slice(0,7)===month),income=tx.filter(t=>t.type==='income').reduce((a,t)=>a+Number(t.amount),0),expense=tx.filter(t=>t.type==='expense').reduce((a,t)=>a+Number(t.amount),0),debt=x.debts.reduce((a,d)=>a+Number(d.amount),0),saved=x.goals.reduce((a,g)=>a+Number(g.current),0);$('indBalance').textContent=indMoney(income-expense);$('indDebtTotal').textContent=indMoney(debt);$('indSavings').textContent=indMoney(saved);$('indTxCount').textContent=x.transactions.length+' registros';$('indTransactionList').innerHTML=x.transactions.length?[...x.transactions].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,12).map(t=>`<div class="listitem row"><div><strong>${esc(t.description)}</strong><div class="meta">${esc(t.date)} · ${esc(t.category||'Outros')}</div></div><strong style="color:${t.type==='income'?'#9aa99a':'#d58b8b'}">${t.type==='income'?'+':'−'} ${indMoney(t.amount)}</strong></div>`).join(''):'Nenhuma movimentação cadastrada.';
  $('indDebtCount').textContent=x.debts.length+' dívidas';$('indDebtList').innerHTML=x.debts.length?x.debts.map(d=>`<div class="listitem row"><div><strong>${esc(d.name)}</strong><div class="meta">${d.due?'Vencimento: '+esc(d.due):'Sem vencimento informado'}</div></div><strong>${indMoney(d.amount)}</strong><button type="button" class="small danger" onclick="removeIndItem('debts','${d.id}')">Excluir</button></div>`).join(''):'Nenhuma dívida cadastrada.';
  $('indProjectCount').textContent=x.projects.length+' '+(x.projects.length===1?'projeto':'projetos');$('indProjectList').innerHTML=x.projects.length?x.projects.map(p=>{const target=Number(p.target||0);return `<details class="fin-project-item"><summary><span><strong>${esc(p.name)}</strong><small>${esc(p.description||'Projeto pessoal')}</small></span><span class="pill">${target>0?indMoney(target):'Abrir projeto'}</span></summary><div class="fin-project-detail">${p.description?`<p class="meta">${esc(p.description)}</p>`:''}<div class="meta">${p.deadline?'Prazo: '+esc(p.deadline):'Sem prazo definido'}${target>0?' · Objetivo: '+indMoney(target):''}</div>${(p.goals||[]).length?`<div class="fin-project-goals"><strong>Metas deste projeto</strong>${p.goals.map(g=>{const pct=Math.min(100,Math.round(Number(g.current||0)/Math.max(1,Number(g.target||1))*100));return `<div class="fin-project-goal"><div class="row"><span>${esc(g.name)}</span><span class="meta">${pct}%</span></div><div class="progress"><i style="width:${pct}%"></i></div><small>${indMoney(g.current||0)} de ${indMoney(g.target)}</small></div>`}).join('')}</div>`:''}<form class="fin-project-goal-form" onsubmit="addIndProjectGoal(event,'${p.id}')"><label>Adicionar meta ao projeto</label><div class="formgrid"><div><input name="goalName" required maxlength="60" placeholder="Nome da meta"></div><div><input name="goalTarget" type="number" min="0.01" step="0.01" required placeholder="Valor desejado (R$)"></div></div><button type="submit" class="small" style="margin-top:8px">+ Adicionar meta</button></form><div class="actions" style="margin-top:12px"><button type="button" class="small danger" onclick="removeIndItem('projects','${p.id}')">Excluir projeto</button></div></div></details>`}).join(''):'<div class="fin-project-empty"><span class="fin-empty-icon">＋</span><strong>Nenhum projeto por enquanto</strong><p>Este espaço é seu. Crie um projeto quando decidir o que quer conquistar.</p></div>';
  $('indCardList').innerHTML=x.cards.map(c=>`<div class="listitem"><strong>${esc(c.name)}</strong><div class="meta">Limite: ${indMoney(c.limit)} · Fatura informada: ${indMoney(c.invoice)}</div></div>`).join('');const lp=x.loanPlan||[],cf=x.cardForecast||[];$('indLoanPlan').innerHTML=lp.map(l=>`<div class="fin-plan-row"><span>${esc(l.name)}<br><small>Parcela ${indMoney(l.monthly)}</small></span><span>Quitação estimada<br>${indMoney(l.settlement)}</span></div>`).join('')+'<p class="meta">Valores registrados como estimativas iniciais; confira com os contratos antes de agir.</p>';$('indCardForecast').innerHTML=cf.map(m=>`<div class="fin-plan-row"><span>${esc(m.month)}</span><span>${indMoney(m.value)}</span></div>`).join('')}
@@ -2050,7 +2039,7 @@ $("exportBtn").onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{typ
 $("importBtn").onclick=()=>$("importFile").click();
 $("importFile").onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(!d||typeof d!=="object"||Array.isArray(d)||!Array.isArray(d.habits)||!d.checks||typeof d.checks!=="object")throw 0;if(confirm("Substituir os dados atuais pelos dados do arquivo?")){try{localStorage.setItem("cavernaPreImportBackup",JSON.stringify(data))}catch(_){}data=normalizeData(d);save()}}catch{alert("Arquivo inválido.")}e.target.value=""};
 $("notifyPermission").onclick=async()=>{if(!("Notification"in window)){$("notifyStatus").textContent="Este navegador não oferece notificações.";return}let p=await Notification.requestPermission();$("notifyStatus").textContent="Permissão: "+p};
-$("clearData").onclick=()=>{if(confirm("Apagar todos os registros? Exporte um backup antes, se quiser guardá-los.")){localStorage.removeItem("cavernaData");data=freshData();save()}};
+$("clearData").onclick=()=>{if(confirm("Apagar todos os registros? Exporte um backup antes, se quiser guardá-los.")){if(currentUser)localStorage.removeItem(userStorageKey(currentUser.id));else localStorage.removeItem("cavernaData");data=freshData();save()}};
 renderAll();
 /* ===== Interface: folha "Mais", hábitos tocáveis, selo acessível ===== */
 (function(){
