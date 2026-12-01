@@ -50,6 +50,7 @@
   <div class="more-handle" aria-hidden="true"></div>
   <h2 id="moreTitle">Mais</h2>
   <div class="more-grid">
+      <button type="button" class="more-item violet" data-more-page="goals"><span class="mi" aria-hidden="true">◎</span><span>Metas</span></button>
       <button type="button" class="more-item" data-more-page="books"><span class="mi" aria-hidden="true">▤</span><span>Biblioteca</span></button>
    <button type="button" class="more-item" data-more-page="gratitude"><span class="mi" aria-hidden="true">♡</span><span>Gratidão</span></button>
    <button type="button" class="more-item violet" data-more-page="review"><span class="mi" aria-hidden="true">◎</span><span>Revisão semanal</span></button>
@@ -70,6 +71,7 @@
 <div class="day-progress" role="progressbar" aria-label="Execução do dia" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="dayProgress"><i id="dayProgressBar"></i></div></div>
   <div id="todayFocus"></div>
   <div id="todayWorkout"></div>
+  <div id="todayGoal"></div>
   <div class="grid"><div class="card span12 habits-card"><div class="row"><h3>Compromissos de hoje</h3><button class="small" data-on-click="showPage('habits')">Gerenciar hábitos</button></div><div id="todayHabits"></div></div>
   </div>
   <div id="todayCheckin"></div>
@@ -83,6 +85,27 @@
    <div class="cn-foot"><span class="meta" id="constancyDetail" role="status" aria-live="polite">Toque em um dia para ver o detalhe.</span><span class="cn-legend" aria-hidden="true"><i class="cd l1"></i><i class="cd l2"></i><i class="cd l3"></i><i class="cd l4"></i></span></div>
   </div>
   </div>
+</section>
+
+<section id="page-goals" class="hidden">
+ <div class="physical-heading"><div><span class="physical-kicker">VIDA EM EQUILÍBRIO</span><h2>Metas e áreas da vida</h2><p class="sub">Veja onde você está, escolha para onde ir e ligue cada meta aos hábitos que a sustentam.</p></div></div>
+ <div class="card gl-wheel-card">
+  <div class="pv-card-head"><h3>Roda da vida</h3><span class="meta" id="glWheelDate"></span></div>
+  <div id="glWheel" class="gl-wheel"></div><div id="glInsight" class="gl-insight"></div>
+  <details id="glAssessFold" class="fold gl-assess"><summary><h3>Avaliar minhas áreas</h3></summary>
+   <form id="glAssessForm"><p class="meta">0 = péssimo, 10 = excelente. Seja honesto: ninguém vê além de você.</p><div id="glSliders" class="gl-sliders"></div><button class="primary" type="submit">Salvar avaliação</button></form>
+  </details>
+ </div>
+ <div class="card"><div class="pv-card-head"><h3>Minhas metas</h3><span class="pill" id="glCount"></span></div><div id="glList"></div></div>
+ <details class="card fold" id="goalFold"><summary><h3 id="glFormTitle">Nova meta</h3></summary>
+  <form id="goalForm"><input type="hidden" id="glId">
+   <label for="glTitle">O que você quer conquistar?</label><input id="glTitle" required maxlength="120" placeholder="Ex.: Correr 5 km sem parar">
+   <div class="formgrid"><div><label for="glArea">Área da vida</label><select id="glArea"><option value="health">Saúde</option><option value="career">Carreira</option><option value="money">Finanças</option><option value="relations">Relações</option><option value="mind">Mente</option><option value="fun">Lazer</option></select></div><div><label for="glDeadline">Prazo (opcional)</label><input id="glDeadline" type="date"></div></div>
+   <label for="glNext">Próximo passo (o menor possível)</label><input id="glNext" maxlength="200" placeholder="Ex.: Separar o tênis e caminhar 10 minutos hoje">
+   <label>Hábitos que sustentam esta meta</label><div id="glHabits" class="gl-habits"></div>
+   <div class="actions" style="margin-top:14px"><button class="primary" type="submit">Salvar meta</button><button type="button" id="glCancel" class="hidden" data-on-click="glCancelEdit()">Cancelar edição</button></div>
+  </form>
+ </details>
 </section>
 
 <section id="page-habits" class="hidden">
@@ -272,4 +295,5 @@
 <script src="./app.js"></script>
 <script src="./review.js"></script>
 <script src="./focus.js"></script>
+<script src="./goals.js"></script>
 </body></html>

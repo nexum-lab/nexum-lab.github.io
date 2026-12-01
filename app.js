@@ -490,6 +490,8 @@ function freshData() {
     failures: [],
     checkins: {},
     reviews: {},
+    goals: [],
+    areaScores: {},
   };
 }
 function migrateWorkoutPrograms(list) {
@@ -544,6 +546,8 @@ function normalizeDataRaw(d) {
     failures: d?.failures || [],
     checkins: plainObject(d?.checkins),
     reviews: plainObject(d?.reviews),
+    goals: Array.isArray(d?.goals) ? d.goals : [],
+    areaScores: plainObject(d?.areaScores),
   };
 }
 async function loadUserData(user) {
@@ -3377,7 +3381,7 @@ renderAll();
   const sheet = $("moreSheet"),
     btn = $("moreBtn");
   if (!sheet || !btn) return;
-  const hiddenPages = ["books", "gratitude", "review", "failures", "settings", "admin"];
+  const hiddenPages = ["books", "gratitude", "goals", "review", "failures", "settings", "admin"];
   let lastFocus = null;
   const items = () => [...sheet.querySelectorAll(".more-item:not([hidden]),.more-logout")];
   function openMore() {

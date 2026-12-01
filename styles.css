@@ -7085,3 +7085,160 @@ main button {
 #page-today .constancy-card {
   grid-column: 1 / -1;
 }
+
+/* ===== Metas e áreas da vida (goals.js) ===== */
+.gl-wheel svg {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+  margin: 4px auto 0;
+  overflow: visible;
+}
+.gl-ring {
+  fill: none;
+  stroke: #2d2640;
+  stroke-width: 1;
+}
+.gl-axis {
+  stroke: #2d2640;
+  stroke-width: 1;
+}
+.gl-now {
+  fill: rgba(168, 117, 245, 0.3);
+  stroke: #b98cff;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.gl-prev {
+  fill: none;
+  stroke: #7c6c92;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+.gl-label {
+  fill: #cfc2dd;
+  font-size: 14px;
+  font-weight: 600;
+}
+.gl-val {
+  fill: #e3c9ff;
+  font-weight: 800;
+}
+.gl-empty {
+  padding: 18px 8px;
+  text-align: center;
+}
+.gl-empty p {
+  margin: 6px 0 14px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.gl-insight p {
+  margin: 8px 0 0;
+  font-size: 14px;
+}
+.gl-assess {
+  margin-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.gl-sliders {
+  display: grid;
+  gap: 4px;
+  margin: 10px 0 14px;
+}
+.gl-slider {
+  display: grid;
+  grid-template-columns: 84px 1fr 28px;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+.gl-slider input[type="range"] {
+  width: 100%;
+  accent-color: #a875f5;
+}
+.gl-slider output {
+  font-weight: 800;
+  color: #e3c9ff;
+  text-align: right;
+}
+.gl-goal {
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+.gl-goal:first-child {
+  border-top: 0;
+}
+.gl-goal h4 {
+  margin: 8px 0 4px;
+  font-size: 17px;
+}
+.gl-goal.done h4 {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.gl-goal-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.gl-due {
+  font-size: 12px;
+  color: var(--muted);
+}
+.gl-due.soon {
+  color: #f0b46b;
+}
+.gl-due.late {
+  color: #e17b8b;
+}
+.gl-next {
+  margin: 4px 0 8px;
+  font-size: 14px;
+  color: #dccdf0;
+}
+.gl-next.missing {
+  color: #f0b46b;
+}
+.gl-prog {
+  margin: 6px 0 10px;
+}
+.gl-prog .day-progress {
+  margin: 0 0 4px;
+}
+.gl-habits {
+  display: grid;
+  gap: 2px;
+  max-height: 220px;
+  overflow: auto;
+}
+.gl-today {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 14px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid #3b3048;
+  background: #130f1b;
+}
+.gl-today strong {
+  display: block;
+  font-size: 16px;
+  margin: 2px 0;
+}
+.gl-today small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+.gl-today button {
+  flex: 0 0 auto;
+  min-height: 42px;
+}
+.gl-today.empty {
+  border-style: dashed;
+  border-color: #5b4580;
+}
