@@ -366,3 +366,37 @@ test('Treino: descanso ajusta ±15s, pausa e agenda/cancela a notificação nati
   assert.deepEqual(problems.filter(p => !/Failed to load resource/.test(p)), []);
   await ctx.close();
 });
+
+test('Biblioteca: buscar por ISBN preenche título, autor, páginas e capa', async () => {
+  const { ctx, page, problems } = await openApp();
+  await page.waitForSelector('#page-books', { state: 'attached' });
+  let q = '';
+  await page.route('https://www.googleapis.com/**', r => {
+    q = r.request().url();
+    r.fulfill({
+      contentType: 'application/json',
+      headers: { 'access-control-allow-origin': '*' },
+      body: JSON.stringify({ items: [{ volumeInfo: { title: 'Livro por ISBN', authors: ['A. Autora', 'B. Autor'], pageCount: 210, imageLinks: { thumbnail: 'http://books.google.com/books/content?id=XyZ9&zoom=1&edge=curl' } } }] }),
+    });
+  });
+  await page.route('https://books.google.com/**', r => r.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="60" height="90"><rect width="60" height="90" fill="#468"/></svg>' }));
+  await page.evaluate(() => { showPage('books'); document.getElementById('bookFold').open = true; });
+  await page.fill('#bookIsbn', '978-0-306-40615-7');
+  await page.click('#bookIsbn + button');
+  await page.waitForFunction(() => /Encontrado/.test(document.getElementById('bookCoverStatus').textContent));
+  assert.match(q, /isbn:9780306406157/);
+  assert.equal(await page.inputValue('#bookTitle'), 'Livro por ISBN');
+  assert.equal(await page.inputValue('#bookAuthor'), 'A. Autora, B. Autor');
+  assert.equal(await page.inputValue('#bookTotal'), '210');
+  await page.waitForSelector('#bookCoverPreview img', { state: 'attached' });
+  await page.click('#bookForm button.primary');
+  const b = await page.evaluate(() => data.books[0]);
+  assert.equal(b.isbn, '9780306406157');
+  assert.match(b.cover, /books\.google\.com/);
+  // ISBN inválido não consulta a rede
+  await page.fill('#bookIsbn', '1234');
+  await page.click('#bookIsbn + button');
+  assert.match(await page.locator('#bookCoverStatus').innerText(), /inválido/);
+  assert.deepEqual(problems.filter(p => !/Failed to load resource/.test(p)), []);
+  await ctx.close();
+});

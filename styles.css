@@ -7691,3 +7691,12 @@ body.read-focus-on {
     animation: none;
   }
 }
+
+.book-isbn-row {
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+.book-isbn-row input {
+  flex: 1;
+  min-width: 0;
+}

@@ -996,6 +996,36 @@ function loadZXing() {
     document.head.appendChild(s);
   });
 }
+// Leitor de código de barras: usa o BarcodeDetector nativo e, sem ele, o ZXing (vendor/). formats: "ean_13", "upc_a"…
+async function barcodeDetector(video, formats) {
+  if ("BarcodeDetector" in window) {
+    const det = new BarcodeDetector({ formats });
+    return async () => (await det.detect(video))[0]?.rawValue || "";
+  }
+  const Z = await loadZXing();
+  const hints = new Map();
+  hints.set(
+    Z.DecodeHintType.POSSIBLE_FORMATS,
+    formats.map((f) => Z.BarcodeFormat[f.toUpperCase()]),
+  );
+  hints.set(Z.DecodeHintType.TRY_HARDER, true);
+  const reader = new Z.MultiFormatReader();
+  reader.setHints(hints);
+  const canvas = document.createElement("canvas");
+  return async () => {
+    if (!video.videoWidth) return "";
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    ctx.drawImage(video, 0, 0);
+    try {
+      const bmp = new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(canvas)));
+      return reader.decode(bmp).getText();
+    } catch (_) {
+      return "";
+    }
+  };
+}
 async function nutritionScanStart() {
   $("nutritionScanner").classList.remove("hidden");
   if (!navigator.mediaDevices?.getUserMedia) {
@@ -1011,37 +1041,7 @@ async function nutritionScanStart() {
     const video = $("nutritionScanVideo");
     video.srcObject = nutritionScanStream;
     await video.play();
-    let detect;
-    if ("BarcodeDetector" in window) {
-      const det = new BarcodeDetector({ formats: ["ean_13", "ean_8", "upc_a", "upc_e"] });
-      detect = async () => (await det.detect(video))[0]?.rawValue || "";
-    } else {
-      const Z = await loadZXing();
-      const hints = new Map();
-      hints.set(Z.DecodeHintType.POSSIBLE_FORMATS, [
-        Z.BarcodeFormat.EAN_13,
-        Z.BarcodeFormat.EAN_8,
-        Z.BarcodeFormat.UPC_A,
-        Z.BarcodeFormat.UPC_E,
-      ]);
-      hints.set(Z.DecodeHintType.TRY_HARDER, true);
-      const reader = new Z.MultiFormatReader();
-      reader.setHints(hints);
-      const canvas = document.createElement("canvas");
-      detect = async () => {
-        if (!video.videoWidth) return "";
-        canvas.width = video.videoWidth;
-        canvas.height = video.videoHeight;
-        const ctx = canvas.getContext("2d", { willReadFrequently: true });
-        ctx.drawImage(video, 0, 0);
-        try {
-          const bmp = new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(canvas)));
-          return reader.decode(bmp).getText();
-        } catch (_) {
-          return "";
-        }
-      };
-    }
+    const detect = await barcodeDetector(video, ["ean_13", "ean_8", "upc_a", "upc_e"]);
     nutritionScanStatus("Aponte para o código de barras do produto.");
     const tick = async () => {
       if (!nutritionScanStream) return;
@@ -1919,7 +1919,7 @@ $("workoutForm").onsubmit = (e) => {
 };
 const BOOK_STATUS = { reading: "Lendo agora", queue: "Na fila", finished: "Concluído" };
 const BOOK_COVER_RE =
-  /^https:\/\/(covers\.openlibrary\.org\/b\/id\/\d+-[SML]\.jpg(\?default=false)?|books\.google\.com\/books\/(content|publisher\/content)\?[\w=&%.\-]+)$/;
+  /^https:\/\/(covers\.openlibrary\.org\/b\/(id\/\d+|isbn\/[\dX]+)-[SML]\.jpg(\?default=false)?|books\.google\.com\/books\/(content|publisher\/content)\?[\w=&%.\-]+)$/;
 function bookCoverHtml(b, cls) {
   const letter = esc((b.title || "?").trim().charAt(0).toUpperCase() || "?");
   let hue = 0;
@@ -2046,7 +2046,12 @@ async function bookAutoCover(id) {
   const b = data.books.find((x) => x.id === id);
   if (!b || b.cover || b.coverTried === 2) return;
   try {
-    const f = await bookFindCover(b.title, b.author);
+    let f = null;
+    if (b.isbn) {
+      const i = await bookFromIsbn(b.isbn).catch(() => null);
+      if (i && i.cover) f = { cover: i.cover, pages: i.pages };
+    }
+    if (!f) f = await bookFindCover(b.title, b.author);
     b.coverTried = 2;
     if (f) {
       b.cover = f.cover;
@@ -2057,6 +2062,158 @@ async function bookAutoCover(id) {
     /* offline: tenta de novo na próxima vez */
   }
 }
+function bookIsbnNorm(s) {
+  return String(s || "")
+    .replace(/[^0-9Xx]/g, "")
+    .toUpperCase();
+}
+function bookIsbnOk(s) {
+  if (/^97[89]\d{10}$/.test(s)) {
+    let sum = 0;
+    for (let i = 0; i < 13; i++) sum += +s[i] * (i % 2 ? 3 : 1);
+    return sum % 10 === 0;
+  }
+  if (/^\d{9}[\dX]$/.test(s)) {
+    let sum = 0;
+    for (let i = 0; i < 10; i++) sum += (10 - i) * (s[i] === "X" ? 10 : +s[i]);
+    return sum % 11 === 0;
+  }
+  return false;
+}
+// Busca título, autor, páginas e capa pelo ISBN (Google Books, depois Open Library).
+async function bookFromIsbn(isbn) {
+  let info = null,
+    failed = 0;
+  try {
+    const r = await fetch("https://www.googleapis.com/books/v1/volumes?maxResults=3&q=isbn:" + isbn);
+    if (!r.ok) throw new Error("Google HTTP " + r.status);
+    const v = (((await r.json()).items || [])[0] || {}).volumeInfo;
+    if (v && v.title) {
+      const u = v.imageLinks && (v.imageLinks.thumbnail || v.imageLinks.smallThumbnail);
+      info = {
+        title: v.title,
+        author: (v.authors || []).join(", "),
+        pages: v.pageCount || 0,
+        cover: u ? u.replace(/^http:/, "https:").replace("&edge=curl", "") : "",
+      };
+    }
+  } catch (e) {
+    failed++;
+    console.warn("ISBN (Google):", e.message || e);
+  }
+  if (!info) {
+    try {
+      const r = await fetch("https://openlibrary.org/api/books?format=json&jscmd=data&bibkeys=ISBN:" + isbn);
+      if (!r.ok) throw new Error("OpenLibrary HTTP " + r.status);
+      const v = (await r.json())["ISBN:" + isbn];
+      if (v && v.title)
+        info = {
+          title: v.title,
+          author: (v.authors || []).map((x) => x.name).join(", "),
+          pages: v.number_of_pages || 0,
+          cover: (v.cover && v.cover.medium) || "",
+        };
+    } catch (e) {
+      failed++;
+      console.warn("ISBN (OpenLibrary):", e.message || e);
+    }
+  }
+  if (!info) {
+    if (failed === 2) throw new Error("Nenhuma fonte respondeu");
+    return null;
+  }
+  const c = await bookFirstLoadable(
+    [{ cover: info.cover }, { cover: `https://covers.openlibrary.org/b/isbn/${isbn}-M.jpg?default=false` }],
+    "ISBN",
+  );
+  info.cover = c ? c.cover : "";
+  return info;
+}
+function bookScanStatus(t) {
+  $("bookScanStatus").textContent = t || "";
+}
+let bookScanStream = null,
+  bookScanTimer = 0,
+  bookScanBusy = false;
+function bookScanStop() {
+  clearTimeout(bookScanTimer);
+  bookScanTimer = 0;
+  if (bookScanStream) bookScanStream.getTracks().forEach((t) => t.stop());
+  bookScanStream = null;
+  $("bookScanVideo").srcObject = null;
+  $("bookScanner").classList.add("hidden");
+}
+window.bookScanStop = bookScanStop;
+window.bookScanStart = async () => {
+  $("bookScanner").classList.remove("hidden");
+  if (!navigator.mediaDevices?.getUserMedia) {
+    bookScanStatus("Câmera indisponível neste navegador (é preciso HTTPS). Digite o ISBN.");
+    return;
+  }
+  try {
+    bookScanStatus("Abrindo a câmera…");
+    bookScanStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: "environment" } },
+      audio: false,
+    });
+    const video = $("bookScanVideo");
+    video.srcObject = bookScanStream;
+    await video.play();
+    const detect = await barcodeDetector(video, ["ean_13"]);
+    bookScanStatus("Aponte para o código de barras do verso do livro (começa com 978).");
+    const tick = async () => {
+      if (!bookScanStream) return;
+      let code = "";
+      try {
+        code = bookIsbnNorm(await detect());
+      } catch (_) {}
+      if (code && bookIsbnOk(code) && !bookScanBusy) {
+        bookScanBusy = true;
+        bookScanStop();
+        try {
+          await window.bookIsbnLookup(code);
+        } finally {
+          bookScanBusy = false;
+        }
+        return;
+      }
+      bookScanTimer = setTimeout(tick, 250);
+    };
+    tick();
+  } catch (e) {
+    bookScanStop();
+    $("bookScanner").classList.remove("hidden");
+    bookScanStatus(
+      e && e.name === "NotAllowedError"
+        ? "Permissão da câmera negada. Libere nas configurações ou digite o ISBN."
+        : "Não foi possível usar a câmera. Digite o ISBN.",
+    );
+  }
+};
+window.bookIsbnLookup = async (code) => {
+  const isbn = bookIsbnNorm(code || $("bookIsbn").value);
+  if (!bookIsbnOk(isbn)) {
+    $("bookCoverStatus").textContent = "ISBN inválido. Confira os 10 ou 13 dígitos.";
+    return;
+  }
+  $("bookIsbn").value = isbn;
+  $("bookCoverStatus").textContent = "Buscando ISBN " + isbn + "…";
+  try {
+    const f = await bookFromIsbn(isbn);
+    if (!f) {
+      $("bookCoverStatus").textContent = "ISBN não encontrado. Preencha manualmente.";
+      return;
+    }
+    $("bookTitle").value = f.title;
+    $("bookAuthor").value = f.author;
+    if (f.pages) $("bookTotal").value = f.pages;
+    $("bookCover").value = f.cover;
+    bookPreview(f.cover);
+    $("bookCoverStatus").textContent = "Encontrado: " + f.title + (f.cover ? "" : " (sem capa disponível)");
+  } catch (e) {
+    $("bookCoverStatus").textContent = "Não foi possível buscar agora (sem conexão ou serviço indisponível).";
+  }
+};
 function renderBooks() {
   if (!readTimer) {
     readTimer = readTimerLoad();
@@ -2146,6 +2303,7 @@ $("bookForm").onsubmit = (e) => {
     current: +$("bookCurrent").value || 0,
     status: $("bookStatus").value,
     cover: $("bookCover").value,
+    isbn: bookIsbnNorm($("bookIsbn").value),
   };
   if (b.total && b.current > b.total) {
     toast("A página atual não pode superar o total.");
@@ -2174,6 +2332,7 @@ window.editBook = (id) => {
   $("bookCurrent").value = b.current;
   $("bookStatus").value = b.status;
   $("bookCover").value = b.cover || "";
+  $("bookIsbn").value = b.isbn || "";
   bookPreview(b.cover || "");
   showPage("books");
 };
