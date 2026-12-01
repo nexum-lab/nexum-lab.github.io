@@ -1997,7 +1997,7 @@ async function bookFromGoogle(title, author) {
     const ok = await bookFirstLoadable(cands, "Google");
     if (ok) return ok;
   }
-  return null;
+  return bookFirstLoadable(cands);
 }
 async function bookFromOpenLibrary(title, author) {
   for (const q of [new URLSearchParams({ q: title + (author ? " " + author : "") }), new URLSearchParams({ title })]) {
