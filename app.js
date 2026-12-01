@@ -1944,6 +1944,27 @@ function bookCard(b) {
   const pct = bookPct(b);
   return `<article class="book-card">${bookCoverHtml(b)}<div class="book-info"><strong class="book-title">${esc(b.title)}</strong><div class="meta">${esc(b.author || "Autor não informado")}</div>${b.total ? `<div class="progress"><i style="width:${pct}%"></i></div><div class="meta">${b.current || 0}/${b.total} págs · ${pct}%</div>` : ""}<div class="book-actions"><button class="small" data-on-click="editBook('${b.id}')">Editar</button><button class="small danger" data-on-click="deleteBook('${b.id}')">Excluir</button></div></div></article>`;
 }
+// Confere se a imagem realmente carrega (CSP, 404, capa "indisponível" de 1px) antes de aceitá-la.
+function bookImgOk(url) {
+  return new Promise((resolve) => {
+    const im = new Image();
+    const t = setTimeout(() => resolve(false), 8000);
+    im.onload = () => {
+      clearTimeout(t);
+      resolve(im.naturalWidth >= 40 && im.naturalHeight >= 40);
+    };
+    im.onerror = () => {
+      clearTimeout(t);
+      resolve(false);
+    };
+    im.referrerPolicy = "no-referrer";
+    im.src = url;
+  });
+}
+async function bookFirstLoadable(cands) {
+  for (const c of cands) if (BOOK_COVER_RE.test(c.cover) && (await bookImgOk(c.cover))) return c;
+  return null;
+}
 async function bookFromGoogle(title, author) {
   const qs = 'intitle:"' + title + '"' + (author ? '+inauthor:"' + author + '"' : "");
   const r = await fetch(
@@ -1952,14 +1973,17 @@ async function bookFromGoogle(title, author) {
   );
   if (!r.ok) throw new Error("Google HTTP " + r.status);
   const j = await r.json();
+  const cands = [];
   for (const it of j.items || []) {
     const l = it.volumeInfo && it.volumeInfo.imageLinks;
     const u = l && (l.thumbnail || l.smallThumbnail);
-    if (!u) continue;
-    const cover = u.replace(/^http:/, "https:").replace("&edge=curl", "");
-    if (BOOK_COVER_RE.test(cover)) return { cover, pages: it.volumeInfo.pageCount || 0 };
+    if (u)
+      cands.push({
+        cover: u.replace(/^http:/, "https:").replace("&edge=curl", ""),
+        pages: it.volumeInfo.pageCount || 0,
+      });
   }
-  return null;
+  return bookFirstLoadable(cands);
 }
 async function bookFromOpenLibrary(title, author) {
   for (const q of [
@@ -1970,12 +1994,14 @@ async function bookFromOpenLibrary(title, author) {
     q.set("fields", "cover_i,number_of_pages_median");
     const r = await fetch("https://openlibrary.org/search.json?" + q);
     if (!r.ok) throw new Error("OpenLibrary HTTP " + r.status);
-    const hit = ((await r.json()).docs || []).find((d) => d.cover_i);
-    if (hit)
-      return {
-        cover: `https://covers.openlibrary.org/b/id/${Number(hit.cover_i)}-M.jpg?default=false`,
-        pages: hit.number_of_pages_median || 0,
-      };
+    const cands = ((await r.json()).docs || [])
+      .filter((d) => d.cover_i)
+      .map((d) => ({
+        cover: `https://covers.openlibrary.org/b/id/${Number(d.cover_i)}-M.jpg?default=false`,
+        pages: d.number_of_pages_median || 0,
+      }));
+    const ok = await bookFirstLoadable(cands);
+    if (ok) return ok;
   }
   return null;
 }
@@ -2077,7 +2103,7 @@ $("bookCoverSearch").onclick = async () => {
   try {
     const f = await bookFindCover(title, $("bookAuthor").value.trim());
     if (!f) {
-      $("bookCoverStatus").textContent = "Capa não encontrada.";
+      $("bookCoverStatus").textContent = "Nenhuma capa carregável encontrada (veja o console se persistir).";
       return;
     }
     $("bookCover").value = f.cover;
