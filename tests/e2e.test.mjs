@@ -178,8 +178,8 @@ test('check-in diário grava no payload e a revisão semanal mostra resumo e sal
   // revisão semanal (pelo menu de ações declarativas)
   await page.evaluate(() => showPage('review'));
   await page.waitForSelector('#page-review', { state: 'visible' });
-  assert.match(await page.locator('#rvStats').innerText(), /Energia/);
-  assert.match(await page.locator('#rvStats').innerText(), /4(,0)?\/5/);
+  assert.match(await page.locator('#rvStats').textContent(), /Energia/);
+  assert.match(await page.locator('#rvStats').textContent(), /4(,0)?\/5/);
   await page.fill('#rvFocus', 'Dormir antes das 23h <b>x</b>');
   await page.locator('#reviewForm button[type=submit]').click();
   await page.waitForFunction(() => Object.values(window.__store.row?.payload.reviews || {}).some(r => /Dormir/.test(r.focus)));

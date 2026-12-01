@@ -27,7 +27,7 @@
   <div class="brand"><div class="mark">⌁</div><div><h1>NEXUM LAB</h1><p>DIMENSÃO DE DESENVOLVIMENTO</p></div></div>
   <div class="actions"><span id="userEmail" class="meta"></span><span id="syncStatus" class="sync-badge" role="status" aria-live="polite" tabindex="0" title="Toque para tentar sincronizar agora"></span><button id="logoutBtn" class="small">Sair</button></div>
 </header>
-<div id="nexumAreas" class="nexum-area-switch"><button type="button" class="area-tab active" data-area="today" aria-label="Hoje"><span class="ti">☼</span><span class="tl">Hoje</span></button><button type="button" class="area-tab" data-area="habits" aria-label="Hábitos"><span class="ti">✓</span><span class="tl">Hábitos</span></button><button type="button" class="area-tab" data-area="body" aria-label="Corpo"><span class="ti">✦</span><span class="tl">Corpo</span></button><button type="button" class="area-tab" data-area="finance" aria-label="Finanças"><span class="ti">◇</span><span class="tl">Finanças</span></button><button type="button" id="moreBtn" class="area-tab" aria-haspopup="dialog" aria-expanded="false" aria-controls="moreSheet" aria-label="Mais"><span class="ti">⋯</span><span class="tl">Mais</span></button></div>
+<div id="nexumAreas" class="nexum-area-switch"><button type="button" class="area-tab active" data-area="today" aria-label="Hoje"><span class="ti">☼</span><span class="tl">Hoje</span></button><button type="button" class="area-tab" data-area="habits" aria-label="Hábitos"><span class="ti">✓</span><span class="tl">Hábitos</span></button><button type="button" class="area-tab" data-area="body" aria-label="Corpo"><span class="ti">✦</span><span class="tl">Corpo</span></button><button type="button" class="area-tab" data-area="finance" aria-label="Finanças"><span class="ti">◇</span><span class="tl">Finanças</span></button><button type="button" class="area-tab" data-area="mentor" aria-label="Mentor"><span class="ti">☠</span><span class="tl">Mentor</span></button><button type="button" id="moreBtn" class="area-tab" aria-haspopup="dialog" aria-expanded="false" aria-controls="moreSheet" aria-label="Mais"><span class="ti">⋯</span><span class="tl">Mais</span></button></div>
 <div id="nexumSubnavMind" class="nexum-subnav"><span class="area-caption">MENTE · CONHECIMENTO E REFLEXÃO</span><button data-page="gratitude">Gratidão</button><button data-page="books">Biblioteca</button><button data-page="habits">Hábitos</button></div>
 <div id="nexumSubnavBody" class="nexum-subnav hidden"><span class="area-caption">CORPO · MOVIMENTO E NUTRIÇÃO</span><button data-page="training">Treinos</button><button data-page="physical">Evolução física</button><button data-page="nutrition">Alimentação</button></div>
 <nav id="nav">
@@ -50,7 +50,7 @@
   <div class="more-handle" aria-hidden="true"></div>
   <h2 id="moreTitle">Mais</h2>
   <div class="more-grid">
-   <button type="button" class="more-item violet" data-more-page="mentor"><span class="mi" aria-hidden="true">☠</span><span>Mentor</span></button>
+      <button type="button" class="more-item violet" data-more-page="goals"><span class="mi" aria-hidden="true">◎</span><span>Metas</span></button>
       <button type="button" class="more-item" data-more-page="books"><span class="mi" aria-hidden="true">▤</span><span>Biblioteca</span></button>
    <button type="button" class="more-item" data-more-page="gratitude"><span class="mi" aria-hidden="true">♡</span><span>Gratidão</span></button>
    <button type="button" class="more-item violet" data-more-page="review"><span class="mi" aria-hidden="true">◎</span><span>Revisão semanal</span></button>
@@ -63,28 +63,22 @@
 </div>
 <main>
 <section id="page-today">
-  <div class="dashboard-welcome">
-  <div class="dashboard-welcome-copy">
-    <span class="dashboard-eyebrow"><i></i> NEXUM LAB · HOJE</span>
-    <h2>Seu espaço. Sua evolução.</h2>
-    <p class="sub" id="todayDate"></p>
-    <div><span class="streak-chip zero" id="streakChip"></span></div>
-    <p class="dashboard-mantra">Pequenas decisões. Uma vida em construção.</p>
-  </div>
-  <div class="dashboard-orb" aria-hidden="true"><span>⌁</span></div>
-</div>
-  <div class="stats"><div class="stat"><strong id="doneCount">0</strong><span>Rituais cumpridos</span></div><div class="stat"><strong id="totalCount">0</strong><span>Rituais programados</span></div><div class="stat"><strong id="percentCount">0%</strong><span>Execução do dia</span></div></div>
-  <div class="day-progress" role="progressbar" aria-label="Execução do dia" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="dayProgress"><i id="dayProgressBar"></i></div>
+  <header class="today-head">
+  <div><span class="dashboard-eyebrow"><i></i> NEXUM LAB · HOJE</span><h2 id="todayGreeting">Olá.</h2><p class="sub" id="todayDate"></p><p class="today-quote" id="todayQuote"></p></div>
+  <span class="streak-chip zero" id="streakChip"></span>
+</header>
+<div class="today-progress"><div class="today-progress-top"><strong><span id="doneCount">0</span><small>/<span id="totalCount">0</span> rituais</small></strong><span class="meta">Execução do dia <b id="percentCount">0%</b></span></div>
+<div class="day-progress" role="progressbar" aria-label="Execução do dia" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="dayProgress"><i id="dayProgressBar"></i></div></div>
+  <div id="todayPlan"></div>
+  <div id="todayFocus"></div>
   <div id="todayWorkout"></div>
+  <div id="todayGoal"></div>
+  <div class="grid"><div class="card span12 habits-card"><div class="row"><h3>Compromissos de hoje</h3><button class="small" data-on-click="showPage('habits')">Gerenciar hábitos</button></div><div id="todayHabits"></div></div>
+  </div>
+  <div id="todayClosing"></div>
   <div id="todayCheckin"></div>
   <div id="todayReviewNudge"></div>
-  <div class="dashboard-shortcuts" aria-label="Acessos rápidos">
-    <button type="button" class="shortcut-card" data-on-click="showPage('habits')"><span class="shortcut-icon">✧</span><span><strong>Rotina</strong><small>Hábitos e compromissos</small></span><b>↗</b></button>
-    <button type="button" class="shortcut-card" data-on-click="showPage('training')"><span class="shortcut-icon">⌁</span><span><strong>Treino</strong><small>Fichas e evolução</small></span><b>↗</b></button>
-    <button type="button" class="shortcut-card" data-on-click="showPage('physical')"><span class="shortcut-icon">◉</span><span><strong>Corpo</strong><small>Medidas e progresso</small></span><b>↗</b></button>
-    <button type="button" class="shortcut-card" data-on-click="showPage('independencia')"><span class="shortcut-icon">◇</span><span><strong>Finanças</strong><small>Seu controle financeiro</small></span><b>↗</b></button>
-  </div>
-  <div class="grid"><div class="card span8 habits-card"><div class="row"><h3>Compromissos de hoje</h3><button class="small" data-on-click="showPage('habits')">Gerenciar hábitos</button></div><div id="todayHabits"></div></div>
+  <div class="grid">
   <div class="card span4"><h3>Registro rápido</h3><p class="meta">Uma coisa pela qual sou grato hoje</p><textarea id="quickGratitude" placeholder="Escreva aqui..."></textarea><button class="primary" id="saveQuickGratitude">Registrar gratidão</button><p class="meta" id="gratitudeStatus"></p></div>
   <div class="card span4 water-card"><div class="water-card-heading"><div><span class="water-eyebrow">HIDRATAÇÃO</span><h3>Água de hoje</h3></div><span class="water-glass" aria-hidden="true">💧</span></div><div class="water-total"><strong id="waterConsumed">0 ml</strong><span id="waterGoalLabel">de 3.000 ml</span></div><div class="water-track"><i id="waterProgressBar"></i></div><div class="water-progress-meta"><span id="waterPercent">0% da meta</span><span id="waterRemaining">Faltam 3.000 ml</span></div><div class="water-quick-add"><button type="button" data-on-click="addWater(250)">+250 ml</button><button type="button" data-on-click="addWater(500)">+500 ml</button><button type="button" data-on-click="addWater(1000)">+1 litro</button></div><form id="waterCustomForm" class="water-custom-form"><input id="waterCustomAmount" type="number" min="1" max="5000" step="1" inputmode="numeric" placeholder="Outra quantidade (ml)"><button type="submit" class="primary">Adicionar</button></form><details class="water-goal-settings"><summary>Alterar minha meta diária</summary><form id="waterGoalForm"><label for="waterGoalInput">Meta diária (litros)</label><div class="water-goal-edit"><input id="waterGoalInput" type="number" min="0.25" max="10" step="0.25" value="3"><button type="submit">Salvar meta</button></div></form></details><p class="meta" id="waterStatus" aria-live="polite">Cada copo conta. Bora hidratar!</p></div>
   <div class="card span8 constancy-card" id="constancyCard"><div class="row"><h3>Constância</h3><span class="meta">últimos 30 dias</span></div>
@@ -92,7 +86,28 @@
    <div class="cn-grid" id="constancyGrid" role="list" aria-label="Mapa dos últimos 30 dias"></div>
    <div class="cn-foot"><span class="meta" id="constancyDetail" role="status" aria-live="polite">Toque em um dia para ver o detalhe.</span><span class="cn-legend" aria-hidden="true"><i class="cd l1"></i><i class="cd l2"></i><i class="cd l3"></i><i class="cd l4"></i></span></div>
   </div>
-  <div class="card span12"><h3>Palavra de ordem</h3><p>Não espere vontade. Honre o compromisso.</p></div></div>
+  </div>
+</section>
+
+<section id="page-goals" class="hidden">
+ <div class="physical-heading"><div><span class="physical-kicker">VIDA EM EQUILÍBRIO</span><h2>Metas e áreas da vida</h2><p class="sub">Veja onde você está, escolha para onde ir e ligue cada meta aos hábitos que a sustentam.</p></div></div>
+ <div class="card gl-wheel-card">
+  <div class="pv-card-head"><h3>Roda da vida</h3><span class="meta" id="glWheelDate"></span></div>
+  <div id="glWheel" class="gl-wheel"></div><div id="glInsight" class="gl-insight"></div>
+  <details id="glAssessFold" class="fold gl-assess"><summary><h3>Avaliar minhas áreas</h3></summary>
+   <form id="glAssessForm"><p class="meta">0 = péssimo, 10 = excelente. Seja honesto: ninguém vê além de você.</p><div id="glSliders" class="gl-sliders"></div><button class="primary" type="submit">Salvar avaliação</button></form>
+  </details>
+ </div>
+ <div class="card"><div class="pv-card-head"><h3>Minhas metas</h3><span class="pill" id="glCount"></span></div><div id="glList"></div></div>
+ <details class="card fold" id="goalFold"><summary><h3 id="glFormTitle">Nova meta</h3></summary>
+  <form id="goalForm"><input type="hidden" id="glId">
+   <label for="glTitle">O que você quer conquistar?</label><input id="glTitle" required maxlength="120" placeholder="Ex.: Correr 5 km sem parar">
+   <div class="formgrid"><div><label for="glArea">Área da vida</label><select id="glArea"><option value="health">Saúde</option><option value="career">Carreira</option><option value="money">Finanças</option><option value="relations">Relações</option><option value="mind">Mente</option><option value="fun">Lazer</option></select></div><div><label for="glDeadline">Prazo (opcional)</label><input id="glDeadline" type="date"></div></div>
+   <label for="glNext">Próximo passo (o menor possível)</label><input id="glNext" maxlength="200" placeholder="Ex.: Separar o tênis e caminhar 10 minutos hoje">
+   <label>Hábitos que sustentam esta meta</label><div id="glHabits" class="gl-habits"></div>
+   <div class="actions" style="margin-top:14px"><button class="primary" type="submit">Salvar meta</button><button type="button" id="glCancel" class="hidden" data-on-click="glCancelEdit()">Cancelar edição</button></div>
+  </form>
+ </details>
 </section>
 
 <section id="page-habits" class="hidden">
@@ -104,6 +119,7 @@
 <div id="weekdayBox" class="hidden"><label>Dias da semana</label><div id="weekdays" class="actions"></div></div>
 <label>Horário (opcional)</label><input id="habitTime" type="time">
 <label>Meta/descrição (opcional)</label><input id="habitTarget" placeholder="Ex.: 10 páginas, 1 registro">
+<label for="habitMinimal">Versão mínima (opcional)</label><input id="habitMinimal" maxlength="80" placeholder="Ex.: ler 1 página · para os dias difíceis">
 <div class="actions" style="margin-top:14px"><button class="primary" type="submit">Salvar hábito</button><button type="button" id="cancelHabit" class="hidden">Cancelar edição</button></div></form></details>
 <div class="card span8"><div class="row"><h3>Seus hábitos</h3><span class="pill" id="habitCount"></span></div><div id="habitList"></div></div></div>
 </section>
@@ -145,14 +161,14 @@
  <div class="card" style="margin-bottom:14px"><div class="row" style="flex-wrap:wrap;align-items:center"><div><label for="nutritionDate">Dia</label><input id="nutritionDate" type="date" style="max-width:190px"></div><button type="button" class="small" data-on-click="nutritionGoToday()">Hoje</button><button type="button" class="small" data-on-click="nutritionEditGoals()">⚙ Metas</button></div><div id="nutritionGoalForm" class="hidden" style="margin-top:12px"><div class="grid"><div class="card span3"><label>Calorias (kcal)</label><input id="nutritionGoalKcal" type="number" min="0"></div><div class="card span3"><label>Proteína (g)</label><input id="nutritionGoalProtein" type="number" min="0"></div><div class="card span3"><label>Carboidratos (g)</label><input id="nutritionGoalCarbs" type="number" min="0"></div><div class="card span3"><label>Gorduras (g)</label><input id="nutritionGoalFat" type="number" min="0"></div></div><button class="primary" type="button" data-on-click="nutritionSaveGoals()">Salvar metas</button></div><div id="nutritionSummary" class="grid" style="margin-top:12px"></div></div>
  <div class="grid"><div class="card span12"><h3>＋ Adicionar alimento</h3><div class="row" style="flex-wrap:wrap"><input id="nutritionFoodSearch" placeholder="Buscar na TACO (ex.: arroz, frango, banana)" style="flex:1;min-width:220px"><button type="button" class="small" data-on-click="nutritionSearchFoods()">Buscar</button><button type="button" class="small" data-on-click="nutritionShowCustom()">＋ Alimento personalizado</button></div><p class="meta" id="nutritionFoodStatus">A base TACO (597 alimentos) será carregada quando você pesquisar.</p><div id="nutritionFoodResults"></div><div id="nutritionCustomForm" class="hidden"><div class="grid"><div class="card span6"><label>Nome</label><input id="customFoodName"></div><div class="card span3"><label>Calorias/100g</label><input id="customFoodKcal" type="number" step="0.1"></div><div class="card span3"><label>Proteína/100g</label><input id="customFoodProtein" type="number" step="0.1"></div><div class="card span3"><label>Carboidratos/100g</label><input id="customFoodCarbs" type="number" step="0.1"></div><div class="card span3"><label>Gorduras/100g</label><input id="customFoodFat" type="number" step="0.1"></div></div><button type="button" class="primary" data-on-click="nutritionAddCustomFood()">Adicionar alimento</button></div></div>
  <div class="card span12"><div class="row"><h3>Diário do dia</h3><span class="pill" id="nutritionLoggedCount">0 itens</span></div><div id="nutritionDiary"></div></div></div>
- <div class="card" style="margin-top:14px"><div class="row"><h3>Planejamento e lembretes</h3><span class="pill" id="mealCount">0 refeições</span></div><div class="grid"><div class="card span4"><form id="nutritionMealForm"><label>Refeição</label><input id="mealName" required placeholder="Ex.: Café da manhã"><label>Horário</label><input id="mealTime" type="time" required><label>Descrição</label><textarea id="mealDescription" placeholder="O que pretende comer..."></textarea><label><input id="mealPushEnabled" type="checkbox" checked> Lembrete</label><button class="primary" style="margin-top:12px">Salvar refeição</button></form><p class="meta">Os lembretes existentes funcionam enquanto o app está aberto.</p></div><div class="card span8"><div id="nutritionMealList" class="nutrition-day"></div></div></div></div>
+ <div class="card" style="margin-top:14px"><div class="row"><h3>Planejamento e lembretes</h3><span class="pill" id="mealCount">0 refeições</span></div><div class="grid"><div class="card span4"><form id="nutritionMealForm"><label>Refeição</label><input id="mealName" required placeholder="Ex.: Café da manhã"><label>Horário</label><input id="mealTime" type="time" required><label>Descrição</label><textarea id="mealDescription" placeholder="O que pretende comer..."></textarea><label class="check-line"><input id="mealPushEnabled" type="checkbox" checked> <span>Lembrete</span></label><button class="primary" style="margin-top:12px">Salvar refeição</button></form><p class="meta">Os lembretes existentes funcionam enquanto o app está aberto.</p></div><div class="card span8"><div id="nutritionMealList" class="nutrition-day"></div></div></div></div>
  <p class="meta" style="margin-top:12px">Fonte de composição: TACO, 4ª edição (NEPA/UNICAMP), via projeto de dados estáticos. Valores estimados por 100 g; confira alimentos e preparos.</p>
 </section>
 <section id="page-training" class="hidden">
  <div id="trainingHome">
   <div id="trainingHubScreen" class="training-screen">
    <header class="training-home-header"><div><span class="training-eyebrow">NEXUM LAB · TRAINING</span><h2>Central de treinamento</h2><p class="sub">Seu próximo protocolo. Sem distrações.</p></div><span class="pill" id="programCount">0 fichas</span></header>
-   <div class="training-hub-feature card"><div class="training-hub-kicker">SEU ESPAÇO DE EVOLUÇÃO</div><h3>Hora de evoluir.</h3><p>Escolha uma ficha e entre em execução.</p><button type="button" class="primary training-hub-cta" data-on-click="trainingNavigate('library')">Ver minhas fichas <span>→</span></button></div>
+   <div class="training-hub-feature card"><div class="training-hub-kicker">SEU ESPAÇO DE EVOLUÇÃO</div><h3 id="thTitle">Hora de evoluir.</h3><p id="thText">Escolha uma ficha e entre em execução.</p><button type="button" class="primary training-hub-cta" id="thCta" data-on-click="trainingNavigate('library')">Ver minhas fichas <span>→</span></button></div>
    <div class="training-quick-grid"><button type="button" data-on-click="trainingNavigate('library')"><span class="training-quick-icon">▤</span><strong>Minhas fichas</strong><small>Rotinas e exercícios</small></button><button type="button" data-on-click="trainingNavigate('history')"><span class="training-quick-icon">▦</span><strong>Histórico</strong><small>Calendário de treinos</small></button><button type="button" data-on-click="trainingNavigate('progress')"><span class="training-quick-icon">↗</span><strong>Progressão</strong><small>Desempenho e cargas</small></button><button type="button" data-on-click="trainingNavigate('free')"><span class="training-quick-icon">＋</span><strong>Treino avulso</strong><small>Registrar sessão</small></button></div>
    <div class="training-hub-footer"><button type="button" class="training-secondary" data-on-click="trainingNavigate('create')">＋ Criar uma ficha</button></div>
   </div>
@@ -185,6 +201,7 @@
   <div class="mentor-chat-card">
    <div id="mentorMessages" class="mentor-messages" aria-live="polite"><div class="mentor-welcome"><strong>Você não tem tempo infinito.</strong>Eu não estou aqui para assustar você. Estou aqui para lembrar que cada dia é uma escolha. O que precisa enfrentar hoje?</div></div>
    <div class="mentor-compose-wrap">
+    <div id="mentorChips" class="mentor-chips" aria-label="Sugestões de conversa"></div>
     <form id="mentorForm" class="mentor-compose"><textarea id="mentorInput" maxlength="6000" required aria-label="Sua mensagem" placeholder="Escreva sua mensagem..."></textarea><button id="mentorSend" type="submit" title="Enviar mensagem" aria-label="Enviar mensagem">➤</button></form>
     <div id="mentorStatus" class="mentor-status" role="status">Sua conversa é pessoal. A chave da IA permanece protegida no backend.</div>
    </div>
@@ -214,6 +231,7 @@
   <div><span class="physical-kicker">REVISÃO SEMANAL</span><h2>Para onde sua semana foi?</h2><p class="sub">Veja os números, entenda os padrões e decida a prioridade da próxima semana.</p></div>
  </div>
  <div class="rv-weeknav"><button type="button" data-on-click="rvShiftWeek(-1)" aria-label="Semana anterior">‹</button><div><strong id="rvTitle">Esta semana</strong><span id="rvRange" class="meta"></span></div><button type="button" id="rvNext" data-on-click="rvShiftWeek(1)" aria-label="Próxima semana">›</button></div>
+ <p id="rvHeadline" class="rv-headline"></p>
  <div id="rvStats" class="rv-stats"></div>
  <div class="card"><div class="pv-card-head"><h3>Hábitos por dia</h3></div><div id="rvHabitBars" class="rv-bars"></div><div id="rvHabitNotes" class="rv-notes"></div></div>
  <div class="card"><div class="pv-card-head"><h3>Padrões</h3><span class="meta">últimos 60 dias</span></div><div id="rvPatterns"></div></div>
@@ -231,7 +249,7 @@
 </section>
 <section id="page-settings" class="hidden">
 <h2>Configurações</h2><p class="sub">Ajuste seus lembretes e exporte seus dados para manter uma cópia.</p>
-<div class="grid"><div class="card span6"><h3>Lembretes</h3><p class="meta">Ative as notificações push para receber lembretes no dispositivo.</p><button id="notifyPermission">Permitir notificações</button> <button id="pushSubscribe" class="primary">Ativar lembretes push</button><p id="notifyStatus" class="meta" role="status"></p></div><div class="card span6"><h3>Dados</h3><p class="meta">Seus registros são sincronizados com a sua conta e também ficam salvos neste aparelho. Exporte uma cópia (.json) como backup ou importe um backup para restaurar.</p><div class="data-actions"><button id="exportBtn" class="small">Exportar dados</button><button id="importBtn" class="small">Importar dados</button><input id="importFile" type="file" accept="application/json" class="hidden"></div><button id="clearData" class="danger">Apagar todos os dados</button></div></div>
+<div class="grid"><div class="card span6"><h3>Lembretes</h3><p class="meta">Ative as notificações push para receber lembretes no dispositivo.</p><button id="notifyPermission">Permitir notificações</button> <button id="pushSubscribe" class="primary">Ativar lembretes push</button><p id="notifyStatus" class="meta" role="status"></p></div><div class="card span12" id="nudgeCard"><h3>Avisos do dia</h3><p class="meta">Mensagens no celular para você não deixar o dia passar. Precisam dos lembretes push ativados neste aparelho. Horário de Brasília.</p><div id="nudgeRows" class="nudge-rows"></div><p class="meta" id="nudgeNote"></p></div><div class="card span6"><h3>Dados</h3><p class="meta">Seus registros são sincronizados com a sua conta e também ficam salvos neste aparelho. Exporte uma cópia (.json) como backup ou importe um backup para restaurar.</p><div class="data-actions"><button id="exportBtn" class="small">Exportar dados</button><button id="importBtn" class="small">Importar dados</button><input id="importFile" type="file" accept="application/json" class="hidden"></div><button id="clearData" class="danger">Apagar todos os dados</button></div></div>
 </section>
 <section id="page-admin" class="hidden">
 <h2>Administração de contas</h2><p class="sub">Gerencie contas de acesso. Esta área não exibe hábitos nem registros pessoais.</p>
@@ -262,7 +280,7 @@
   <div class="fin-stat"><span>Reservas acumuladas</span><strong id="indSavings">R$ 0,00</strong></div>
  </div>
  <div class="fin-content">
-  <details class="fin-panel fin-accordion fin-wide"  data-fin-accordion><summary class="fin-accordion-head"><span>Visão geral</span><span class="fin-accordion-toggle" aria-hidden="true">+</span></summary><div class="fin-accordion-body"><div class="fin-section-head"><div><p class="meta" style="margin:4px 0 0">Seus indicadores financeiros, sem objetivos predefinidos.</p></div></div><div class="fin-overview-note">Crie projetos quando souber o que deseja alcançar. Você pode começar com um objetivo pequeno e ajustar o plano ao longo do caminho.</div></div></details>
+  <details class="fin-panel fin-accordion fin-wide" data-fin-accordion open><summary class="fin-accordion-head"><span>Visão geral</span><span class="fin-accordion-toggle" aria-hidden="true">+</span></summary><div class="fin-accordion-body"><div id="indOverview" class="fin-overview"></div></div></details>
   <details class="fin-panel fin-accordion "  data-fin-accordion><summary class="fin-accordion-head"><span>Registrar movimentação</span><span class="fin-accordion-toggle" aria-hidden="true">+</span></summary><div class="fin-accordion-body"><form id="indTransactionForm"><div class="formgrid"><div><label>Tipo</label><select id="indTxType"><option value="income">Receita</option><option value="expense">Despesa</option></select></div><div><label>Data</label><input id="indTxDate" type="date" required></div><div class="full"><label>Descrição</label><input id="indTxDescription" required placeholder="Ex.: salário, mercado, aluguel"></div><div><label>Categoria</label><select id="indTxCategory"><option>Salário</option><option>Renda extra</option><option>Moradia</option><option>Alimentação</option><option>Transporte</option><option>Saúde</option><option>Educação</option><option>Lazer</option><option>Assinaturas</option><option>Cartão</option><option>Dívidas e parcelas</option><option>Investimento</option><option>Outros</option></select></div><div><label>Valor (R$)</label><input id="indTxAmount" type="number" min="0.01" step="0.01" required></div></div><button class="primary" style="margin-top:12px">Salvar movimentação</button></form></div></details>
   <details class="fin-panel fin-accordion "  data-fin-accordion><summary class="fin-accordion-head"><span>Cadastrar dívida</span><span class="fin-accordion-toggle" aria-hidden="true">+</span></summary><div class="fin-accordion-body"><form id="indDebtForm"><label>Nome da dívida</label><input id="indDebtName" required placeholder="Ex.: cartão, empréstimo"><div class="formgrid"><div><label>Saldo total (R$)</label><input id="indDebtAmount" type="number" min="0.01" step="0.01" required></div><div><label>Vencimento (opcional)</label><input id="indDebtDue" type="date"></div></div><div class="formgrid"><div><label for="indDebtRate">Juros ao mês (%) · opcional</label><input id="indDebtRate" type="number" min="0" max="100" step="0.01" placeholder="Ex.: 8,5"></div><div><label for="indDebtMin">Parcela / mínimo mensal (R$) · opcional</label><input id="indDebtMin" type="number" min="0" step="0.01" placeholder="0,00"></div></div><button class="primary" style="margin-top:12px">Adicionar dívida</button></form></div></details>
   <details class="fin-panel fin-accordion "  data-fin-accordion><summary class="fin-accordion-head"><span>Metas financeiras</span><span class="fin-accordion-toggle" aria-hidden="true">+</span></summary><div class="fin-accordion-body"><form id="indGoalForm"><label>Nome da meta</label><input id="indGoalName" required placeholder="Ex.: Reserva de emergência"><div class="formgrid"><div><label>Valor desejado (R$)</label><input id="indGoalTarget" type="number" min="1" step="0.01" required></div><div><label>Já acumulado (R$)</label><input id="indGoalCurrent" type="number" min="0" step="0.01" value="0"></div></div><label for="indGoalDeadline">Prazo · opcional</label><input id="indGoalDeadline" type="date"><button class="primary" style="margin-top:12px">Salvar meta</button></form></div></details>
@@ -280,4 +298,8 @@
 <script src="./vendor/supabase-2.119.0.js"></script>
 <script src="./app.js"></script>
 <script src="./review.js"></script>
+<script src="./focus.js"></script>
+<script src="./goals.js"></script>
+<script src="./rituals.js"></script>
+<script src="./insights.js"></script>
 </body></html>
