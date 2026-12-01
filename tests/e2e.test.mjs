@@ -128,3 +128,34 @@ test('ação declarativa não executa código arbitrário', async () => {
   assert.equal(result.errs.length, 2);
   await ctx.close();
 });
+
+test('Evolução física: resumo, gráfico e histórico a partir das avaliações salvas', async () => {
+  const { ctx, page, problems } = await openApp();
+  await page.waitForSelector('#appShell', { state: 'visible' });
+  await page.evaluate(() => {
+    data.body = [
+      { id: 'a1', date: '2026-09-01', bodyWeight: '84.2', bodyFat: '21.5', bodyWaist: '92' },
+      { id: 'a2', date: '2026-10-05', bodyWeight: '82.1', bodyFat: '20.1', bodyWaist: '90' },
+      { id: 'a3', date: '2026-11-20', bodyWeight: '80,4', bodyFat: '18.7', note: '<b>x</b>' },
+    ];
+    renderAll();
+    showPage('physical');
+  });
+  const summary = await page.locator('#bodySummary').innerText();
+  assert.match(summary, /80,4/);
+  assert.match(summary, /1,7 kg/);
+  assert.equal(await page.locator('#bodyChart svg circle').count(), 3);
+  assert.equal(await page.locator('#bodyHistory .pv-entry').count(), 3);
+  assert.equal(await page.locator('#bodyHistory b', { hasText: 'x' }).count(), 0, 'observação deve ser escapada');
+  // salvar nova avaliação pelo formulário
+  await page.locator('#bodyFold > summary').click().catch(() => {});
+  await page.evaluate(() => (document.getElementById('bodyFold').open = true));
+  await page.fill('#bodyDate', '2026-11-28');
+  await page.fill('#bodyWeight', '79.9');
+  await page.locator('#bodyForm button[type=submit]').click();
+  await page.waitForFunction(() => document.querySelectorAll('#bodyHistory .pv-entry').length === 4);
+  await page.selectOption('#bodyChartMetric', 'bodyFat');
+  assert.match(await page.locator('#bodyChart .pv-chart-foot').innerText(), /21,5 → 18,7 %/);
+  assert.deepEqual(problems, []);
+  await ctx.close();
+});

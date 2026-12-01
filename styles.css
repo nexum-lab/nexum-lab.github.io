@@ -6218,22 +6218,8 @@ select {
 #page-nutrition #nutritionSummary .nutrition-macro-card .meal-meta {
   font-size: 12px !important;
   min-height: 0 !important;
-} /* Evolução física: dados primeiro, escolha do modelo por último */
-#page-physical.has-model {
-  display: flex;
-  flex-direction: column;
 }
-#page-physical.has-model > * {
-  order: 5;
-}
-#page-physical.has-model > .physical-heading,
-#page-physical.has-model > .physical-date-chip {
-  order: 1;
-}
-#page-physical.has-model > .physical-profile-card {
-  order: 40;
-}
-#page-physical:not(.has-model) .physical-figure-wrap {
+#page-physical:not(.has-model) .pv-model-card .physical-figure-wrap {
   display: none;
 }
 main button {
@@ -6270,4 +6256,371 @@ main button {
   border: 0;
   padding: 0;
   box-shadow: none;
+}
+
+/* ===== Evolução física (v4): resumo, gráfico, formulário compacto, histórico ===== */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+#page-physical > .card,
+#page-physical > .pv-summary {
+  margin-bottom: 14px;
+}
+.pv-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.pv-stat {
+  background: linear-gradient(160deg, #1d1729, #130f1b);
+  border: 1px solid #3b3048;
+  border-radius: 16px;
+  padding: 14px;
+  min-width: 0;
+}
+.pv-stat.empty {
+  opacity: 0.6;
+}
+.pv-stat-label {
+  display: block;
+  color: #b9a8cc;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+.pv-stat strong {
+  display: block;
+  font-size: 28px;
+  line-height: 1.15;
+  margin: 4px 0 6px;
+}
+.pv-stat strong small {
+  font-size: 13px;
+  font-weight: 600;
+  color: #9c8baa;
+  margin-left: 4px;
+}
+.pv-stat > small {
+  color: #9c8baa;
+  font-size: 12px;
+}
+.pv-stat-deltas {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 12px;
+  margin-top: 2px;
+}
+.pv-stat-deltas em {
+  font-style: normal;
+  color: #8c7d9c;
+}
+.pv-delta {
+  font-weight: 700;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.pv-delta.up,
+.pv-delta.down {
+  color: #cdb8ee;
+}
+.pv-delta.flat {
+  color: #9c8baa;
+}
+.pv-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.pv-card-head h3 {
+  margin: 0;
+}
+.pv-metric-pick select {
+  width: auto;
+  min-width: 160px;
+  padding: 8px 12px;
+}
+.pv-chart svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.pv-grid {
+  stroke: #2f2840;
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+.pv-axis {
+  fill: #8c7d9c;
+  font-size: 11px;
+}
+.pv-line {
+  fill: none;
+  stroke: #b98cf5;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.pv-dot {
+  fill: #130f1b;
+  stroke: #b98cf5;
+  stroke-width: 2;
+}
+.pv-dot.last {
+  fill: #d9c2ff;
+}
+.pv-chart-foot {
+  margin: 8px 0 0;
+  color: #b9a8cc;
+  font-size: 13px;
+}
+.pv-chart-foot b {
+  color: var(--text);
+}
+/* formulário */
+.pv-form {
+  display: grid;
+  gap: 14px;
+}
+.pv-top-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.pv-field label {
+  margin: 0 0 5px;
+}
+.pv-input {
+  position: relative;
+}
+.pv-input input {
+  padding-right: 42px;
+}
+.pv-input i {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-style: normal;
+  font-size: 12px;
+  color: #8c7d9c;
+  pointer-events: none;
+}
+.pv-more {
+  border: 1px solid #322b3e;
+  border-radius: 14px;
+  background: #100d17;
+}
+.pv-more > summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 12px 14px;
+  font-weight: 650;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pv-more > summary::-webkit-details-marker {
+  display: none;
+}
+.pv-more > summary::before {
+  content: "▸";
+  color: #b98cf5;
+  transition: transform 0.15s;
+}
+.pv-more[open] > summary::before {
+  transform: rotate(90deg);
+}
+.pv-more > summary small {
+  color: #8c7d9c;
+  font-weight: 400;
+}
+.pv-groups {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  padding: 0 14px 14px;
+}
+.pv-group {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.pv-group legend {
+  padding: 0;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.pv-group legend small {
+  display: block;
+  font-weight: 400;
+  color: #8c7d9c;
+  font-size: 12px;
+}
+.pv-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.pv-save {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.pv-save .meta {
+  margin: 0;
+  flex: 1;
+}
+/* histórico */
+.pv-entry {
+  padding: 14px 0;
+  border-top: 1px solid #2b2536;
+}
+.pv-entry:first-child {
+  border-top: 0;
+  padding-top: 2px;
+}
+.pv-entry-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.pv-entry-top > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.pv-badge {
+  font-size: 11px;
+  color: #d9c2ff;
+  border: 1px solid #5b4580;
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+.pv-entry-weight {
+  text-align: right;
+}
+.pv-entry-weight strong {
+  display: block;
+  font-size: 20px;
+  line-height: 1.2;
+}
+.pv-entry-weight small {
+  font-size: 12px;
+  color: #9c8baa;
+}
+.pv-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.pv-chip {
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #1a1524;
+  border: 1px solid #332c40;
+  color: #cfc2dd;
+}
+.pv-chip b {
+  font-weight: 600;
+  color: #9c8baa;
+}
+.pv-chip i {
+  font-style: normal;
+  font-weight: 700;
+  margin-left: 2px;
+}
+.pv-chip i.up,
+.pv-chip i.down {
+  color: #cdb8ee;
+}
+.pv-note {
+  margin: 8px 0 0;
+  color: #9c8baa;
+  font-size: 13px;
+}
+/* modelo corporal */
+.pv-model-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(200px, 260px);
+  gap: 18px;
+  align-items: center;
+}
+.pv-model-card h3 {
+  margin-bottom: 6px;
+}
+.pv-model-card .physical-figure-wrap {
+  min-height: 0;
+  padding: 0;
+}
+.pv-model-card .real-human-model {
+  height: auto;
+}
+.pv-model-card .real-human-model img {
+  height: 260px;
+  max-width: 190px;
+}
+@media (max-width: 760px) {
+  .pv-summary {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .pv-stat {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    column-gap: 12px;
+  }
+  .pv-stat strong {
+    grid-row: span 2;
+    margin: 0;
+    text-align: right;
+  }
+  .pv-stat-deltas,
+  .pv-stat > small {
+    grid-column: 1;
+  }
+  .pv-stat strong {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+  }
+  .pv-top-row {
+    grid-template-columns: 1fr 1fr;
+  }
+  .pv-top-row .pv-field:first-child {
+    grid-column: 1 / -1;
+  }
+  .pv-groups {
+    grid-template-columns: 1fr;
+  }
+  .pv-save {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .pv-model-card {
+    grid-template-columns: 1fr;
+  }
+  .pv-model-card .physical-figure-wrap {
+    order: -1;
+  }
+  .pv-metric-pick {
+    width: 100%;
+  }
+  .pv-metric-pick select {
+    width: 100%;
+  }
 }
