@@ -9,11 +9,11 @@ const errors = [];
 const fail = m => errors.push(m);
 
 const html = read('index.html');
-const js = read('app.js') + '\n' + read('review.js') + '\n' + read('focus.js') + '\n' + read('goals.js') + '\n' + read('rituals.js');
+const js = read('app.js') + '\n' + read('review.js') + '\n' + read('focus.js') + '\n' + read('goals.js') + '\n' + read('rituals.js') + '\n' + read('insights.js');
 const sw = read('service-worker.js');
 
 // 1. Sintaxe
-for (const f of ['app.js', 'review.js', 'focus.js', 'goals.js', 'rituals.js', 'service-worker.js']) {
+for (const f of ['app.js', 'review.js', 'focus.js', 'goals.js', 'rituals.js', 'insights.js', 'service-worker.js']) {
   try { execFileSync(process.execPath, ['--check', join(ROOT, f)], { stdio: 'pipe' }); }
   catch (e) { fail(`${f}: erro de sintaxe\n${e.stderr}`); }
 }
@@ -53,7 +53,7 @@ for (const name of used) {
 // 6. Arquivos do SHELL existem e o manifest/HTML apontam para arquivos reais
 for (const f of shellFiles(sw)) if (!existsSync(join(ROOT, f))) fail(`SHELL lista arquivo inexistente: ${f}`);
 for (const m of html.matchAll(/(?:src|href)="\.\/([^"#?]+)"/g)) if (!existsSync(join(ROOT, m[1]))) fail(`index.html referencia arquivo inexistente: ${m[1]}`);
-for (const f of ['styles.css', 'app.js', 'review.js', 'focus.js', 'goals.js', 'rituals.js']) if (!shellFiles(sw).includes(f)) fail(`${f} precisa estar no SHELL do service worker`);
+for (const f of ['styles.css', 'app.js', 'review.js', 'focus.js', 'goals.js', 'rituals.js', 'insights.js']) if (!shellFiles(sw).includes(f)) fail(`${f} precisa estar no SHELL do service worker`);
 
 if (errors.length) {
   console.error(errors.map(e => '✗ ' + e).join('\n'));

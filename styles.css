@@ -7364,3 +7364,81 @@ main button {
   width: auto;
   flex: 0 0 auto;
 }
+
+/* ===== Leituras que viram ação (insights.js) ===== */
+.rv-headline {
+  margin: 0 0 14px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid #5b4580;
+  background: linear-gradient(160deg, rgba(168, 117, 245, 0.16), #130f1b);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.rv-more {
+  grid-column: 1 / -1;
+}
+.rv-more summary {
+  cursor: pointer;
+  padding: 10px 2px;
+  color: #c4a8ee;
+  font-size: 14px;
+}
+.rv-more .rv-stats {
+  margin-top: 6px;
+}
+.fin-ov-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 4px 0 12px;
+}
+.fin-ov-grid div {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.fin-ov-grid span {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+.fin-ov-grid strong {
+  font-size: 15px;
+}
+.fin-ov-grid strong.neg {
+  color: #e17b8b;
+}
+.fin-ov-line,
+.fin-ov-tip {
+  margin: 6px 0 0;
+  font-size: 14px;
+}
+.fin-ov-tip {
+  color: #e3d3f7;
+}
+.fail-pattern {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(240, 180, 107, 0.5);
+  background: rgba(240, 180, 107, 0.08);
+}
+.fail-pattern span {
+  color: #cfc2dd;
+  font-size: 13px;
+}
+.fail-pattern button {
+  justify-self: start;
+}
+.fail-fix {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.fail-fix input {
+  flex: 1;
+  min-width: 0;
+}
