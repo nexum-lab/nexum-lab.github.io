@@ -274,3 +274,28 @@ test('Alimentação: código de barras consulta o Open Food Facts e lança no di
   assert.deepEqual(problems, []);
   await ctx.close();
 });
+
+test('Biblioteca: "Buscar capa" mostra a capa encontrada e a salva no livro', async () => {
+  const { ctx, page } = await openApp();
+  await page.waitForSelector('#page-books', { state: 'attached' });
+  await page.route('https://www.googleapis.com/**', r =>
+    r.fulfill({
+      contentType: 'application/json',
+      headers: { 'access-control-allow-origin': '*' },
+      body: JSON.stringify({ items: [{ volumeInfo: { pageCount: 320, imageLinks: { thumbnail: 'http://books.google.com/books/content?id=AbC_123&printsec=frontcover&img=1&zoom=1&edge=curl&source=gbs_api' } } }] }),
+    }));
+  await page.route('https://books.google.com/**', r => r.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="60" height="90"><rect width="60" height="90" fill="#468"/></svg>' }));
+  await page.evaluate(() => showPage('books'));
+  await page.evaluate(() => (document.getElementById('bookFold').open = true));
+  await page.fill('#bookTitle', 'Hábitos Atômicos');
+  await page.click('#bookCoverSearch');
+  await page.waitForFunction(() => /encontrada/.test(document.getElementById('bookCoverStatus').textContent));
+  await page.waitForSelector('#bookCoverPreview img', { state: 'attached' });
+  assert.equal(await page.inputValue('#bookTotal'), '320');
+  await page.click('#bookForm button.primary');
+  await page.waitForSelector('#bookReadingNow img, #bookList img', { state: 'attached', timeout: 3000 }).catch(() => {});
+  const book = await page.evaluate(() => data.books[0]);
+  assert.match(book.cover, /^https:\/\/books\.google\.com\/books\/content\?id=AbC_123/);
+  assert.deepEqual(await page.evaluate(() => window.__csp || []), []);
+  await ctx.close();
+});
