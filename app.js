@@ -3144,10 +3144,21 @@ function renderIndependencia() {
     ? x.debts
         .map(
           (d) =>
-            `<div class="listitem row"><div><strong>${esc(d.name)}</strong><div class="meta">${d.due ? "Vencimento: " + esc(d.due) : "Sem vencimento informado"}</div></div><strong>${indMoney(d.amount)}</strong><button type="button" class="small danger" data-on-click="removeIndItem('debts','${d.id}')">Excluir</button></div>`,
+            `<div class="listitem row"><div><strong>${esc(d.name)}</strong><div class="meta">${[d.due ? "Vencimento: " + esc(d.due) : "Sem vencimento informado", d.rate ? "Juros: " + esc(String(d.rate).replace(".", ",")) + "% a.m." : "", d.minPayment ? "Parcela: " + indMoney(d.minPayment) : ""].filter(Boolean).join(" · ")}</div></div><strong>${indMoney(d.amount)}</strong><button type="button" class="small danger" data-on-click="removeIndItem('debts','${d.id}')">Excluir</button></div>`,
         )
         .join("")
     : "Nenhuma dívida cadastrada.";
+  $("indGoalCount").textContent = x.goals.length + (x.goals.length === 1 ? " meta" : " metas");
+  $("indGoalList").innerHTML = x.goals.length
+    ? x.goals
+        .map((g) => {
+          const target = Math.max(0.01, Number(g.target) || 0.01),
+            cur = Math.max(0, Number(g.current) || 0),
+            pct = Math.min(100, Math.round((cur / target) * 100));
+          return `<div class="listitem"><div class="row"><div><strong>${esc(g.name)}</strong><div class="meta">${indMoney(cur)} de ${indMoney(target)}${g.deadline ? " · Prazo: " + esc(g.deadline) : ""}</div></div><button type="button" class="small danger" data-on-click="removeIndItem('goals','${g.id}')">Excluir</button></div><div class="progress"><i style="width:${pct}%"></i></div><small class="meta">${pct}%</small></div>`;
+        })
+        .join("")
+    : "Nenhuma meta cadastrada.";
   $("indProjectCount").textContent = x.projects.length + " " + (x.projects.length === 1 ? "projeto" : "projetos");
   $("indProjectList").innerHTML = x.projects.length
     ? x.projects
@@ -3240,6 +3251,8 @@ $("indDebtForm").onsubmit = (e) => {
     name: $("indDebtName").value.trim(),
     amount: Number($("indDebtAmount").value),
     due: $("indDebtDue").value,
+    rate: $("indDebtRate").value === "" ? "" : Number($("indDebtRate").value),
+    minPayment: $("indDebtMin").value === "" ? "" : Number($("indDebtMin").value),
   });
   e.target.reset();
   save();
@@ -3251,6 +3264,7 @@ $("indGoalForm").onsubmit = (e) => {
     name: $("indGoalName").value.trim(),
     target: Number($("indGoalTarget").value),
     current: Number($("indGoalCurrent").value || 0),
+    deadline: $("indGoalDeadline").value,
   });
   e.target.reset();
   $("indGoalCurrent").value = "0";
@@ -3269,12 +3283,12 @@ $("indCardForm").onsubmit = (e) => {
   save();
 };
 $("indMentorBtn").onclick = () => {
-  const x = indData(),
-    debt = x.debts.reduce((a, d) => a + Number(d.amount), 0),
-    saved = x.goals.reduce((a, g) => a + Number(g.current), 0),
-    msg = `Quero analisar minha situação financeira. Dívidas cadastradas: ${indMoney(debt)}. Reservas acumuladas nas metas: ${indMoney(saved)}. Metas: ${x.goals.map((g) => g.name + " (" + indMoney(g.current) + " de " + indMoney(g.target) + ")").join("; ") || "nenhuma cadastrada"}. Projetos: ${x.projects.map((p) => p.name + (p.target ? " (" + indMoney(p.target) + ")" : "")).join("; ") || "nenhum criado"}. Cartões: ${x.cards.map((c) => c.name + "; fatura " + indMoney(c.invoice)).join("; ") || "nenhum cadastrado"}. Ajude-me a entender prioridades e próximos passos sem comprometer minha estabilidade financeira.`;
+  const x = indData();
+  const hasData = x.transactions.length + x.debts.length + x.goals.length + x.cards.length > 0;
   showPage("mentor");
-  $("mentorInput").value = msg;
+  $("mentorInput").value = hasData
+    ? "Analise minha situação financeira com os dados que estão no app (renda, despesas por categoria, dívidas, cartões e metas) e monte um plano com números: quanto sobra por mês, o que priorizar, quanto destinar a cada dívida e meta, em quantos meses chego lá e qual é o primeiro passo desta semana."
+    : "Quero organizar minhas finanças, mas ainda não cadastrei nada. Quais dados devo cadastrar primeiro (renda, despesas, dívidas, metas) para você montar um plano para mim?";
   $("mentorInput").focus();
 };
 $("indTxDate").value = today();
