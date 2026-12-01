@@ -1961,46 +1961,59 @@ function bookImgOk(url) {
     im.src = url;
   });
 }
-async function bookFirstLoadable(cands) {
-  for (const c of cands) if (BOOK_COVER_RE.test(c.cover) && (await bookImgOk(c.cover))) return c;
+let bookDiag = [];
+document.addEventListener("securitypolicyviolation", (e) => {
+  if (/books|openlibrary|archive|google/.test(e.blockedURI)) bookDiag.push("bloqueado pela CSP: " + e.blockedURI);
+});
+async function bookFirstLoadable(cands, label) {
+  const seen = new Set();
+  const uniq = cands.filter((c) => BOOK_COVER_RE.test(c.cover) && !seen.has(c.cover) && seen.add(c.cover));
+  for (const c of uniq) if (await bookImgOk(c.cover)) return c;
+  bookDiag.push(`${label}: ${cands.length} com imagem, 0 carregaram`);
   return null;
 }
 async function bookFromGoogle(title, author) {
-  const qs = 'intitle:"' + title + '"' + (author ? '+inauthor:"' + author + '"' : "");
-  const r = await fetch(
-    "https://www.googleapis.com/books/v1/volumes?maxResults=8&printType=books&q=" +
-      encodeURIComponent(qs).replace(/%2B/g, "+"),
-  );
-  if (!r.ok) throw new Error("Google HTTP " + r.status);
-  const j = await r.json();
-  const cands = [];
-  for (const it of j.items || []) {
-    const l = it.volumeInfo && it.volumeInfo.imageLinks;
-    const u = l && (l.thumbnail || l.smallThumbnail);
-    if (u)
-      cands.push({
-        cover: u.replace(/^http:/, "https:").replace("&edge=curl", ""),
-        pages: it.volumeInfo.pageCount || 0,
-      });
+  const queries = [];
+  if (author) queries.push('intitle:"' + title + '" inauthor:' + author.split(/\s+/)[0]);
+  queries.push('intitle:"' + title + '"');
+  queries.push(title + (author ? " " + author : ""));
+  for (const qs of queries) {
+    const r = await fetch(
+      "https://www.googleapis.com/books/v1/volumes?maxResults=10&printType=books&q=" + encodeURIComponent(qs),
+    );
+    if (!r.ok) throw new Error("Google HTTP " + r.status);
+    const items = (await r.json()).items || [];
+    const cands = [];
+    for (const it of items) {
+      const l = it.volumeInfo && it.volumeInfo.imageLinks;
+      const u = l && (l.thumbnail || l.smallThumbnail);
+      if (u)
+        cands.push({
+          cover: u.replace(/^http:/, "https:").replace("&edge=curl", ""),
+          pages: it.volumeInfo.pageCount || 0,
+        });
+    }
+    if (!items.length) bookDiag.push("Google: 0 resultados");
+    const ok = await bookFirstLoadable(cands, "Google");
+    if (ok) return ok;
   }
   return bookFirstLoadable(cands);
 }
 async function bookFromOpenLibrary(title, author) {
-  for (const q of [
-    new URLSearchParams(author ? { title, author } : { title }),
-    new URLSearchParams({ q: title + (author ? " " + author : "") }),
-  ]) {
+  for (const q of [new URLSearchParams({ q: title + (author ? " " + author : "") }), new URLSearchParams({ title })]) {
     q.set("limit", "8");
     q.set("fields", "cover_i,number_of_pages_median");
     const r = await fetch("https://openlibrary.org/search.json?" + q);
     if (!r.ok) throw new Error("OpenLibrary HTTP " + r.status);
-    const cands = ((await r.json()).docs || [])
+    const docs = (await r.json()).docs || [];
+    const cands = docs
       .filter((d) => d.cover_i)
       .map((d) => ({
         cover: `https://covers.openlibrary.org/b/id/${Number(d.cover_i)}-M.jpg?default=false`,
         pages: d.number_of_pages_median || 0,
       }));
-    const ok = await bookFirstLoadable(cands);
+    if (!docs.length) bookDiag.push("OpenLibrary: 0 resultados");
+    const ok = await bookFirstLoadable(cands, "OpenLibrary");
     if (ok) return ok;
   }
   return null;
@@ -2009,12 +2022,14 @@ async function bookFromOpenLibrary(title, author) {
 // Lança erro só se todas as fontes falharem por rede/HTTP.
 async function bookFindCover(title, author) {
   let failed = 0;
+  bookDiag = [];
   for (const src of [bookFromGoogle, bookFromOpenLibrary]) {
     try {
       const f = await src(title, author);
       if (f) return f;
     } catch (err) {
       failed++;
+      bookDiag.push(String(err.message || err));
       console.warn("Busca de capa:", err.message || err);
     }
   }
@@ -2103,7 +2118,7 @@ $("bookCoverSearch").onclick = async () => {
   try {
     const f = await bookFindCover(title, $("bookAuthor").value.trim());
     if (!f) {
-      $("bookCoverStatus").textContent = "Nenhuma capa carregável encontrada (veja o console se persistir).";
+      $("bookCoverStatus").textContent = "Nenhuma capa carregável encontrada. " + [...new Set(bookDiag)].join(" · ");
       return;
     }
     $("bookCover").value = f.cover;
@@ -2111,7 +2126,7 @@ $("bookCoverSearch").onclick = async () => {
     bookPreview(f.cover);
     $("bookCoverStatus").textContent = "Capa encontrada.";
   } catch (err) {
-    $("bookCoverStatus").textContent = "Não foi possível buscar (sem conexão ou serviço indisponível).";
+    $("bookCoverStatus").textContent = "Não foi possível buscar: " + [...new Set(bookDiag)].join(" · ");
   }
 };
 $("bookForm").onsubmit = (e) => {
