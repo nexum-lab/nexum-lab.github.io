@@ -197,3 +197,41 @@ test('check-in diário grava no payload e a revisão semanal mostra resumo e sal
   assert.deepEqual(problems, []);
   await ctx.close();
 });
+
+test('Finanças: dívida com juros/parcela e meta com prazo aparecem nas listas e vão para o payload', async () => {
+  const { ctx, page, problems } = await openApp();
+  await page.waitForSelector('#appShell', { state: 'visible' });
+  await page.evaluate(() => {
+    showPage('independencia');
+    document.querySelectorAll('details[data-fin-accordion]').forEach(d => (d.open = true));
+  });
+  await page.fill('#indDebtName', 'Cartão <b>x</b>');
+  await page.fill('#indDebtAmount', '4000');
+  await page.fill('#indDebtRate', '12.5');
+  await page.fill('#indDebtMin', '400');
+  await page.locator('#indDebtForm button').click();
+  await page.fill('#indGoalName', 'Reserva');
+  await page.fill('#indGoalTarget', '12000');
+  await page.fill('#indGoalCurrent', '3000');
+  await page.fill('#indGoalDeadline', '2027-12-15');
+  await page.locator('#indGoalForm button').click();
+
+  assert.match(await page.locator('#indDebtList').innerText(), /Juros: 12,5% a\.m\. · Parcela: R\$\s*400,00/);
+  const goals = await page.locator('#indGoalList').innerText();
+  assert.match(goals, /Reserva/);
+  assert.match(goals, /Prazo: 2027-12-15/);
+  assert.match(goals, /25%/);
+  assert.equal(await page.locator('#indDebtList b').count(), 0, 'nome da dívida deve ser escapado');
+
+  await page.waitForFunction(() => {
+    const ind = window.__store.row?.payload.independencia;
+    return ind?.debts?.[0]?.rate === 12.5 && ind?.debts?.[0]?.minPayment === 400 && ind?.goals?.[0]?.deadline === '2027-12-15';
+  });
+
+  // botão do Mentor: leva ao Mentor com a instrução pronta (os dados são lidos no servidor)
+  await page.evaluate(() => { document.getElementById('indMentorBtn').click(); });
+  await page.waitForSelector('#page-mentor', { state: 'visible' });
+  assert.match(await page.inputValue('#mentorInput'), /plano com números/);
+  assert.deepEqual(problems, []);
+  await ctx.close();
+});
