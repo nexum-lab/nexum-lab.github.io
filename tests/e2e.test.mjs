@@ -235,3 +235,29 @@ test('Finanças: dívida com juros/parcela e meta com prazo aparecem nas listas 
   assert.deepEqual(problems, []);
   await ctx.close();
 });
+
+test('Alimentação: código de barras consulta o Open Food Facts e lança no diário', async () => {
+  const { ctx, page, problems } = await openApp();
+  await page.waitForSelector('#page-nutrition', { state: 'attached' });
+  await page.route('https://world.openfoodfacts.org/**', r =>
+    r.fulfill({
+      contentType: 'application/json',
+      headers: { 'access-control-allow-origin': '*' },
+      body: JSON.stringify({ status: 1, product: { product_name: 'Barra Teste', brands: 'Marca X', serving_quantity: 40, nutriments: { 'energy-kcal_100g': 400, proteins_100g: 10, carbohydrates_100g: 50, fat_100g: 15 } } }),
+    }));
+  await page.evaluate(() => showPage('nutrition'));
+  await page.click('text=Ler código de barras'); // sem câmera no headless: cai no campo manual
+  await page.waitForSelector('#nutritionBarcodeInput', { state: 'visible' });
+  await page.fill('#nutritionBarcodeInput', '7891000100103');
+  await page.evaluate(() => nutritionBarcodeLookup());
+  await page.waitForSelector('#nutritionPortionDialog[open]');
+  assert.equal(await page.inputValue('#npGrams'), '40');
+  await page.click('#npForm button[type=submit]');
+  const entry = await page.evaluate(() => Object.values(data.nutritionLog).flat()[0]);
+  assert.equal(entry.name, 'Barra Teste · Marca X');
+  assert.equal(entry.source, 'Open Food Facts');
+  assert.equal(Math.round(entry.kcal), 160);
+  assert.deepEqual(await page.evaluate(() => window.__csp || []), []);
+  assert.deepEqual(problems, []);
+  await ctx.close();
+});

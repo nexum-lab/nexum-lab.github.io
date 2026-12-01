@@ -950,6 +950,194 @@ async function nutritionChooseFood(id) {
     toast("Não foi possível abrir os dados nutricionais desse alimento.");
   }
 }
+// Leitor de código de barras (câmera) + consulta ao Open Food Facts
+const barcodeCache = {};
+let nutritionScanStream = null,
+  nutritionScanTimer = 0,
+  nutritionScanBusy = false;
+function nutritionScanStatus(t) {
+  if ($("nutritionScanStatus")) $("nutritionScanStatus").textContent = t || "";
+}
+function nutritionScanStop() {
+  clearTimeout(nutritionScanTimer);
+  nutritionScanTimer = 0;
+  if (nutritionScanStream) nutritionScanStream.getTracks().forEach((t) => t.stop());
+  nutritionScanStream = null;
+  const v = $("nutritionScanVideo");
+  if (v) v.srcObject = null;
+  $("nutritionScanner")?.classList.add("hidden");
+}
+function loadZXing() {
+  if (window.ZXing) return Promise.resolve(window.ZXing);
+  return new Promise((res, rej) => {
+    const s = document.createElement("script");
+    s.src = "./vendor/zxing-library-0.21.3.min.js";
+    s.onload = () => res(window.ZXing);
+    s.onerror = () => rej(new Error("zxing"));
+    document.head.appendChild(s);
+  });
+}
+async function nutritionScanStart() {
+  $("nutritionScanner").classList.remove("hidden");
+  if (!navigator.mediaDevices?.getUserMedia) {
+    nutritionScanStatus("Câmera indisponível neste navegador (é preciso HTTPS). Digite o código abaixo.");
+    return;
+  }
+  try {
+    nutritionScanStatus("Abrindo a câmera…");
+    nutritionScanStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: "environment" } },
+      audio: false,
+    });
+    const video = $("nutritionScanVideo");
+    video.srcObject = nutritionScanStream;
+    await video.play();
+    let detect;
+    if ("BarcodeDetector" in window) {
+      const det = new BarcodeDetector({ formats: ["ean_13", "ean_8", "upc_a", "upc_e"] });
+      detect = async () => (await det.detect(video))[0]?.rawValue || "";
+    } else {
+      const Z = await loadZXing();
+      const hints = new Map();
+      hints.set(Z.DecodeHintType.POSSIBLE_FORMATS, [
+        Z.BarcodeFormat.EAN_13,
+        Z.BarcodeFormat.EAN_8,
+        Z.BarcodeFormat.UPC_A,
+        Z.BarcodeFormat.UPC_E,
+      ]);
+      hints.set(Z.DecodeHintType.TRY_HARDER, true);
+      const reader = new Z.MultiFormatReader();
+      reader.setHints(hints);
+      const canvas = document.createElement("canvas");
+      detect = async () => {
+        if (!video.videoWidth) return "";
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        ctx.drawImage(video, 0, 0);
+        try {
+          const bmp = new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(canvas)));
+          return reader.decode(bmp).getText();
+        } catch (_) {
+          return "";
+        }
+      };
+    }
+    nutritionScanStatus("Aponte para o código de barras do produto.");
+    const tick = async () => {
+      if (!nutritionScanStream) return;
+      let code = "";
+      try {
+        code = await detect();
+      } catch (_) {}
+      if (code && !nutritionScanBusy) {
+        nutritionScanBusy = true;
+        try {
+          await nutritionBarcodeLookup(code);
+        } finally {
+          nutritionScanBusy = false;
+        }
+        return;
+      }
+      nutritionScanTimer = setTimeout(tick, 250);
+    };
+    tick();
+  } catch (e) {
+    nutritionScanStop();
+    $("nutritionScanner").classList.remove("hidden");
+    nutritionScanStatus(
+      e && e.name === "NotAllowedError"
+        ? "Permissão da câmera negada. Libere nas configurações do navegador ou digite o código."
+        : "Não foi possível usar a câmera. Digite o código abaixo.",
+    );
+  }
+}
+function offNum(v) {
+  const n = parseFloat(v);
+  return Number.isFinite(n) && n >= 0 ? n : null;
+}
+async function nutritionBarcodeLookup(raw) {
+  const code = String(raw ?? $("nutritionBarcodeInput").value).replace(/\D/g, "");
+  if (code.length < 8 || code.length > 14) {
+    nutritionScanStatus("Código inválido: use de 8 a 14 dígitos.");
+    return;
+  }
+  $("nutritionBarcodeInput").value = code;
+  nutritionScanStatus("Buscando " + code + "…");
+  try {
+    let p = barcodeCache[code];
+    if (!p) {
+      const r = await fetch(
+        "https://world.openfoodfacts.org/api/v2/product/" +
+          code +
+          ".json?fields=product_name,brands,serving_quantity,nutriments",
+      );
+      if (!r.ok && r.status !== 404) throw new Error("HTTP " + r.status);
+      const j = await r.json();
+      if (j.status !== 1 || !j.product) {
+        nutritionScanStop();
+        $("nutritionCustomForm").classList.remove("hidden");
+        $("customFoodName").focus();
+        toast("Produto " + code + " não encontrado. Cadastre manualmente.");
+        return;
+      }
+      const n = j.product.nutriments || {};
+      let kcal = offNum(n["energy-kcal_100g"]);
+      if (kcal === null && offNum(n["energy_100g"]) !== null) kcal = offNum(n["energy_100g"]) / 4.184;
+      const protein = offNum(n["proteins_100g"]),
+        carbs = offNum(n["carbohydrates_100g"]),
+        fat = offNum(n["fat_100g"]);
+      p = {
+        name: [j.product.product_name, j.product.brands && j.product.brands.split(",")[0].trim()]
+          .filter(Boolean)
+          .join(" · "),
+        kcal,
+        protein,
+        carbs,
+        fat,
+        serving: offNum(j.product.serving_quantity) || 0,
+      };
+      if (kcal === null && protein === null && carbs === null && fat === null) {
+        nutritionScanStop();
+        $("customFoodName").value = p.name;
+        $("nutritionCustomForm").classList.remove("hidden");
+        toast("Produto sem informação nutricional. Preencha manualmente.");
+        return;
+      }
+      barcodeCache[code] = p;
+    }
+    nutritionScanStop();
+    const name = p.name || "Produto " + code;
+    const kcal = p.kcal ?? (p.protein || 0) * 4 + (p.carbs || 0) * 4 + (p.fat || 0) * 9;
+    nutritionAskPortion(
+      name,
+      kcal,
+      (g, meal) =>
+        nutritionAddEntry(
+          {
+            name,
+            grams: g,
+            kcal: (kcal * g) / 100,
+            protein: ((p.protein || 0) * g) / 100,
+            carbs: ((p.carbs || 0) * g) / 100,
+            fat: ((p.fat || 0) * g) / 100,
+            source: "Open Food Facts",
+          },
+          meal,
+        ),
+      p.serving,
+    );
+  } catch (e) {
+    nutritionScanStatus("Falha de conexão com o Open Food Facts. Tente de novo.");
+  }
+}
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && e.target && e.target.id === "nutritionBarcodeInput") {
+    e.preventDefault();
+    nutritionBarcodeLookup();
+  }
+});
+window.addEventListener("pagehide", nutritionScanStop);
 function nutritionAddEntry(item, meal) {
   meal = meal || "Outros";
   nutritionLogs().push({ ...item, meal, id: crypto.randomUUID(), at: Date.now() });
@@ -964,7 +1152,7 @@ function nutritionShowCustom() {
 let nutritionPortionCb = null,
   nutritionPortionKcal = 0,
   nutritionPortionMeal = "Almoço";
-function nutritionAskPortion(name, kcal100, cb) {
+function nutritionAskPortion(name, kcal100, cb, defaultGrams) {
   let dlg = $("nutritionPortionDialog");
   if (!dlg) {
     dlg = document.createElement("dialog");
@@ -1006,7 +1194,7 @@ function nutritionAskPortion(name, kcal100, cb) {
   nutritionPortionMeal = h < 10 ? "Café da manhã" : h < 15 ? "Almoço" : h < 18 ? "Lanche" : h < 22 ? "Jantar" : "Ceia";
   [...$("npMeals").children].forEach((x) => x.classList.toggle("on", x.dataset.meal === nutritionPortionMeal));
   $("npTitle").textContent = name;
-  $("npGrams").value = "100";
+  $("npGrams").value = String(defaultGrams > 0 ? defaultGrams : 100);
   $("npErr").textContent = "";
   $("npGrams").dispatchEvent(new Event("input"));
   dlg.showModal();
