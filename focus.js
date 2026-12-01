@@ -68,6 +68,18 @@ function fcPick(pending, nowMin, skipIds = []) {
   const untimed = list.filter((h) => fcMinutes(h.time) === null);
   return due[0] || untimed[0] || later[0] || null;
 }
+// Hábitos programados ontem e não feitos (regra: nunca falhe duas vezes seguidas).
+function fcMissed(habits, checks, todayStr) {
+  const y = fcAddDays(todayStr, -1);
+  return (habits || []).filter(
+    (h) =>
+      fcIsScheduled(h, y) &&
+      fcIsScheduled(h, todayStr) &&
+      !(checks || {})[y + "_" + h.id] &&
+      !(checks || {})[todayStr + "_" + h.id] &&
+      !(h.createdAt && h.createdAt > y),
+  );
+}
 // Sequência do hábito: dias programados consecutivos cumpridos (hoje pendente não quebra a sequência).
 function fcHabitStreak(h, checks, todayStr) {
   let streak = 0;
@@ -135,6 +147,14 @@ window.fcDone = (id) => {
   fcWriteTimer(null);
   toggleHabit(id, true);
 };
+window.fcMin = (id) => {
+  fcWriteTimer(null);
+  toggleHabit(id, true);
+  data.minDone = data.minDone && typeof data.minDone === "object" ? data.minDone : {};
+  data.minDone[checkKey(id)] = true;
+  save();
+  toast("O mínimo conta. Você manteve o hábito vivo. ✓", "ok");
+};
 window.fcSkip = (id) => {
   fcSkipped.push(id);
   renderFocusCard();
@@ -200,14 +220,31 @@ function renderFocusCard() {
     box.innerHTML = `<div class="fc-card complete"><span class="fc-eyebrow">DIA CUMPRIDO</span><h3>Tudo feito hoje. ✓</h3><p class="fc-hint">Feche o dia: registre uma gratidão e descanse sem culpa.</p></div>`;
     return;
   }
-  let next = fcPick(pending, fcNowMin(), fcSkipped);
+  const missed = fcMissed(data.habits, data.checks, t0);
+  const pickFrom = (skip) =>
+    fcPick(
+      pending.filter((h) => missed.some((m) => m.id === h.id)),
+      fcNowMin(),
+      skip,
+    ) || fcPick(pending, fcNowMin(), skip);
+  let next = pickFrom(fcSkipped);
   if (!next) {
     fcSkipped = [];
-    next = fcPick(pending, fcNowMin());
+    next = pickFrom([]);
   }
+  const isMissed = missed.some((m) => m.id === next.id);
+  const idle = !isMissed && new Date().getHours() >= 14 && pending.length === sched.length;
+  const eyebrow = isMissed ? "NUNCA FALHE DUAS VEZES" : idle ? "O DIA ESTÁ PASSANDO" : "FOCO AGORA";
   const meta = [next.target, next.time ? "às " + next.time : "", next.category].filter(Boolean).join(" · ");
   const more = pending.length - 1;
-  box.innerHTML = `<div class="fc-card"><span class="fc-eyebrow">FOCO AGORA</span><h3>${esc(next.name)}</h3><p class="fc-meta">${esc(meta)}</p><p class="fc-hint">Comece só por 2 minutos. Depois você decide se continua.</p><div class="fc-actions"><button type="button" class="primary fc-main" data-on-click="fcDone('${next.id}')">Já fiz ✓</button><button type="button" data-on-click="fcStart('${next.id}',10)">Foco 10 min</button><button type="button" data-on-click="fcStart('${next.id}',25)">25 min</button></div>${more > 0 ? `<div class="fc-foot"><span>Faltam ${pending.length} hoje</span><button type="button" class="linklike" data-on-click="fcSkip('${next.id}')">Outro agora ↻</button></div>` : ""}</div>`;
+  const hint = next.minimal
+    ? `Dia difícil? Faça só a versão mínima: <b>${esc(next.minimal)}</b>.`
+    : isMissed
+      ? "Ontem ficou de fora. Hoje, comece só por 2 minutos."
+      : idle
+        ? "Nada feito ainda. Comece pela menor coisa possível, agora."
+        : "Comece só por 2 minutos. Depois você decide se continua.";
+  box.innerHTML = `<div class="fc-card${isMissed || idle ? " warn" : ""}"><span class="fc-eyebrow">${eyebrow}</span><h3>${esc(next.name)}</h3><p class="fc-meta">${esc(meta)}</p><p class="fc-hint">${hint}</p><div class="fc-actions"><button type="button" class="primary fc-main" data-on-click="fcDone('${next.id}')">Já fiz ✓</button>${next.minimal ? `<button type="button" class="fc-min" data-on-click="fcMin('${next.id}')">Fiz o mínimo</button>` : ""}<button type="button" data-on-click="fcStart('${next.id}',10)">Foco 10 min</button><button type="button" data-on-click="fcStart('${next.id}',25)">25 min</button></div>${more > 0 ? `<div class="fc-foot"><span>Faltam ${pending.length} hoje</span><button type="button" class="linklike" data-on-click="fcSkip('${next.id}')">Outro agora ↻</button></div>` : ""}</div>`;
 }
 
 function renderTodayHead() {
@@ -225,7 +262,7 @@ function renderTodayHabitsGrouped() {
   if (!hs.length) return; // mantém a mensagem original
   const isDone = (h) => !!data.checks[checkKey(h.id)];
   const row = (h) =>
-    `<div class="habit ${isDone(h) ? "done" : ""}"><input type="checkbox" aria-label="${esc(h.name)}" ${isDone(h) ? "checked" : ""} data-on-change="toggleHabit('${h.id}',this.checked)"><div class="name"><div>${esc(h.name)}</div><div class="meta">${esc(h.target || h.category)} ${h.time ? "· " + esc(h.time) : ""}</div></div><span class="pill">${esc(h.category)}</span></div>`;
+    `<div class="habit ${isDone(h) ? "done" : ""}"><input type="checkbox" aria-label="${esc(h.name)}" ${isDone(h) ? "checked" : ""} data-on-change="toggleHabit('${h.id}',this.checked)"><div class="name"><div>${esc(h.name)}${data.minDone && data.minDone[checkKey(h.id)] && isDone(h) ? ' <span class="hb-min">mínimo</span>' : ""}</div><div class="meta">${esc(h.target || h.category)} ${h.time ? "· " + esc(h.time) : ""}</div></div><span class="pill">${esc(h.category)}</span></div>`;
   const pending = hs.filter((h) => !isDone(h));
   const done = hs.filter(isDone);
   const groups = FC_PERIODS.map(([k, label]) => [

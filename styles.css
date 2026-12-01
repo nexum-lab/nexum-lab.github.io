@@ -7242,3 +7242,89 @@ main button {
   border-style: dashed;
   border-color: #5b4580;
 }
+
+/* ===== Rituais do dia (rituals.js) ===== */
+.rt-card {
+  margin: 0 0 14px;
+  padding: 16px;
+  border-radius: 18px;
+  border: 1px solid #3b3048;
+  background: linear-gradient(160deg, #1d1729, #130f1b);
+}
+.rt-card h3 {
+  margin: 4px 0 10px;
+  font-size: 18px;
+}
+.rt-card label:not(.rt-item) {
+  display: block;
+  margin: 10px 0 4px;
+  color: #cfc2dd;
+  font-size: 13px;
+}
+.rt-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.rt-input {
+  width: 100%;
+  margin: 0 0 8px;
+}
+.rt-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 4px 0;
+  cursor: pointer;
+}
+.rt-item input {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  accent-color: #a875f5;
+}
+.rt-item.done span {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.rt-foot {
+  text-align: right;
+}
+.rt-card.closing {
+  border-color: #4a3a68;
+}
+.rt-closed {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  border: 1px solid #332c40;
+  border-radius: 14px;
+  background: #130f1b;
+  font-size: 14px;
+}
+.rt-closed .ci-sum {
+  flex: 1;
+  color: var(--muted);
+  font-size: 12px;
+}
+.fc-card.warn {
+  border-color: rgba(240, 180, 107, 0.6);
+  background:
+    radial-gradient(circle at 90% 0%, rgba(240, 180, 107, 0.2), transparent 45%),
+    linear-gradient(145deg, #2a2118, #130f1b);
+}
+.fc-card.warn .fc-eyebrow {
+  color: #f0b46b;
+}
+.hb-min {
+  margin-left: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(240, 180, 107, 0.15);
+  color: #f0b46b;
+  font-size: 10px;
+}

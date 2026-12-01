@@ -492,6 +492,9 @@ function freshData() {
     reviews: {},
     goals: [],
     areaScores: {},
+    plans: {},
+    closings: {},
+    minDone: {},
   };
 }
 function migrateWorkoutPrograms(list) {
@@ -548,6 +551,9 @@ function normalizeDataRaw(d) {
     reviews: plainObject(d?.reviews),
     goals: Array.isArray(d?.goals) ? d.goals : [],
     areaScores: plainObject(d?.areaScores),
+    plans: plainObject(d?.plans),
+    closings: plainObject(d?.closings),
+    minDone: plainObject(d?.minDone),
   };
 }
 async function loadUserData(user) {
@@ -1233,6 +1239,7 @@ function renderToday() {
 window.toggleHabit = async (id, v) => {
   const key = checkKey(id);
   data.checks[key] = v;
+  if (data.minDone) delete data.minDone[key];
   save();
   // Ao concluir, sincroniza primeiro o estado e depois solicita o parabéns via push.
   if (v && currentUser && sb) {
@@ -1268,6 +1275,7 @@ window.editHabit = (id) => {
   $("habitFrequency").value = h.frequency;
   $("habitTime").value = h.time || "";
   $("habitTarget").value = h.target || "";
+  $("habitMinimal").value = h.minimal || "";
   document.querySelectorAll("#weekdays input").forEach((i) => (i.checked = (h.days || []).includes(+i.value)));
   $("weekdayBox").classList.toggle("hidden", h.frequency !== "weekly");
   $("habitFormTitle").textContent = "Editar hábito";
@@ -1305,6 +1313,7 @@ $("habitForm").onsubmit = (e) => {
     days: [...document.querySelectorAll("#weekdays input:checked")].map((i) => +i.value),
     time: $("habitTime").value,
     target: $("habitTarget").value.trim(),
+    minimal: $("habitMinimal").value.trim().slice(0, 80),
     active: old ? old.active : true,
     createdAt: old ? old.createdAt : today(),
   };

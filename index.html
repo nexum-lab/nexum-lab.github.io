@@ -69,11 +69,13 @@
 </header>
 <div class="today-progress"><div class="today-progress-top"><strong><span id="doneCount">0</span><small>/<span id="totalCount">0</span> rituais</small></strong><span class="meta">Execução do dia <b id="percentCount">0%</b></span></div>
 <div class="day-progress" role="progressbar" aria-label="Execução do dia" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="dayProgress"><i id="dayProgressBar"></i></div></div>
+  <div id="todayPlan"></div>
   <div id="todayFocus"></div>
   <div id="todayWorkout"></div>
   <div id="todayGoal"></div>
   <div class="grid"><div class="card span12 habits-card"><div class="row"><h3>Compromissos de hoje</h3><button class="small" data-on-click="showPage('habits')">Gerenciar hábitos</button></div><div id="todayHabits"></div></div>
   </div>
+  <div id="todayClosing"></div>
   <div id="todayCheckin"></div>
   <div id="todayReviewNudge"></div>
   <div class="grid">
@@ -117,6 +119,7 @@
 <div id="weekdayBox" class="hidden"><label>Dias da semana</label><div id="weekdays" class="actions"></div></div>
 <label>Horário (opcional)</label><input id="habitTime" type="time">
 <label>Meta/descrição (opcional)</label><input id="habitTarget" placeholder="Ex.: 10 páginas, 1 registro">
+<label for="habitMinimal">Versão mínima (opcional)</label><input id="habitMinimal" maxlength="80" placeholder="Ex.: ler 1 página · para os dias difíceis">
 <div class="actions" style="margin-top:14px"><button class="primary" type="submit">Salvar hábito</button><button type="button" id="cancelHabit" class="hidden">Cancelar edição</button></div></form></details>
 <div class="card span8"><div class="row"><h3>Seus hábitos</h3><span class="pill" id="habitCount"></span></div><div id="habitList"></div></div></div>
 </section>
@@ -296,4 +299,5 @@
 <script src="./review.js"></script>
 <script src="./focus.js"></script>
 <script src="./goals.js"></script>
+<script src="./rituals.js"></script>
 </body></html>
