@@ -1917,14 +1917,99 @@ $("workoutForm").onsubmit = (e) => {
   $("workoutTemplateStatus").textContent = "";
   save();
 };
+const BOOK_STATUS = { reading: "Lendo agora", queue: "Na fila", finished: "Concluído" };
+const BOOK_COVER_RE = /^https:\/\/covers\.openlibrary\.org\/b\/id\/\d+-[SML]\.jpg(\?default=false)?$/;
+function bookCoverHtml(b, cls) {
+  const letter = esc((b.title || "?").trim().charAt(0).toUpperCase() || "?");
+  let hue = 0;
+  for (const ch of b.title || "") hue = (hue * 31 + ch.charCodeAt(0)) % 360;
+  const img =
+    b.cover && BOOK_COVER_RE.test(b.cover)
+      ? `<img src="${esc(b.cover)}" alt="Capa de ${esc(b.title)}" loading="lazy" referrerpolicy="no-referrer" data-book-cover>`
+      : "";
+  return `<div class="book-cover ${cls || ""}" style="--bh:${hue}">${img}<span class="book-cover-ph" aria-hidden="true">${letter}</span></div>`;
+}
+document.addEventListener(
+  "error",
+  (e) => {
+    if (e.target && e.target.matches && e.target.matches("img[data-book-cover]")) e.target.remove();
+  },
+  true,
+);
+function bookPct(b) {
+  return b.total ? Math.min(100, Math.round(((b.current || 0) / b.total) * 100)) : 0;
+}
+function bookCard(b) {
+  const pct = bookPct(b);
+  return `<article class="book-card">${bookCoverHtml(b)}<div class="book-info"><strong class="book-title">${esc(b.title)}</strong><div class="meta">${esc(b.author || "Autor não informado")}</div>${b.total ? `<div class="progress"><i style="width:${pct}%"></i></div><div class="meta">${b.current || 0}/${b.total} págs · ${pct}%</div>` : ""}<div class="book-actions"><button class="small" data-on-click="editBook('${b.id}')">Editar</button><button class="small danger" data-on-click="deleteBook('${b.id}')">Excluir</button></div></div></article>`;
+}
+async function bookFindCover(title, author) {
+  const q = new URLSearchParams({ title, limit: "5", fields: "cover_i,title,author_name,number_of_pages_median" });
+  if (author) q.set("author", author);
+  const r = await fetch("https://openlibrary.org/search.json?" + q);
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  const j = await r.json();
+  const hit = (j.docs || []).find((d) => d.cover_i);
+  if (!hit) return null;
+  return {
+    cover: `https://covers.openlibrary.org/b/id/${Number(hit.cover_i)}-M.jpg?default=false`,
+    pages: hit.number_of_pages_median || 0,
+  };
+}
+function bookPreview(cover) {
+  $("bookCoverPreview").outerHTML = bookCoverHtml({ title: $("bookTitle").value, cover }, "").replace(
+    'class="book-cover ',
+    'id="bookCoverPreview" class="book-cover ',
+  );
+}
+async function bookAutoCover(id) {
+  const b = data.books.find((x) => x.id === id);
+  if (!b || b.cover || b.coverTried) return;
+  try {
+    const f = await bookFindCover(b.title, b.author);
+    b.coverTried = true;
+    if (f) {
+      b.cover = f.cover;
+      if (!b.total && f.pages) b.total = f.pages;
+    }
+    save();
+  } catch (err) {
+    /* offline: tenta de novo na próxima edição */
+  }
+}
 function renderBooks() {
+  const list = data.books;
+  const reading = list.filter((b) => b.status === "reading");
+  const queue = list.filter((b) => b.status === "queue");
+  const done = list.filter((b) => b.status === "finished");
+  const pages = data.readings.reduce((s, r) => s + (+r.pages || 0), 0);
+  $("bookStats").innerHTML = [
+    [reading.length, "Lendo"],
+    [queue.length, "Na fila"],
+    [done.length, "Concluídos"],
+    [pages, "Páginas lidas"],
+  ]
+    .map(([n, l]) => `<div class="book-stat"><strong>${n}</strong><span>${l}</span></div>`)
+    .join("");
+  $("bookReadingNow").innerHTML = reading.length
+    ? `<div class="book-hero-wrap">${reading
+        .map((b) => {
+          const pct = bookPct(b);
+          return `<div class="book-hero">${bookCoverHtml(b, "book-cover-lg")}<div class="book-hero-body"><span class="training-eyebrow">LENDO AGORA</span><h3>${esc(b.title)}</h3><div class="meta">${esc(b.author || "Autor não informado")}</div>${b.total ? `<div class="progress"><i style="width:${pct}%"></i></div><div class="meta">${b.current || 0}/${b.total} páginas · ${pct}%</div>` : ""}<div class="book-actions"><button class="small primary" data-on-click="bookQuickRead('${b.id}')">Registrar leitura</button><button class="small" data-on-click="editBook('${b.id}')">Editar</button></div></div></div>`;
+        })
+        .join("")}</div>`
+    : "";
+  const section = (t, arr) =>
+    arr.length
+      ? `<h4 class="book-group">${t} · ${arr.length}</h4><div class="book-grid">${arr.map(bookCard).join("")}</div>`
+      : "";
   $("bookList").innerHTML =
-    data.books
-      .map((b) => {
-        let pct = b.total ? Math.min(100, Math.round(((b.current || 0) / b.total) * 100)) : 0;
-        return `<div class="listitem"><div class="row"><div><strong>${esc(b.title)}</strong><div class="meta">${esc(b.author || "Autor não informado")} · ${b.status === "reading" ? "Lendo agora" : b.status === "queue" ? "Na fila" : "Concluído"}</div></div><div class="actions"><button class="small" data-on-click="editBook('${b.id}')">Editar</button><button class="small danger" data-on-click="deleteBook('${b.id}')">Excluir</button></div>${b.total ? `<div class="progress"><i style="width:${pct}%"></i></div><div class="meta">${b.current || 0}/${b.total} páginas · ${pct}%</div>` : ""}</div>`;
-      })
-      .join("") || '<div class="empty">Sua biblioteca está vazia.</div>';
+    section("Na fila", queue) + section("Concluídos", done) ||
+    (reading.length
+      ? '<div class="empty">Nenhum outro livro na biblioteca.</div>'
+      : '<div class="empty">Sua biblioteca está vazia.</div>');
+  const missing = list.find((b) => !b.cover && !b.coverTried);
+  if (missing) bookAutoCover(missing.id);
   $("readingBook").innerHTML =
     '<option value="">Selecione um livro</option>' +
     data.books
@@ -1937,10 +2022,33 @@ function renderBooks() {
       .reverse()
       .map((r) => {
         let b = data.books.find((x) => x.id === r.bookId);
-        return `<div class="listitem"><div class="row"><strong>${esc(r.date)} · ${esc(b?.title || "Livro removido")}</strong><span>${r.pages} páginas</span></div><div class="meta">${esc(r.note || "")}</div></div>`;
+        return `<div class="listitem book-read-item">${b ? bookCoverHtml(b, "book-cover-sm") : ""}<div><div class="row"><strong>${esc(r.date)} · ${esc(b?.title || "Livro removido")}</strong><span>${r.pages} páginas</span></div><div class="meta">${esc(r.note || "")}</div></div></div>`;
       })
       .join("") || '<div class="empty">Nenhuma sessão registrada.</div>';
 }
+window.bookQuickRead = (id) => {
+  $("readingBook").value = id;
+  $("readingPages").focus();
+  $("readingForm").scrollIntoView({ behavior: "smooth", block: "center" });
+};
+$("bookCoverSearch").onclick = async () => {
+  const title = $("bookTitle").value.trim();
+  if (!title) return toast("Digite o título primeiro.");
+  $("bookCoverStatus").textContent = "Buscando…";
+  try {
+    const f = await bookFindCover(title, $("bookAuthor").value.trim());
+    if (!f) {
+      $("bookCoverStatus").textContent = "Capa não encontrada.";
+      return;
+    }
+    $("bookCover").value = f.cover;
+    if (!$("bookTotal").value && f.pages) $("bookTotal").value = f.pages;
+    bookPreview(f.cover);
+    $("bookCoverStatus").textContent = "Capa encontrada.";
+  } catch (err) {
+    $("bookCoverStatus").textContent = "Sem conexão. Tente novamente depois.";
+  }
+};
 $("bookForm").onsubmit = (e) => {
   e.preventDefault();
   let id = $("bookId").value;
@@ -1951,6 +2059,7 @@ $("bookForm").onsubmit = (e) => {
     total: +$("bookTotal").value || 0,
     current: +$("bookCurrent").value || 0,
     status: $("bookStatus").value,
+    cover: $("bookCover").value,
   };
   if (b.total && b.current > b.total) {
     toast("A página atual não pode superar o total.");
@@ -1958,11 +2067,16 @@ $("bookForm").onsubmit = (e) => {
   }
   if (id) {
     let old = data.books.find((x) => x.id === id);
+    if (old.title !== b.title || old.author !== b.author) delete old.coverTried;
     Object.assign(old, b);
   } else data.books.push(b);
   e.target.reset();
   $("bookId").value = "";
+  $("bookCover").value = "";
+  bookPreview("");
+  $("bookCoverStatus").textContent = "A capa é buscada automaticamente ao salvar.";
   save();
+  bookAutoCover(b.id);
 };
 window.editBook = (id) => {
   let b = data.books.find((x) => x.id === id);
@@ -1973,6 +2087,8 @@ window.editBook = (id) => {
   $("bookTotal").value = b.total;
   $("bookCurrent").value = b.current;
   $("bookStatus").value = b.status;
+  $("bookCover").value = b.cover || "";
+  bookPreview(b.cover || "");
   showPage("books");
 };
 window.deleteBook = async (id) => {
