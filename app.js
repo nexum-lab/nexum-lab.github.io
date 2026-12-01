@@ -3223,27 +3223,48 @@ function renderActiveTraining() {
   if (restInterval || restRemaining > 0) timer.classList.remove("hidden");
 }
 
-function playRestBeep(freq = 880) {
+let restAudioCtx = null;
+// Um único AudioContext, criado/retomado dentro de um gesto do usuário (exigência do iOS) e reaproveitado.
+function restAudio() {
   try {
     const C = window.AudioContext || window.webkitAudioContext;
-    if (!C) return;
-    const ctx = new C(),
+    if (!C) return null;
+    if (!restAudioCtx || restAudioCtx.state === "closed") restAudioCtx = new C();
+    if (restAudioCtx.state === "suspended") restAudioCtx.resume();
+    return restAudioCtx;
+  } catch (e) {
+    return null;
+  }
+}
+function playRestBeep(freq = 880, dur = 0.16, vol = 0.08) {
+  try {
+    const ctx = restAudio();
+    if (!ctx) return;
+    const t = ctx.currentTime,
       osc = ctx.createOscillator(),
       gain = ctx.createGain();
     osc.type = "sine";
     osc.frequency.value = freq;
-    gain.gain.value = 0.08;
+    gain.gain.setValueAtTime(vol, t);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     osc.connect(gain);
     gain.connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + 0.16);
-    osc.onended = () => ctx.close();
+    osc.start(t);
+    osc.stop(t + dur + 0.02);
   } catch (e) {
     console.warn("Áudio indisponível", e);
   }
 }
+// Alarme de fim do descanso: 3 rajadas de 3 bipes (~3 s) + vibração onde houver suporte.
 function playRestFinishedSignal() {
-  [0, 220, 440].forEach((delay) => setTimeout(() => playRestBeep(1320), delay));
+  [0, 1100, 2200].forEach((base) =>
+    [0, 220, 440].forEach((d) => setTimeout(() => playRestBeep(1320, 0.18, 0.25), base + d)),
+  );
+  try {
+    if (navigator.vibrate) navigator.vibrate([300, 120, 300, 120, 600]);
+  } catch (e) {
+    /* sem vibração */
+  }
 }
 window.addActiveTrainingExercise = () => {
   if (!activeTraining) return;
@@ -3457,6 +3478,55 @@ function readTrainingDraft() {
 function restSecondsLeft() {
   return restPaused ? restRemaining : Math.max(0, Math.ceil((restEndAt - Date.now()) / 1000));
 }
+/* Ponte para o app nativo (Capacitor): agenda uma notificação local para o fim do descanso, que toca com a tela
+   bloqueada. Na web (sem Capacitor) não faz nada. */
+const REST_NOTIF_ID = 4242;
+function restNative() {
+  return (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications) || null;
+}
+async function restNativeSchedule(endAt, name) {
+  const ln = restNative();
+  if (!ln) return;
+  try {
+    await ln.cancel({ notifications: [{ id: REST_NOTIF_ID }] });
+    let p = await ln.checkPermissions();
+    if (p.display !== "granted") p = await ln.requestPermissions();
+    if (p.display !== "granted") return;
+    await ln.schedule({
+      notifications: [
+        {
+          id: REST_NOTIF_ID,
+          title: "Nexum Lab · Descanso encerrado",
+          body: (name ? name + " — " : "") + "Hora de voltar para a próxima série!",
+          schedule: { at: new Date(endAt) },
+        },
+      ],
+    });
+  } catch (e) {
+    console.warn("Notificação nativa indisponível", e);
+  }
+}
+async function restNativeCancel() {
+  const ln = restNative();
+  if (!ln) return;
+  try {
+    await ln.cancel({ notifications: [{ id: REST_NOTIF_ID }] });
+  } catch (e) {
+    /* ignora */
+  }
+}
+window.restAdjust = (sec) => {
+  if (!restInterval) return;
+  if (restPaused) restRemaining = Math.max(1, restRemaining + sec);
+  else {
+    restEndAt = Math.max(Date.now() + 1000, restEndAt + sec * 1000);
+    restRemaining = restSecondsLeft();
+    restNativeSchedule(restEndAt, restExerciseName);
+  }
+  lastBeepSecond = null;
+  updateTimerDisplay();
+  persistTrainingDraft();
+};
 function startRestTimer(seconds, exerciseName, setNumber, endAt) {
   stopRestTimer();
   restPaused = false;
@@ -3465,6 +3535,9 @@ function startRestTimer(seconds, exerciseName, setNumber, endAt) {
   restSetNumber = setNumber;
   restEndAt = endAt || Date.now() + seconds * 1000;
   restRemaining = restSecondsLeft();
+  restAudio();
+  restNativeSchedule(restEndAt, exerciseName);
+  $("trainingTimer").classList.remove("rest-done");
   $("timerCaption").textContent = "Descanso · " + exerciseName;
   $("timerMessage").textContent = "Série " + setNumber + " concluída. Respire e prepare-se para a próxima.";
   $("timerPauseBtn").textContent = "Pausar";
@@ -3489,6 +3562,7 @@ function restTick() {
     stopRestTimer();
     $("timerMessage").textContent = "Descanso encerrado. Vamos para a próxima série.";
     $("trainingTimer").classList.remove("hidden");
+    $("trainingTimer").classList.add("rest-done");
     playRestFinishedSignal();
     notifyRestTimerFinished(name);
     persistTrainingDraft();
@@ -3507,6 +3581,7 @@ function stopRestTimer() {
     restInterval = null;
   }
   restPaused = false;
+  restNativeCancel();
   if ($("trainingTimer") && restRemaining <= 0) $("trainingTimer").classList.add("hidden");
 }
 $("timerPauseBtn").onclick = () => {
@@ -3514,6 +3589,8 @@ $("timerPauseBtn").onclick = () => {
   restPaused = !restPaused;
   if (restPaused) restRemaining = Math.max(0, Math.ceil((restEndAt - Date.now()) / 1000));
   else restEndAt = Date.now() + restRemaining * 1000;
+  if (restPaused) restNativeCancel();
+  else restNativeSchedule(restEndAt, restExerciseName);
   $("timerPauseBtn").textContent = restPaused ? "Continuar" : "Pausar";
   $("timerMessage").textContent = restPaused ? "Descanso pausado." : "Descanso em andamento.";
   persistTrainingDraft();
@@ -3522,6 +3599,7 @@ $("timerSkipBtn").onclick = () => {
   stopRestTimer();
   restRemaining = 0;
   $("timerMessage").textContent = "Descanso pulado. Pode continuar.";
+  $("trainingTimer").classList.remove("rest-done");
   $("trainingTimer").classList.add("hidden");
   playRestBeep(1100);
   persistTrainingDraft();

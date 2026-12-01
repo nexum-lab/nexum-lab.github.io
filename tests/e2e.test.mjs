@@ -332,3 +332,37 @@ test('Biblioteca: timer de leitura abre o modo foco, registra tempo e páginas e
   assert.deepEqual(problems.filter(p => !/Failed to load resource/.test(p)), []);
   await ctx.close();
 });
+
+test('Treino: descanso ajusta ±15s, pausa e agenda/cancela a notificação nativa', async () => {
+  const { ctx, page, problems } = await openApp();
+  await page.waitForSelector('#page-training', { state: 'attached' });
+  await page.evaluate(() => {
+    window.__ln = [];
+    window.Capacitor = { Plugins: { LocalNotifications: {
+      checkPermissions: async () => ({ display: 'granted' }),
+      requestPermissions: async () => ({ display: 'granted' }),
+      cancel: async o => window.__ln.push('cancel'),
+      schedule: async o => window.__ln.push('schedule:' + o.notifications[0].body),
+    } } };
+    startRestTimer(60, 'Supino', 1);
+  });
+  const clock = () => page.locator('#timerNumber').innerText();
+  assert.match(await clock(), /^01:0[0-9]$|^00:59$/);
+  await page.evaluate(() => restAdjust(15));
+  assert.match(await clock(), /^01:1[0-5]$/);
+  await page.evaluate(() => restAdjust(-15));
+  assert.match(await clock(), /^01:0[0-9]$|^00:59$/);
+  await page.evaluate(() => $('timerPauseBtn').click());
+  const paused = await clock();
+  await page.evaluate(() => restAdjust(15));
+  assert.notEqual(await clock(), paused);
+  await page.evaluate(() => $('timerPauseBtn').click());
+  await page.waitForTimeout(100);
+  const calls = await page.evaluate(() => window.__ln);
+  assert.ok(calls.some(c => /schedule:Supino/.test(c)), 'agenda notificação nativa');
+  assert.ok(calls.filter(c => c === 'cancel').length >= 2);
+  await page.evaluate(() => $('timerSkipBtn').click());
+  assert.equal(await page.locator('#trainingTimer').isHidden(), true);
+  assert.deepEqual(problems.filter(p => !/Failed to load resource/.test(p)), []);
+  await ctx.close();
+});

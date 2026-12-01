@@ -7675,3 +7675,19 @@ main button {
 body.read-focus-on {
   overflow: hidden;
 }
+
+/* Descanso encerrado: painel pulsa até a próxima ação */
+#trainingTimer.rest-done {
+  animation: rest-pulse 1s ease-in-out 6;
+  border-color: var(--accent);
+}
+@keyframes rest-pulse {
+  50% {
+    box-shadow: 0 0 0 4px rgba(184, 184, 194, 0.35);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #trainingTimer.rest-done {
+    animation: none;
+  }
+}
