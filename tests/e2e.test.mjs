@@ -257,6 +257,19 @@ test('Alimentação: código de barras consulta o Open Food Facts e lança no di
   assert.equal(entry.name, 'Barra Teste · Marca X');
   assert.equal(entry.source, 'Open Food Facts');
   assert.equal(Math.round(entry.kcal), 160);
+  // produto fica salvo: aparece na lista e é reaproveitado sem rede
+  assert.equal(await page.evaluate(() => Object.keys(data.scannedFoods).join()), '7891000100103');
+  assert.match(await page.locator('#nutritionScannedList').innerText(), /Barra Teste/);
+  await page.unroute('https://world.openfoodfacts.org/**');
+  await page.route('https://world.openfoodfacts.org/**', r => r.abort());
+  await page.click('text=Ler código de barras');
+  await page.waitForSelector('#nutritionBarcodeInput', { state: 'visible' });
+  await page.fill('#nutritionBarcodeInput', '7891000100103');
+  await page.evaluate(() => nutritionBarcodeLookup());
+  await page.waitForSelector('#nutritionPortionDialog[open]');
+  await page.click('#npCancel');
+  await page.click('#nutritionScannedList button[aria-label="Remover produto salvo"]');
+  assert.equal(await page.evaluate(() => Object.keys(data.scannedFoods).length), 0);
   assert.deepEqual(await page.evaluate(() => window.__csp || []), []);
   assert.deepEqual(problems, []);
   await ctx.close();

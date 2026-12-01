@@ -951,7 +951,6 @@ async function nutritionChooseFood(id) {
   }
 }
 // Leitor de código de barras (câmera) + consulta ao Open Food Facts
-const barcodeCache = {};
 let nutritionScanStream = null,
   nutritionScanTimer = 0,
   nutritionScanBusy = false;
@@ -1056,6 +1055,73 @@ function offNum(v) {
   const n = parseFloat(v);
   return Number.isFinite(n) && n >= 0 ? n : null;
 }
+function nutritionScannedFoods() {
+  if (!data.scannedFoods || typeof data.scannedFoods !== "object" || Array.isArray(data.scannedFoods))
+    data.scannedFoods = {};
+  return data.scannedFoods;
+}
+function nutritionSaveScanned(code, p) {
+  const all = nutritionScannedFoods();
+  all[code] = { ...p, used: Date.now() };
+  const codes = Object.keys(all);
+  if (codes.length > 300) {
+    codes.sort((x, y) => (all[x].used || 0) - (all[y].used || 0));
+    codes.slice(0, codes.length - 300).forEach((c) => delete all[c]);
+  }
+  save();
+  nutritionRenderScanned();
+}
+function nutritionRenderScanned() {
+  const box = $("nutritionScannedList");
+  if (!box) return;
+  const all = nutritionScannedFoods();
+  const codes = Object.keys(all)
+    .sort((x, y) => (all[y].used || 0) - (all[x].used || 0))
+    .slice(0, 8);
+  box.innerHTML = codes.length
+    ? '<h4 style="margin:14px 0 6px">Produtos escaneados</h4>' +
+      codes
+        .map((c) => {
+          const f = all[c];
+          return `<div class="meal-row"><div><strong>${esc(f.name || "Produto " + c)}</strong><div class="meal-meta">${Math.round(Number(f.kcal) || 0)} kcal/100g · P ${(+f.protein || 0).toFixed(1)} · C ${(+f.carbs || 0).toFixed(1)} · G ${(+f.fat || 0).toFixed(1)}</div></div><button class="small" type="button" data-on-click="nutritionScannedUse('${c}')">Adicionar</button><button class="small danger" type="button" aria-label="Remover produto salvo" data-on-click="nutritionScannedRemove('${c}')">✕</button></div>`;
+        })
+        .join("")
+    : "";
+}
+function nutritionScannedRemove(code) {
+  delete nutritionScannedFoods()[String(code).replace(/\D/g, "")];
+  save();
+  nutritionRenderScanned();
+}
+function nutritionScannedUse(code) {
+  code = String(code).replace(/\D/g, "");
+  const p = nutritionScannedFoods()[code];
+  if (p) nutritionAskScanned(code, p);
+}
+function nutritionAskScanned(code, p) {
+  const name = p.name || "Produto " + code;
+  const kcal = p.kcal ?? (p.protein || 0) * 4 + (p.carbs || 0) * 4 + (p.fat || 0) * 9;
+  nutritionAskPortion(
+    name,
+    kcal,
+    (g, meal) => {
+      nutritionAddEntry(
+        {
+          name,
+          grams: g,
+          kcal: (kcal * g) / 100,
+          protein: ((p.protein || 0) * g) / 100,
+          carbs: ((p.carbs || 0) * g) / 100,
+          fat: ((p.fat || 0) * g) / 100,
+          source: "Open Food Facts",
+        },
+        meal,
+      );
+      nutritionSaveScanned(code, p);
+    },
+    p.serving,
+  );
+}
 async function nutritionBarcodeLookup(raw) {
   const code = String(raw ?? $("nutritionBarcodeInput").value).replace(/\D/g, "");
   if (code.length < 8 || code.length > 14) {
@@ -1063,70 +1129,54 @@ async function nutritionBarcodeLookup(raw) {
     return;
   }
   $("nutritionBarcodeInput").value = code;
+  const saved = nutritionScannedFoods()[code];
+  if (saved) {
+    nutritionScanStop();
+    nutritionAskScanned(code, saved);
+    return;
+  }
   nutritionScanStatus("Buscando " + code + "…");
   try {
-    let p = barcodeCache[code];
-    if (!p) {
-      const r = await fetch(
-        "https://world.openfoodfacts.org/api/v2/product/" +
-          code +
-          ".json?fields=product_name,brands,serving_quantity,nutriments",
-      );
-      if (!r.ok && r.status !== 404) throw new Error("HTTP " + r.status);
-      const j = await r.json();
-      if (j.status !== 1 || !j.product) {
-        nutritionScanStop();
-        $("nutritionCustomForm").classList.remove("hidden");
-        $("customFoodName").focus();
-        toast("Produto " + code + " não encontrado. Cadastre manualmente.");
-        return;
-      }
-      const n = j.product.nutriments || {};
-      let kcal = offNum(n["energy-kcal_100g"]);
-      if (kcal === null && offNum(n["energy_100g"]) !== null) kcal = offNum(n["energy_100g"]) / 4.184;
-      const protein = offNum(n["proteins_100g"]),
-        carbs = offNum(n["carbohydrates_100g"]),
-        fat = offNum(n["fat_100g"]);
-      p = {
-        name: [j.product.product_name, j.product.brands && j.product.brands.split(",")[0].trim()]
-          .filter(Boolean)
-          .join(" · "),
-        kcal,
-        protein,
-        carbs,
-        fat,
-        serving: offNum(j.product.serving_quantity) || 0,
-      };
-      if (kcal === null && protein === null && carbs === null && fat === null) {
-        nutritionScanStop();
-        $("customFoodName").value = p.name;
-        $("nutritionCustomForm").classList.remove("hidden");
-        toast("Produto sem informação nutricional. Preencha manualmente.");
-        return;
-      }
-      barcodeCache[code] = p;
+    const r = await fetch(
+      "https://world.openfoodfacts.org/api/v2/product/" +
+        code +
+        ".json?fields=product_name,brands,serving_quantity,nutriments",
+    );
+    if (!r.ok && r.status !== 404) throw new Error("HTTP " + r.status);
+    const j = await r.json();
+    if (j.status !== 1 || !j.product) {
+      nutritionScanStop();
+      $("nutritionCustomForm").classList.remove("hidden");
+      $("customFoodName").focus();
+      toast("Produto " + code + " não encontrado. Cadastre manualmente.");
+      return;
+    }
+    const n = j.product.nutriments || {};
+    let kcal = offNum(n["energy-kcal_100g"]);
+    if (kcal === null && offNum(n["energy_100g"]) !== null) kcal = offNum(n["energy_100g"]) / 4.184;
+    const protein = offNum(n["proteins_100g"]),
+      carbs = offNum(n["carbohydrates_100g"]),
+      fat = offNum(n["fat_100g"]);
+    const p = {
+      name: [j.product.product_name, j.product.brands && j.product.brands.split(",")[0].trim()]
+        .filter(Boolean)
+        .join(" · "),
+      kcal,
+      protein,
+      carbs,
+      fat,
+      serving: offNum(j.product.serving_quantity) || 0,
+    };
+    if (kcal === null && protein === null && carbs === null && fat === null) {
+      nutritionScanStop();
+      $("customFoodName").value = p.name;
+      $("nutritionCustomForm").classList.remove("hidden");
+      toast("Produto sem informação nutricional. Preencha manualmente.");
+      return;
     }
     nutritionScanStop();
-    const name = p.name || "Produto " + code;
-    const kcal = p.kcal ?? (p.protein || 0) * 4 + (p.carbs || 0) * 4 + (p.fat || 0) * 9;
-    nutritionAskPortion(
-      name,
-      kcal,
-      (g, meal) =>
-        nutritionAddEntry(
-          {
-            name,
-            grams: g,
-            kcal: (kcal * g) / 100,
-            protein: ((p.protein || 0) * g) / 100,
-            carbs: ((p.carbs || 0) * g) / 100,
-            fat: ((p.fat || 0) * g) / 100,
-            source: "Open Food Facts",
-          },
-          meal,
-        ),
-      p.serving,
-    );
+    nutritionSaveScanned(code, p);
+    nutritionAskScanned(code, p);
   } catch (e) {
     nutritionScanStatus("Falha de conexão com o Open Food Facts. Tente de novo.");
   }
@@ -1233,6 +1283,7 @@ function nutritionRemoveEntry(id) {
 }
 function nutritionRenderDiary() {
   if (!$("nutritionDiary")) return;
+  nutritionRenderScanned();
   const logs = nutritionLogs();
   const sum = (k) => logs.reduce((a, x) => a + (Number(x[k]) || 0), 0);
   const goals = data.nutritionGoals || { kcal: 2200, protein: 160, carbs: 220, fat: 70 };
