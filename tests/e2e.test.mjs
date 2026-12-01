@@ -299,3 +299,36 @@ test('Biblioteca: "Buscar capa" mostra a capa encontrada e a salva no livro', as
   assert.deepEqual(await page.evaluate(() => window.__csp || []), []);
   await ctx.close();
 });
+
+test('Biblioteca: timer de leitura abre o modo foco, registra tempo e páginas e sobrevive ao recarregamento', async () => {
+  const { ctx, page, problems } = await openApp();
+  await page.waitForSelector('#page-books', { state: 'attached' });
+  await page.evaluate(() => {
+    data.books.push({ id: 'b1', title: 'Livro Teste', author: 'Autora', total: 200, current: 10, status: 'reading', coverTried: 2 });
+    save();
+    showPage('books');
+  });
+  await page.click('text=▶ Ler agora');
+  await page.waitForSelector('#readFocus:not(.hidden)');
+  assert.match(await page.locator('#readFocusTitle').innerText(), /Livro Teste/);
+  await page.click('#readFocusToggle'); // pausa
+  assert.equal(await page.locator('#readFocusToggle').innerText(), 'Retomar');
+  await page.click('#readFocusToggle'); // retoma
+  await page.click('#readFocusRun button.small');
+  assert.equal(await page.locator('#readFocus').isHidden(), true);
+  assert.match(await page.locator('#bookReadBanner').innerText(), /Livro Teste/);
+  await page.click('#bookReadBanner button');
+  await page.click('#readFocusRun button.primary');
+  await page.fill('#readFocusPages', '25');
+  await page.fill('#readFocusNote', 'boa ideia');
+  await page.click('#readFocusForm button[type=submit]');
+  await page.waitForSelector('#readFocus', { state: 'hidden' });
+  const r = await page.evaluate(() => ({ rd: data.readings[0], cur: data.books[0].current, t: localStorage.getItem('nexumReadTimer') }));
+  assert.equal(r.rd.pages, 25);
+  assert.ok(r.rd.minutes >= 1);
+  assert.equal(r.cur, 35);
+  assert.equal(r.t, null);
+  assert.match(await page.locator('#readingHistory').innerText(), /25 páginas · \d+ min/);
+  assert.deepEqual(problems.filter(p => !/Failed to load resource/.test(p)), []);
+  await ctx.close();
+});

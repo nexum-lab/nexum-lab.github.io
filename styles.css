@@ -7457,7 +7457,7 @@ main button {
 /* Biblioteca: capas, destaque da leitura atual e grade de livros */
 .book-stats {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
   gap: 8px;
   margin-bottom: 14px;
 }
@@ -7607,4 +7607,71 @@ main button {
   .book-stat strong {
     font-size: 18px;
   }
+}
+
+/* Biblioteca: banner do timer e modo foco de leitura */
+.book-read-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  font-size: 14px;
+}
+.book-read-banner b {
+  font-variant-numeric: tabular-nums;
+}
+.read-focus {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  overflow-y: auto;
+  background: radial-gradient(circle at 50% 30%, #1a1a20, #050507 70%);
+}
+.read-focus.hidden {
+  display: none;
+}
+.read-focus-inner {
+  width: 100%;
+  max-width: 360px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.read-focus-inner h3 {
+  margin: 8px 0 0;
+  font-size: 20px;
+}
+.read-focus-clock {
+  margin: 18px 0 10px;
+  font-size: clamp(56px, 18vw, 88px);
+  font-weight: 300;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.read-focus-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 8px;
+}
+.read-focus-inner form {
+  width: 100%;
+  text-align: left;
+}
+.read-focus-inner form .read-focus-actions {
+  margin-top: 14px;
+}
+body.read-focus-on {
+  overflow: hidden;
 }

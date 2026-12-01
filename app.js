@@ -2058,6 +2058,10 @@ async function bookAutoCover(id) {
   }
 }
 function renderBooks() {
+  if (!readTimer) {
+    readTimer = readTimerLoad();
+    readEnsureTick();
+  }
   const list = data.books;
   const reading = list.filter((b) => b.status === "reading");
   const queue = list.filter((b) => b.status === "queue");
@@ -2068,6 +2072,7 @@ function renderBooks() {
     [queue.length, "Na fila"],
     [done.length, "Concluídos"],
     [pages, "Páginas lidas"],
+    [bookFmtMin(data.readings.reduce((s, r) => s + (+r.minutes || 0), 0)), "Tempo lido"],
   ]
     .map(([n, l]) => `<div class="book-stat"><strong>${n}</strong><span>${l}</span></div>`)
     .join("");
@@ -2075,10 +2080,11 @@ function renderBooks() {
     ? `<div class="book-hero-wrap">${reading
         .map((b) => {
           const pct = bookPct(b);
-          return `<div class="book-hero">${bookCoverHtml(b, "book-cover-lg")}<div class="book-hero-body"><span class="training-eyebrow">LENDO AGORA</span><h3>${esc(b.title)}</h3><div class="meta">${esc(b.author || "Autor não informado")}</div>${b.total ? `<div class="progress"><i style="width:${pct}%"></i></div><div class="meta">${b.current || 0}/${b.total} páginas · ${pct}%</div>` : ""}<div class="book-actions"><button class="small primary" data-on-click="bookQuickRead('${b.id}')">Registrar leitura</button><button class="small" data-on-click="editBook('${b.id}')">Editar</button></div></div></div>`;
+          return `<div class="book-hero">${bookCoverHtml(b, "book-cover-lg")}<div class="book-hero-body"><span class="training-eyebrow">LENDO AGORA</span><h3>${esc(b.title)}</h3><div class="meta">${esc(b.author || "Autor não informado")}</div>${b.total ? `<div class="progress"><i style="width:${pct}%"></i></div><div class="meta">${b.current || 0}/${b.total} páginas · ${pct}%</div>` : ""}<div class="book-actions"><button class="small primary" data-on-click="bookReadStart('${b.id}')">▶ Ler agora</button><button class="small" data-on-click="bookQuickRead('${b.id}')">Registrar leitura</button><button class="small" data-on-click="editBook('${b.id}')">Editar</button></div></div></div>`;
         })
         .join("")}</div>`
     : "";
+  bookRenderBanner();
   const section = (t, arr) =>
     arr.length
       ? `<h4 class="book-group">${t} · ${arr.length}</h4><div class="book-grid">${arr.map(bookCard).join("")}</div>`
@@ -2102,7 +2108,7 @@ function renderBooks() {
       .reverse()
       .map((r) => {
         let b = data.books.find((x) => x.id === r.bookId);
-        return `<div class="listitem book-read-item">${b ? bookCoverHtml(b, "book-cover-sm") : ""}<div><div class="row"><strong>${esc(r.date)} · ${esc(b?.title || "Livro removido")}</strong><span>${r.pages} páginas</span></div><div class="meta">${esc(r.note || "")}</div></div></div>`;
+        return `<div class="listitem book-read-item">${b ? bookCoverHtml(b, "book-cover-sm") : ""}<div><div class="row"><strong>${esc(r.date)} · ${esc(b?.title || "Livro removido")}</strong><span>${r.pages} páginas${r.minutes ? ` · ${r.minutes} min` : ""}</span></div><div class="meta">${esc(r.note || "")}</div></div></div>`;
       })
       .join("") || '<div class="empty">Nenhuma sessão registrada.</div>';
 }
@@ -2183,13 +2189,193 @@ $("readingForm").onsubmit = (e) => {
   let book = data.books.find((b) => b.id === $("readingBook").value),
     pages = +$("readingPages").value;
   if (!book || pages < 1) return;
-  data.readings.push({ id: uid(), bookId: book.id, date: $("readingDate").value, pages, note: $("readingNote").value });
-  if (book.total) book.current = Math.min(book.total, (book.current || 0) + pages);
-  if (book.total && book.current >= book.total) book.status = "finished";
+  bookLogReading(book, $("readingDate").value, pages, $("readingNote").value, 0);
   e.target.reset();
   $("readingDate").value = today();
-  save();
 };
+
+/* ===== Biblioteca: timer de leitura com modo foco ===== */
+const READ_TIMER_KEY = "nexumReadTimer";
+let readTimer = null,
+  readTick = null,
+  readWake = null;
+function bookFmtMin(min) {
+  return min >= 60 ? Math.floor(min / 60) + "h" + String(min % 60).padStart(2, "0") : min + "min";
+}
+function bookLogReading(book, date, pages, note, minutes) {
+  const r = { id: uid(), bookId: book.id, date, pages, note };
+  if (minutes) r.minutes = minutes;
+  data.readings.push(r);
+  if (book.total) book.current = Math.min(book.total, (book.current || 0) + pages);
+  if (book.total && book.current >= book.total) book.status = "finished";
+  save();
+}
+function readTimerLoad() {
+  try {
+    const t = JSON.parse(localStorage.getItem(READ_TIMER_KEY));
+    if (t && typeof t.bookId === "string" && isFinite(t.accMs) && data.books.some((b) => b.id === t.bookId)) return t;
+  } catch (e) {
+    /* sem storage: o timer vive só na memória */
+  }
+  return null;
+}
+function readTimerStore() {
+  try {
+    if (readTimer) localStorage.setItem(READ_TIMER_KEY, JSON.stringify(readTimer));
+    else localStorage.removeItem(READ_TIMER_KEY);
+  } catch (e) {
+    /* ignora */
+  }
+}
+function readMs() {
+  return readTimer ? readTimer.accMs + (readTimer.running ? Date.now() - readTimer.startedAt : 0) : 0;
+}
+function readClock(ms) {
+  const s = Math.floor(ms / 1000),
+    h = Math.floor(s / 3600),
+    m = String(Math.floor((s % 3600) / 60)).padStart(2, "0"),
+    ss = String(s % 60).padStart(2, "0");
+  return h ? `${h}:${m}:${ss}` : `${m}:${ss}`;
+}
+function readPaint() {
+  const t = readClock(readMs());
+  document.querySelectorAll("[data-read-clock]").forEach((el) => (el.textContent = t));
+  const tg = $("readFocusToggle");
+  if (tg && readTimer) tg.textContent = readTimer.running ? "Pausar" : "Retomar";
+}
+async function readWakeLock(on) {
+  try {
+    if (on) {
+      if (!("wakeLock" in navigator) || readWake || document.visibilityState !== "visible") return;
+      readWake = await navigator.wakeLock.request("screen");
+      readWake.addEventListener("release", () => {
+        readWake = null;
+      });
+    } else if (readWake) {
+      const w = readWake;
+      readWake = null;
+      await w.release();
+    }
+  } catch (e) {
+    readWake = null;
+  }
+}
+function readEnsureTick() {
+  if (readTimer && !readTick) readTick = setInterval(readPaint, 1000);
+  if (!readTimer && readTick) {
+    clearInterval(readTick);
+    readTick = null;
+  }
+}
+function readOpen() {
+  const b = data.books.find((x) => x.id === readTimer.bookId);
+  if (!b) return;
+  $("readFocusCover").innerHTML = bookCoverHtml(b, "book-cover-lg");
+  $("readFocusTitle").textContent = b.title;
+  $("readFocusAuthor").textContent = b.author || "";
+  $("readFocusRun").classList.remove("hidden");
+  $("readFocusForm").classList.add("hidden");
+  $("readFocus").classList.remove("hidden");
+  document.body.classList.add("read-focus-on");
+  readPaint();
+  readWakeLock(true);
+  $("readFocusToggle").focus();
+}
+function readClose() {
+  $("readFocus").classList.add("hidden");
+  document.body.classList.remove("read-focus-on");
+  bookRenderBanner();
+}
+function bookRenderBanner() {
+  const b = readTimer && data.books.find((x) => x.id === readTimer.bookId);
+  $("bookReadBanner").innerHTML = b
+    ? `<div class="book-read-banner"><span>${readTimer.running ? "Lendo" : "Leitura pausada"}: <strong>${esc(b.title)}</strong> · <b data-read-clock>${readClock(readMs())}</b></span><button class="small primary" data-on-click="bookReadResume()">Abrir</button></div>`
+    : "";
+}
+window.bookReadStart = (id) => {
+  if (readTimer && readTimer.bookId !== id) {
+    toast("Finalize a leitura em andamento primeiro.");
+    return window.bookReadResume();
+  }
+  if (!readTimer) {
+    readTimer = { bookId: id, startedAt: Date.now(), accMs: 0, running: true };
+    readTimerStore();
+  }
+  readEnsureTick();
+  readOpen();
+};
+window.bookReadResume = () => {
+  if (!readTimer) return;
+  readEnsureTick();
+  readOpen();
+};
+window.bookReadToggle = () => {
+  if (!readTimer) return;
+  if (readTimer.running) {
+    readTimer.accMs += Date.now() - readTimer.startedAt;
+    readTimer.running = false;
+  } else {
+    readTimer.startedAt = Date.now();
+    readTimer.running = true;
+  }
+  readTimerStore();
+  readPaint();
+};
+window.bookReadMinimize = () => {
+  readWakeLock(false);
+  readClose();
+};
+window.bookReadFinish = () => {
+  if (!readTimer) return;
+  if (readTimer.running) window.bookReadToggle();
+  const min = Math.max(1, Math.round(readMs() / 60000));
+  $("readFocusSummary").textContent = "Tempo de leitura: " + min + " min";
+  $("readFocusRun").classList.add("hidden");
+  $("readFocusForm").classList.remove("hidden");
+  $("readFocusPages").value = "";
+  $("readFocusPages").focus();
+};
+window.bookReadBack = () => {
+  $("readFocusForm").classList.add("hidden");
+  $("readFocusRun").classList.remove("hidden");
+};
+function readEnd() {
+  readTimer = null;
+  readTimerStore();
+  readEnsureTick();
+  readWakeLock(false);
+  readClose();
+}
+window.bookReadDiscard = async () => {
+  if (await askConfirm("Descartar esta sessão de leitura?", { ok: "Descartar", danger: true })) readEnd();
+};
+$("readFocusForm").onsubmit = (e) => {
+  e.preventDefault();
+  const book = readTimer && data.books.find((b) => b.id === readTimer.bookId),
+    pages = +$("readFocusPages").value;
+  if (!book) return readEnd();
+  if (!(pages >= 1)) return toast("Informe as páginas lidas ou descarte a sessão.");
+  const min = Math.max(1, Math.round(readMs() / 60000));
+  bookLogReading(book, today(), pages, $("readFocusNote").value, min);
+  readEnd();
+  toast(`Sessão registrada: ${pages} páginas em ${min} min.`);
+};
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && readTimer && !$("readFocus").classList.contains("hidden")) {
+    readPaint();
+    readWakeLock(true);
+  }
+});
+document.addEventListener("keydown", (e) => {
+  if (
+    e.key === "Escape" &&
+    !$("readFocus").classList.contains("hidden") &&
+    $("readFocusForm").classList.contains("hidden")
+  )
+    window.bookReadMinimize();
+});
+readTimer = readTimerLoad();
+readEnsureTick();
 function renderGratitude() {
   $("gratitudeHistory").innerHTML =
     data.gratitude
