@@ -1918,7 +1918,8 @@ $("workoutForm").onsubmit = (e) => {
   save();
 };
 const BOOK_STATUS = { reading: "Lendo agora", queue: "Na fila", finished: "Concluído" };
-const BOOK_COVER_RE = /^https:\/\/covers\.openlibrary\.org\/b\/id\/\d+-[SML]\.jpg(\?default=false)?$/;
+const BOOK_COVER_RE =
+  /^https:\/\/(covers\.openlibrary\.org\/b\/id\/\d+-[SML]\.jpg(\?default=false)?|books\.google\.com\/books\/(content|publisher\/content)\?[\w=&%.\-]+)$/;
 function bookCoverHtml(b, cls) {
   const letter = esc((b.title || "?").trim().charAt(0).toUpperCase() || "?");
   let hue = 0;
@@ -1943,18 +1944,56 @@ function bookCard(b) {
   const pct = bookPct(b);
   return `<article class="book-card">${bookCoverHtml(b)}<div class="book-info"><strong class="book-title">${esc(b.title)}</strong><div class="meta">${esc(b.author || "Autor não informado")}</div>${b.total ? `<div class="progress"><i style="width:${pct}%"></i></div><div class="meta">${b.current || 0}/${b.total} págs · ${pct}%</div>` : ""}<div class="book-actions"><button class="small" data-on-click="editBook('${b.id}')">Editar</button><button class="small danger" data-on-click="deleteBook('${b.id}')">Excluir</button></div></div></article>`;
 }
-async function bookFindCover(title, author) {
-  const q = new URLSearchParams({ title, limit: "5", fields: "cover_i,title,author_name,number_of_pages_median" });
-  if (author) q.set("author", author);
-  const r = await fetch("https://openlibrary.org/search.json?" + q);
-  if (!r.ok) throw new Error("HTTP " + r.status);
+async function bookFromGoogle(title, author) {
+  const qs = 'intitle:"' + title + '"' + (author ? '+inauthor:"' + author + '"' : "");
+  const r = await fetch(
+    "https://www.googleapis.com/books/v1/volumes?maxResults=8&printType=books&q=" +
+      encodeURIComponent(qs).replace(/%2B/g, "+"),
+  );
+  if (!r.ok) throw new Error("Google HTTP " + r.status);
   const j = await r.json();
-  const hit = (j.docs || []).find((d) => d.cover_i);
-  if (!hit) return null;
-  return {
-    cover: `https://covers.openlibrary.org/b/id/${Number(hit.cover_i)}-M.jpg?default=false`,
-    pages: hit.number_of_pages_median || 0,
-  };
+  for (const it of j.items || []) {
+    const l = it.volumeInfo && it.volumeInfo.imageLinks;
+    const u = l && (l.thumbnail || l.smallThumbnail);
+    if (!u) continue;
+    const cover = u.replace(/^http:/, "https:").replace("&edge=curl", "");
+    if (BOOK_COVER_RE.test(cover)) return { cover, pages: it.volumeInfo.pageCount || 0 };
+  }
+  return null;
+}
+async function bookFromOpenLibrary(title, author) {
+  for (const q of [
+    new URLSearchParams(author ? { title, author } : { title }),
+    new URLSearchParams({ q: title + (author ? " " + author : "") }),
+  ]) {
+    q.set("limit", "8");
+    q.set("fields", "cover_i,number_of_pages_median");
+    const r = await fetch("https://openlibrary.org/search.json?" + q);
+    if (!r.ok) throw new Error("OpenLibrary HTTP " + r.status);
+    const hit = ((await r.json()).docs || []).find((d) => d.cover_i);
+    if (hit)
+      return {
+        cover: `https://covers.openlibrary.org/b/id/${Number(hit.cover_i)}-M.jpg?default=false`,
+        pages: hit.number_of_pages_median || 0,
+      };
+  }
+  return null;
+}
+// Tenta o Google Books (melhor para títulos em português) e depois a Open Library.
+// Lança erro só se todas as fontes falharem por rede/HTTP.
+async function bookFindCover(title, author) {
+  let failed = 0;
+  for (const src of [bookFromGoogle, bookFromOpenLibrary]) {
+    try {
+      const f = await src(title, author);
+      if (f) return f;
+    } catch (err) {
+      failed++;
+      console.warn("Busca de capa:", err.message || err);
+    }
+  }
+  if (failed === 2) throw new Error("Nenhuma fonte de capas respondeu");
+  return null;
 }
 function bookPreview(cover) {
   $("bookCoverPreview").outerHTML = bookCoverHtml({ title: $("bookTitle").value, cover }, "").replace(
@@ -1964,17 +2003,17 @@ function bookPreview(cover) {
 }
 async function bookAutoCover(id) {
   const b = data.books.find((x) => x.id === id);
-  if (!b || b.cover || b.coverTried) return;
+  if (!b || b.cover || b.coverTried === 2) return;
   try {
     const f = await bookFindCover(b.title, b.author);
-    b.coverTried = true;
+    b.coverTried = 2;
     if (f) {
       b.cover = f.cover;
       if (!b.total && f.pages) b.total = f.pages;
     }
     save();
   } catch (err) {
-    /* offline: tenta de novo na próxima edição */
+    /* offline: tenta de novo na próxima vez */
   }
 }
 function renderBooks() {
@@ -2008,7 +2047,7 @@ function renderBooks() {
     (reading.length
       ? '<div class="empty">Nenhum outro livro na biblioteca.</div>'
       : '<div class="empty">Sua biblioteca está vazia.</div>');
-  const missing = list.find((b) => !b.cover && !b.coverTried);
+  const missing = list.find((b) => !b.cover && b.coverTried !== 2);
   if (missing) bookAutoCover(missing.id);
   $("readingBook").innerHTML =
     '<option value="">Selecione um livro</option>' +
@@ -2046,7 +2085,7 @@ $("bookCoverSearch").onclick = async () => {
     bookPreview(f.cover);
     $("bookCoverStatus").textContent = "Capa encontrada.";
   } catch (err) {
-    $("bookCoverStatus").textContent = "Sem conexão. Tente novamente depois.";
+    $("bookCoverStatus").textContent = "Não foi possível buscar (sem conexão ou serviço indisponível).";
   }
 };
 $("bookForm").onsubmit = (e) => {
