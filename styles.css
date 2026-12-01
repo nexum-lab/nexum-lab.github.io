@@ -7328,3 +7328,39 @@ main button {
   color: #f0b46b;
   font-size: 10px;
 }
+
+/* ===== Avisos do dia (Configurações) ===== */
+.nudge-rows {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0;
+}
+.nudge-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+}
+.nudge-row:first-child {
+  border-top: 0;
+}
+.nudge-row .check-line {
+  margin: 0;
+  flex: 1;
+  align-items: flex-start;
+}
+.nudge-row .check-line input {
+  margin-top: 4px;
+}
+.nudge-row small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+.nudge-row input[type="time"] {
+  width: auto;
+  flex: 0 0 auto;
+}

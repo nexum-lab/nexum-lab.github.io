@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadFunctions } from './load-functions.mjs';
 
-const r = loadFunctions(['rtCleanPriorities', 'rtProgress', 'rtShouldClose', 'rtCarry'], {}, 'rituals.js');
+const r = loadFunctions(['RT_NUDGES', 'rtNudgePrefs', 'rtCleanPriorities', 'rtProgress', 'rtShouldClose', 'rtCarry'], {}, 'rituals.js');
 const fc = loadFunctions(['fcAddDays', 'fcDow', 'fcIsScheduled', 'fcMissed'], {}, 'focus.js');
 
 test('rtCleanPriorities: máx. 3, sem vazios, corta em 80 e preserva "feito" de textos iguais', () => {
@@ -43,4 +43,15 @@ test('fcMissed: programado ontem e hoje, não feito ontem; ignora recém-criados
   const checks = { '2026-11-30_b': true };
   assert.deepEqual([...fc.fcMissed(habits, checks, '2026-12-01').map(h => h.id)], ['a']);
   assert.equal(fc.fcMissed(habits, { ...checks, '2026-12-01_a': true }, '2026-12-01').length, 0);
+});
+
+test('rtNudgePrefs: padrões ligados e horários validados (iguais aos do servidor)', () => {
+  const d = r.rtNudgePrefs(undefined);
+  assert.deepEqual(JSON.parse(JSON.stringify(d)), {
+    plan: { on: true, time: '08:00' }, idle: { on: true, time: '14:00' }, close: { on: true, time: '21:00' },
+  });
+  const p = r.rtNudgePrefs({ plan: { on: false, time: '07:30' }, idle: { on: 'x', time: '25:00' }, close: [] });
+  assert.deepEqual(JSON.parse(JSON.stringify(p.plan)), { on: false, time: '07:30' });
+  assert.deepEqual(JSON.parse(JSON.stringify(p.idle)), { on: true, time: '14:00' });
+  assert.equal(p.close.time, '21:00');
 });

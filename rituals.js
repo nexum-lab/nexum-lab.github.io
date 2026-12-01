@@ -39,6 +39,25 @@ function rtCarry(plans, closings, yesterday) {
   return texts.slice(0, 3);
 }
 
+// Avisos no celular (enviados pelo backend a partir de payload.nudgePrefs). Mesmos padrões do servidor.
+const RT_NUDGES = [
+  ["plan", "Plano da manhã", "Se você ainda não definiu as prioridades do dia.", "08:00"],
+  ["idle", "Dia parado", "Se passou da hora e nenhum hábito foi marcado.", "14:00"],
+  ["close", "Fechamento da noite", "Se você ainda não fechou o dia.", "21:00"],
+];
+function rtNudgePrefs(raw) {
+  const src = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+  const out = {};
+  for (const [k, , , def] of RT_NUDGES) {
+    const r = src[k] && typeof src[k] === "object" ? src[k] : {};
+    out[k] = {
+      on: typeof r.on === "boolean" ? r.on : true,
+      time: /^([01]\d|2[0-3]):[0-5]\d$/.test(r.time || "") ? r.time : def,
+    };
+  }
+  return out;
+}
+
 /* ---------- Parte 2: interface ---------- */
 let rtEditingPlan = false;
 let rtEditingClosing = false;
@@ -168,12 +187,41 @@ window.rtSaveClosing = () => {
   toast("Dia fechado. Descanse sem culpa. 🌙", "ok");
 };
 
+function renderNudgeSettings() {
+  const box = document.getElementById("nudgeRows");
+  if (!box || box.contains(document.activeElement)) return;
+  const prefs = rtNudgePrefs(data.nudgePrefs);
+  box.innerHTML = RT_NUDGES.map(
+    ([k, label, hint]) =>
+      `<div class="nudge-row"><label class="check-line"><input type="checkbox" data-nudge="${k}" ${prefs[k].on ? "checked" : ""}><span><strong>${label}</strong><small>${hint}</small></span></label><input type="time" data-nudge-time="${k}" value="${prefs[k].time}" aria-label="Horário: ${label}" ${prefs[k].on ? "" : "disabled"}></div>`,
+  ).join("");
+  const note = document.getElementById("nudgeNote");
+  if (note) note.textContent = "Os avisos só saem se houver algo pendente. Se você já fez, o aviso não chega.";
+}
+function rtSaveNudge(k, patch) {
+  const prefs = rtNudgePrefs(data.nudgePrefs);
+  prefs[k] = { ...prefs[k], ...patch };
+  data.nudgePrefs = prefs;
+  save();
+}
+document.getElementById("nudgeRows")?.addEventListener("change", (e) => {
+  const on = e.target.dataset.nudge;
+  const time = e.target.dataset.nudgeTime;
+  if (on) rtSaveNudge(on, { on: e.target.checked });
+  else if (time && /^([01]\d|2[0-3]):[0-5]\d$/.test(e.target.value)) rtSaveNudge(time, { time: e.target.value });
+});
+
 (function () {
   const _renderToday = renderToday;
   renderToday = function () {
     _renderToday();
     renderPlanCard();
     renderClosingCard();
+  };
+  const _renderAll = renderAll;
+  renderAll = function () {
+    _renderAll();
+    if (pageVisible("settings")) renderNudgeSettings();
   };
 })();
 renderAll();

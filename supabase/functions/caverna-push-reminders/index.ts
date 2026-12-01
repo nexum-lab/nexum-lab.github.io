@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import webpush from "https://esm.sh/web-push@3.6.7";
+import { dueNudges, nudgePrefs } from "./nudges.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -178,6 +179,36 @@ Deno.serve(async (req) => {
         .select("id, subscription").eq("user_id", user.user_id);
       if (subError) { console.error("Erro ao buscar inscrições:", subError); failed++; continue; }
       if (!subscriptions?.length) continue;
+
+      // Avisos do dia (plano da manhã, dia parado, fechamento). Isolado em try/catch:
+      // uma falha aqui nunca pode impedir os lembretes de hábitos abaixo.
+      try {
+        const prefs = nudgePrefs(payload);
+        if (dueNudges(now, payload, prefs, new Set()).length) {
+          const { data: sentRows } = await sb.from("caverna_push_nudge_log")
+            .select("kind").eq("user_id", user.user_id).eq("nudge_date", now.date);
+          const already = new Set<string>((sentRows ?? []).map((r: any) => String(r.kind)));
+          for (const nudge of dueNudges(now, payload, prefs, already)) {
+            const { error: nudgeLogError } = await sb.from("caverna_push_nudge_log")
+              .insert({ user_id: user.user_id, nudge_date: now.date, kind: nudge.kind });
+            if (nudgeLogError) {
+              if (nudgeLogError.code === "23505") { skipped++; continue; }
+              console.error("Erro ao registrar aviso do dia:", nudgeLogError); failed++; continue;
+            }
+            const delivered = await sendToUser(sb, user.user_id, subscriptions, nudge.title, nudge.body);
+            sent += delivered;
+            if (!delivered) {
+              await sb.from("caverna_push_nudge_log").delete()
+                .eq("user_id", user.user_id).eq("nudge_date", now.date).eq("kind", nudge.kind);
+            } else {
+              await sb.from("caverna_push_nudge_log").update({ sent_at: new Date().toISOString() })
+                .eq("user_id", user.user_id).eq("nudge_date", now.date).eq("kind", nudge.kind);
+            }
+          }
+        }
+      } catch (e) {
+        console.error("Erro nos avisos do dia:", e); failed++;
+      }
 
       // Envia o lembrete original exatamente no horário configurado.
       for (const habit of habits) {

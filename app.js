@@ -495,6 +495,7 @@ function freshData() {
     plans: {},
     closings: {},
     minDone: {},
+    nudgePrefs: {},
   };
 }
 function migrateWorkoutPrograms(list) {
@@ -554,6 +555,7 @@ function normalizeDataRaw(d) {
     plans: plainObject(d?.plans),
     closings: plainObject(d?.closings),
     minDone: plainObject(d?.minDone),
+    nudgePrefs: plainObject(d?.nudgePrefs),
   };
 }
 async function loadUserData(user) {
