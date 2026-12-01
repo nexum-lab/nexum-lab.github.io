@@ -7453,3 +7453,158 @@ main button {
   flex: 1;
   min-width: 0;
 }
+
+/* Biblioteca: capas, destaque da leitura atual e grade de livros */
+.book-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.book-stat {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 8px;
+  text-align: center;
+}
+.book-stat strong {
+  display: block;
+  font-size: 22px;
+}
+.book-stat span {
+  color: var(--muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.book-cover {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  width: 100%;
+  border-radius: 6px 10px 10px 6px;
+  overflow: hidden;
+  background: linear-gradient(145deg, hsl(var(--bh, 220) 18% 24%), hsl(var(--bh, 220) 16% 12%));
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.45),
+    inset 3px 0 0 rgba(255, 255, 255, 0.08);
+  flex: none;
+}
+.book-cover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+}
+.book-cover-ph {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 38px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.55);
+}
+.book-cover-lg {
+  width: 112px;
+}
+.book-cover-sm {
+  width: 36px;
+  border-radius: 3px 5px 5px 3px;
+}
+.book-cover-sm .book-cover-ph {
+  font-size: 16px;
+}
+.book-hero-wrap {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.book-hero {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 16px;
+  background: linear-gradient(160deg, var(--panel2), var(--panel));
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+.book-hero-body {
+  min-width: 0;
+  flex: 1;
+}
+.book-hero-body h3 {
+  margin: 4px 0 2px;
+  font-size: 20px;
+}
+.book-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.book-group {
+  margin: 18px 0 10px;
+  color: var(--muted);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.book-group:first-child {
+  margin-top: 4px;
+}
+.book-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 16px 12px;
+}
+.book-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.book-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 13px;
+}
+.book-card .meta {
+  font-size: 12px;
+}
+.book-card .progress {
+  margin: 4px 0;
+}
+.book-form-cover {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.book-form-cover .book-cover {
+  width: 64px;
+}
+.book-form-cover .book-cover-ph {
+  font-size: 22px;
+}
+.book-read-item {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.book-read-item > div:last-child {
+  flex: 1;
+  min-width: 0;
+}
+@media (max-width: 520px) {
+  .book-cover-lg {
+    width: 88px;
+  }
+  .book-stat strong {
+    font-size: 18px;
+  }
+}
