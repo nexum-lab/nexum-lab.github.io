@@ -43,3 +43,17 @@ where event_object_schema = 'public'
   **nomes**; nunca copie os valores para o GitHub).
 - A função `caverna_admins` deve **validar no servidor** se quem chama é admin
   (consultando `caverna_admins` com o token do usuário). Esconder a aba no front não protege.
+
+## 6. Privilégios das tabelas (tirar o que o app não usa)
+```sql
+select grantee, table_name, string_agg(privilege_type, ',' order by privilege_type)
+from information_schema.role_table_grants
+where table_schema = 'public' and grantee in ('anon','authenticated')
+group by 1,2 order by 2,1;
+```
+Esperado desde 01/12/2026: `anon` sem nenhuma linha; `authenticated` só com `SELECT` em `caverna_admins`,
+`mentor_messages/memory/tasks`; `SELECT,INSERT,UPDATE` em `mentor_preferences`; e `SELECT,INSERT,UPDATE,DELETE`
+em `caverna_data` e `caverna_push_subscriptions`. Veja `docs/supabase/2026-12-01-hardening.sql`.
+
+## 7. Pendente no painel (não dá para fazer por SQL)
+- Authentication → proteção contra senhas vazadas (HaveIBeenPwned): ativar.
