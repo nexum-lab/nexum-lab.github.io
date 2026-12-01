@@ -488,6 +488,8 @@ function freshData() {
     readings: [],
     gratitude: [],
     failures: [],
+    checkins: {},
+    reviews: {},
   };
 }
 function migrateWorkoutPrograms(list) {
@@ -517,6 +519,7 @@ function normalizeData(d) {
   for (const ss of out.workoutSessions) if (typeof ss.day === "string") ss.day = ss.day.replace(/[^\w.:-]/g, "");
   return out;
 }
+const plainObject = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
 function normalizeDataRaw(d) {
   let b = freshData();
   return {
@@ -539,6 +542,8 @@ function normalizeDataRaw(d) {
     nutritionMeals: Array.isArray(d?.nutritionMeals) ? d.nutritionMeals : [],
     nutritionChecks: d?.nutritionChecks || {},
     failures: d?.failures || [],
+    checkins: plainObject(d?.checkins),
+    reviews: plainObject(d?.reviews),
   };
 }
 async function loadUserData(user) {

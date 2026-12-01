@@ -8,7 +8,7 @@ const globals = {
   defaultHabits: [{ name: 'Beber água', frequency: 'daily' }],
 };
 const f = loadFunctions(
-  ['NUM_KEYS', 'sanitizeData', 'migrateWorkoutPrograms', 'freshData', 'normalizeDataRaw', 'normalizeData', 'esc'],
+  ['NUM_KEYS', 'sanitizeData', 'migrateWorkoutPrograms', 'plainObject', 'freshData', 'normalizeDataRaw', 'normalizeData', 'esc'],
   globals,
 );
 
@@ -54,6 +54,8 @@ test('normalizeData completa backup vazio/antigo com todos os campos', () => {
     for (const k of ['habits', 'body', 'workouts', 'workoutPrograms', 'workoutSessions', 'books', 'readings', 'gratitude', 'failures', 'nutritionMeals'])
       assert.ok(Array.isArray(d[k]), `${k} deve ser array`);
     assert.equal(typeof d.checks, 'object');
+    assert.deepEqual({ ...d.checkins }, {});
+    assert.deepEqual({ ...d.reviews }, {});
     assert.equal(d.water.goalMl, 3000);
     assert.ok(d.habits.length >= 1, 'hábitos padrão');
   }

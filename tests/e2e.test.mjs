@@ -159,3 +159,41 @@ test('Evolução física: resumo, gráfico e histórico a partir das avaliaçõe
   assert.deepEqual(problems, []);
   await ctx.close();
 });
+
+test('check-in diário grava no payload e a revisão semanal mostra resumo e salva reflexão', async () => {
+  const { ctx, page, problems } = await openApp();
+  await page.waitForSelector('#appShell', { state: 'visible' });
+  await page.waitForFunction(() => document.getElementById('syncStatus').textContent.includes('Salvo'));
+  await page.locator('#nexumAreas [data-area="today"]').click();
+
+  // check-in: tocar de novo no mesmo valor desmarca
+  const dot = page.locator('#todayCheckin [aria-label="Energia 4 de 5"]');
+  await dot.click();
+  assert.equal(await page.locator('#todayCheckin [aria-label="Energia 4 de 5"]').getAttribute('aria-pressed'), 'true');
+  await page.locator('#todayCheckin [aria-label="Sono 2 de 5"]').click();
+  await page.waitForFunction(() => Object.values(window.__store.row?.payload.checkins || {}).some(c => c.energy === 4 && c.sleep === 2));
+  await page.locator('#todayCheckin [aria-label="Sono 2 de 5"]').click();
+  assert.equal(await page.locator('#todayCheckin [aria-label="Sono 2 de 5"]').getAttribute('aria-pressed'), 'false');
+
+  // revisão semanal (pelo menu de ações declarativas)
+  await page.evaluate(() => showPage('review'));
+  await page.waitForSelector('#page-review', { state: 'visible' });
+  assert.match(await page.locator('#rvStats').innerText(), /Energia/);
+  assert.match(await page.locator('#rvStats').innerText(), /4(,0)?\/5/);
+  await page.fill('#rvFocus', 'Dormir antes das 23h <b>x</b>');
+  await page.locator('#reviewForm button[type=submit]').click();
+  await page.waitForFunction(() => Object.values(window.__store.row?.payload.reviews || {}).some(r => /Dormir/.test(r.focus)));
+
+  // semana anterior e de volta; a reflexão digitada não some ao re-renderizar
+  await page.locator('[data-on-click="rvShiftWeek(-1)"]').click();
+  assert.equal(await page.locator('#rvTitle').innerText(), 'Semana passada');
+  assert.equal(await page.locator('#rvNext').isDisabled(), false);
+  await page.locator('#rvNext').click();
+  assert.equal(await page.locator('#rvNext').isDisabled(), true);
+  assert.match(await page.inputValue('#rvFocus'), /Dormir antes/);
+  assert.equal(await page.locator('#page-review b', { hasText: 'x' }).count(), 0, 'texto do usuário deve ser escapado');
+
+  assert.deepEqual(await page.evaluate(() => window.__csp || []), []);
+  assert.deepEqual(problems, []);
+  await ctx.close();
+});

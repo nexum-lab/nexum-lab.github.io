@@ -39,6 +39,7 @@
 <button data-page="independencia" aria-label="Abrir Finanças">♙ Finanças</button>
 
 
+<button data-page="review">Revisão semanal</button>
 <button data-page="failures">Falhas</button>
 <button data-page="settings">Configurações</button>
 <button data-page="admin" id="adminNavBtn" class="hidden">Administração</button>
@@ -52,6 +53,7 @@
    <button type="button" class="more-item violet" data-more-page="mentor"><span class="mi" aria-hidden="true">☠</span><span>Mentor</span></button>
       <button type="button" class="more-item" data-more-page="books"><span class="mi" aria-hidden="true">▤</span><span>Biblioteca</span></button>
    <button type="button" class="more-item" data-more-page="gratitude"><span class="mi" aria-hidden="true">♡</span><span>Gratidão</span></button>
+   <button type="button" class="more-item violet" data-more-page="review"><span class="mi" aria-hidden="true">◎</span><span>Revisão semanal</span></button>
    <button type="button" class="more-item" data-more-page="failures"><span class="mi" aria-hidden="true">↗</span><span>Falhas</span></button>
    <button type="button" class="more-item" data-more-page="settings"><span class="mi" aria-hidden="true">⚙</span><span>Configurações</span></button>
    <button type="button" class="more-item" data-more-page="admin" hidden><span class="mi" aria-hidden="true">♙</span><span>Administração</span></button>
@@ -74,6 +76,8 @@
   <div class="stats"><div class="stat"><strong id="doneCount">0</strong><span>Rituais cumpridos</span></div><div class="stat"><strong id="totalCount">0</strong><span>Rituais programados</span></div><div class="stat"><strong id="percentCount">0%</strong><span>Execução do dia</span></div></div>
   <div class="day-progress" role="progressbar" aria-label="Execução do dia" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="dayProgress"><i id="dayProgressBar"></i></div>
   <div id="todayWorkout"></div>
+  <div id="todayCheckin"></div>
+  <div id="todayReviewNudge"></div>
   <div class="dashboard-shortcuts" aria-label="Acessos rápidos">
     <button type="button" class="shortcut-card" data-on-click="showPage('habits')"><span class="shortcut-icon">✧</span><span><strong>Rotina</strong><small>Hábitos e compromissos</small></span><b>↗</b></button>
     <button type="button" class="shortcut-card" data-on-click="showPage('training')"><span class="shortcut-icon">⌁</span><span><strong>Treino</strong><small>Fichas e evolução</small></span><b>↗</b></button>
@@ -205,6 +209,26 @@
 <div class="grid"><details class="card span6 fold" id="failureFold"><summary><h3>Registrar falha</h3></summary><form id="failureForm"><label>Data</label><input id="failureDate" type="date" required><label>O que aconteceu?</label><textarea id="failureWhat" required></textarea><label>Área relacionada</label><select id="failureArea"><option>Treino</option><option>Alimentação</option><option>Rotina</option><option>Leitura</option><option>Casa</option><option>Trabalho</option><option>Outro</option></select><label>Por que aconteceu?</label><textarea id="failureWhy"></textarea><label>Qual será a correção?</label><textarea id="failureFix"></textarea><button class="primary" style="margin-top:12px">Registrar falha</button></form></details><div class="card span6"><h3>Histórico</h3><div id="failureHistory"></div></div></div>
 </section>
 
+<section id="page-review" class="hidden">
+ <div class="physical-heading">
+  <div><span class="physical-kicker">REVISÃO SEMANAL</span><h2>Para onde sua semana foi?</h2><p class="sub">Veja os números, entenda os padrões e decida a prioridade da próxima semana.</p></div>
+ </div>
+ <div class="rv-weeknav"><button type="button" data-on-click="rvShiftWeek(-1)" aria-label="Semana anterior">‹</button><div><strong id="rvTitle">Esta semana</strong><span id="rvRange" class="meta"></span></div><button type="button" id="rvNext" data-on-click="rvShiftWeek(1)" aria-label="Próxima semana">›</button></div>
+ <div id="rvStats" class="rv-stats"></div>
+ <div class="card"><div class="pv-card-head"><h3>Hábitos por dia</h3></div><div id="rvHabitBars" class="rv-bars"></div><div id="rvHabitNotes" class="rv-notes"></div></div>
+ <div class="card"><div class="pv-card-head"><h3>Padrões</h3><span class="meta">últimos 60 dias</span></div><div id="rvPatterns"></div></div>
+ <div class="card">
+  <div class="pv-card-head"><h3>Sua revisão</h3><span class="meta" id="rvSavedAt"></span></div>
+  <div id="rvLastFocus"></div>
+  <form id="reviewForm" class="pv-form">
+   <div class="pv-field"><label for="rvWin">O que funcionou esta semana?</label><textarea id="rvWin" maxlength="600" placeholder="Ex.: acordei cedo 5 dias, treinei nos dias certos…"></textarea></div>
+   <div class="pv-field"><label for="rvBlock">O que travou? Por quê?</label><textarea id="rvBlock" maxlength="600" placeholder="Ex.: perdi a leitura quando dormi pouco…"></textarea></div>
+   <div class="pv-field"><label for="rvFocus">Minha única prioridade para a próxima semana</label><textarea id="rvFocus" maxlength="300" placeholder="Uma coisa só, concreta e mensurável."></textarea></div>
+   <div class="pv-save"><button type="button" data-on-click="rvAskMentor()">Pedir análise ao Mentor</button><button class="primary" type="submit">Salvar revisão</button></div>
+  </form>
+ </div>
+ <div class="card"><div class="pv-card-head"><h3>Revisões anteriores</h3></div><div id="rvPast"></div></div>
+</section>
 <section id="page-settings" class="hidden">
 <h2>Configurações</h2><p class="sub">Ajuste seus lembretes e exporte seus dados para manter uma cópia.</p>
 <div class="grid"><div class="card span6"><h3>Lembretes</h3><p class="meta">Ative as notificações push para receber lembretes no dispositivo.</p><button id="notifyPermission">Permitir notificações</button> <button id="pushSubscribe" class="primary">Ativar lembretes push</button><p id="notifyStatus" class="meta" role="status"></p></div><div class="card span6"><h3>Dados</h3><p class="meta">Seus registros são sincronizados com a sua conta e também ficam salvos neste aparelho. Exporte uma cópia (.json) como backup ou importe um backup para restaurar.</p><div class="data-actions"><button id="exportBtn" class="small">Exportar dados</button><button id="importBtn" class="small">Importar dados</button><input id="importFile" type="file" accept="application/json" class="hidden"></div><button id="clearData" class="danger">Apagar todos os dados</button></div></div>
@@ -254,4 +278,5 @@
 </div>
 <script src="./vendor/supabase-2.119.0.js"></script>
 <script src="./app.js"></script>
+<script src="./review.js"></script>
 </body></html>
