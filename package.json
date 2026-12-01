@@ -6,8 +6,8 @@
   "scripts": {
     "check": "node scripts/check.mjs && node scripts/stamp-cache.mjs --check",
     "stamp": "node scripts/stamp-cache.mjs",
-    "format": "prettier --print-width 120 --write app.js styles.css",
-    "test": "node --test tests/data.test.mjs",
+    "format": "prettier --print-width 120 --write app.js review.js styles.css",
+    "test": "node --test tests/data.test.mjs tests/review.test.mjs",
     "test:e2e": "node --test tests/e2e.test.mjs",
     "verify": "npm run check && npm test && npm run test:e2e"
   },
