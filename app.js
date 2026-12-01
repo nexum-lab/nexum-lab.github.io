@@ -787,7 +787,9 @@ function showPage(p) {
         ? "today"
         : p === "habits"
           ? "habits"
-          : "more";
+          : p === "mentor"
+            ? "mentor"
+            : "more";
   setNexumArea(area);
   renderAll();
   if (p === "nutrition") renderNutrition();
@@ -807,7 +809,13 @@ function setNexumArea(area) {
 document.getElementById("nexumAreas").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-area]");
   if (!b) return;
-  const target = { today: "today", habits: "habits", body: "training", finance: "independencia" }[b.dataset.area];
+  const target = {
+    today: "today",
+    habits: "habits",
+    body: "training",
+    finance: "independencia",
+    mentor: "mentor",
+  }[b.dataset.area];
   showPage(target);
 });
 document.getElementById("nexumSubnavMind").addEventListener("click", (e) => {
@@ -1058,7 +1066,7 @@ function nutritionRenderDiary() {
     .map(([label, key, goal, unit]) => {
       const val = sum(key),
         pct = goal ? Math.min(100, (val / goal) * 100) : 0;
-      return `<div class="card span3"><div class="meal-meta">${label}</div><h3>${Math.round(val * 10) / 10} <small>${unit}</small></h3><div class="water-track"><i style="width:${pct}%;background:linear-gradient(90deg,#8a5cf6,#51c9d9)"></i></div><div class="meal-meta">Meta: ${goal || 0} ${unit} · ${goal ? Math.max(0, Math.round((goal - val) * 10) / 10) : 0} restantes</div></div>`;
+      return `<div class="card span3"><div class="meal-meta">${label}</div><h3>${Math.round(val * 10) / 10} <small>${unit}</small></h3><div class="water-track"><i style="width:${pct}%;background:linear-gradient(90deg,#8a5cf6,#51c9d9)"></i></div><div class="meal-meta macro-left">Faltam ${goal ? Math.max(0, Math.round((goal - val) * 10) / 10) : 0} ${unit}</div><div class="meal-meta">Meta ${goal || 0} ${unit}</div></div>`;
     })
     .join("");
   $("nutritionLoggedCount").textContent = logs.length + " item" + (logs.length === 1 ? "" : "s");
@@ -3369,7 +3377,7 @@ renderAll();
   const sheet = $("moreSheet"),
     btn = $("moreBtn");
   if (!sheet || !btn) return;
-  const hiddenPages = ["mentor", "books", "gratitude", "failures", "settings", "admin"];
+  const hiddenPages = ["books", "gratitude", "review", "failures", "settings", "admin"];
   let lastFocus = null;
   const items = () => [...sheet.querySelectorAll(".more-item:not([hidden]),.more-logout")];
   function openMore() {
