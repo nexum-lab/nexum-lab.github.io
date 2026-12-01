@@ -1381,45 +1381,176 @@ function renderBodyFigure(gender) {
   const female = gender === "feminino";
   const src = female ? "./assets/body-female.webp" : "./assets/body-male.webp";
   const label = female ? "feminino" : "masculino";
-  figure.innerHTML = `<div class="real-human-model"><img src="${src}" alt="Modelo corporal humano ${label}" loading="eager"><span class="real-model-caption">MODELO CORPORAL · VISTA FRONTAL</span></div>`;
+  figure.innerHTML = `<div class="real-human-model"><img src="${src}" alt="Modelo corporal humano ${label}" loading="eager"><span class="real-model-caption">VISTA FRONTAL</span></div>`;
 }
+const BODY_MEASURES = [
+  ["bodyFat", "Gordura corporal", "%"],
+  ["bodyNeck", "Pescoço", "cm"],
+  ["bodyChest", "Tórax / peito", "cm"],
+  ["bodyShoulders", "Ombros", "cm"],
+  ["bodyWaist", "Cintura", "cm"],
+  ["bodyAbdomen", "Abdômen", "cm"],
+  ["bodyHips", "Quadril", "cm"],
+  ["bodyBicepsRight", "Bíceps direito", "cm"],
+  ["bodyBicepsLeft", "Bíceps esquerdo", "cm"],
+  ["bodyForearmRight", "Antebraço direito", "cm"],
+  ["bodyForearmLeft", "Antebraço esquerdo", "cm"],
+  ["bodyThighRight", "Coxa direita", "cm"],
+  ["bodyThighLeft", "Coxa esquerda", "cm"],
+  ["bodyCalfRight", "Panturrilha direita", "cm"],
+  ["bodyCalfLeft", "Panturrilha esquerda", "cm"],
+];
 function renderPhysical() {
-  const measureFields = [
-    ["bodyFat", "Gordura corporal", "%"],
-    ["bodyNeck", "Pescoço", "cm"],
-    ["bodyChest", "Tórax / peito", "cm"],
-    ["bodyShoulders", "Ombros", "cm"],
-    ["bodyWaist", "Cintura", "cm"],
-    ["bodyAbdomen", "Abdômen", "cm"],
-    ["bodyHips", "Quadril", "cm"],
-    ["bodyBicepsRight", "Bíceps direito", "cm"],
-    ["bodyBicepsLeft", "Bíceps esquerdo", "cm"],
-    ["bodyForearmRight", "Antebraço direito", "cm"],
-    ["bodyForearmLeft", "Antebraço esquerdo", "cm"],
-    ["bodyThighRight", "Coxa direita", "cm"],
-    ["bodyThighLeft", "Coxa esquerda", "cm"],
-    ["bodyCalfRight", "Panturrilha direita", "cm"],
-    ["bodyCalfLeft", "Panturrilha esquerda", "cm"],
-  ];
+  const measureFields = BODY_MEASURES;
   const gender = data.profile?.bodyGender || "";
   const genderSelect = $("bodyGender");
   if (genderSelect && genderSelect.value !== gender) genderSelect.value = gender;
   renderBodyFigure(gender);
-  const latest = data.body.slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""))[0];
-  $("physicalLatestLabel").textContent = latest ? `Última avaliação: ${latest.date}` : "Avaliações e histórico";
-  $("bodyRecordCount").textContent = data.body.length + " avaliação(ões)";
+  renderBodyEvolution(measureFields);
+}
+let bodyChartMetric = "bodyWeight";
+const BODY_NUM = (x, key) => {
+  const raw = key === "bodyWeight" ? (x.bodyWeight ?? x.weight) : x[key];
+  if (raw === undefined || raw === null || raw === "") return NaN;
+  const n = Number(String(raw).replace(",", "."));
+  return Number.isFinite(n) ? n : NaN;
+};
+const bodyFmt = (n) => (Math.round(n * 10) / 10).toString().replace(".", ",");
+const bodyDate = (iso) => (/^\d{4}-\d{2}-\d{2}$/.test(iso || "") ? iso.split("-").reverse().join("/") : iso || "");
+function bodyDelta(delta, unit) {
+  if (!Number.isFinite(delta) || Math.abs(delta) < 0.05) return '<span class="pv-delta flat">= estável</span>';
+  const up = delta > 0;
+  return `<span class="pv-delta ${up ? "up" : "down"}">${up ? "▲" : "▼"} ${bodyFmt(Math.abs(delta))} ${unit}</span>`;
+}
+window.setBodyMetric = (key) => {
+  bodyChartMetric = key;
+  renderBodyChart();
+};
+function bodyMetricList(measureFields) {
+  return [["bodyWeight", "Peso", "kg"], ...measureFields];
+}
+function renderBodyEvolution(measureFields) {
+  const metrics = bodyMetricList(measureFields);
+  const asc = data.body.slice().sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+  const desc = asc.slice().reverse();
+  const latest = desc[0];
+  $("physicalLatestLabel").textContent = latest
+    ? `Última avaliação: ${bodyDate(latest.date)}`
+    : "Avaliações e histórico";
+  $("bodyRecordCount").textContent = data.body.length + (data.body.length === 1 ? " avaliação" : " avaliações");
+
+  // Resumo: último valor, variação desde a avaliação anterior e desde a primeira
+  const cards = [
+    ["bodyWeight", "Peso", "kg"],
+    ["bodyFat", "Gordura corporal", "%"],
+    ["bodyWaist", "Cintura", "cm"],
+  ];
+  $("bodySummary").innerHTML = cards
+    .map(([key, label, unit]) => {
+      const vals = asc.map((x) => BODY_NUM(x, key)).filter(Number.isFinite);
+      if (!vals.length)
+        return `<div class="pv-stat empty"><span class="pv-stat-label">${label}</span><strong>—</strong><small>Sem registros</small></div>`;
+      const last = vals[vals.length - 1];
+      const prev = vals.length > 1 ? vals[vals.length - 2] : NaN;
+      const first = vals[0];
+      return `<div class="pv-stat"><span class="pv-stat-label">${label}</span><strong>${bodyFmt(last)}<small>${unit}</small></strong>${
+        vals.length > 1
+          ? `<div class="pv-stat-deltas">${bodyDelta(last - prev, unit)}<em>vs. anterior</em></div>${
+              vals.length > 2
+                ? `<div class="pv-stat-deltas">${bodyDelta(last - first, unit)}<em>desde o início</em></div>`
+                : ""
+            }`
+          : "<small>Primeira avaliação</small>"
+      }</div>`;
+    })
+    .join("");
+
+  // Seletor do gráfico: só medidas que têm pelo menos um registro
+  const available = metrics.filter(([key]) => asc.some((x) => Number.isFinite(BODY_NUM(x, key))));
+  const sel = $("bodyChartMetric");
+  if (!available.some(([key]) => key === bodyChartMetric)) bodyChartMetric = available[0]?.[0] || "bodyWeight";
+  sel.innerHTML = (available.length ? available : [["bodyWeight", "Peso", "kg"]])
+    .map(([key, label]) => `<option value="${key}"${key === bodyChartMetric ? " selected" : ""}>${esc(label)}</option>`)
+    .join("");
+  renderBodyChart();
+
+  // Histórico: mais recente primeiro, com variação em relação à avaliação anterior
   $("bodyHistory").innerHTML =
-    data.body
-      .slice()
-      .reverse()
-      .map((x) => {
-        const measures = measureFields
-          .filter(([key]) => x[key] !== undefined && x[key] !== null && x[key] !== "")
-          .map(([key, label, unit]) => `${label}: ${esc(x[key])} ${unit}`);
-        const weight = x.weight ?? x.bodyWeight;
-        return `<div class="physical-history-item"><div class="physical-history-top"><div><strong>${esc(x.date)}</strong><small>${x.gender === "feminino" ? "Modelo feminino" : x.gender === "masculino" ? "Modelo masculino" : ""}</small></div><strong class="physical-history-weight">${weight !== undefined && weight !== null && weight !== "" ? esc(weight) + " kg" : "—"}</strong></div>${measures.length ? `<div class="physical-history-measures">${measures.map((m) => `<span>${m}</span>`).join("")}</div>` : ""}${x.note ? `<p class="meta">${esc(x.note)}</p>` : ""}</div>`;
+    desc
+      .map((x, i) => {
+        const older = desc.slice(i + 1);
+        const prevOf = (key) => older.map((o) => BODY_NUM(o, key)).find(Number.isFinite);
+        const w = BODY_NUM(x, "bodyWeight");
+        const dw = Number.isFinite(w) ? w - prevOf("bodyWeight") : NaN;
+        const chips = metrics
+          .filter(([key]) => key !== "bodyWeight" && Number.isFinite(BODY_NUM(x, key)))
+          .map(([key, label, unit]) => {
+            const v = BODY_NUM(x, key),
+              d = v - prevOf(key);
+            return `<span class="pv-chip"><b>${esc(label)}</b> ${bodyFmt(v)} ${unit}${Number.isFinite(d) && Math.abs(d) >= 0.05 ? ` <i class="${d > 0 ? "up" : "down"}">${d > 0 ? "▲" : "▼"}${bodyFmt(Math.abs(d))}</i>` : ""}</span>`;
+          });
+        return `<article class="pv-entry"><div class="pv-entry-top"><div><strong>${esc(bodyDate(x.date))}</strong>${i === 0 ? '<span class="pv-badge">mais recente</span>' : ""}</div>${
+          Number.isFinite(w)
+            ? `<div class="pv-entry-weight"><strong>${bodyFmt(w)} <small>kg</small></strong>${Number.isFinite(dw) ? bodyDelta(dw, "kg") : ""}</div>`
+            : ""
+        }</div>${chips.length ? `<div class="pv-chips">${chips.join("")}</div>` : ""}${x.note ? `<p class="pv-note">${esc(x.note)}</p>` : ""}</article>`;
       })
       .join("") || '<div class="empty">Suas avaliações aparecerão aqui depois do primeiro registro.</div>';
+}
+function renderBodyChart() {
+  const box = $("bodyChart");
+  if (!box) return;
+  const metrics = bodyMetricList(BODY_MEASURES);
+  const meta = metrics.find(([k]) => k === bodyChartMetric) || metrics[0];
+  const pts = data.body
+    .slice()
+    .sort((a, b) => (a.date || "").localeCompare(b.date || ""))
+    .map((x) => ({ date: x.date, v: BODY_NUM(x, meta[0]) }))
+    .filter((p) => Number.isFinite(p.v));
+  if (!pts.length) {
+    box.innerHTML = '<div class="empty">Registre uma avaliação para ver o gráfico.</div>';
+    return;
+  }
+  if (pts.length === 1) {
+    box.innerHTML = `<div class="empty">Só há um registro (${bodyFmt(pts[0].v)} ${meta[2]}). Registre outra avaliação para ver a evolução.</div>`;
+    return;
+  }
+  const W = 640,
+    H = 220,
+    L = 44,
+    R = 16,
+    T = 16,
+    B = 30;
+  const vs = pts.map((p) => p.v);
+  let lo = Math.min(...vs),
+    hi = Math.max(...vs);
+  const pad = Math.max((hi - lo) * 0.25, 0.5);
+  lo -= pad;
+  hi += pad;
+  const t0 = new Date(pts[0].date).getTime(),
+    t1 = new Date(pts[pts.length - 1].date).getTime();
+  const span = t1 - t0 || 1;
+  const X = (p, i) =>
+    L +
+    (Number.isFinite(t0) && t1 !== t0 ? (new Date(p.date).getTime() - t0) / span : i / (pts.length - 1)) * (W - L - R);
+  const Y = (v) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+  const line = pts.map((p, i) => `${i ? "L" : "M"}${X(p, i).toFixed(1)} ${Y(p.v).toFixed(1)}`).join(" ");
+  const area = `${line} L${X(pts[pts.length - 1], pts.length - 1).toFixed(1)} ${H - B} L${X(pts[0], 0).toFixed(1)} ${H - B} Z`;
+  const ticks = [lo + pad, (lo + hi) / 2, hi - pad];
+  const grid = ticks
+    .map(
+      (v) =>
+        `<line x1="${L}" x2="${W - R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" class="pv-grid"/><text x="${L - 8}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end" class="pv-axis">${bodyFmt(v)}</text>`,
+    )
+    .join("");
+  const dots = pts
+    .map(
+      (p, i) =>
+        `<circle cx="${X(p, i).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="${i === pts.length - 1 ? 5.5 : 4}" class="pv-dot${i === pts.length - 1 ? " last" : ""}"><title>${esc(bodyDate(p.date))}: ${bodyFmt(p.v)} ${meta[2]}</title></circle>`,
+    )
+    .join("");
+  const diff = pts[pts.length - 1].v - pts[0].v;
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(meta[1])}: de ${bodyFmt(pts[0].v)} a ${bodyFmt(pts[pts.length - 1].v)} ${meta[2]} entre ${esc(bodyDate(pts[0].date))} e ${esc(bodyDate(pts[pts.length - 1].date))}"><defs><linearGradient id="pvArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a875f5" stop-opacity=".35"/><stop offset="1" stop-color="#a875f5" stop-opacity="0"/></linearGradient></defs>${grid}<path d="${area}" fill="url(#pvArea)"/><path d="${line}" class="pv-line"/>${dots}<text x="${L}" y="${H - 8}" class="pv-axis">${esc(bodyDate(pts[0].date))}</text><text x="${W - R}" y="${H - 8}" text-anchor="end" class="pv-axis">${esc(bodyDate(pts[pts.length - 1].date))}</text></svg><p class="pv-chart-foot">${esc(meta[1])} · ${bodyFmt(pts[0].v)} → <b>${bodyFmt(pts[pts.length - 1].v)} ${meta[2]}</b> ${bodyDelta(diff, meta[2])}</p>`;
 }
 $("bodyDate").value = today();
 $("workoutDate").value = today();

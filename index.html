@@ -109,48 +109,32 @@
   <div><span class="physical-kicker">ACOMPANHAMENTO CORPORAL</span><h2>Evolução física</h2><p class="sub">Suas medidas, sua evolução. Registre e acompanhe cada etapa.</p></div>
   <div class="physical-date-chip">◷ <span id="physicalLatestLabel">Avaliações e histórico</span></div>
  </div>
- <div class="physical-profile-card">
-  <div class="physical-profile-copy"><span class="physical-kicker">01 · PERFIL</span><h3>Como deseja visualizar seu mapa corporal?</h3><p>Escolha o modelo de silhueta para orientar o registro das medidas. Isso não altera seus dados ou cálculos.</p>
-   <label for="bodyGender">Modelo corporal</label>
+ <div id="bodySummary" class="pv-summary" aria-live="polite"></div>
+ <div class="card pv-chart-card">
+  <div class="pv-card-head"><h3>Evolução ao longo do tempo</h3><label class="pv-metric-pick"><span class="sr-only">Medida exibida no gráfico</span><select id="bodyChartMetric" data-on-change="setBodyMetric(this.value)" aria-label="Medida exibida no gráfico"></select></label></div>
+  <div id="bodyChart" class="pv-chart"></div>
+ </div>
+ <details class="card fold pv-form-card" id="bodyFold">
+  <summary><h3>Nova avaliação</h3></summary>
+  <form id="bodyForm" class="pv-form">
+   <div class="pv-top-row">
+    <div class="pv-field"><label for="bodyDate">Data</label><input id="bodyDate" type="date" required></div>
+    <div class="pv-field"><label for="bodyWeight">Peso</label><div class="pv-input"><input id="bodyWeight" type="number" inputmode="decimal" step=".1" min="0" placeholder="0,0"><i>kg</i></div></div>
+    <div class="pv-field"><label for="bodyFat">Gordura corporal</label><div class="pv-input"><input id="bodyFat" type="number" inputmode="decimal" step=".1" min="0" max="100" placeholder="0,0"><i>%</i></div></div>
+   </div>
+   <details class="pv-more" id="bodyMeasures"><summary>Medidas por região <small>opcional, em centímetros</small></summary><div class="pv-groups"><fieldset class="pv-group"><legend>Tronco<small>Região central do corpo</small></legend><div class="pv-fields"><div class="pv-field"><label for="bodyNeck">Pescoço</label><div class="pv-input"><input id="bodyNeck" type="number" inputmode="decimal" step=".1" min="0" placeholder="—"><i>cm</i></div></div><div class="pv-field"><label for="bodyShoulders">Ombros</label><div class="pv-input"><input id="bodyShoulders" type="number" inputmode="decimal" step=".1" min="0" placeholder="—"><i>cm</i></div></div><div class="pv-field"><label for="bodyChest">Tórax / peito</label><div class="pv-input"><input id="bodyChest" type="number" inputmode="decimal" step=".1" min="0" placeholder="—"><i>cm</i></div></div><div class="pv-field"><label for="bodyWaist">Cintura</label><div class="pv-input"><input id="bodyWaist" type="number" inputmode="decimal" step=".1" min="0" placeholder="—"><i>cm</i></div></div><div class="pv-field"><label for="bodyAbdomen">Abdômen</label><div class="pv-input"><input id="bodyAbdomen" type="number" inputmode="decimal" step=".1" min="0" placeholder="—"><i>cm</i></div></div><div class="pv-field"><label for="bodyHips">Quadril</label><div class="pv-input"><input id="bodyHips" type="number" inputmode="decimal" step=".1" min="0" placeholder="—"><i>cm</i></div></div></div></fieldset><fieldset class="pv-group"><legend>Braços<small>Direita e esquerda</small></legend><div class="pv-fields"><div class="pv-field"><label for="bodyBicepsRight">Bíceps dir.</label><div class="pv-input"><input id="bodyBicepsRight" type="number" inputmode="decimal" step=".1" min="0" placeholder="—"><i>cm</i></div></div><div class="pv-field"><label for="bodyBicepsLeft">Bíceps esq.</label><div class="pv-input"><input id="bodyBicepsLeft" type="number" inputmode="decimal" step=".1" min="0" placeholder="—"><i>cm</i></div></div><div class="pv-field"><label for="bodyForearmRight">Antebraço dir.</label><div class="pv-input"><input id="bodyForearmRight" type="number" inputmode="decimal" step=".1" min="0" placeholder="—"><i>cm</i></div></div><div class="pv-field"><label for="bodyForearmLeft">Antebraço esq.</label><div class="pv-input"><input id="bodyForearmLeft" type="number" inputmode="decimal" step=".1" min="0" placeholder="—"><i>cm</i></div></div></div></fieldset><fieldset class="pv-group"><legend>Pernas<small>Direita e esquerda</small></legend><div class="pv-fields"><div class="pv-field"><label for="bodyThighRight">Coxa dir.</label><div class="pv-input"><input id="bodyThighRight" type="number" inputmode="decimal" step=".1" min="0" placeholder="—"><i>cm</i></div></div><div class="pv-field"><label for="bodyThighLeft">Coxa esq.</label><div class="pv-input"><input id="bodyThighLeft" type="number" inputmode="decimal" step=".1" min="0" placeholder="—"><i>cm</i></div></div><div class="pv-field"><label for="bodyCalfRight">Panturrilha dir.</label><div class="pv-input"><input id="bodyCalfRight" type="number" inputmode="decimal" step=".1" min="0" placeholder="—"><i>cm</i></div></div><div class="pv-field"><label for="bodyCalfLeft">Panturrilha esq.</label><div class="pv-input"><input id="bodyCalfLeft" type="number" inputmode="decimal" step=".1" min="0" placeholder="—"><i>cm</i></div></div></div></fieldset></div></details>
+   <div class="pv-field"><label for="bodyNote">Observações</label><input id="bodyNote" placeholder="Ex.: medidas após o treino, jejum, manhã…"></div>
+   <div class="pv-save"><p class="meta">Só a data é obrigatória. Você pode registrar apenas o peso, por exemplo.</p><button class="primary" type="submit">Salvar avaliação</button></div>
+  </form>
+ </details>
+ <div class="card physical-history-card"><div class="pv-card-head"><h3>Histórico</h3><span class="pill" id="bodyRecordCount">0 avaliações</span></div><div id="bodyHistory"></div></div>
+ <div class="card pv-model-card">
+  <div class="pv-model-copy"><h3>Modelo corporal</h3><p class="meta">Escolha a silhueta usada como referência visual. Não altera seus dados nem cálculos.</p>
+   <label for="bodyGender">Modelo</label>
    <select id="bodyGender"><option value="">Selecione o modelo</option><option value="masculino">Masculino</option><option value="feminino">Feminino</option></select>
   </div>
-  <div class="physical-figure-wrap"><div id="bodyFigure" class="body-figure" aria-live="polite"></div><div class="figure-caption">MAPA DE MEDIDAS · VISTA FRONTAL</div></div>
+  <div class="physical-figure-wrap"><div id="bodyFigure" class="body-figure" aria-live="polite"></div></div>
  </div>
- <form id="bodyForm" class="physical-form">
-  <div class="physical-section-heading"><div><span class="physical-kicker">02 · NOVA AVALIAÇÃO</span><h3>Registrar medidas</h3></div><label class="physical-date-field">Data da avaliação<input id="bodyDate" type="date" required></label></div>
-  <div class="physical-primary-metrics">
-   <div class="physical-metric-card"><label for="bodyWeight">Peso corporal</label><div class="physical-input-unit"><input id="bodyWeight" type="number" step=".1" min="0" placeholder="0,0"><span>kg</span></div></div>
-   <div class="physical-metric-card"><label for="bodyFat">Gordura corporal</label><div class="physical-input-unit"><input id="bodyFat" type="number" step=".1" min="0" max="100" placeholder="0,0"><span>%</span></div></div>
-  </div>
-  <div class="physical-measure-layout">
-   <div class="physical-measure-intro"><span class="physical-kicker">03 · MEDIDAS POR REGIÃO</span><h3>Mapa de medidas</h3><p>Preencha somente o que deseja acompanhar. Todas as medidas são em centímetros.</p></div>
-   <div class="physical-measure-groups">
-    <div class="physical-measure-group"><div class="physical-group-title"><span class="body-region-icon">▣</span><div><strong>Tronco</strong><small>Região central do corpo</small></div></div><div class="physical-fields-grid">
-     <div><label for="bodyNeck">Pescoço</label><div class="physical-input-unit"><input id="bodyNeck" type="number" step=".1" min="0" placeholder="—"><span>cm</span></div></div>
-     <div><label for="bodyShoulders">Ombros</label><div class="physical-input-unit"><input id="bodyShoulders" type="number" step=".1" min="0" placeholder="—"><span>cm</span></div></div>
-     <div><label for="bodyChest">Tórax / peito</label><div class="physical-input-unit"><input id="bodyChest" type="number" step=".1" min="0" placeholder="—"><span>cm</span></div></div>
-     <div><label for="bodyWaist">Cintura</label><div class="physical-input-unit"><input id="bodyWaist" type="number" step=".1" min="0" placeholder="—"><span>cm</span></div></div>
-     <div><label for="bodyAbdomen">Abdômen</label><div class="physical-input-unit"><input id="bodyAbdomen" type="number" step=".1" min="0" placeholder="—"><span>cm</span></div></div>
-     <div><label for="bodyHips">Quadril</label><div class="physical-input-unit"><input id="bodyHips" type="number" step=".1" min="0" placeholder="—"><span>cm</span></div></div>
-    </div></div>
-    <div class="physical-measure-group"><div class="physical-group-title"><span class="body-region-icon">↗</span><div><strong>Braços</strong><small>Medidas direita e esquerda</small></div></div><div class="physical-fields-grid">
-     <div><label for="bodyBicepsRight">Bíceps direito</label><div class="physical-input-unit"><input id="bodyBicepsRight" type="number" step=".1" min="0" placeholder="—"><span>cm</span></div></div>
-     <div><label for="bodyBicepsLeft">Bíceps esquerdo</label><div class="physical-input-unit"><input id="bodyBicepsLeft" type="number" step=".1" min="0" placeholder="—"><span>cm</span></div></div>
-     <div><label for="bodyForearmRight">Antebraço direito</label><div class="physical-input-unit"><input id="bodyForearmRight" type="number" step=".1" min="0" placeholder="—"><span>cm</span></div></div>
-     <div><label for="bodyForearmLeft">Antebraço esquerdo</label><div class="physical-input-unit"><input id="bodyForearmLeft" type="number" step=".1" min="0" placeholder="—"><span>cm</span></div></div>
-    </div></div>
-    <div class="physical-measure-group"><div class="physical-group-title"><span class="body-region-icon">⌁</span><div><strong>Pernas</strong><small>Medidas direita e esquerda</small></div></div><div class="physical-fields-grid">
-     <div><label for="bodyThighRight">Coxa direita</label><div class="physical-input-unit"><input id="bodyThighRight" type="number" step=".1" min="0" placeholder="—"><span>cm</span></div></div>
-     <div><label for="bodyThighLeft">Coxa esquerda</label><div class="physical-input-unit"><input id="bodyThighLeft" type="number" step=".1" min="0" placeholder="—"><span>cm</span></div></div>
-     <div><label for="bodyCalfRight">Panturrilha direita</label><div class="physical-input-unit"><input id="bodyCalfRight" type="number" step=".1" min="0" placeholder="—"><span>cm</span></div></div>
-     <div><label for="bodyCalfLeft">Panturrilha esquerda</label><div class="physical-input-unit"><input id="bodyCalfLeft" type="number" step=".1" min="0" placeholder="—"><span>cm</span></div></div>
-    </div></div>
-   </div>
-  </div>
-  <div class="physical-note-field"><label for="bodyNote">Observações da avaliação</label><input id="bodyNote" placeholder="Ex.: medidas após o treino, observações gerais..."></div>
-  <div class="physical-save-row"><p class="meta">Os campos são opcionais, exceto a data. Você pode registrar apenas o peso, por exemplo.</p><button class="primary" type="submit">Salvar avaliação</button></div>
- </form>
- <div class="card physical-history-card"><div class="physical-section-heading"><div><span class="physical-kicker">04 · ACOMPANHAMENTO</span><h3>Histórico corporal</h3></div><span class="pill" id="bodyRecordCount">0 avaliações</span></div><div id="bodyHistory"></div></div>
 </section>
 <section id="page-nutrition" class="hidden">
  <div class="physical-heading"><div><span class="physical-kicker">CORPO · NUTRIÇÃO</span><h2>Alimentação</h2><p class="sub">Diário alimentar, calorias e macros. Dados nutricionais baseados na TACO.</p></div></div>
