@@ -7850,3 +7850,10 @@ body.read-focus-on {
   padding: 2px;
   cursor: pointer;
 }
+.theme-preview {
+  width: 120px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: linear-gradient(135deg, var(--prev1, var(--c1)), var(--prev2, var(--c2)));
+}

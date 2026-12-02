@@ -41,17 +41,22 @@
     const p1 = document.getElementById("themeC1");
     const p2 = document.getElementById("themeC2");
     const list = document.getElementById("themePresets");
+    const status = document.getElementById("themeStatus");
+    let pending = { ...theme };
     function sync() {
-      p1.value = theme.c1;
-      p2.value = theme.c2;
+      p1.value = pending.c1;
+      p2.value = pending.c2;
       list.querySelectorAll("button").forEach((b) =>
-        b.classList.toggle("active", b.dataset.c1 === theme.c1 && b.dataset.c2 === theme.c2),
+        b.classList.toggle("active", b.dataset.c1 === pending.c1 && b.dataset.c2 === pending.c2),
       );
+      const dirty = pending.c1 !== theme.c1 || pending.c2 !== theme.c2;
+      document.getElementById("themeApply").disabled = !dirty;
+      box.style.setProperty("--prev1", pending.c1);
+      box.style.setProperty("--prev2", pending.c2);
+      status.textContent = dirty ? "Pré-visualização: clique em Aplicar para usar no app." : "";
     }
-    function set(t) {
-      theme = t;
-      apply(t);
-      save(t);
+    function choose(t) {
+      pending = t;
       sync();
     }
     PRESETS.forEach((p) => {
@@ -64,12 +69,26 @@
       b.querySelectorAll("i")[0].style.background = p.c1;
       b.querySelectorAll("i")[1].style.background = p.c2;
       b.lastChild.textContent = p.name;
-      b.addEventListener("click", () => set({ c1: p.c1, c2: p.c2 }));
+      b.addEventListener("click", () => choose({ c1: p.c1, c2: p.c2 }));
       list.appendChild(b);
     });
-    p1.addEventListener("input", () => set({ c1: p1.value, c2: theme.c2 }));
-    p2.addEventListener("input", () => set({ c1: theme.c1, c2: p2.value }));
-    document.getElementById("themeReset").addEventListener("click", () => set({ ...DEFAULT }));
+    p1.addEventListener("input", () => choose({ c1: p1.value, c2: pending.c2 }));
+    p2.addEventListener("input", () => choose({ c1: pending.c1, c2: p2.value }));
+    document.getElementById("themeApply").addEventListener("click", () => {
+      theme = { ...pending };
+      apply(theme);
+      save(theme);
+      sync();
+      status.textContent = "Cores aplicadas!";
+    });
+    document.getElementById("themeReset").addEventListener("click", () => {
+      pending = { ...DEFAULT };
+      theme = { ...DEFAULT };
+      apply(theme);
+      save(theme);
+      sync();
+      status.textContent = "Cores padrão restauradas.";
+    });
     sync();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
