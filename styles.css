@@ -1,12 +1,13 @@
 :root {
+  --c0: #09090d;
   --c1: color-mix(in srgb, var(--c1) 78%, rgb(181, 181, 181));
   --c2: color-mix(in srgb, var(--c1) 75%, rgb(148, 148, 148));
   --c1-light: color-mix(in srgb, var(--c1) 72%, #fff);
   --c1-lighter: color-mix(in srgb, var(--c1) 45%, #fff);
-  --bg: #0b0b0d;
-  --panel: #151518;
-  --panel2: #1d1d21;
-  --line: #2b2b30;
+  --bg: color-mix(in srgb, var(--c0), #fff 1%);
+  --panel: color-mix(in srgb, var(--c0), #fff 5%);
+  --panel2: color-mix(in srgb, var(--c0), #fff 8%);
+  --line: color-mix(in srgb, var(--c0), #fff 14%);
   --text: #e8e8eb;
   --muted: #92929b;
   --accent: #b8b8c2;
@@ -36,7 +37,7 @@ select {
 button {
   cursor: pointer;
   border: 1px solid var(--line);
-  background: #222226;
+  background: color-mix(in srgb, var(--c0), #fff 10%);
   color: var(--text);
   padding: 10px 13px;
   border-radius: 10px;
@@ -53,13 +54,13 @@ button.primary {
 button.danger {
   color: #e6a0a0;
   border-color: #593737;
-  background: #261919;
+  background: color-mix(in srgb, var(--c0), #fff 8%);
 }
 input,
 textarea,
 select {
   width: 100%;
-  background: #101013;
+  background: color-mix(in srgb, var(--c0), #fff 3%);
   border: 1px solid var(--line);
   border-radius: 10px;
   color: var(--text);
@@ -124,7 +125,7 @@ nav button {
   color: var(--muted);
 }
 nav button.active {
-  background: #242428;
+  background: color-mix(in srgb, var(--c0), #fff 11%);
   color: var(--text);
   border-color: #55555d;
 }
@@ -348,7 +349,7 @@ h3 {
 .timer-panel {
   position: sticky;
   bottom: 12px;
-  background: #242428;
+  background: color-mix(in srgb, var(--c0), #fff 11%);
   border: 1px solid #62626b;
   border-radius: 14px;
   padding: 14px;
@@ -382,7 +383,7 @@ h3 {
 }
 .progress {
   height: 6px;
-  background: #303036;
+  background: color-mix(in srgb, var(--c0), #fff 16%);
   border-radius: 9px;
   overflow: hidden;
   margin: 8px 0;
@@ -466,10 +467,10 @@ footer {
 nav button[data-page="independencia"] {
   border-color: #625137;
   color: #e7cc98;
-  background: linear-gradient(135deg, #211c14, #111014);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--c0), #fff 7%), color-mix(in srgb, var(--c0), #fff 3%));
 }
 nav button[data-page="independencia"].active {
-  background: linear-gradient(135deg, #49391f, #211b12);
+  background: linear-gradient(135deg, #49391f, color-mix(in srgb, var(--c0), #fff 6%));
   border-color: #c7a66b;
   color: #fff0cf;
   box-shadow: 0 0 16px #b88a3822;
@@ -481,7 +482,7 @@ nav button[data-page="independencia"].active {
 }
 #page-independencia .ind-accent {
   border-color: #665333;
-  background: linear-gradient(145deg, #211d16, #151518);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--c0), #fff 7%), color-mix(in srgb, var(--c0), #fff 5%));
 }
 nav button[data-page="mentor"] {
   display: inline-flex;
@@ -489,7 +490,7 @@ nav button[data-page="mentor"] {
   gap: 8px;
   border-color: color-mix(in srgb, var(--c1) 26%, rgb(74, 74, 74));
   color: var(--c1-lighter);
-  background: linear-gradient(135deg, #1a1422, #111014);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--c0), #fff 7%), color-mix(in srgb, var(--c0), #fff 3%));
 }
 nav button[data-page="mentor"]::before {
   content: "☠";
@@ -504,7 +505,11 @@ nav button[data-page="mentor"]::before {
   box-shadow: 0 0 12px #8b45c955;
 }
 nav button[data-page="mentor"].active {
-  background: linear-gradient(135deg, color-mix(in srgb, var(--c1) 38%, rgb(55, 55, 55)), #1b1425);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--c1) 38%, rgb(55, 55, 55)),
+    color-mix(in srgb, var(--c0), #fff 7%)
+  );
   border-color: var(--mentor-violet-glow);
   color: #f0dcff;
   box-shadow: 0 0 16px #8b45c922;
@@ -518,7 +523,7 @@ nav button[data-page="mentor"].active {
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--c1) 19%, rgb(51, 51, 51));
   border-radius: 18px;
-  background: #0d0c10;
+  background: color-mix(in srgb, var(--c0), #fff 1%);
   box-shadow: 0 14px 45px #0005;
 }
 .mentor-chat-header {
@@ -526,8 +531,8 @@ nav button[data-page="mentor"].active {
   align-items: center;
   gap: 12px;
   padding: 14px 18px;
-  background: linear-gradient(110deg, #17131d, #100f13);
-  border-bottom: 1px solid #302637;
+  background: linear-gradient(110deg, color-mix(in srgb, var(--c0), #fff 5%), color-mix(in srgb, var(--c0), #fff 3%));
+  border-bottom: 1px solid color-mix(in srgb, var(--c0), #fff 15%);
 }
 .mentor-avatar {
   width: 48px;
@@ -538,7 +543,11 @@ nav button[data-page="mentor"].active {
   place-items: center;
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--c1) 34%, rgb(136, 136, 136));
-  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--c1) 26%, rgb(56, 56, 56)), #100d14 72%);
+  background: radial-gradient(
+    circle at 50% 45%,
+    color-mix(in srgb, var(--c1) 26%, rgb(56, 56, 56)),
+    color-mix(in srgb, var(--c0), #fff 2%) 72%
+  );
   box-shadow: 0 0 18px #8b45c933;
 }
 .mentor-avatar svg {
@@ -580,7 +589,7 @@ nav button[data-page="mentor"].active {
   gap: 13px;
   background:
     radial-gradient(ellipse at 100% 0%, #21152d55, transparent 45%),
-    radial-gradient(ellipse at 0% 100%, #24152f33, transparent 50%), #0d0c10;
+    radial-gradient(ellipse at 0% 100%, #24152f33, transparent 50%), color-mix(in srgb, var(--c0), #fff 1%);
 }
 .mentor-msg-row {
   display: flex;
@@ -598,7 +607,7 @@ nav button[data-page="mentor"].active {
 .mentor-msg {
   max-width: 100%;
   padding: 11px 14px;
-  border: 1px solid #302b35;
+  border: 1px solid color-mix(in srgb, var(--c0), #fff 15%);
   border-radius: 16px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -615,8 +624,8 @@ nav button[data-page="mentor"].active {
   border-bottom-right-radius: 5px;
 }
 .mentor-msg.assistant {
-  background: #1a191f;
-  border-color: #302d36;
+  background: color-mix(in srgb, var(--c0), #fff 7%);
+  border-color: color-mix(in srgb, var(--c0), #fff 16%);
   color: #eeeaf2;
   border-bottom-left-radius: 5px;
 }
@@ -641,8 +650,8 @@ nav button[data-page="mentor"].active {
 }
 .mentor-compose-wrap {
   padding: 12px 14px 8px;
-  border-top: 1px solid #302637;
-  background: #121015;
+  border-top: 1px solid color-mix(in srgb, var(--c0), #fff 15%);
+  background: color-mix(in srgb, var(--c0), #fff 3%);
 }
 .mentor-compose {
   display: grid;
@@ -656,8 +665,8 @@ nav button[data-page="mentor"].active {
   max-height: 140px;
   resize: none;
   border-radius: 15px;
-  background: #1b191f;
-  border-color: #38303f;
+  background: color-mix(in srgb, var(--c0), #fff 7%);
+  border-color: color-mix(in srgb, var(--c0), #fff 19%);
   padding: 12px 14px;
 }
 .mentor-compose button {
@@ -727,10 +736,10 @@ nav button[data-page="mentor"].active {
 }
 :root {
   color-scheme: dark;
-  --bg: #09090d;
-  --panel: #111117;
-  --panel2: #191923;
-  --line: #292633;
+  --bg: var(--c0);
+  --panel: color-mix(in srgb, var(--c0), #fff 4%);
+  --panel2: color-mix(in srgb, var(--c0), #fff 7%);
+  --line: color-mix(in srgb, var(--c0), #fff 13%);
   --text: #f1eef7;
   --muted: #9691a3;
   --accent: var(--c1);
@@ -762,7 +771,7 @@ select {
 }
 button {
   border: 1px solid #353044;
-  background: linear-gradient(180deg, #22202c, #191821);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c0), #fff 11%), color-mix(in srgb, var(--c0), #fff 7%));
   color: var(--text);
   border-radius: 11px;
   transition:
@@ -791,13 +800,13 @@ button.primary {
 button.danger {
   color: #ffb2bc;
   border-color: #633744;
-  background: #291820;
+  background: color-mix(in srgb, var(--c0), #fff 9%);
 }
 input,
 textarea,
 select {
-  background: #0d0c13;
-  border-color: #302b3b;
+  background: color-mix(in srgb, var(--c0), #fff 2%);
+  border-color: color-mix(in srgb, var(--c0), #fff 16%);
   border-radius: 11px;
   color: var(--text);
   accent-color: var(--accent);
@@ -821,7 +830,7 @@ label {
   min-height: 88px;
   margin: 0 0 28px;
   padding: 18px 0;
-  border-bottom: 1px solid #272331;
+  border-bottom: 1px solid color-mix(in srgb, var(--c0), #fff 13%);
 }
 .brand {
   gap: 13px;
@@ -832,7 +841,11 @@ label {
   border-radius: 15px;
   border: 1px solid color-mix(in srgb, var(--c1) 28%, rgb(109, 109, 109));
   color: color-mix(in srgb, var(--c1) 90%, rgb(224, 224, 224));
-  background: linear-gradient(145deg, color-mix(in srgb, var(--c1) 25%, rgb(44, 44, 44)), #111017);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--c1) 25%, rgb(44, 44, 44)),
+    color-mix(in srgb, var(--c0), #fff 3%)
+  );
   box-shadow: 0 0 28px #9b63e81c;
   font-size: 25px;
 }
@@ -869,7 +882,11 @@ nav#nav {
   gap: 7px;
   overflow-y: auto;
   overflow-x: hidden;
-  background: linear-gradient(180deg, #111019 0%, #0d0c12 100%);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--c0), #fff 4%) 0%,
+    color-mix(in srgb, var(--c0), #fff 2%) 100%
+  );
   border-right: 1px solid #30283c;
   box-shadow: 12px 0 36px #0002;
 }
@@ -956,10 +973,10 @@ nav#nav button.active {
 nav#nav button[data-page="independencia"] {
   border-color: #625137;
   color: #e7cc98;
-  background: linear-gradient(135deg, #211c14, #111014);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--c0), #fff 7%), color-mix(in srgb, var(--c0), #fff 3%));
 }
 nav button[data-page="independencia"].active {
-  background: linear-gradient(135deg, #49391f, #211b12);
+  background: linear-gradient(135deg, #49391f, color-mix(in srgb, var(--c0), #fff 6%));
   border-color: #c7a66b;
   color: #fff0cf;
   box-shadow: 0 0 16px #b88a3822;
@@ -971,12 +988,16 @@ nav button[data-page="independencia"].active {
 }
 #page-independencia .ind-accent {
   border-color: #665333;
-  background: linear-gradient(145deg, #211d16, #151518);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--c0), #fff 7%), color-mix(in srgb, var(--c0), #fff 5%));
 }
 nav button[data-page="mentor"] {
   margin-top: 8px;
   border: 1px solid color-mix(in srgb, var(--c1) 27%, rgb(76, 76, 76));
-  background: linear-gradient(110deg, color-mix(in srgb, var(--c1) 29%, rgb(34, 34, 34)), #15111b);
+  background: linear-gradient(
+    110deg,
+    color-mix(in srgb, var(--c1) 29%, rgb(34, 34, 34)),
+    color-mix(in srgb, var(--c0), #fff 5%)
+  );
   color: color-mix(in srgb, var(--c1) 90%, rgb(226, 226, 226));
 }
 nav#nav button[data-page="mentor"]::before {
@@ -1021,8 +1042,12 @@ main section > h2 {
 .card {
   padding: 20px;
   border-radius: 18px;
-  border-color: #2d2938;
-  background: linear-gradient(145deg, rgba(24, 22, 32, 0.98), rgba(16, 15, 22, 0.98));
+  border-color: color-mix(in srgb, var(--c0), #fff 15%);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, color-mix(in srgb, var(--c0), #fff 6%) 98%, transparent),
+    color-mix(in srgb, color-mix(in srgb, var(--c0), #fff 3%) 98%, transparent)
+  );
   box-shadow: 0 10px 30px #00000020;
 }
 .card h3 {
@@ -1038,9 +1063,13 @@ main section > h2 {
   position: relative;
   overflow: hidden;
   padding: 17px;
-  border: 1px solid #302a3c;
+  border: 1px solid color-mix(in srgb, var(--c0), #fff 16%);
   border-radius: 16px;
-  background: linear-gradient(145deg, color-mix(in srgb, var(--c1) 21%, rgb(35, 35, 35)), #15131c);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--c1) 21%, rgb(35, 35, 35)),
+    color-mix(in srgb, var(--c0), #fff 5%)
+  );
 }
 .stat::after {
   content: "";
@@ -1067,7 +1096,7 @@ main section > h2 {
 }
 .habit {
   padding: 14px 2px;
-  border-color: #2a2632;
+  border-color: color-mix(in srgb, var(--c0), #fff 13%);
 }
 .habit input[type="checkbox"] {
   accent-color: var(--c1);
@@ -1103,12 +1132,16 @@ main section > h2 {
 .program-card,
 .training-day,
 .exercise-entry {
-  background: #17151f;
+  background: color-mix(in srgb, var(--c0), #fff 6%);
   border-color: #332d40;
   border-radius: 15px;
 }
 .timer-panel {
-  background: linear-gradient(135deg, color-mix(in srgb, var(--c1) 27%, rgb(38, 38, 38)), #17131e);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--c1) 27%, rgb(38, 38, 38)),
+    color-mix(in srgb, var(--c0), #fff 6%)
+  );
   border-color: color-mix(in srgb, var(--c1) 30%, rgb(104, 104, 104));
   box-shadow: 0 10px 30px #0007;
 }
@@ -1123,7 +1156,7 @@ footer {
   background: radial-gradient(ellipse at 50% 0%, #3b245c55, transparent 48%), var(--bg);
 }
 .auth-card {
-  background: linear-gradient(145deg, #1b1724, #111017);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--c0), #fff 7%), color-mix(in srgb, var(--c0), #fff 3%));
   border-color: color-mix(in srgb, var(--c1) 19%, rgb(68, 68, 68));
   box-shadow: 0 25px 80px #0007;
 }
@@ -1138,7 +1171,11 @@ footer {
   box-shadow: 0 18px 55px #0007;
 }
 .mentor-chat-header {
-  background: linear-gradient(110deg, color-mix(in srgb, var(--c1) 29%, rgb(34, 34, 34)), #121017);
+  background: linear-gradient(
+    110deg,
+    color-mix(in srgb, var(--c1) 29%, rgb(34, 34, 34)),
+    color-mix(in srgb, var(--c0), #fff 4%)
+  );
 }
 .mentor-compose button {
   background: linear-gradient(135deg, var(--c1), color-mix(in srgb, var(--c1) 45%, rgb(111, 111, 111)));
@@ -1170,7 +1207,7 @@ footer {
     margin: 0 -14px 22px;
     padding: 13px 14px;
     align-items: center;
-    border-bottom: 1px solid #292433;
+    border-bottom: 1px solid color-mix(in srgb, var(--c0), #fff 13%);
     background: #0c0b11ef;
   }
   .brand {
@@ -1214,7 +1251,7 @@ footer {
     gap: 4px;
     overflow-x: auto;
     overflow-y: hidden;
-    background: rgba(15, 13, 21, 0.97);
+    background: color-mix(in srgb, color-mix(in srgb, var(--c0), #fff 2%) 97%, transparent);
     border-right: 0;
     border-top: 1px solid color-mix(in srgb, var(--c1) 19%, rgb(65, 65, 65));
     box-shadow: 0 -12px 35px #0008;
@@ -1261,10 +1298,10 @@ footer {
   nav#nav button[data-page="independencia"] {
     border-color: #625137;
     color: #e7cc98;
-    background: linear-gradient(135deg, #211c14, #111014);
+    background: linear-gradient(135deg, color-mix(in srgb, var(--c0), #fff 7%), color-mix(in srgb, var(--c0), #fff 3%));
   }
   nav button[data-page="independencia"].active {
-    background: linear-gradient(135deg, #49391f, #211b12);
+    background: linear-gradient(135deg, #49391f, color-mix(in srgb, var(--c0), #fff 6%));
     border-color: #c7a66b;
     color: #fff0cf;
     box-shadow: 0 0 16px #b88a3822;
@@ -1276,7 +1313,7 @@ footer {
   }
   #page-independencia .ind-accent {
     border-color: #665333;
-    background: linear-gradient(145deg, #211d16, #151518);
+    background: linear-gradient(145deg, color-mix(in srgb, var(--c0), #fff 7%), color-mix(in srgb, var(--c0), #fff 5%));
   }
   nav button[data-page="mentor"] {
     margin-top: 0;
@@ -1367,7 +1404,7 @@ footer {
   margin: 12px 0;
   border: 1px solid #332c40;
   border-radius: 16px;
-  background: linear-gradient(145deg, #1c1924, #121118);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--c0), #fff 8%), color-mix(in srgb, var(--c0), #fff 4%));
 }
 #page-training .program-card.is-selected {
   border-color: color-mix(in srgb, var(--c1) 40%, rgb(148, 148, 148));
@@ -1475,9 +1512,9 @@ footer {
 }
 .program-day-detail {
   padding: 12px;
-  border: 1px solid #302a3a;
+  border: 1px solid color-mix(in srgb, var(--c0), #fff 16%);
   border-radius: 12px;
-  background: #14121a;
+  background: color-mix(in srgb, var(--c0), #fff 4%);
 }
 .program-day-title {
   display: flex;
@@ -1535,7 +1572,7 @@ footer {
   margin: 10px 0;
   border: 1px solid #332c40;
   border-radius: 15px;
-  background: linear-gradient(145deg, #1b1823, #121118);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--c0), #fff 7%), color-mix(in srgb, var(--c0), #fff 4%));
 }
 .progression-card-top {
   display: flex;
@@ -1564,7 +1601,7 @@ footer {
   margin: 13px 0 5px;
   padding: 8px 4px 0;
   border-radius: 11px;
-  background: #100f16;
+  background: color-mix(in srgb, var(--c0), #fff 3%);
 }
 .progression-chart {
   width: 100%;
@@ -1572,7 +1609,7 @@ footer {
   overflow: visible;
 }
 .progression-gridline {
-  stroke: #30293a;
+  stroke: color-mix(in srgb, var(--c0), #fff 16%);
   stroke-width: 1;
   stroke-dasharray: 3 5;
 }
@@ -1619,7 +1656,7 @@ footer {
 }
 .progression-details {
   margin-top: 12px;
-  border-top: 1px solid #302a38;
+  border-top: 1px solid color-mix(in srgb, var(--c0), #fff 16%);
   padding-top: 9px;
 }
 .progression-details summary {
@@ -1632,7 +1669,7 @@ footer {
   grid-template-columns: 1fr 2fr auto;
   gap: 8px;
   padding: 8px 0;
-  border-bottom: 1px solid #282330;
+  border-bottom: 1px solid color-mix(in srgb, var(--c0), #fff 13%);
   font-size: 12px;
   color: #aaa1b3;
 }
@@ -1664,7 +1701,7 @@ footer {
   margin: 10px 0 4px;
   border: 1px solid #3b3048;
   border-radius: 10px;
-  background: #15121b;
+  background: color-mix(in srgb, var(--c0), #fff 5%);
   overflow: hidden;
 }
 .exercise-progression summary {
@@ -1697,7 +1734,7 @@ footer {
 }
 .exercise-progress-content {
   padding: 2px 11px 11px;
-  border-top: 1px solid #30283a;
+  border-top: 1px solid color-mix(in srgb, var(--c0), #fff 16%);
 }
 .exercise-progress-stats {
   display: flex;
@@ -1728,7 +1765,7 @@ footer {
   justify-content: space-between;
   gap: 8px;
   padding: 6px 0;
-  border-top: 1px solid #292330;
+  border-top: 1px solid color-mix(in srgb, var(--c0), #fff 13%);
   font-size: 12px;
   color: #9f96a9;
 }
@@ -1782,14 +1819,14 @@ footer {
 }
 .program-exercises-preview[open] {
   padding-top: 5px;
-  border-top: 1px solid #302a3a;
+  border-top: 1px solid color-mix(in srgb, var(--c0), #fff 16%);
 }
 .exercise-progression {
   display: block;
   margin: 11px 0 5px;
   border: 1px solid color-mix(in srgb, var(--c1) 20%, rgb(69, 69, 69));
   border-radius: 11px;
-  background: #17131e;
+  background: color-mix(in srgb, var(--c0), #fff 6%);
   overflow: hidden;
 }
 .exercise-progression summary {
@@ -1850,7 +1887,7 @@ footer {
 }
 .exercise-progress-content {
   padding: 2px 11px 11px;
-  border-top: 1px solid #30283a;
+  border-top: 1px solid color-mix(in srgb, var(--c0), #fff 16%);
 }
 .exercise-progress-stats {
   display: flex;
@@ -1881,7 +1918,7 @@ footer {
   justify-content: space-between;
   gap: 8px;
   padding: 6px 0;
-  border-top: 1px solid #292330;
+  border-top: 1px solid color-mix(in srgb, var(--c0), #fff 13%);
   font-size: 12px;
   color: #9f96a9;
 }
@@ -1890,7 +1927,7 @@ footer {
   text-align: right;
 }
 .water-card {
-  background: linear-gradient(145deg, #171d2a, #11141d);
+  background: linear-gradient(145deg, #171d2a, color-mix(in srgb, var(--c0), #fff 5%));
   border-color: #34445a;
 }
 .water-card-heading {
@@ -2051,7 +2088,7 @@ footer {
     overflow-x: hidden;
     overflow-y: hidden;
     touch-action: pan-y;
-    background: rgba(15, 13, 21, 0.98);
+    background: color-mix(in srgb, color-mix(in srgb, var(--c0), #fff 2%) 98%, transparent);
     border-top: 1px solid color-mix(in srgb, var(--c1) 22%, rgb(73, 73, 73));
     box-shadow: 0 -12px 35px #0009;
   }
@@ -2087,10 +2124,10 @@ footer {
   nav#nav button[data-page="independencia"] {
     border-color: #625137;
     color: #e7cc98;
-    background: linear-gradient(135deg, #211c14, #111014);
+    background: linear-gradient(135deg, color-mix(in srgb, var(--c0), #fff 7%), color-mix(in srgb, var(--c0), #fff 3%));
   }
   nav button[data-page="independencia"].active {
-    background: linear-gradient(135deg, #49391f, #211b12);
+    background: linear-gradient(135deg, #49391f, color-mix(in srgb, var(--c0), #fff 6%));
     border-color: #c7a66b;
     color: #fff0cf;
     box-shadow: 0 0 16px #b88a3822;
@@ -2102,7 +2139,7 @@ footer {
   }
   #page-independencia .ind-accent {
     border-color: #665333;
-    background: linear-gradient(145deg, #211d16, #151518);
+    background: linear-gradient(145deg, color-mix(in srgb, var(--c0), #fff 7%), color-mix(in srgb, var(--c0), #fff 5%));
   }
   nav button[data-page="mentor"] {
     margin: 0;
@@ -2173,7 +2210,7 @@ footer {
   padding: 9px 12px;
   border: 1px solid #3b3048;
   border-radius: 12px;
-  background: #17131e;
+  background: color-mix(in srgb, var(--c0), #fff 6%);
   color: color-mix(in srgb, var(--c1) 32%, rgb(188, 188, 188));
   font-size: 12px;
   white-space: nowrap;
@@ -2188,7 +2225,8 @@ footer {
   border: 1px solid color-mix(in srgb, var(--c1) 20%, rgb(62, 62, 62));
   border-radius: 18px;
   background:
-    radial-gradient(ellipse at 76% 50%, #4b32602a, transparent 45%), linear-gradient(135deg, #1c1825, #111017);
+    radial-gradient(ellipse at 76% 50%, #4b32602a, transparent 45%),
+    linear-gradient(135deg, color-mix(in srgb, var(--c0), #fff 8%), color-mix(in srgb, var(--c0), #fff 3%));
 }
 .physical-profile-copy h3 {
   font-size: 19px;
@@ -2260,7 +2298,7 @@ footer {
   padding: 20px;
   border: 1px solid #322b3e;
   border-radius: 18px;
-  background: linear-gradient(145deg, #191620, #111017);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--c0), #fff 7%), color-mix(in srgb, var(--c0), #fff 3%));
 }
 .physical-section-heading {
   display: flex;
@@ -2291,7 +2329,11 @@ footer {
   padding: 15px;
   border: 1px solid color-mix(in srgb, var(--c1) 20%, rgb(75, 75, 75));
   border-radius: 14px;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--c1) 22%, rgb(43, 43, 43)), #191620);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--c1) 22%, rgb(43, 43, 43)),
+    color-mix(in srgb, var(--c0), #fff 7%)
+  );
 }
 .physical-metric-card label {
   display: block;
@@ -2312,7 +2354,7 @@ footer {
   font-size: 23px;
   font-weight: 750;
   color: #f0e4ff;
-  background: #100e15;
+  background: color-mix(in srgb, var(--c0), #fff 3%);
   border-color: color-mix(in srgb, var(--c1) 20%, rgb(74, 74, 74));
 }
 .physical-input-unit span {
@@ -2340,9 +2382,9 @@ footer {
 }
 .physical-measure-group {
   padding: 14px;
-  border: 1px solid #302a3a;
+  border: 1px solid color-mix(in srgb, var(--c0), #fff 16%);
   border-radius: 14px;
-  background: #14121a;
+  background: color-mix(in srgb, var(--c0), #fff 4%);
 }
 .physical-group-title {
   display: flex;
@@ -2416,7 +2458,7 @@ footer {
 }
 .physical-history-item {
   padding: 13px 0;
-  border-bottom: 1px solid #302a38;
+  border-bottom: 1px solid color-mix(in srgb, var(--c0), #fff 16%);
 }
 .physical-history-item:last-child {
   border-bottom: 0;
@@ -2449,7 +2491,7 @@ footer {
   padding: 5px 8px;
   border: 1px solid #393043;
   border-radius: 8px;
-  background: #17141e;
+  background: color-mix(in srgb, var(--c0), #fff 6%);
   color: #b9adbf;
   font-size: 12px;
 }
@@ -2460,7 +2502,7 @@ footer {
   margin-bottom: 12px;
 }
 .physical-template-card {
-  background: #17131e !important;
+  background: color-mix(in srgb, var(--c0), #fff 6%) !important;
   border-color: #3a3045;
 }
 @media (max-width: 760px) {
@@ -2701,7 +2743,7 @@ footer {
   padding: 0;
   border-radius: 11px;
   border: 1px solid color-mix(in srgb, var(--c1) 19%, rgb(65, 65, 65));
-  background: #17131f;
+  background: color-mix(in srgb, var(--c0), #fff 6%);
   color: color-mix(in srgb, var(--c1) 90%, rgb(220, 220, 220));
   font-size: 18px;
 }
@@ -2722,9 +2764,9 @@ footer {
   position: relative;
   min-width: 0;
   min-height: 56px;
-  border: 1px solid #292331;
+  border: 1px solid color-mix(in srgb, var(--c0), #fff 13%);
   border-radius: 12px;
-  background: #111016;
+  background: color-mix(in srgb, var(--c0), #fff 3%);
   color: #625c69;
   display: flex;
   flex-direction: column;
@@ -2747,7 +2789,7 @@ footer {
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #39323f;
+  background: color-mix(in srgb, var(--c0), #fff 19%);
 }
 #page-training .workout-calendar-day.outside-month {
   opacity: 0.28;
@@ -2802,7 +2844,7 @@ footer {
   height: 8px;
   border-radius: 50%;
   display: inline-block;
-  background: #39323f;
+  background: color-mix(in srgb, var(--c0), #fff 19%);
 }
 #page-training .workout-calendar-legend .trained {
   background: color-mix(in srgb, var(--c1) 74%, rgb(182, 182, 182));
@@ -2811,7 +2853,7 @@ footer {
 #page-training .workout-day-details {
   margin-top: 17px;
   padding-top: 15px;
-  border-top: 1px solid #30283a;
+  border-top: 1px solid color-mix(in srgb, var(--c0), #fff 16%);
 }
 #page-training .workout-day-details h4 {
   margin: 0;
@@ -2820,7 +2862,7 @@ footer {
 }
 #page-training .workout-day-session {
   padding: 13px 0;
-  border-bottom: 1px solid #2b2433;
+  border-bottom: 1px solid color-mix(in srgb, var(--c0), #fff 13%);
 }
 #page-training .workout-day-session:last-child {
   border-bottom: 0;
@@ -2867,7 +2909,7 @@ footer {
 }
 #page-training #workoutHistory .listitem {
   padding: 12px 0;
-  border-bottom: 1px solid #302a38;
+  border-bottom: 1px solid color-mix(in srgb, var(--c0), #fff 16%);
 }
 #page-training #workoutHistory .listitem:last-child {
   border-bottom: 0;
@@ -2941,9 +2983,9 @@ footer {
   }
 }
 #page-independencia {
-  --fin-bg: #101116;
-  --fin-surface: #17191f;
-  --fin-line: #292c34;
+  --fin-bg: color-mix(in srgb, var(--c0), #fff 3%);
+  --fin-surface: color-mix(in srgb, var(--c0), #fff 7%);
+  --fin-line: color-mix(in srgb, var(--c0), #fff 14%);
   --fin-text: #f0f1f3;
   --fin-muted: #9298a4;
   --fin-accent: #c5a875;
@@ -3002,14 +3044,14 @@ footer {
   gap: 14px;
   text-align: left;
   padding: 15px 16px;
-  border: 1px solid #393b42;
+  border: 1px solid color-mix(in srgb, var(--c0), #fff 21%);
   border-radius: 11px;
-  background: #1d2027;
+  background: color-mix(in srgb, var(--c0), #fff 9%);
   color: var(--fin-text);
 }
 #page-independencia .fin-project-card:hover {
   border-color: #8b795a;
-  background: #22252c;
+  background: color-mix(in srgb, var(--c0), #fff 11%);
 }
 #page-independencia .fin-project-card h3 {
   font-size: 15px;
@@ -3076,8 +3118,8 @@ footer {
 }
 #page-independencia .fin-panel input,
 #page-independencia .fin-panel select {
-  background: #101217;
-  border-color: #30343d;
+  background: color-mix(in srgb, var(--c0), #fff 4%);
+  border-color: color-mix(in srgb, var(--c0), #fff 18%);
   border-radius: 8px;
   padding: 10px 11px;
   font-size: 13px;
@@ -3090,20 +3132,20 @@ footer {
 #page-independencia .fin-panel button.primary {
   background: #e6e7e9;
   border-color: #e6e7e9;
-  color: #17181b;
+  color: color-mix(in srgb, var(--c0), #fff 6%);
   border-radius: 8px;
   font-size: 12px;
   padding: 9px 12px;
 }
 #page-independencia .fin-panel .listitem {
-  border-color: #2a2d35;
+  border-color: color-mix(in srgb, var(--c0), #fff 15%);
 }
 #page-independencia .fin-wide {
   grid-column: 1/-1;
 }
 #page-independencia .fin-project-map {
-  background: #15171d;
-  border-color: #343740;
+  background: color-mix(in srgb, var(--c0), #fff 6%);
+  border-color: color-mix(in srgb, var(--c0), #fff 19%);
 }
 #page-independencia .fin-stage-grid {
   display: grid;
@@ -3112,8 +3154,8 @@ footer {
   margin: 14px 0;
 }
 #page-independencia .fin-stage {
-  background: #1c1f26;
-  border: 1px solid #2d3038;
+  background: color-mix(in srgb, var(--c0), #fff 9%);
+  border: 1px solid color-mix(in srgb, var(--c0), #fff 16%);
   border-radius: 10px;
   padding: 12px;
   min-width: 0;
@@ -3190,9 +3232,9 @@ footer {
   gap: 9px;
 }
 #page-independencia .fin-project-item {
-  border: 1px solid #34313d;
+  border: 1px solid color-mix(in srgb, var(--c0), #fff 18%);
   border-radius: 11px;
-  background: #1a1921;
+  background: color-mix(in srgb, var(--c0), #fff 7%);
   overflow: hidden;
 }
 #page-independencia .fin-project-item summary {
@@ -3229,18 +3271,18 @@ footer {
 }
 #page-independencia .fin-project-detail {
   padding: 0 15px 14px;
-  border-top: 1px solid #302d38;
+  border-top: 1px solid color-mix(in srgb, var(--c0), #fff 16%);
 }
 #page-independencia .fin-project-form {
   padding: 16px;
-  border: 1px solid #393342;
+  border: 1px solid color-mix(in srgb, var(--c0), #fff 19%);
   border-radius: 12px;
-  background: #191720;
+  background: color-mix(in srgb, var(--c0), #fff 7%);
 }
 #page-independencia .fin-project-form textarea {
   width: 100%;
-  background: #101217;
-  border: 1px solid #30343d;
+  background: color-mix(in srgb, var(--c0), #fff 4%);
+  border: 1px solid color-mix(in srgb, var(--c0), #fff 18%);
   border-radius: 8px;
   color: var(--fin-text);
   padding: 10px;
@@ -3291,7 +3333,7 @@ footer {
 #page-independencia .fin-project-goals {
   margin-top: 15px;
   padding-top: 12px;
-  border-top: 1px solid #302d38;
+  border-top: 1px solid color-mix(in srgb, var(--c0), #fff 16%);
 }
 #page-independencia .fin-project-goals > strong {
   font-size: 12px;
@@ -3308,7 +3350,7 @@ footer {
   margin-top: 14px;
   padding: 12px;
   border-radius: 10px;
-  background: #13121a;
+  background: color-mix(in srgb, var(--c0), #fff 4%);
 }
 #page-independencia .fin-project-goal-form label {
   margin-top: 0;
@@ -3370,7 +3412,7 @@ footer {
 }
 #page-independencia .fin-accordion-body {
   padding: 0 19px 19px;
-  border-top: 1px solid #292d36;
+  border-top: 1px solid color-mix(in srgb, var(--c0), #fff 15%);
 }
 #page-independencia .fin-accordion-body > form:first-child {
   padding-top: 5px;
@@ -3411,8 +3453,8 @@ footer {
 }
 #page-training .training-action-card {
   margin: 11px 0;
-  background: linear-gradient(145deg, #191621, #111117);
-  border: 1px solid #302a3b;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--c0), #fff 7%), color-mix(in srgb, var(--c0), #fff 4%));
+  border: 1px solid color-mix(in srgb, var(--c0), #fff 16%);
   border-radius: 15px;
   overflow: hidden;
 }
@@ -3476,7 +3518,7 @@ footer {
   border-color: color-mix(in srgb, var(--c1) 24%, rgb(97, 97, 97));
 }
 #page-training .training-action-card[open] > summary {
-  border-bottom: 1px solid #302a3b;
+  border-bottom: 1px solid color-mix(in srgb, var(--c0), #fff 16%);
 }
 #page-training .training-action-card[open] > summary > i {
   transform: rotate(45deg);
@@ -3524,7 +3566,7 @@ footer {
 }
 #page-training #workoutHistory .listitem {
   padding: 12px 0;
-  border-bottom: 1px solid #302a38;
+  border-bottom: 1px solid color-mix(in srgb, var(--c0), #fff 16%);
 }
 #page-training #workoutHistory .listitem:last-child {
   border-bottom: 0;
@@ -3572,7 +3614,7 @@ footer {
   padding: 24px;
   background:
     radial-gradient(ellipse at top right, #4b2c6b66, transparent 65%),
-    linear-gradient(145deg, color-mix(in srgb, var(--c1) 30%, rgb(34, 34, 34)), #131119);
+    linear-gradient(145deg, color-mix(in srgb, var(--c1) 30%, rgb(34, 34, 34)), color-mix(in srgb, var(--c0), #fff 4%));
   border: 1px solid color-mix(in srgb, var(--c1) 27%, rgb(62, 62, 62));
   border-radius: 20px;
   margin-bottom: 16px;
@@ -3628,7 +3670,7 @@ footer {
 }
 #page-training .training-secondary {
   border: 1px solid color-mix(in srgb, var(--c1) 21%, rgb(84, 84, 84));
-  background: #1b1524;
+  background: color-mix(in srgb, var(--c0), #fff 7%);
   color: color-mix(in srgb, var(--c1) 68%, rgb(215, 215, 215));
   border-radius: 12px;
   padding: 12px 15px;
@@ -3690,8 +3732,8 @@ footer {
   background: radial-gradient(
     ellipse at 50% 50%,
     color-mix(in srgb, var(--c1) 47%, rgb(40, 40, 40)) 0%,
-    #0a0912 52%,
-    #05050a 100%
+    color-mix(in srgb, var(--c0), #fff 1%) 52%,
+    var(--c0) 100%
   );
   padding: clamp(16px, 4vw, 48px);
 }
@@ -3739,7 +3781,7 @@ footer {
   position: absolute;
   inset: 22%;
   border-radius: 50%;
-  background: radial-gradient(ellipse at 50% 42%, #d5a6ff30 0%, #8a35ff24 24%, #3a146d55 52%, #08050d 72%);
+  background: radial-gradient(ellipse at 50% 42%, #d5a6ff30 0%, #8a35ff24 24%, #3a146d55 52%, var(--c0) 72%);
   box-shadow:
     0 0 90px #8c37ff66,
     inset 0 0 60px #a45aff66;
@@ -3892,7 +3934,7 @@ footer {
   border: 1px solid #3b3347;
   border-radius: 15px;
   padding: 17px 10px;
-  background: linear-gradient(145deg, #17131f, #111015);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--c0), #fff 6%), color-mix(in srgb, var(--c0), #fff 3%));
   color: #a99ab8;
   font-weight: 900;
   letter-spacing: 0.13em;
@@ -3901,7 +3943,11 @@ footer {
 .area-tab.active {
   border-color: color-mix(in srgb, var(--c1) 59%, rgb(166, 166, 166));
   color: #f0dcff;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--c1) 38%, rgb(55, 55, 55)), #1b1425);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--c1) 38%, rgb(55, 55, 55)),
+    color-mix(in srgb, var(--c0), #fff 7%)
+  );
   box-shadow: 0 0 20px #a855f722;
 }
 .area-tab.active[data-area="body"] {
@@ -3913,7 +3959,7 @@ footer {
 .area-tab.active[data-area="finance"] {
   border-color: #c5a36a;
   color: #ffe9bf;
-  background: linear-gradient(135deg, #382d1d, #1b1712);
+  background: linear-gradient(135deg, #382d1d, color-mix(in srgb, var(--c0), #fff 5%));
   box-shadow: 0 0 20px #c5a36a22;
 }
 .nexum-subnav {
@@ -3939,7 +3985,7 @@ footer {
   padding: 13px;
   border: 1px solid #2e3541;
   border-radius: 13px;
-  background: #121820;
+  background: color-mix(in srgb, var(--c0), #fff 6%);
   margin: 9px 0;
 }
 .meal-row h4 {
@@ -3970,10 +4016,10 @@ footer {
   font-weight: 800;
 }
 :root {
-  --bg: #09090d;
-  --panel: #14131b;
-  --panel2: #1b1823;
-  --line: #302a3b;
+  --bg: var(--c0);
+  --panel: color-mix(in srgb, var(--c0), #fff 5%);
+  --panel2: color-mix(in srgb, var(--c0), #fff 7%);
+  --line: color-mix(in srgb, var(--c0), #fff 16%);
   --text: #f4f2fa;
   --muted: #9993a6;
   --accent: var(--c1);
@@ -3982,13 +4028,13 @@ footer {
   --cyan: var(--c2);
 }
 html {
-  background: #09090d;
+  background: var(--c0);
   color-scheme: dark;
 }
 body {
   background:
     radial-gradient(ellipse at 78% 0%, color-mix(in srgb, var(--c2) 13%, transparent), transparent 34%),
-    radial-gradient(ellipse at 5% 72%, color-mix(in srgb, var(--c2) 4%, transparent), transparent 28%), #09090d;
+    radial-gradient(ellipse at 5% 72%, color-mix(in srgb, var(--c2) 4%, transparent), transparent 28%), var(--c0);
   color: #f4f2fa;
   font-family:
     Inter,
@@ -4012,7 +4058,7 @@ body {
   min-height: 82px;
   margin: 0 -42px 34px -286px;
   padding: 17px 42px 17px 286px;
-  background: rgba(12, 11, 17, 0.82);
+  background: color-mix(in srgb, color-mix(in srgb, var(--c0), #fff 1%) 82%, transparent);
   border-bottom: 1px solid color-mix(in srgb, var(--c1) 15%, transparent);
   backdrop-filter: blur(18px);
   position: relative;
@@ -4026,7 +4072,11 @@ body {
   height: 44px;
   border-radius: 14px;
   border: 1px solid color-mix(in srgb, var(--c1) 38%, rgb(113, 113, 113));
-  background: linear-gradient(145deg, color-mix(in srgb, var(--c1) 32%, rgb(38, 38, 38)), #111019);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--c1) 32%, rgb(38, 38, 38)),
+    color-mix(in srgb, var(--c0), #fff 4%)
+  );
   color: color-mix(in srgb, var(--c1) 90%, rgb(226, 226, 226));
   box-shadow: 0 0 26px color-mix(in srgb, var(--c1) 14%, transparent);
   font-size: 23px;
@@ -4048,14 +4098,19 @@ body {
 .top .actions button {
   border-radius: 10px;
   border-color: color-mix(in srgb, var(--c1) 19%, rgb(55, 55, 55));
-  background: #17141f;
+  background: color-mix(in srgb, var(--c0), #fff 6%);
   color: color-mix(in srgb, var(--c1) 22%, rgb(208, 208, 208));
 }
 #nav {
   width: 250px;
   padding: 116px 15px 24px;
-  background: linear-gradient(180deg, #121019 0%, #0d0c12 72%, #0a090e 100%);
-  border-right: 1px solid #292333;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--c0), #fff 4%) 0%,
+    color-mix(in srgb, var(--c0), #fff 2%) 72%,
+    var(--c0) 100%
+  );
+  border-right: 1px solid color-mix(in srgb, var(--c0), #fff 13%);
   box-shadow: 16px 0 48px #0003;
 }
 nav#nav::before {
@@ -4126,8 +4181,13 @@ main section > h2 {
   position: relative;
   background:
     radial-gradient(circle at 82% 50%, color-mix(in srgb, var(--c1) 22%, transparent), transparent 24%),
-    linear-gradient(115deg, #1a1423 0%, #15121d 54%, #111019 100%);
-  box-shadow: 0 18px 55px rgba(0, 0, 0, 0.24);
+    linear-gradient(
+      115deg,
+      color-mix(in srgb, var(--c0), #fff 7%) 0%,
+      color-mix(in srgb, var(--c0), #fff 5%) 54%,
+      color-mix(in srgb, var(--c0), #fff 4%) 100%
+    );
+  box-shadow: 0 18px 55px color-mix(in srgb, var(--c0) 24%, transparent);
 }
 .dashboard-welcome:after {
   content: "";
@@ -4188,7 +4248,7 @@ main section > h2 {
     var(--c1-lighter) 0%,
     color-mix(in srgb, var(--c1) 54%, rgb(146, 146, 146)) 16%,
     color-mix(in srgb, var(--c1) 45%, rgb(72, 72, 72)) 42%,
-    #1a1425 70%
+    color-mix(in srgb, var(--c0), #fff 7%) 70%
   );
   border: 1px solid color-mix(in srgb, color-mix(in srgb, var(--c1) 85%, rgb(217, 217, 217)) 45%, transparent);
   box-shadow:
@@ -4225,7 +4285,7 @@ main section > h2 {
   padding: 19px 20px;
   border: 1px solid color-mix(in srgb, var(--c1) 21%, rgb(50, 50, 50));
   border-radius: 17px;
-  background: linear-gradient(145deg, #1c1725, #121118);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--c0), #fff 8%), color-mix(in srgb, var(--c0), #fff 4%));
   box-shadow: 0 12px 30px #0002;
 }
 .stat strong {
@@ -4252,7 +4312,7 @@ main section > h2 {
   text-align: left;
   border: 1px solid #30283b;
   border-radius: 14px;
-  background: linear-gradient(135deg, #191622, #121118);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--c0), #fff 7%), color-mix(in srgb, var(--c0), #fff 4%));
   color: #eee8f6;
   cursor: pointer;
   transition: 0.18s;
@@ -4296,10 +4356,14 @@ main section > h2 {
   gap: 15px;
 }
 .card {
-  border: 1px solid #302a3a;
+  border: 1px solid color-mix(in srgb, var(--c0), #fff 16%);
   border-radius: 17px;
-  background: linear-gradient(145deg, rgba(25, 22, 32, 0.98), rgba(16, 15, 22, 0.98));
-  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.2);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, color-mix(in srgb, var(--c0), #fff 7%) 98%, transparent),
+    color-mix(in srgb, color-mix(in srgb, var(--c0), #fff 3%) 98%, transparent)
+  );
+  box-shadow: 0 12px 34px color-mix(in srgb, var(--c0) 20%, transparent);
 }
 .card h3 {
   font-size: 14px;
@@ -4324,7 +4388,7 @@ button:hover {
 input,
 select,
 textarea {
-  background: #100e16 !important;
+  background: color-mix(in srgb, var(--c0), #fff 3%) !important;
   border-color: #393044 !important;
   color: #f4f2fa !important;
   border-radius: 10px !important;
@@ -4351,7 +4415,11 @@ button.primary {
   color: color-mix(in srgb, var(--c1) 57%, rgb(212, 212, 212));
 }
 #page-today .card.span12 {
-  background: linear-gradient(100deg, color-mix(in srgb, var(--c1) 24%, rgb(32, 32, 32)), #14111b);
+  background: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--c1) 24%, rgb(32, 32, 32)),
+    color-mix(in srgb, var(--c0), #fff 4%)
+  );
   border-color: color-mix(in srgb, var(--c1) 23%, rgb(69, 69, 69));
 }
 #page-today .card.span12 p {
@@ -4445,7 +4513,7 @@ button.primary {
   gap: 4px;
   padding: 3px 10px;
   border-radius: 999px;
-  border: 1px solid #3a3a44;
+  border: 1px solid color-mix(in srgb, var(--c0), #fff 21%);
   font-size: 12px;
   line-height: 1.4;
   white-space: nowrap;
@@ -4526,7 +4594,7 @@ nav#nav button#moreBtn::before {
   margin: 0;
   border-radius: 9px;
   border: 2px solid color-mix(in srgb, var(--c1) 20%, rgb(94, 94, 94));
-  background: #17141f !important;
+  background: color-mix(in srgb, var(--c0), #fff 6%) !important;
   border-color: color-mix(in srgb, var(--c1) 20%, rgb(94, 94, 94)) !important;
   display: grid;
   place-content: center;
@@ -4577,7 +4645,7 @@ nav#nav button#moreBtn::before {
 .more-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(5, 4, 9, 0.62);
+  background: color-mix(in srgb, var(--c0) 62%, transparent);
   backdrop-filter: blur(3px);
 }
 .more-panel {
@@ -4588,7 +4656,7 @@ nav#nav button#moreBtn::before {
   max-height: 82dvh;
   overflow: auto;
   padding: 10px 16px calc(18px + env(safe-area-inset-bottom));
-  background: linear-gradient(180deg, #17131f, #0f0d15);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c0), #fff 6%), color-mix(in srgb, var(--c0), #fff 2%));
   border-top: 1px solid color-mix(in srgb, var(--c1) 23%, rgb(78, 78, 78));
   border-radius: 22px 22px 0 0;
   box-shadow: 0 -18px 50px #000a;
@@ -4620,7 +4688,7 @@ nav#nav button#moreBtn::before {
   padding: 10px 6px;
   border-radius: 14px;
   border: 1px solid color-mix(in srgb, var(--c1) 21%, rgb(58, 58, 58));
-  background: #1a1624;
+  background: color-mix(in srgb, var(--c0), #fff 7%);
   color: #e9e1f5;
   font-size: 13px;
 }
@@ -4645,7 +4713,7 @@ nav#nav button#moreBtn::before {
   min-height: 46px;
   border-radius: 12px;
   border: 1px solid #5b3a43;
-  background: #241519;
+  background: color-mix(in srgb, var(--c0), #fff 7%);
   color: #e6a3ad;
 }
 body.more-open {
@@ -4815,7 +4883,7 @@ body.more-open {
   font-weight: 700;
 }
 .streak-chip.zero {
-  border-color: #3a3a44;
+  border-color: color-mix(in srgb, var(--c0), #fff 21%);
   background: transparent;
   color: #a69ab4;
   font-weight: 500;
@@ -4830,7 +4898,7 @@ body.more-open {
   padding: 10px 12px;
   border: 1px solid color-mix(in srgb, var(--c1) 21%, rgb(50, 50, 50));
   border-radius: 12px;
-  background: #15121c;
+  background: color-mix(in srgb, var(--c0), #fff 5%);
 }
 .cn-stat strong {
   display: block;
@@ -4850,8 +4918,8 @@ body.more-open {
 .cd {
   aspect-ratio: 1;
   border-radius: 7px;
-  background: #17141f;
-  border: 1px solid #2a2434;
+  background: color-mix(in srgb, var(--c0), #fff 6%);
+  border: 1px solid color-mix(in srgb, var(--c0), #fff 13%);
   cursor: pointer;
 }
 .cd.l1 {
@@ -4919,8 +4987,8 @@ body.more-open {
   }
 }
 :root {
-  --bg: #080711;
-  --panel: #12101c;
+  --bg: var(--c0);
+  --panel: color-mix(in srgb, var(--c0), #fff 4%);
   --panel2: color-mix(in srgb, var(--c1) 24%, rgb(32, 32, 32));
   --line: color-mix(in srgb, var(--c1) 24%, rgb(52, 52, 52));
   --text: #eee9f7;
@@ -4931,7 +4999,7 @@ body.more-open {
 body {
   background:
     radial-gradient(ellipse at 50% -15%, color-mix(in srgb, var(--c1) 25%, transparent), transparent 55%),
-    radial-gradient(ellipse at 90% 40%, rgba(50, 90, 170, 0.09), transparent 40%), #080711;
+    radial-gradient(ellipse at 90% 40%, rgba(50, 90, 170, 0.09), transparent 40%), var(--c0);
   background-attachment: fixed;
 }
 body::before {
@@ -4940,7 +5008,11 @@ body::before {
   inset: 0;
   pointer-events: none;
   z-index: 0;
-  background: linear-gradient(180deg, rgba(8, 7, 17, 0.06), rgba(8, 7, 17, 0.28));
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--c0) 6%, transparent),
+    color-mix(in srgb, var(--c0) 28%, transparent)
+  );
 }
 .shell,
 #authScreen,
@@ -4951,7 +5023,11 @@ nav#nav {
 .brand .mark {
   border-color: color-mix(in srgb, var(--c1) 30%, rgb(122, 122, 122));
   color: var(--c1-lighter);
-  background: linear-gradient(145deg, color-mix(in srgb, var(--c1) 39%, rgb(39, 39, 39)), #10101b);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--c1) 39%, rgb(39, 39, 39)),
+    color-mix(in srgb, var(--c0), #fff 4%)
+  );
   box-shadow: 0 0 22px color-mix(in srgb, var(--c1) 14%, transparent);
 }
 .brand h1 {
@@ -4989,10 +5065,10 @@ button.primary {
     color-mix(in srgb, var(--c1) 51%, rgb(165, 165, 165))
   );
   border-color: color-mix(in srgb, var(--c1) 72%, rgb(196, 196, 196));
-  color: #100b19;
+  color: color-mix(in srgb, var(--c0), #fff 3%);
 }
 .card {
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 8px 32px color-mix(in srgb, var(--c0) 12%, transparent);
 }
 @media (prefers-reduced-motion: no-preference) {
   .brand .mark {
@@ -5077,7 +5153,7 @@ button.primary {
 }
 .gratitude-paper {
   position: relative;
-  color: #29283a;
+  color: color-mix(in srgb, var(--c0), #fff 15%);
   background: linear-gradient(180deg, #fffdf7, #f8f3e8);
   border: 1px solid #d8d0bd;
   border-radius: 12px;
@@ -5115,7 +5191,7 @@ button.primary {
   border: 0 !important;
   border-bottom: 1px solid #a9b6c8 !important;
   border-radius: 0 !important;
-  color: #29283a !important;
+  color: color-mix(in srgb, var(--c0), #fff 15%) !important;
   box-shadow: none !important;
 }
 .gratitude-paper-write textarea {
@@ -5151,7 +5227,7 @@ button.primary {
   font-family: Georgia, serif;
   font-size: 17px;
   line-height: 32px;
-  color: #2b2936;
+  color: color-mix(in srgb, var(--c0), #fff 15%);
   min-height: 64px;
 }
 .gratitude-entry-footer {
@@ -5237,9 +5313,9 @@ button.primary {
   background-image:
     linear-gradient(90deg, transparent 0, transparent 46px, #d9828c88 47px, #d9828c88 48px, transparent 49px),
     repeating-linear-gradient(180deg, transparent 0, transparent 31px, #9bb8d488 32px, #9bb8d488 33px) !important;
-  color: #262334 !important;
+  color: color-mix(in srgb, var(--c0), #fff 13%) !important;
   border: 1px solid #d4cbb8 !important;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22) !important;
+  box-shadow: 0 12px 28px color-mix(in srgb, var(--c0) 22%, transparent) !important;
 }
 #page-gratitude .gratitude-paper:before {
   background: linear-gradient(135deg, #ffffff66, transparent 35%, #00000000) !important;
@@ -5252,7 +5328,7 @@ button.primary {
 }
 #page-gratitude .gratitude-paper-write input,
 #page-gratitude .gratitude-paper-write textarea {
-  color: #252333 !important;
+  color: color-mix(in srgb, var(--c0), #fff 13%) !important;
   background-color: transparent !important;
   border-color: #879db6 !important;
 }
@@ -5264,7 +5340,7 @@ button.primary {
   color: color-mix(in srgb, var(--c1) 19%, rgb(94, 94, 94)) !important;
 }
 #page-gratitude .gratitude-entry-text {
-  color: #292536 !important;
+  color: color-mix(in srgb, var(--c0), #fff 14%) !important;
 }
 #page-gratitude .gratitude-entry-footer {
   color: #625a70 !important;
@@ -5303,7 +5379,7 @@ button.primary {
   border-radius: 99px;
   padding: 8px 14px;
   font-size: 13px;
-  background: #15121f;
+  background: color-mix(in srgb, var(--c0), #fff 5%);
   border-color: color-mix(in srgb, var(--c1) 22%, rgb(64, 64, 64));
   color: color-mix(in srgb, var(--c1) 62%, rgb(222, 222, 222));
 }
@@ -5319,7 +5395,7 @@ button.primary {
       color-mix(in srgb, color-mix(in srgb, var(--c1) 78%, rgb(181, 181, 181)) 32%, transparent),
       transparent 55%
     ),
-    linear-gradient(160deg, color-mix(in srgb, var(--c1) 35%, rgb(34, 34, 34)), #0f0d18);
+    linear-gradient(160deg, color-mix(in srgb, var(--c1) 35%, rgb(34, 34, 34)), color-mix(in srgb, var(--c0), #fff 3%));
   box-shadow: 0 18px 50px -20px var(--tr-glow);
 }
 #page-training .training-hub-feature h3 {
@@ -5358,8 +5434,8 @@ button.primary {
   min-height: 112px;
   padding: 16px;
   border-radius: var(--tr-r);
-  background: linear-gradient(160deg, #17141f, #0f0e15);
-  border: 1px solid #2d2839;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--c0), #fff 6%), color-mix(in srgb, var(--c0), #fff 3%));
+  border: 1px solid color-mix(in srgb, var(--c0), #fff 15%);
   transition:
     transform 0.15s,
     border-color 0.15s;
@@ -5405,8 +5481,8 @@ button.primary {
   margin: 12px 0;
   padding: 14px;
   border-radius: var(--tr-r);
-  background: linear-gradient(160deg, #17141f, #0f0e15);
-  border: 1px solid #2d2839;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--c0), #fff 6%), color-mix(in srgb, var(--c0), #fff 3%));
+  border: 1px solid color-mix(in srgb, var(--c0), #fff 15%);
 }
 #page-training .program-card.is-selected {
   border-color: color-mix(in srgb, var(--c1) 31%, rgb(134, 134, 134));
@@ -5434,7 +5510,7 @@ button.primary {
   min-height: 44px;
   margin-top: 12px;
   border-radius: 12px;
-  background: #1a1726;
+  background: color-mix(in srgb, var(--c0), #fff 8%);
   color: color-mix(in srgb, var(--c1) 55%, rgb(211, 211, 211));
   border-color: color-mix(in srgb, var(--c1) 20%, rgb(52, 52, 52));
 }
@@ -5479,8 +5555,8 @@ button.primary {
   margin: 10px 0;
   padding: 14px;
   border-radius: 14px;
-  background: #14111d;
-  border: 1px solid #2a2436;
+  background: color-mix(in srgb, var(--c0), #fff 5%);
+  border: 1px solid color-mix(in srgb, var(--c0), #fff 14%);
   border-left: 3px solid var(--c1);
 }
 #page-training .program-day-title {
@@ -5523,7 +5599,7 @@ button.primary {
   justify-content: space-between;
   gap: 10px;
   padding: 9px 0;
-  border-bottom: 1px dashed #2d2839;
+  border-bottom: 1px dashed color-mix(in srgb, var(--c0), #fff 15%);
   font-size: 14px;
 }
 #page-training .program-exercise-line:last-child {
@@ -5548,8 +5624,8 @@ button.primary {
 #page-training .exercise-accordion {
   margin: 12px 0;
   border-radius: var(--tr-r);
-  background: linear-gradient(160deg, #17141f, #0f0e15);
-  border: 1px solid #2d2839;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--c0), #fff 6%), color-mix(in srgb, var(--c0), #fff 3%));
+  border: 1px solid color-mix(in srgb, var(--c0), #fff 15%);
 }
 #page-training .exercise-accordion[open] {
   border-color: color-mix(in srgb, var(--c1) 27%, rgb(98, 98, 98));
@@ -5574,8 +5650,8 @@ button.primary {
   gap: 10px;
   padding: 12px;
   margin: 10px 0;
-  background: #14111d;
-  border: 1px solid #2a2436;
+  background: color-mix(in srgb, var(--c0), #fff 5%);
+  border: 1px solid color-mix(in srgb, var(--c0), #fff 14%);
   border-radius: 14px;
 }
 #page-training .set-edit-row .set-number {
@@ -5607,7 +5683,7 @@ button.primary {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   border-radius: 12px;
-  background: #0c0b11;
+  background: color-mix(in srgb, var(--c0), #fff 1%);
   -moz-appearance: textfield;
 }
 #page-training .set-edit-row input::-webkit-outer-spin-button,
@@ -5642,7 +5718,7 @@ button.primary {
   border: 1px solid color-mix(in srgb, color-mix(in srgb, var(--c1) 78%, rgb(181, 181, 181)) 55%, transparent);
   border-radius: 18px;
   box-shadow:
-    0 14px 44px rgba(0, 0, 0, 0.6),
+    0 14px 44px color-mix(in srgb, var(--c0) 60%, transparent),
     0 0 0 1px color-mix(in srgb, color-mix(in srgb, var(--c1) 78%, rgb(181, 181, 181)) 8%, transparent),
     0 0 32px -8px var(--tr-glow);
 }
@@ -5684,7 +5760,7 @@ button.primary {
   justify-content: center;
   gap: 3px;
   border-radius: 12px;
-  background: #14111d;
+  background: color-mix(in srgb, var(--c0), #fff 5%);
   border: 1px solid color-mix(in srgb, var(--c1) 20%, rgb(40, 40, 40));
   font-variant-numeric: tabular-nums;
 }
@@ -5720,12 +5796,12 @@ button.primary {
   margin: 12px 0;
   padding: 14px;
   border-radius: 14px;
-  background: #14111d;
-  border: 1px solid #2a2436;
+  background: color-mix(in srgb, var(--c0), #fff 5%);
+  border: 1px solid color-mix(in srgb, var(--c0), #fff 14%);
 }
 #page-training .workout-day-exercise {
   padding: 8px 0;
-  border-bottom: 1px dashed #2d2839;
+  border-bottom: 1px dashed color-mix(in srgb, var(--c0), #fff 15%);
   font-size: 14px;
 }
 #page-training .workout-day-exercise:last-child {
@@ -5751,7 +5827,7 @@ button.primary {
 .ex-dialog {
   border: 1px solid color-mix(in srgb, var(--c1) 26%, rgb(81, 81, 81));
   border-radius: 20px;
-  background: #12101a;
+  background: color-mix(in srgb, var(--c0), #fff 4%);
   color: #f3eefc;
   padding: 0;
   width: min(440px, calc(100vw - 24px));
@@ -5759,7 +5835,7 @@ button.primary {
   margin: auto;
 }
 .ex-dialog::backdrop {
-  background: rgba(5, 4, 10, 0.72);
+  background: color-mix(in srgb, var(--c0) 72%, transparent);
   -webkit-backdrop-filter: blur(3px);
   backdrop-filter: blur(3px);
 }
@@ -5785,8 +5861,8 @@ button.primary {
   font-size: 16px;
   padding: 0 12px;
   border-radius: 12px;
-  background: #0c0b11;
-  border: 1px solid #2d2839;
+  background: color-mix(in srgb, var(--c0), #fff 1%);
+  border: 1px solid color-mix(in srgb, var(--c0), #fff 15%);
   color: #f3eefc;
   text-transform: none;
   letter-spacing: 0;
@@ -5853,7 +5929,7 @@ button.primary {
   padding: 8px 14px;
   border-radius: 99px;
   font-size: 13px;
-  background: #1a1726;
+  background: color-mix(in srgb, var(--c0), #fff 8%);
   border-color: color-mix(in srgb, var(--c1) 20%, rgb(52, 52, 52));
 }
 .meal-chips button.on {
@@ -5881,7 +5957,7 @@ button.primary {
   color: #f3eefc;
   font-size: 14px;
   line-height: 1.4;
-  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 12px 34px color-mix(in srgb, var(--c0) 55%, transparent);
   opacity: 0;
   transform: translateY(-8px);
   transition:
@@ -5924,7 +6000,7 @@ button.primary {
   padding: 16px;
   border-radius: 18px;
   border: 1px solid rgba(128, 201, 163, 0.45);
-  background: linear-gradient(160deg, rgba(128, 201, 163, 0.1), #0f0e15);
+  background: linear-gradient(160deg, rgba(128, 201, 163, 0.1), color-mix(in srgb, var(--c0), #fff 3%));
 }
 .training-resume strong {
   display: block;
@@ -5971,7 +6047,7 @@ nav#nav,
     gap: 2px;
     margin: 0;
     padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
-    background: rgba(13, 10, 21, 0.94);
+    background: color-mix(in srgb, color-mix(in srgb, var(--c0), #fff 2%) 94%, transparent);
     -webkit-backdrop-filter: blur(16px);
     backdrop-filter: blur(16px);
     border-top: 1px solid color-mix(in srgb, var(--c1) 23%, rgb(51, 51, 51));
@@ -6042,7 +6118,7 @@ nav#nav,
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: rgba(10, 8, 16, 0.92);
+    background: color-mix(in srgb, var(--c0) 92%, transparent);
     -webkit-backdrop-filter: blur(14px);
     backdrop-filter: blur(14px);
     border-bottom: 1px solid color-mix(in srgb, var(--c1) 23%, rgb(39, 39, 39));
@@ -6059,7 +6135,7 @@ nav#nav,
     gap: 6px;
     margin: 0;
     padding: 18px 14px;
-    background: linear-gradient(180deg, #120e1c, #0b0911);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--c0), #fff 4%), color-mix(in srgb, var(--c0), #fff 1%));
     border-right: 1px solid color-mix(in srgb, var(--c1) 23%, rgb(39, 39, 39));
   }
   #nexumAreas .area-tab {
@@ -6117,7 +6193,7 @@ nav#nav,
   gap: 4px;
   margin: 0 0 16px;
   padding: 4px;
-  background: #13101b;
+  background: color-mix(in srgb, var(--c0), #fff 4%);
   border: 1px solid color-mix(in srgb, var(--c1) 20%, rgb(41, 41, 41));
   border-radius: 14px;
   scrollbar-width: none;
@@ -6152,7 +6228,7 @@ nav#nav,
   background: linear-gradient(
     135deg,
     color-mix(in srgb, color-mix(in srgb, var(--c1) 78%, rgb(181, 181, 181)) 20%, transparent),
-    #12101a
+    color-mix(in srgb, var(--c0), #fff 4%)
   );
 }
 .today-workout strong {
@@ -6178,7 +6254,7 @@ nav#nav,
 }
 .today-workout.done {
   border-color: rgba(128, 201, 163, 0.45);
-  background: linear-gradient(135deg, rgba(128, 201, 163, 0.12), #12101a);
+  background: linear-gradient(135deg, rgba(128, 201, 163, 0.12), color-mix(in srgb, var(--c0), #fff 4%));
 }
 .today-workout.live {
   border-color: rgba(128, 201, 163, 0.45);
@@ -6196,7 +6272,7 @@ nav#nav,
   z-index: 6;
   margin: -4px -2px 8px;
   padding: 10px 2px;
-  background: linear-gradient(#0f0c16 72%, transparent);
+  background: linear-gradient(color-mix(in srgb, var(--c0), #fff 2%) 72%, transparent);
 }
 @media (min-width: 761px) {
   #page-training .training-active-panel > .row:first-child {
@@ -6255,7 +6331,7 @@ details.fold[open] {
   height: 44px;
   border-radius: 12px;
   border: 1px solid color-mix(in srgb, var(--c1) 20%, rgb(52, 52, 52));
-  background: #1a1726;
+  background: color-mix(in srgb, var(--c0), #fff 8%);
   font-size: 18px;
 }
 .row-menu > summary::-webkit-details-marker {
@@ -6270,10 +6346,10 @@ details.fold[open] {
   display: grid;
   gap: 6px;
   padding: 8px;
-  background: #17131f;
+  background: color-mix(in srgb, var(--c0), #fff 6%);
   border: 1px solid color-mix(in srgb, var(--c1) 23%, rgb(64, 64, 64));
   border-radius: 14px;
-  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 14px 34px color-mix(in srgb, var(--c0) 60%, transparent);
 }
 .row-menu-pop button {
   min-height: 42px;
@@ -6370,7 +6446,11 @@ main button {
   gap: 10px;
 }
 .pv-stat {
-  background: linear-gradient(160deg, color-mix(in srgb, var(--c1) 25%, rgb(32, 32, 32)), #130f1b);
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--c1) 25%, rgb(32, 32, 32)),
+    color-mix(in srgb, var(--c0), #fff 4%)
+  );
   border: 1px solid #3b3048;
   border-radius: 16px;
   padding: 14px;
@@ -6463,7 +6543,7 @@ main button {
   stroke-linecap: round;
 }
 .pv-dot {
-  fill: #130f1b;
+  fill: color-mix(in srgb, var(--c0), #fff 4%);
   stroke: color-mix(in srgb, var(--c1) 76%, rgb(192, 192, 192));
   stroke-width: 2;
 }
@@ -6510,7 +6590,7 @@ main button {
 .pv-more {
   border: 1px solid #322b3e;
   border-radius: 14px;
-  background: #100d17;
+  background: color-mix(in srgb, var(--c0), #fff 3%);
 }
 .pv-more > summary {
   cursor: pointer;
@@ -6577,7 +6657,7 @@ main button {
 /* histórico */
 .pv-entry {
   padding: 14px 0;
-  border-top: 1px solid #2b2536;
+  border-top: 1px solid color-mix(in srgb, var(--c0), #fff 14%);
 }
 .pv-entry:first-child {
   border-top: 0;
@@ -6624,7 +6704,7 @@ main button {
   font-size: 12px;
   padding: 4px 10px;
   border-radius: 999px;
-  background: #1a1524;
+  background: color-mix(in srgb, var(--c0), #fff 7%);
   border: 1px solid #332c40;
   color: color-mix(in srgb, var(--c1) 26%, rgb(208, 208, 208));
 }
@@ -6720,7 +6800,11 @@ main button {
 
 /* ===== Check-in diário e revisão semanal ===== */
 .ci-card {
-  background: linear-gradient(160deg, color-mix(in srgb, var(--c1) 25%, rgb(32, 32, 32)), #130f1b);
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--c1) 25%, rgb(32, 32, 32)),
+    color-mix(in srgb, var(--c0), #fff 4%)
+  );
   border: 1px solid #3b3048;
   border-radius: 16px;
   padding: 14px 16px;
@@ -6754,7 +6838,7 @@ main button {
   min-height: 40px;
   padding: 0;
   border-radius: 12px;
-  background: #1a1524;
+  background: color-mix(in srgb, var(--c0), #fff 7%);
   border: 1px solid #332c40;
   color: color-mix(in srgb, var(--c1) 23%, rgb(186, 186, 186));
   font-weight: 700;
@@ -6788,7 +6872,7 @@ main button {
   background: linear-gradient(
     160deg,
     color-mix(in srgb, color-mix(in srgb, var(--c1) 78%, rgb(181, 181, 181)) 18%, transparent),
-    #130f1b
+    color-mix(in srgb, var(--c0), #fff 4%)
   );
 }
 .rv-nudge strong {
@@ -6827,7 +6911,11 @@ main button {
   gap: 10px;
 }
 .rv-stat {
-  background: linear-gradient(160deg, color-mix(in srgb, var(--c1) 25%, rgb(32, 32, 32)), #130f1b);
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--c1) 25%, rgb(32, 32, 32)),
+    color-mix(in srgb, var(--c0), #fff 4%)
+  );
   border: 1px solid #3b3048;
   border-radius: 14px;
   padding: 12px 14px;
@@ -6871,8 +6959,8 @@ main button {
 }
 .rv-bar-fill {
   height: 84px;
-  background: #151119;
-  border: 1px solid #2b2536;
+  background: color-mix(in srgb, var(--c0), #fff 4%);
+  border: 1px solid color-mix(in srgb, var(--c0), #fff 14%);
   border-radius: 10px;
   display: flex;
   align-items: flex-end;
@@ -6895,7 +6983,7 @@ main button {
 }
 .rv-pattern {
   padding: 10px 0;
-  border-top: 1px solid #2b2536;
+  border-top: 1px solid color-mix(in srgb, var(--c0), #fff 14%);
 }
 .rv-pattern:first-child {
   border-top: 0;
@@ -6922,7 +7010,7 @@ main button {
   color: color-mix(in srgb, var(--c1) 23%, rgb(186, 186, 186));
 }
 .rv-past {
-  border-top: 1px solid #2b2536;
+  border-top: 1px solid color-mix(in srgb, var(--c0), #fff 14%);
   padding: 10px 0;
 }
 .rv-past summary {
@@ -7011,7 +7099,7 @@ main button {
   border: 1px solid color-mix(in srgb, var(--c1) 33%, rgb(117, 117, 117));
   background:
     radial-gradient(circle at 90% 0%, color-mix(in srgb, var(--c1) 28%, transparent), transparent 45%),
-    linear-gradient(145deg, color-mix(in srgb, var(--c1) 29%, rgb(39, 39, 39)), #130f1b);
+    linear-gradient(145deg, color-mix(in srgb, var(--c1) 29%, rgb(39, 39, 39)), color-mix(in srgb, var(--c0), #fff 4%));
   box-shadow: 0 0 28px color-mix(in srgb, var(--c1) 14%, transparent);
 }
 .fc-card h3 {
@@ -7077,7 +7165,7 @@ main button {
 .fc-card.complete,
 .fc-card.done-time {
   border-color: rgba(128, 201, 163, 0.5);
-  background: linear-gradient(135deg, rgba(128, 201, 163, 0.14), #12101a);
+  background: linear-gradient(135deg, rgba(128, 201, 163, 0.14), color-mix(in srgb, var(--c0), #fff 4%));
 }
 .hp-title {
   display: flex;
@@ -7113,7 +7201,7 @@ main button {
   padding: 10px 14px;
   border: 1px solid #332c40;
   border-radius: 14px;
-  background: #130f1b;
+  background: color-mix(in srgb, var(--c0), #fff 4%);
   font-size: 14px;
 }
 .ci-compact > span:first-child {
@@ -7334,7 +7422,7 @@ main button {
   padding: 14px 16px;
   border-radius: 16px;
   border: 1px solid #3b3048;
-  background: #130f1b;
+  background: color-mix(in srgb, var(--c0), #fff 4%);
 }
 .gl-today strong {
   display: block;
@@ -7361,7 +7449,11 @@ main button {
   padding: 16px;
   border-radius: 18px;
   border: 1px solid #3b3048;
-  background: linear-gradient(160deg, color-mix(in srgb, var(--c1) 25%, rgb(32, 32, 32)), #130f1b);
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--c1) 25%, rgb(32, 32, 32)),
+    color-mix(in srgb, var(--c0), #fff 4%)
+  );
 }
 .rt-card h3 {
   margin: 4px 0 10px;
@@ -7415,7 +7507,7 @@ main button {
   padding: 10px 14px;
   border: 1px solid #332c40;
   border-radius: 14px;
-  background: #130f1b;
+  background: color-mix(in srgb, var(--c0), #fff 4%);
   font-size: 14px;
 }
 .rt-closed .ci-sum {
@@ -7427,7 +7519,7 @@ main button {
   border-color: rgba(240, 180, 107, 0.6);
   background:
     radial-gradient(circle at 90% 0%, rgba(240, 180, 107, 0.2), transparent 45%),
-    linear-gradient(145deg, #2a2118, #130f1b);
+    linear-gradient(145deg, color-mix(in srgb, var(--c0), #fff 9%), color-mix(in srgb, var(--c0), #fff 4%));
 }
 .fc-card.warn .fc-eyebrow {
   color: #f0b46b;
@@ -7486,7 +7578,7 @@ main button {
   background: linear-gradient(
     160deg,
     color-mix(in srgb, color-mix(in srgb, var(--c1) 78%, rgb(181, 181, 181)) 16%, transparent),
-    #130f1b
+    color-mix(in srgb, var(--c0), #fff 4%)
   );
   font-size: 16px;
   line-height: 1.5;
@@ -7591,7 +7683,7 @@ main button {
   overflow: hidden;
   background: linear-gradient(145deg, hsl(var(--bh, 220) 18% 24%), hsl(var(--bh, 220) 16% 12%));
   box-shadow:
-    0 8px 20px rgba(0, 0, 0, 0.45),
+    0 8px 20px color-mix(in srgb, var(--c0) 45%, transparent),
     inset 3px 0 0 rgba(255, 255, 255, 0.08);
   flex: none;
 }
@@ -7738,7 +7830,7 @@ main button {
   place-items: center;
   padding: 24px 16px;
   overflow-y: auto;
-  background: radial-gradient(circle at 50% 30%, #1a1a20, #050507 70%);
+  background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--c0), #fff 7%), var(--c0) 70%);
 }
 .read-focus.hidden {
   display: none;
@@ -7828,7 +7920,7 @@ body.read-focus-on {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  border: 2px solid #09090d;
+  border: 2px solid var(--c0);
 }
 .theme-dots i + i {
   margin-left: -6px;
