@@ -1,14 +1,18 @@
 :root {
   --c0: #09090d;
   --c3: #f1eef7;
-  --c1: color-mix(in srgb, var(--c1) 78%, rgb(181, 181, 181));
-  --c2: color-mix(in srgb, var(--c1) 75%, rgb(148, 148, 148));
-  --c1-light: color-mix(in srgb, var(--c1) 72%, #fff);
-  --c1-lighter: color-mix(in srgb, var(--c1) 45%, #fff);
-  --bg: color-mix(in srgb, var(--c0), #fff 1%);
-  --panel: color-mix(in srgb, var(--c0), #fff 5%);
-  --panel2: color-mix(in srgb, var(--c0), #fff 8%);
-  --line: color-mix(in srgb, var(--c0), #fff 14%);
+  --c1: #a875f5;
+  --c2: #7c3aed;
+  --ink: #fff;
+  --tone: 0%;
+  --on1: #fff;
+  --c1-text: var(--c1);
+  --c1-light: color-mix(in srgb, var(--c1) 72%, var(--ink));
+  --c1-lighter: color-mix(in srgb, var(--c1) 45%, var(--ink));
+  --bg: color-mix(in srgb, var(--c0), var(--ink) 1%);
+  --panel: color-mix(in srgb, var(--c0), var(--ink) 5%);
+  --panel2: color-mix(in srgb, var(--c0), var(--ink) 8%);
+  --line: color-mix(in srgb, var(--c0), var(--ink) 14%);
   --text: color-mix(in srgb, var(--c3) 97%, var(--c0));
   --muted: color-mix(in srgb, var(--c3) 60%, var(--c0));
   --accent: #b8b8c2;
@@ -38,7 +42,7 @@ select {
 button {
   cursor: pointer;
   border: 1px solid var(--line);
-  background: color-mix(in srgb, var(--c0), #fff 10%);
+  background: color-mix(in srgb, var(--c0), var(--ink) 10%);
   color: var(--text);
   padding: 10px 13px;
   border-radius: 10px;
@@ -48,20 +52,20 @@ button:hover {
 }
 button.primary {
   background: #d7d7dd;
-  color: #111;
+  color: var(--on1);
   border-color: #d7d7dd;
   font-weight: 650;
 }
 button.danger {
-  color: #e6a0a0;
+  color: color-mix(in srgb, #e6a0a0, #000 var(--tone));
   border-color: #593737;
-  background: color-mix(in srgb, var(--c0), #fff 8%);
+  background: color-mix(in srgb, var(--c0), var(--ink) 8%);
 }
 input,
 textarea,
 select {
   width: 100%;
-  background: color-mix(in srgb, var(--c0), #fff 3%);
+  background: color-mix(in srgb, var(--c0), var(--ink) 3%);
   border: 1px solid var(--line);
   border-radius: 10px;
   color: var(--text);
@@ -126,7 +130,7 @@ nav button {
   color: var(--muted);
 }
 nav button.active {
-  background: color-mix(in srgb, var(--c0), #fff 11%);
+  background: color-mix(in srgb, var(--c0), var(--ink) 11%);
   color: var(--text);
   border-color: #55555d;
 }
@@ -291,7 +295,7 @@ h3 {
 }
 .day-tabs button.active {
   background: #d7d7dd;
-  color: #111;
+  color: var(--on1);
   border-color: #d7d7dd;
   font-weight: 700;
 }
@@ -350,7 +354,7 @@ h3 {
 .timer-panel {
   position: sticky;
   bottom: 12px;
-  background: color-mix(in srgb, var(--c0), #fff 11%);
+  background: color-mix(in srgb, var(--c0), var(--ink) 11%);
   border: 1px solid #62626b;
   border-radius: 14px;
   padding: 14px;
@@ -384,7 +388,7 @@ h3 {
 }
 .progress {
   height: 6px;
-  background: color-mix(in srgb, var(--c0), #fff 16%);
+  background: color-mix(in srgb, var(--c0), var(--ink) 16%);
   border-radius: 9px;
   overflow: hidden;
   margin: 8px 0;
@@ -462,36 +466,48 @@ footer {
 }
 :root {
   --mentor-violet: var(--c1);
-  --mentor-violet-soft: color-mix(in srgb, var(--c1) 45%, rgb(122, 122, 122));
+  --mentor-violet-soft: color-mix(in srgb, var(--c1) 45%, color-mix(in srgb, var(--c0), var(--ink) 46%));
   --mentor-violet-glow: var(--c1-light);
 }
 nav button[data-page="independencia"] {
   border-color: #625137;
-  color: #e7cc98;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--c0), #fff 7%), color-mix(in srgb, var(--c0), #fff 3%));
+  color: color-mix(in srgb, #e7cc98, #000 var(--tone));
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--c0), var(--ink) 7%),
+    color-mix(in srgb, var(--c0), var(--ink) 3%)
+  );
 }
 nav button[data-page="independencia"].active {
-  background: linear-gradient(135deg, #49391f, color-mix(in srgb, var(--c0), #fff 6%));
+  background: linear-gradient(135deg, #49391f, color-mix(in srgb, var(--c0), var(--ink) 6%));
   border-color: #c7a66b;
-  color: #fff0cf;
+  color: color-mix(in srgb, #fff0cf, #000 var(--tone));
   box-shadow: 0 0 16px #b88a3822;
 }
 #page-independencia .ind-stat strong {
   font-size: 23px;
   display: block;
-  color: #e5c58a;
+  color: color-mix(in srgb, #e5c58a, #000 var(--tone));
 }
 #page-independencia .ind-accent {
   border-color: #665333;
-  background: linear-gradient(145deg, color-mix(in srgb, var(--c0), #fff 7%), color-mix(in srgb, var(--c0), #fff 5%));
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--c0), var(--ink) 7%),
+    color-mix(in srgb, var(--c0), var(--ink) 5%)
+  );
 }
 nav button[data-page="mentor"] {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  border-color: color-mix(in srgb, var(--c1) 26%, rgb(74, 74, 74));
+  border-color: color-mix(in srgb, var(--c1) 26%, color-mix(in srgb, var(--c0), var(--ink) 26%));
   color: var(--c1-lighter);
-  background: linear-gradient(135deg, color-mix(in srgb, var(--c0), #fff 7%), color-mix(in srgb, var(--c0), #fff 3%));
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--c0), var(--ink) 7%),
+    color-mix(in srgb, var(--c0), var(--ink) 3%)
+  );
 }
 nav button[data-page="mentor"]::before {
   content: "☠";
@@ -500,20 +516,30 @@ nav button[data-page="mentor"]::before {
   width: 23px;
   height: 23px;
   border-radius: 50%;
-  border: 1px solid color-mix(in srgb, var(--c1) 31%, rgb(124, 124, 124));
-  color: color-mix(in srgb, var(--c1) 90%, rgb(216, 216, 216));
+  border: 1px solid color-mix(in srgb, var(--c1) 31%, color-mix(in srgb, var(--c0), var(--ink) 47%));
+  color: color-mix(in srgb, var(--c1-text) 90%, var(--c3));
   font-size: 15px;
-  box-shadow: 0 0 12px color-mix(in srgb, color-mix(in srgb, var(--c1) 49%, rgb(135, 135, 135)) 33%, transparent);
+  box-shadow: 0 0 12px
+    color-mix(
+      in srgb,
+      color-mix(in srgb, var(--c1) 49%, color-mix(in srgb, var(--c0), var(--ink) 51%)) 33%,
+      transparent
+    );
 }
 nav button[data-page="mentor"].active {
   background: linear-gradient(
     135deg,
-    color-mix(in srgb, var(--c1) 38%, rgb(55, 55, 55)),
-    color-mix(in srgb, var(--c0), #fff 7%)
+    color-mix(in srgb, var(--c1) 38%, color-mix(in srgb, var(--c0), var(--ink) 19%)),
+    color-mix(in srgb, var(--c0), var(--ink) 7%)
   );
   border-color: var(--mentor-violet-glow);
   color: color-mix(in srgb, var(--c3) 98%, var(--c0));
-  box-shadow: 0 0 16px color-mix(in srgb, color-mix(in srgb, var(--c1) 49%, rgb(135, 135, 135)) 13%, transparent);
+  box-shadow: 0 0 16px
+    color-mix(
+      in srgb,
+      color-mix(in srgb, var(--c1) 49%, color-mix(in srgb, var(--c0), var(--ink) 51%)) 13%,
+      transparent
+    );
 }
 .mentor-chat-shell {
   height: min(760px, calc(100vh - 230px));
@@ -522,9 +548,9 @@ nav button[data-page="mentor"].active {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--c1) 19%, rgb(51, 51, 51));
+  border: 1px solid color-mix(in srgb, var(--c1) 19%, color-mix(in srgb, var(--c0), var(--ink) 17%));
   border-radius: 18px;
-  background: color-mix(in srgb, var(--c0), #fff 1%);
+  background: color-mix(in srgb, var(--c0), var(--ink) 1%);
   box-shadow: 0 14px 45px #0005;
 }
 .mentor-chat-header {
@@ -532,8 +558,12 @@ nav button[data-page="mentor"].active {
   align-items: center;
   gap: 12px;
   padding: 14px 18px;
-  background: linear-gradient(110deg, color-mix(in srgb, var(--c0), #fff 5%), color-mix(in srgb, var(--c0), #fff 3%));
-  border-bottom: 1px solid color-mix(in srgb, var(--c0), #fff 15%);
+  background: linear-gradient(
+    110deg,
+    color-mix(in srgb, var(--c0), var(--ink) 5%),
+    color-mix(in srgb, var(--c0), var(--ink) 3%)
+  );
+  border-bottom: 1px solid color-mix(in srgb, var(--c0), var(--ink) 15%);
 }
 .mentor-avatar {
   width: 48px;
@@ -543,13 +573,18 @@ nav button[data-page="mentor"].active {
   display: grid;
   place-items: center;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--c1) 34%, rgb(136, 136, 136));
+  border: 1px solid color-mix(in srgb, var(--c1) 34%, color-mix(in srgb, var(--c0), var(--ink) 52%));
   background: radial-gradient(
     circle at 50% 45%,
-    color-mix(in srgb, var(--c1) 26%, rgb(56, 56, 56)),
-    color-mix(in srgb, var(--c0), #fff 2%) 72%
+    color-mix(in srgb, var(--c1) 26%, color-mix(in srgb, var(--c0), var(--ink) 19%)),
+    color-mix(in srgb, var(--c0), var(--ink) 2%) 72%
   );
-  box-shadow: 0 0 18px color-mix(in srgb, color-mix(in srgb, var(--c1) 49%, rgb(135, 135, 135)) 20%, transparent);
+  box-shadow: 0 0 18px
+    color-mix(
+      in srgb,
+      color-mix(in srgb, var(--c1) 49%, color-mix(in srgb, var(--c0), var(--ink) 51%)) 20%,
+      transparent
+    );
 }
 .mentor-avatar svg {
   width: 42px;
@@ -591,15 +626,23 @@ nav button[data-page="mentor"].active {
   background:
     radial-gradient(
       ellipse at 100% 0%,
-      color-mix(in srgb, color-mix(in srgb, var(--c1) 33%, rgb(33, 33, 33)) 33%, transparent),
+      color-mix(
+        in srgb,
+        color-mix(in srgb, var(--c1) 33%, color-mix(in srgb, var(--c0), var(--ink) 10%)) 33%,
+        transparent
+      ),
       transparent 45%
     ),
     radial-gradient(
       ellipse at 0% 100%,
-      color-mix(in srgb, color-mix(in srgb, var(--c1) 34%, rgb(34, 34, 34)) 20%, transparent),
+      color-mix(
+        in srgb,
+        color-mix(in srgb, var(--c1) 34%, color-mix(in srgb, var(--c0), var(--ink) 10%)) 20%,
+        transparent
+      ),
       transparent 50%
     ),
-    color-mix(in srgb, var(--c0), #fff 1%);
+    color-mix(in srgb, var(--c0), var(--ink) 1%);
 }
 .mentor-msg-row {
   display: flex;
@@ -617,7 +660,7 @@ nav button[data-page="mentor"].active {
 .mentor-msg {
   max-width: 100%;
   padding: 11px 14px;
-  border: 1px solid color-mix(in srgb, var(--c0), #fff 15%);
+  border: 1px solid color-mix(in srgb, var(--c0), var(--ink) 15%);
   border-radius: 16px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -626,16 +669,16 @@ nav button[data-page="mentor"].active {
 .mentor-msg.user {
   background: linear-gradient(
     135deg,
-    color-mix(in srgb, var(--c1) 36%, rgb(87, 87, 87)),
-    color-mix(in srgb, var(--c1) 36%, rgb(60, 60, 60))
+    color-mix(in srgb, var(--c1) 36%, color-mix(in srgb, var(--c0), var(--ink) 32%)),
+    color-mix(in srgb, var(--c1) 36%, color-mix(in srgb, var(--c0), var(--ink) 21%))
   );
-  border-color: color-mix(in srgb, var(--c1) 28%, rgb(117, 117, 117));
-  color: #fff;
+  border-color: color-mix(in srgb, var(--c1) 28%, color-mix(in srgb, var(--c0), var(--ink) 44%));
+  color: var(--on1);
   border-bottom-right-radius: 5px;
 }
 .mentor-msg.assistant {
-  background: color-mix(in srgb, var(--c0), #fff 7%);
-  border-color: color-mix(in srgb, var(--c0), #fff 16%);
+  background: color-mix(in srgb, var(--c0), var(--ink) 7%);
+  border-color: color-mix(in srgb, var(--c0), var(--ink) 16%);
   color: color-mix(in srgb, var(--c3) 98%, var(--c0));
   border-bottom-left-radius: 5px;
 }
@@ -653,15 +696,15 @@ nav button[data-page="mentor"].active {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: color-mix(in srgb, var(--c1) 26%, rgb(34, 34, 34));
-  border: 1px solid color-mix(in srgb, var(--c1) 27%, rgb(95, 95, 95));
-  color: color-mix(in srgb, var(--c1) 90%, rgb(218, 218, 218));
+  background: color-mix(in srgb, var(--c1) 26%, color-mix(in srgb, var(--c0), var(--ink) 10%));
+  border: 1px solid color-mix(in srgb, var(--c1) 27%, color-mix(in srgb, var(--c0), var(--ink) 35%));
+  color: color-mix(in srgb, var(--c1-text) 90%, var(--c3));
   font-size: 16px;
 }
 .mentor-compose-wrap {
   padding: 12px 14px 8px;
-  border-top: 1px solid color-mix(in srgb, var(--c0), #fff 15%);
-  background: color-mix(in srgb, var(--c0), #fff 3%);
+  border-top: 1px solid color-mix(in srgb, var(--c0), var(--ink) 15%);
+  background: color-mix(in srgb, var(--c0), var(--ink) 3%);
 }
 .mentor-compose {
   display: grid;
@@ -675,8 +718,8 @@ nav button[data-page="mentor"].active {
   max-height: 140px;
   resize: none;
   border-radius: 15px;
-  background: color-mix(in srgb, var(--c0), #fff 7%);
-  border-color: color-mix(in srgb, var(--c0), #fff 19%);
+  background: color-mix(in srgb, var(--c0), var(--ink) 7%);
+  border-color: color-mix(in srgb, var(--c0), var(--ink) 19%);
   padding: 12px 14px;
 }
 .mentor-compose button {
@@ -686,13 +729,18 @@ nav button[data-page="mentor"].active {
   background: linear-gradient(
     135deg,
     color-mix(in srgb, var(--c1) 61%, rgb(158, 158, 158)),
-    color-mix(in srgb, var(--c1) 43%, rgb(104, 104, 104))
+    color-mix(in srgb, var(--c1) 43%, color-mix(in srgb, var(--c0), var(--ink) 39%))
   );
   border-color: color-mix(in srgb, var(--c1) 71%, rgb(185, 185, 185));
   color: white;
   font-size: 19px;
   padding: 8px 15px;
-  box-shadow: 0 0 16px color-mix(in srgb, color-mix(in srgb, var(--c1) 49%, rgb(135, 135, 135)) 13%, transparent);
+  box-shadow: 0 0 16px
+    color-mix(
+      in srgb,
+      color-mix(in srgb, var(--c1) 49%, color-mix(in srgb, var(--c0), var(--ink) 51%)) 13%,
+      transparent
+    );
 }
 .mentor-compose button:hover {
   border-color: color-mix(in srgb, var(--c1) 90%, rgb(220, 220, 220));
@@ -713,7 +761,7 @@ nav button[data-page="mentor"].active {
 }
 .mentor-welcome strong {
   display: block;
-  color: color-mix(in srgb, var(--c1) 48%, rgb(229, 229, 229));
+  color: color-mix(in srgb, var(--c1-text) 48%, var(--c3));
   font-size: 16px;
   margin-bottom: 6px;
 }
@@ -747,16 +795,16 @@ nav button[data-page="mentor"].active {
 :root {
   color-scheme: dark;
   --bg: var(--c0);
-  --panel: color-mix(in srgb, var(--c0), #fff 4%);
-  --panel2: color-mix(in srgb, var(--c0), #fff 7%);
-  --line: color-mix(in srgb, var(--c0), #fff 13%);
+  --panel: color-mix(in srgb, var(--c0), var(--ink) 4%);
+  --panel2: color-mix(in srgb, var(--c0), var(--ink) 7%);
+  --line: color-mix(in srgb, var(--c0), var(--ink) 13%);
   --text: var(--c3);
   --muted: color-mix(in srgb, var(--c3) 62%, var(--c0));
   --accent: var(--c1);
   --danger: #e17b8b;
   --ok: #80c9a3;
   --mentor-violet: var(--c1);
-  --mentor-violet-soft: color-mix(in srgb, var(--c1) 41%, rgb(125, 125, 125));
+  --mentor-violet-soft: color-mix(in srgb, var(--c1) 41%, color-mix(in srgb, var(--c0), var(--ink) 47%));
   --mentor-violet-glow: var(--c1-light);
 }
 html {
@@ -767,7 +815,11 @@ body {
     radial-gradient(ellipse at 72% -15%, color-mix(in srgb, var(--c1) 15%, transparent), transparent 38%),
     radial-gradient(
       ellipse at 0% 65%,
-      color-mix(in srgb, color-mix(in srgb, var(--c1) 35%, rgb(90, 90, 90)) 8%, transparent),
+      color-mix(
+        in srgb,
+        color-mix(in srgb, var(--c1) 35%, color-mix(in srgb, var(--c0), var(--ink) 33%)) 8%,
+        transparent
+      ),
       transparent 35%
     ),
     var(--bg);
@@ -780,8 +832,12 @@ select {
   font-family: inherit;
 }
 button {
-  border: 1px solid color-mix(in srgb, var(--c1) 16%, rgb(58, 58, 58));
-  background: linear-gradient(180deg, color-mix(in srgb, var(--c0), #fff 11%), color-mix(in srgb, var(--c0), #fff 7%));
+  border: 1px solid color-mix(in srgb, var(--c1) 16%, color-mix(in srgb, var(--c0), var(--ink) 20%));
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--c0), var(--ink) 11%),
+    color-mix(in srgb, var(--c0), var(--ink) 7%)
+  );
   color: var(--text);
   border-radius: 11px;
   transition:
@@ -791,32 +847,37 @@ button {
     box-shadow 0.18s ease;
 }
 button:hover {
-  border-color: color-mix(in srgb, var(--c1) 29%, rgb(135, 135, 135));
+  border-color: color-mix(in srgb, var(--c1) 29%, color-mix(in srgb, var(--c0), var(--ink) 51%));
   box-shadow: 0 4px 18px #0004;
 }
 button:active {
   transform: translateY(1px);
 }
 button.primary {
-  color: #fff;
+  color: var(--on1);
   border-color: var(--c1);
   background: linear-gradient(
     135deg,
     color-mix(in srgb, var(--c1) 67%, rgb(166, 166, 166)),
-    color-mix(in srgb, var(--c1) 45%, rgb(111, 111, 111))
+    color-mix(in srgb, var(--c1) 45%, color-mix(in srgb, var(--c0), var(--ink) 41%))
   );
-  box-shadow: 0 5px 18px color-mix(in srgb, color-mix(in srgb, var(--c1) 56%, rgb(144, 144, 144)) 17%, transparent);
+  box-shadow: 0 5px 18px
+    color-mix(
+      in srgb,
+      color-mix(in srgb, var(--c1) 56%, color-mix(in srgb, var(--c0), var(--ink) 55%)) 17%,
+      transparent
+    );
 }
 button.danger {
-  color: #ffb2bc;
+  color: color-mix(in srgb, #ffb2bc, #000 var(--tone));
   border-color: #633744;
-  background: color-mix(in srgb, var(--c0), #fff 9%);
+  background: color-mix(in srgb, var(--c0), var(--ink) 9%);
 }
 input,
 textarea,
 select {
-  background: color-mix(in srgb, var(--c0), #fff 2%);
-  border-color: color-mix(in srgb, var(--c0), #fff 16%);
+  background: color-mix(in srgb, var(--c0), var(--ink) 2%);
+  border-color: color-mix(in srgb, var(--c0), var(--ink) 16%);
   border-radius: 11px;
   color: var(--text);
   accent-color: var(--accent);
@@ -840,7 +901,7 @@ label {
   min-height: 88px;
   margin: 0 0 28px;
   padding: 18px 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--c0), #fff 13%);
+  border-bottom: 1px solid color-mix(in srgb, var(--c0), var(--ink) 13%);
 }
 .brand {
   gap: 13px;
@@ -849,12 +910,12 @@ label {
   width: 46px;
   height: 46px;
   border-radius: 15px;
-  border: 1px solid color-mix(in srgb, var(--c1) 28%, rgb(109, 109, 109));
-  color: color-mix(in srgb, var(--c1) 90%, rgb(224, 224, 224));
+  border: 1px solid color-mix(in srgb, var(--c1) 28%, color-mix(in srgb, var(--c0), var(--ink) 41%));
+  color: color-mix(in srgb, var(--c1-text) 90%, var(--c3));
   background: linear-gradient(
     145deg,
-    color-mix(in srgb, var(--c1) 25%, rgb(44, 44, 44)),
-    color-mix(in srgb, var(--c0), #fff 3%)
+    color-mix(in srgb, var(--c1) 25%, color-mix(in srgb, var(--c0), var(--ink) 14%)),
+    color-mix(in srgb, var(--c0), var(--ink) 3%)
   );
   box-shadow: 0 0 28px color-mix(in srgb, color-mix(in srgb, var(--c1) 67%, rgb(166, 166, 166)) 11%, transparent);
   font-size: 25px;
@@ -894,10 +955,10 @@ nav#nav {
   overflow-x: hidden;
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--c0), #fff 4%) 0%,
-    color-mix(in srgb, var(--c0), #fff 2%) 100%
+    color-mix(in srgb, var(--c0), var(--ink) 4%) 0%,
+    color-mix(in srgb, var(--c0), var(--ink) 2%) 100%
   );
-  border-right: 1px solid color-mix(in srgb, var(--c1) 18%, rgb(50, 50, 50));
+  border-right: 1px solid color-mix(in srgb, var(--c1) 18%, color-mix(in srgb, var(--c0), var(--ink) 17%));
   box-shadow: 12px 0 36px #0002;
 }
 nav#nav::before {
@@ -905,7 +966,7 @@ nav#nav::before {
   position: fixed;
   top: 34px;
   left: 22px;
-  color: color-mix(in srgb, var(--c1) 61%, rgb(221, 221, 221));
+  color: color-mix(in srgb, var(--c1-text) 61%, var(--c3));
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.1em;
@@ -963,18 +1024,18 @@ nav#nav button[data-page="admin"]::before {
   content: "♙";
 }
 nav#nav button:hover {
-  background: color-mix(in srgb, var(--c1) 21%, rgb(35, 35, 35));
+  background: color-mix(in srgb, var(--c1) 21%, color-mix(in srgb, var(--c0), var(--ink) 11%));
   color: var(--c3);
-  border-color: color-mix(in srgb, var(--c1) 24%, rgb(59, 59, 59));
+  border-color: color-mix(in srgb, var(--c1) 24%, color-mix(in srgb, var(--c0), var(--ink) 20%));
   box-shadow: none;
 }
 nav#nav button.active {
   color: var(--c3);
-  border-color: color-mix(in srgb, var(--c1) 27%, rgb(91, 91, 91));
+  border-color: color-mix(in srgb, var(--c1) 27%, color-mix(in srgb, var(--c0), var(--ink) 33%));
   background: linear-gradient(
     100deg,
-    color-mix(in srgb, var(--c1) 31%, rgb(58, 58, 58)),
-    color-mix(in srgb, var(--c1) 24%, rgb(36, 36, 36))
+    color-mix(in srgb, var(--c1) 31%, color-mix(in srgb, var(--c0), var(--ink) 20%)),
+    color-mix(in srgb, var(--c1) 24%, color-mix(in srgb, var(--c0), var(--ink) 11%))
   );
   box-shadow:
     inset 3px 0 color-mix(in srgb, var(--c1) 79%, rgb(184, 184, 184)),
@@ -982,33 +1043,41 @@ nav#nav button.active {
 }
 nav#nav button[data-page="independencia"] {
   border-color: #625137;
-  color: #e7cc98;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--c0), #fff 7%), color-mix(in srgb, var(--c0), #fff 3%));
+  color: color-mix(in srgb, #e7cc98, #000 var(--tone));
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--c0), var(--ink) 7%),
+    color-mix(in srgb, var(--c0), var(--ink) 3%)
+  );
 }
 nav button[data-page="independencia"].active {
-  background: linear-gradient(135deg, #49391f, color-mix(in srgb, var(--c0), #fff 6%));
+  background: linear-gradient(135deg, #49391f, color-mix(in srgb, var(--c0), var(--ink) 6%));
   border-color: #c7a66b;
-  color: #fff0cf;
+  color: color-mix(in srgb, #fff0cf, #000 var(--tone));
   box-shadow: 0 0 16px #b88a3822;
 }
 #page-independencia .ind-stat strong {
   font-size: 23px;
   display: block;
-  color: #e5c58a;
+  color: color-mix(in srgb, #e5c58a, #000 var(--tone));
 }
 #page-independencia .ind-accent {
   border-color: #665333;
-  background: linear-gradient(145deg, color-mix(in srgb, var(--c0), #fff 7%), color-mix(in srgb, var(--c0), #fff 5%));
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--c0), var(--ink) 7%),
+    color-mix(in srgb, var(--c0), var(--ink) 5%)
+  );
 }
 nav button[data-page="mentor"] {
   margin-top: 8px;
-  border: 1px solid color-mix(in srgb, var(--c1) 27%, rgb(76, 76, 76));
+  border: 1px solid color-mix(in srgb, var(--c1) 27%, color-mix(in srgb, var(--c0), var(--ink) 27%));
   background: linear-gradient(
     110deg,
-    color-mix(in srgb, var(--c1) 29%, rgb(34, 34, 34)),
-    color-mix(in srgb, var(--c0), #fff 5%)
+    color-mix(in srgb, var(--c1) 29%, color-mix(in srgb, var(--c0), var(--ink) 10%)),
+    color-mix(in srgb, var(--c0), var(--ink) 5%)
   );
-  color: color-mix(in srgb, var(--c1) 90%, rgb(226, 226, 226));
+  color: color-mix(in srgb, var(--c1-text) 90%, var(--c3));
 }
 nav#nav button[data-page="mentor"]::before {
   content: "☠";
@@ -1016,20 +1085,25 @@ nav#nav button[data-page="mentor"]::before {
   height: 25px;
   display: grid;
   place-items: center;
-  border: 1px solid color-mix(in srgb, var(--c1) 31%, rgb(124, 124, 124));
+  border: 1px solid color-mix(in srgb, var(--c1) 31%, color-mix(in srgb, var(--c0), var(--ink) 47%));
   border-radius: 50%;
   font-size: 14px;
 }
 nav#nav button[data-page="mentor"].active {
   background: linear-gradient(
     110deg,
-    color-mix(in srgb, var(--c1) 39%, rgb(63, 63, 63)),
-    color-mix(in srgb, var(--c1) 29%, rgb(34, 34, 34))
+    color-mix(in srgb, var(--c1) 39%, color-mix(in srgb, var(--c0), var(--ink) 22%)),
+    color-mix(in srgb, var(--c1) 29%, color-mix(in srgb, var(--c0), var(--ink) 10%))
   );
   border-color: var(--c1);
   box-shadow:
     inset 3px 0 var(--c1-light),
-    0 0 18px color-mix(in srgb, color-mix(in srgb, var(--c1) 49%, rgb(135, 135, 135)) 13%, transparent);
+    0 0 18px
+      color-mix(
+        in srgb,
+        color-mix(in srgb, var(--c1) 49%, color-mix(in srgb, var(--c0), var(--ink) 51%)) 13%,
+        transparent
+      );
 }
 main {
   max-width: 1440px;
@@ -1052,11 +1126,11 @@ main section > h2 {
 .card {
   padding: 20px;
   border-radius: 18px;
-  border-color: color-mix(in srgb, var(--c0), #fff 15%);
+  border-color: color-mix(in srgb, var(--c0), var(--ink) 15%);
   background: linear-gradient(
     145deg,
-    color-mix(in srgb, color-mix(in srgb, var(--c0), #fff 6%) 98%, transparent),
-    color-mix(in srgb, color-mix(in srgb, var(--c0), #fff 3%) 98%, transparent)
+    color-mix(in srgb, color-mix(in srgb, var(--c0), var(--ink) 6%) 98%, transparent),
+    color-mix(in srgb, color-mix(in srgb, var(--c0), var(--ink) 3%) 98%, transparent)
   );
   box-shadow: 0 10px 30px #00000020;
 }
@@ -1073,12 +1147,12 @@ main section > h2 {
   position: relative;
   overflow: hidden;
   padding: 17px;
-  border: 1px solid color-mix(in srgb, var(--c0), #fff 16%);
+  border: 1px solid color-mix(in srgb, var(--c0), var(--ink) 16%);
   border-radius: 16px;
   background: linear-gradient(
     145deg,
-    color-mix(in srgb, var(--c1) 21%, rgb(35, 35, 35)),
-    color-mix(in srgb, var(--c0), #fff 5%)
+    color-mix(in srgb, var(--c1) 21%, color-mix(in srgb, var(--c0), var(--ink) 11%)),
+    color-mix(in srgb, var(--c0), var(--ink) 5%)
   );
 }
 .stat::after {
@@ -1106,7 +1180,7 @@ main section > h2 {
 }
 .habit {
   padding: 14px 2px;
-  border-color: color-mix(in srgb, var(--c0), #fff 13%);
+  border-color: color-mix(in srgb, var(--c0), var(--ink) 13%);
 }
 .habit input[type="checkbox"] {
   accent-color: var(--c1);
@@ -1118,45 +1192,45 @@ main section > h2 {
   color: color-mix(in srgb, var(--c3) 63%, var(--c0));
 }
 .pill {
-  border-color: color-mix(in srgb, var(--c1) 17%, rgb(66, 66, 66));
-  background: color-mix(in srgb, var(--c1) 22%, rgb(35, 35, 35));
-  color: color-mix(in srgb, var(--c1) 40%, rgb(198, 198, 198));
+  border-color: color-mix(in srgb, var(--c1) 17%, color-mix(in srgb, var(--c0), var(--ink) 23%));
+  background: color-mix(in srgb, var(--c1) 22%, color-mix(in srgb, var(--c0), var(--ink) 11%));
+  color: color-mix(in srgb, var(--c1-text) 40%, var(--c3));
   padding: 4px 9px;
 }
 .progress {
-  background: color-mix(in srgb, var(--c1) 17%, rgb(50, 50, 50));
+  background: color-mix(in srgb, var(--c1) 17%, color-mix(in srgb, var(--c0), var(--ink) 17%));
 }
 .progress i {
   background: linear-gradient(
     90deg,
-    color-mix(in srgb, var(--c1) 40%, rgb(125, 125, 125)),
+    color-mix(in srgb, var(--c1) 40%, color-mix(in srgb, var(--c0), var(--ink) 47%)),
     color-mix(in srgb, var(--c1) 90%, rgb(200, 200, 200))
   );
 }
 .day-tabs button.active {
   background: color-mix(in srgb, var(--c1) 50%, rgb(150, 150, 150));
-  color: #fff;
+  color: var(--on1);
   border-color: color-mix(in srgb, var(--c1) 62%, rgb(186, 186, 186));
 }
 .day-name-box,
 .program-card,
 .training-day,
 .exercise-entry {
-  background: color-mix(in srgb, var(--c0), #fff 6%);
-  border-color: color-mix(in srgb, var(--c1) 16%, rgb(55, 55, 55));
+  background: color-mix(in srgb, var(--c0), var(--ink) 6%);
+  border-color: color-mix(in srgb, var(--c1) 16%, color-mix(in srgb, var(--c0), var(--ink) 19%));
   border-radius: 15px;
 }
 .timer-panel {
   background: linear-gradient(
     135deg,
-    color-mix(in srgb, var(--c1) 27%, rgb(38, 38, 38)),
-    color-mix(in srgb, var(--c0), #fff 6%)
+    color-mix(in srgb, var(--c1) 27%, color-mix(in srgb, var(--c0), var(--ink) 12%)),
+    color-mix(in srgb, var(--c0), var(--ink) 6%)
   );
-  border-color: color-mix(in srgb, var(--c1) 30%, rgb(104, 104, 104));
+  border-color: color-mix(in srgb, var(--c1) 30%, color-mix(in srgb, var(--c0), var(--ink) 39%));
   box-shadow: 0 10px 30px #0007;
 }
 .timer-number {
-  color: color-mix(in srgb, var(--c1) 90%, rgb(222, 222, 222));
+  color: color-mix(in srgb, var(--c1-text) 90%, var(--c3));
 }
 footer {
   margin: 38px 0 8px;
@@ -1166,14 +1240,22 @@ footer {
   background:
     radial-gradient(
       ellipse at 50% 0%,
-      color-mix(in srgb, color-mix(in srgb, var(--c1) 39%, rgb(64, 64, 64)) 33%, transparent),
+      color-mix(
+        in srgb,
+        color-mix(in srgb, var(--c1) 39%, color-mix(in srgb, var(--c0), var(--ink) 22%)) 33%,
+        transparent
+      ),
       transparent 48%
     ),
     var(--bg);
 }
 .auth-card {
-  background: linear-gradient(145deg, color-mix(in srgb, var(--c0), #fff 7%), color-mix(in srgb, var(--c0), #fff 3%));
-  border-color: color-mix(in srgb, var(--c1) 19%, rgb(68, 68, 68));
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--c0), var(--ink) 7%),
+    color-mix(in srgb, var(--c0), var(--ink) 3%)
+  );
+  border-color: color-mix(in srgb, var(--c1) 19%, color-mix(in srgb, var(--c0), var(--ink) 24%));
   box-shadow: 0 25px 80px #0007;
 }
 .auth-card .mark {
@@ -1183,18 +1265,22 @@ footer {
   color: var(--c3);
 }
 .mentor-chat-shell {
-  border-color: color-mix(in srgb, var(--c1) 20%, rgb(66, 66, 66));
+  border-color: color-mix(in srgb, var(--c1) 20%, color-mix(in srgb, var(--c0), var(--ink) 23%));
   box-shadow: 0 18px 55px #0007;
 }
 .mentor-chat-header {
   background: linear-gradient(
     110deg,
-    color-mix(in srgb, var(--c1) 29%, rgb(34, 34, 34)),
-    color-mix(in srgb, var(--c0), #fff 4%)
+    color-mix(in srgb, var(--c1) 29%, color-mix(in srgb, var(--c0), var(--ink) 10%)),
+    color-mix(in srgb, var(--c0), var(--ink) 4%)
   );
 }
 .mentor-compose button {
-  background: linear-gradient(135deg, var(--c1), color-mix(in srgb, var(--c1) 45%, rgb(111, 111, 111)));
+  background: linear-gradient(
+    135deg,
+    var(--c1),
+    color-mix(in srgb, var(--c1) 45%, color-mix(in srgb, var(--c0), var(--ink) 41%))
+  );
 }
 @media (max-width: 900px) and (min-width: 761px) {
   .shell {
@@ -1223,8 +1309,12 @@ footer {
     margin: 0 -14px 22px;
     padding: 13px 14px;
     align-items: center;
-    border-bottom: 1px solid color-mix(in srgb, var(--c0), #fff 13%);
-    background: color-mix(in srgb, color-mix(in srgb, var(--c1) 19%, rgb(14, 14, 14)) 94%, transparent);
+    border-bottom: 1px solid color-mix(in srgb, var(--c0), var(--ink) 13%);
+    background: color-mix(
+      in srgb,
+      color-mix(in srgb, var(--c1) 19%, color-mix(in srgb, var(--c0), var(--ink) 2%)) 94%,
+      transparent
+    );
   }
   .brand {
     gap: 9px;
@@ -1267,9 +1357,9 @@ footer {
     gap: 4px;
     overflow-x: auto;
     overflow-y: hidden;
-    background: color-mix(in srgb, color-mix(in srgb, var(--c0), #fff 2%) 97%, transparent);
+    background: color-mix(in srgb, color-mix(in srgb, var(--c0), var(--ink) 2%) 97%, transparent);
     border-right: 0;
-    border-top: 1px solid color-mix(in srgb, var(--c1) 19%, rgb(65, 65, 65));
+    border-top: 1px solid color-mix(in srgb, var(--c1) 19%, color-mix(in srgb, var(--c0), var(--ink) 23%));
     box-shadow: 0 -12px 35px #0008;
     backdrop-filter: blur(18px);
     scrollbar-width: none;
@@ -1305,31 +1395,39 @@ footer {
     line-height: 20px;
   }
   nav#nav button.active {
-    border-color: color-mix(in srgb, var(--c1) 27%, rgb(91, 91, 91));
-    background: color-mix(in srgb, var(--c1) 25%, rgb(44, 44, 44));
+    border-color: color-mix(in srgb, var(--c1) 27%, color-mix(in srgb, var(--c0), var(--ink) 33%));
+    background: color-mix(in srgb, var(--c1) 25%, color-mix(in srgb, var(--c0), var(--ink) 14%));
     box-shadow:
       inset 0 2px color-mix(in srgb, var(--c1) 79%, rgb(184, 184, 184)),
       0 2px 12px #0003;
   }
   nav#nav button[data-page="independencia"] {
     border-color: #625137;
-    color: #e7cc98;
-    background: linear-gradient(135deg, color-mix(in srgb, var(--c0), #fff 7%), color-mix(in srgb, var(--c0), #fff 3%));
+    color: color-mix(in srgb, #e7cc98, #000 var(--tone));
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--c0), var(--ink) 7%),
+      color-mix(in srgb, var(--c0), var(--ink) 3%)
+    );
   }
   nav button[data-page="independencia"].active {
-    background: linear-gradient(135deg, #49391f, color-mix(in srgb, var(--c0), #fff 6%));
+    background: linear-gradient(135deg, #49391f, color-mix(in srgb, var(--c0), var(--ink) 6%));
     border-color: #c7a66b;
-    color: #fff0cf;
+    color: color-mix(in srgb, #fff0cf, #000 var(--tone));
     box-shadow: 0 0 16px #b88a3822;
   }
   #page-independencia .ind-stat strong {
     font-size: 23px;
     display: block;
-    color: #e5c58a;
+    color: color-mix(in srgb, #e5c58a, #000 var(--tone));
   }
   #page-independencia .ind-accent {
     border-color: #665333;
-    background: linear-gradient(145deg, color-mix(in srgb, var(--c0), #fff 7%), color-mix(in srgb, var(--c0), #fff 5%));
+    background: linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--c0), var(--ink) 7%),
+      color-mix(in srgb, var(--c0), var(--ink) 5%)
+    );
   }
   nav button[data-page="mentor"] {
     margin-top: 0;
@@ -1418,14 +1516,23 @@ footer {
 #page-training .program-card {
   padding: 15px;
   margin: 12px 0;
-  border: 1px solid color-mix(in srgb, var(--c1) 17%, rgb(54, 54, 54));
+  border: 1px solid color-mix(in srgb, var(--c1) 17%, color-mix(in srgb, var(--c0), var(--ink) 18%));
   border-radius: 16px;
-  background: linear-gradient(145deg, color-mix(in srgb, var(--c0), #fff 8%), color-mix(in srgb, var(--c0), #fff 4%));
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--c0), var(--ink) 8%),
+    color-mix(in srgb, var(--c0), var(--ink) 4%)
+  );
 }
 #page-training .program-card.is-selected {
-  border-color: color-mix(in srgb, var(--c1) 40%, rgb(148, 148, 148));
+  border-color: color-mix(in srgb, var(--c1) 40%, color-mix(in srgb, var(--c0), var(--ink) 57%));
   box-shadow:
-    0 0 0 1px color-mix(in srgb, color-mix(in srgb, var(--c1) 40%, rgb(148, 148, 148)) 20%, transparent),
+    0 0 0 1px
+      color-mix(
+        in srgb,
+        color-mix(in srgb, var(--c1) 40%, color-mix(in srgb, var(--c0), var(--ink) 57%)) 20%,
+        transparent
+      ),
     0 12px 30px #0003;
 }
 .program-card-main {
@@ -1439,10 +1546,10 @@ footer {
   height: 43px;
   display: grid;
   place-items: center;
-  border: 1px solid color-mix(in srgb, var(--c1) 25%, rgb(90, 90, 90));
+  border: 1px solid color-mix(in srgb, var(--c1) 25%, color-mix(in srgb, var(--c0), var(--ink) 33%));
   border-radius: 13px;
-  background: color-mix(in srgb, var(--c1) 24%, rgb(44, 44, 44));
-  color: color-mix(in srgb, var(--c1) 90%, rgb(220, 220, 220));
+  background: color-mix(in srgb, var(--c1) 24%, color-mix(in srgb, var(--c0), var(--ink) 14%));
+  color: color-mix(in srgb, var(--c1-text) 90%, var(--c3));
   font-size: 21px;
 }
 .program-card-info {
@@ -1469,14 +1576,14 @@ footer {
   align-items: center;
   padding: 10px 13px;
   border-radius: 11px;
-  background: color-mix(in srgb, var(--c1) 22%, rgb(35, 35, 35));
-  border: 1px solid color-mix(in srgb, var(--c1) 24%, rgb(74, 74, 74));
-  color: color-mix(in srgb, var(--c1) 72%, rgb(220, 220, 220));
+  background: color-mix(in srgb, var(--c1) 22%, color-mix(in srgb, var(--c0), var(--ink) 11%));
+  border: 1px solid color-mix(in srgb, var(--c1) 24%, color-mix(in srgb, var(--c0), var(--ink) 26%));
+  color: color-mix(in srgb, var(--c1-text) 72%, var(--c3));
   font-weight: 650;
 }
 .program-select-btn.selected {
-  background: color-mix(in srgb, var(--c1) 31%, rgb(53, 53, 53));
-  border-color: color-mix(in srgb, var(--c1) 40%, rgb(148, 148, 148));
+  background: color-mix(in srgb, var(--c1) 31%, color-mix(in srgb, var(--c0), var(--ink) 18%));
+  border-color: color-mix(in srgb, var(--c1) 40%, color-mix(in srgb, var(--c0), var(--ink) 57%));
 }
 .program-select-btn span {
   font-size: 18px;
@@ -1484,7 +1591,7 @@ footer {
 .program-detail {
   margin-top: 14px;
   padding-top: 14px;
-  border-top: 1px solid color-mix(in srgb, var(--c1) 16%, rgb(58, 58, 58));
+  border-top: 1px solid color-mix(in srgb, var(--c1) 16%, color-mix(in srgb, var(--c0), var(--ink) 20%));
 }
 .program-detail-head {
   display: flex;
@@ -1498,7 +1605,7 @@ footer {
   font-size: 12px;
   letter-spacing: 0.1em;
   font-weight: 800;
-  color: color-mix(in srgb, var(--c1) 57%, rgb(184, 184, 184));
+  color: color-mix(in srgb, var(--c1-text) 57%, var(--c3));
   text-transform: uppercase;
 }
 .program-detail-head h4,
@@ -1514,9 +1621,9 @@ footer {
 }
 .program-selected-mark {
   font-size: 12px;
-  color: color-mix(in srgb, var(--c1) 70%, rgb(206, 206, 206));
-  background: color-mix(in srgb, var(--c1) 28%, rgb(51, 51, 51));
-  border: 1px solid color-mix(in srgb, var(--c1) 26%, rgb(100, 100, 100));
+  color: color-mix(in srgb, var(--c1-text) 70%, var(--c3));
+  background: color-mix(in srgb, var(--c1) 28%, color-mix(in srgb, var(--c0), var(--ink) 17%));
+  border: 1px solid color-mix(in srgb, var(--c1) 26%, color-mix(in srgb, var(--c0), var(--ink) 37%));
   border-radius: 20px;
   padding: 5px 9px;
   white-space: nowrap;
@@ -1528,9 +1635,9 @@ footer {
 }
 .program-day-detail {
   padding: 12px;
-  border: 1px solid color-mix(in srgb, var(--c0), #fff 16%);
+  border: 1px solid color-mix(in srgb, var(--c0), var(--ink) 16%);
   border-radius: 12px;
-  background: color-mix(in srgb, var(--c0), #fff 4%);
+  background: color-mix(in srgb, var(--c0), var(--ink) 4%);
 }
 .program-day-title {
   display: flex;
@@ -1586,9 +1693,13 @@ footer {
 .progression-card {
   padding: 15px;
   margin: 10px 0;
-  border: 1px solid color-mix(in srgb, var(--c1) 17%, rgb(54, 54, 54));
+  border: 1px solid color-mix(in srgb, var(--c1) 17%, color-mix(in srgb, var(--c0), var(--ink) 18%));
   border-radius: 15px;
-  background: linear-gradient(145deg, color-mix(in srgb, var(--c0), #fff 7%), color-mix(in srgb, var(--c0), #fff 4%));
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--c0), var(--ink) 7%),
+    color-mix(in srgb, var(--c0), var(--ink) 4%)
+  );
 }
 .progression-card-top {
   display: flex;
@@ -1602,7 +1713,7 @@ footer {
 }
 .progression-current strong {
   display: block;
-  color: color-mix(in srgb, var(--c1) 90%, rgb(220, 220, 220));
+  color: color-mix(in srgb, var(--c1-text) 90%, var(--c3));
   font-size: 24px;
   letter-spacing: -0.04em;
 }
@@ -1617,7 +1728,7 @@ footer {
   margin: 13px 0 5px;
   padding: 8px 4px 0;
   border-radius: 11px;
-  background: color-mix(in srgb, var(--c0), #fff 3%);
+  background: color-mix(in srgb, var(--c0), var(--ink) 3%);
 }
 .progression-chart {
   width: 100%;
@@ -1625,7 +1736,7 @@ footer {
   overflow: visible;
 }
 .progression-gridline {
-  stroke: color-mix(in srgb, var(--c0), #fff 16%);
+  stroke: color-mix(in srgb, var(--c0), var(--ink) 16%);
   stroke-width: 1;
   stroke-dasharray: 3 5;
 }
@@ -1641,7 +1752,7 @@ footer {
 }
 .progression-point {
   fill: color-mix(in srgb, var(--c1) 10%, rgb(232, 232, 232));
-  stroke: color-mix(in srgb, var(--c1) 41%, rgb(142, 142, 142));
+  stroke: color-mix(in srgb, var(--c1) 41%, color-mix(in srgb, var(--c0), var(--ink) 54%));
   stroke-width: 2;
 }
 .progression-value {
@@ -1658,28 +1769,28 @@ footer {
   color: color-mix(in srgb, var(--c3) 64%, var(--c0));
 }
 .progression-footer b {
-  color: color-mix(in srgb, var(--c1) 35%, rgb(222, 222, 222));
+  color: color-mix(in srgb, var(--c1-text) 35%, var(--c3));
 }
 .progression-change {
   font-weight: 750;
 }
 .progression-change.up {
-  color: #80c9a3;
+  color: color-mix(in srgb, #80c9a3, #000 var(--tone));
 }
 .progression-change.down {
-  color: #e69aa5;
+  color: color-mix(in srgb, #e69aa5, #000 var(--tone));
 }
 .progression-change.neutral {
   color: color-mix(in srgb, var(--c3) 76%, var(--c0));
 }
 .progression-details {
   margin-top: 12px;
-  border-top: 1px solid color-mix(in srgb, var(--c0), #fff 16%);
+  border-top: 1px solid color-mix(in srgb, var(--c0), var(--ink) 16%);
   padding-top: 9px;
 }
 .progression-details summary {
   font-size: 12px;
-  color: color-mix(in srgb, var(--c1) 37%, rgb(200, 200, 200));
+  color: color-mix(in srgb, var(--c1-text) 37%, var(--c3));
   cursor: pointer;
 }
 .progression-history-row {
@@ -1687,12 +1798,12 @@ footer {
   grid-template-columns: 1fr 2fr auto;
   gap: 8px;
   padding: 8px 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--c0), #fff 13%);
+  border-bottom: 1px solid color-mix(in srgb, var(--c0), var(--ink) 13%);
   font-size: 12px;
   color: color-mix(in srgb, var(--c3) 69%, var(--c0));
 }
 .progression-history-row b {
-  color: color-mix(in srgb, var(--c1) 59%, rgb(228, 228, 228));
+  color: color-mix(in srgb, var(--c1-text) 59%, var(--c3));
 }
 @media (max-width: 600px) {
   .program-card-actions {
@@ -1717,9 +1828,9 @@ footer {
 }
 .exercise-progression {
   margin: 10px 0 4px;
-  border: 1px solid color-mix(in srgb, var(--c1) 18%, rgb(60, 60, 60));
+  border: 1px solid color-mix(in srgb, var(--c1) 18%, color-mix(in srgb, var(--c0), var(--ink) 21%));
   border-radius: 10px;
-  background: color-mix(in srgb, var(--c0), #fff 5%);
+  background: color-mix(in srgb, var(--c0), var(--ink) 5%);
   overflow: hidden;
 }
 .exercise-progression summary {
@@ -1728,7 +1839,7 @@ footer {
   align-items: center;
   gap: 8px;
   padding: 9px 11px;
-  color: color-mix(in srgb, var(--c1) 57%, rgb(203, 203, 203));
+  color: color-mix(in srgb, var(--c1-text) 57%, var(--c3));
   font-size: 12px;
   font-weight: 650;
   cursor: pointer;
@@ -1747,12 +1858,12 @@ footer {
 }
 .exercise-progress-current {
   margin-left: auto;
-  color: color-mix(in srgb, var(--c1) 90%, rgb(228, 228, 228));
+  color: color-mix(in srgb, var(--c1-text) 90%, var(--c3));
   font-size: 12px;
 }
 .exercise-progress-content {
   padding: 2px 11px 11px;
-  border-top: 1px solid color-mix(in srgb, var(--c0), #fff 16%);
+  border-top: 1px solid color-mix(in srgb, var(--c0), var(--ink) 16%);
 }
 .exercise-progress-stats {
   display: flex;
@@ -1763,7 +1874,7 @@ footer {
 }
 .exercise-progress-stats strong {
   font-size: 19px;
-  color: color-mix(in srgb, var(--c1) 90%, rgb(226, 226, 226));
+  color: color-mix(in srgb, var(--c1-text) 90%, var(--c3));
 }
 .exercise-progress-stats small {
   font-size: 12px;
@@ -1783,12 +1894,12 @@ footer {
   justify-content: space-between;
   gap: 8px;
   padding: 6px 0;
-  border-top: 1px solid color-mix(in srgb, var(--c0), #fff 13%);
+  border-top: 1px solid color-mix(in srgb, var(--c0), var(--ink) 13%);
   font-size: 12px;
   color: color-mix(in srgb, var(--c3) 65%, var(--c0));
 }
 .exercise-progress-history b {
-  color: color-mix(in srgb, var(--c1) 37%, rgb(216, 216, 216));
+  color: color-mix(in srgb, var(--c1-text) 37%, var(--c3));
   text-align: right;
 }
 .program-start-day {
@@ -1798,23 +1909,28 @@ footer {
   align-items: center;
   margin: 8px 0 5px;
   padding: 11px 12px;
-  border: 1px solid color-mix(in srgb, var(--c1) 39%, rgb(144, 144, 144));
+  border: 1px solid color-mix(in srgb, var(--c1) 39%, color-mix(in srgb, var(--c0), var(--ink) 55%));
   border-radius: 11px;
   background: linear-gradient(
     110deg,
-    color-mix(in srgb, var(--c1) 39%, rgb(120, 120, 120)),
-    color-mix(in srgb, var(--c1) 39%, rgb(78, 78, 78))
+    color-mix(in srgb, var(--c1) 39%, color-mix(in srgb, var(--c0), var(--ink) 45%)),
+    color-mix(in srgb, var(--c1) 39%, color-mix(in srgb, var(--c0), var(--ink) 28%))
   );
-  color: #fff;
+  color: var(--on1);
   font-weight: 750;
   font-size: 12px;
-  box-shadow: 0 5px 16px color-mix(in srgb, color-mix(in srgb, var(--c1) 37%, rgb(127, 127, 127)) 16%, transparent);
+  box-shadow: 0 5px 16px
+    color-mix(
+      in srgb,
+      color-mix(in srgb, var(--c1) 37%, color-mix(in srgb, var(--c0), var(--ink) 48%)) 16%,
+      transparent
+    );
 }
 .program-start-day:hover {
   background: linear-gradient(
     110deg,
-    color-mix(in srgb, var(--c1) 44%, rgb(141, 141, 141)),
-    color-mix(in srgb, var(--c1) 37%, rgb(92, 92, 92))
+    color-mix(in srgb, var(--c1) 44%, color-mix(in srgb, var(--c0), var(--ink) 54%)),
+    color-mix(in srgb, var(--c1) 37%, color-mix(in srgb, var(--c0), var(--ink) 34%))
   );
   border-color: color-mix(in srgb, var(--c1) 60%, rgb(194, 194, 194));
 }
@@ -1837,14 +1953,14 @@ footer {
 }
 .program-exercises-preview[open] {
   padding-top: 5px;
-  border-top: 1px solid color-mix(in srgb, var(--c0), #fff 16%);
+  border-top: 1px solid color-mix(in srgb, var(--c0), var(--ink) 16%);
 }
 .exercise-progression {
   display: block;
   margin: 11px 0 5px;
-  border: 1px solid color-mix(in srgb, var(--c1) 20%, rgb(69, 69, 69));
+  border: 1px solid color-mix(in srgb, var(--c1) 20%, color-mix(in srgb, var(--c0), var(--ink) 24%));
   border-radius: 11px;
-  background: color-mix(in srgb, var(--c0), #fff 6%);
+  background: color-mix(in srgb, var(--c0), var(--ink) 6%);
   overflow: hidden;
 }
 .exercise-progression summary {
@@ -1853,7 +1969,7 @@ footer {
   align-items: center;
   gap: 8px;
   padding: 10px 12px;
-  color: color-mix(in srgb, var(--c1) 71%, rgb(216, 216, 216));
+  color: color-mix(in srgb, var(--c1-text) 71%, var(--c3));
   font-size: 12px;
   font-weight: 650;
   cursor: pointer;
@@ -1864,7 +1980,7 @@ footer {
 }
 .exercise-progression summary::after {
   content: "＋";
-  color: color-mix(in srgb, var(--c1) 57%, rgb(184, 184, 184));
+  color: color-mix(in srgb, var(--c1-text) 57%, var(--c3));
   font-size: 15px;
   flex: 0 0 auto;
 }
@@ -1879,7 +1995,7 @@ footer {
 }
 .exercise-progression-label > span {
   font-weight: 750;
-  color: color-mix(in srgb, var(--c1) 69%, rgb(216, 216, 216));
+  color: color-mix(in srgb, var(--c1-text) 69%, var(--c3));
 }
 .exercise-progression-label small {
   font-size: 12px;
@@ -1905,7 +2021,7 @@ footer {
 }
 .exercise-progress-content {
   padding: 2px 11px 11px;
-  border-top: 1px solid color-mix(in srgb, var(--c0), #fff 16%);
+  border-top: 1px solid color-mix(in srgb, var(--c0), var(--ink) 16%);
 }
 .exercise-progress-stats {
   display: flex;
@@ -1916,7 +2032,7 @@ footer {
 }
 .exercise-progress-stats strong {
   font-size: 19px;
-  color: color-mix(in srgb, var(--c1) 90%, rgb(226, 226, 226));
+  color: color-mix(in srgb, var(--c1-text) 90%, var(--c3));
 }
 .exercise-progress-stats small {
   font-size: 12px;
@@ -1936,17 +2052,21 @@ footer {
   justify-content: space-between;
   gap: 8px;
   padding: 6px 0;
-  border-top: 1px solid color-mix(in srgb, var(--c0), #fff 13%);
+  border-top: 1px solid color-mix(in srgb, var(--c0), var(--ink) 13%);
   font-size: 12px;
   color: color-mix(in srgb, var(--c3) 65%, var(--c0));
 }
 .exercise-progress-history b {
-  color: color-mix(in srgb, var(--c1) 37%, rgb(216, 216, 216));
+  color: color-mix(in srgb, var(--c1-text) 37%, var(--c3));
   text-align: right;
 }
 .water-card {
-  background: linear-gradient(145deg, #171d2a, color-mix(in srgb, var(--c0), #fff 5%));
-  border-color: #34445a;
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--c0), var(--ink) 10%),
+    color-mix(in srgb, var(--c0), var(--ink) 5%)
+  );
+  border-color: color-mix(in srgb, var(--c0), var(--ink) 25%);
 }
 .water-card-heading {
   display: flex;
@@ -1960,7 +2080,7 @@ footer {
   font-size: 12px;
   letter-spacing: 0.1em;
   font-weight: 800;
-  color: #8fc9f3;
+  color: color-mix(in srgb, #8fc9f3, #000 var(--tone));
 }
 .water-glass {
   width: 39px;
@@ -1969,7 +2089,7 @@ footer {
   place-items: center;
   border: 1px solid #3e6381;
   border-radius: 13px;
-  background: #1b2b3b;
+  background: color-mix(in srgb, var(--c0), var(--ink) 14%);
   font-size: 20px;
 }
 .water-total {
@@ -1981,7 +2101,7 @@ footer {
 .water-total strong {
   font-size: 29px;
   letter-spacing: -0.04em;
-  color: #d8efff;
+  color: color-mix(in srgb, #d8efff, #000 var(--tone));
 }
 .water-total span {
   font-size: 12px;
@@ -1990,7 +2110,7 @@ footer {
 .water-track {
   height: 9px;
   border-radius: 99px;
-  background: #283747;
+  background: color-mix(in srgb, var(--c0), var(--ink) 19%);
   overflow: hidden;
 }
 .water-track i {
@@ -2018,14 +2138,14 @@ footer {
 .water-quick-add button {
   padding: 9px 5px;
   border-color: #38536a;
-  background: #1b2a39;
-  color: #c8eaff;
+  background: color-mix(in srgb, var(--c0), var(--ink) 13%);
+  color: color-mix(in srgb, #c8eaff, #000 var(--tone));
   font-size: 12px;
   font-weight: 700;
 }
 .water-quick-add button:hover {
   border-color: #75bce8;
-  background: #243b50;
+  background: color-mix(in srgb, var(--c0), var(--ink) 20%);
 }
 .water-custom-form {
   display: flex;
@@ -2044,12 +2164,12 @@ footer {
 }
 .water-goal-settings {
   margin-top: 13px;
-  border-top: 1px solid #2e3d4d;
+  border-top: 1px solid color-mix(in srgb, var(--c0), var(--ink) 21%);
   padding-top: 10px;
 }
 .water-goal-settings summary {
   font-size: 12px;
-  color: #9fc9e6;
+  color: color-mix(in srgb, #9fc9e6, #000 var(--tone));
   cursor: pointer;
 }
 .water-goal-settings form {
@@ -2106,8 +2226,8 @@ footer {
     overflow-x: hidden;
     overflow-y: hidden;
     touch-action: pan-y;
-    background: color-mix(in srgb, color-mix(in srgb, var(--c0), #fff 2%) 98%, transparent);
-    border-top: 1px solid color-mix(in srgb, var(--c1) 22%, rgb(73, 73, 73));
+    background: color-mix(in srgb, color-mix(in srgb, var(--c0), var(--ink) 2%) 98%, transparent);
+    border-top: 1px solid color-mix(in srgb, var(--c1) 22%, color-mix(in srgb, var(--c0), var(--ink) 26%));
     box-shadow: 0 -12px 35px #0009;
   }
   nav#nav button {
@@ -2141,23 +2261,31 @@ footer {
   }
   nav#nav button[data-page="independencia"] {
     border-color: #625137;
-    color: #e7cc98;
-    background: linear-gradient(135deg, color-mix(in srgb, var(--c0), #fff 7%), color-mix(in srgb, var(--c0), #fff 3%));
+    color: color-mix(in srgb, #e7cc98, #000 var(--tone));
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--c0), var(--ink) 7%),
+      color-mix(in srgb, var(--c0), var(--ink) 3%)
+    );
   }
   nav button[data-page="independencia"].active {
-    background: linear-gradient(135deg, #49391f, color-mix(in srgb, var(--c0), #fff 6%));
+    background: linear-gradient(135deg, #49391f, color-mix(in srgb, var(--c0), var(--ink) 6%));
     border-color: #c7a66b;
-    color: #fff0cf;
+    color: color-mix(in srgb, #fff0cf, #000 var(--tone));
     box-shadow: 0 0 16px #b88a3822;
   }
   #page-independencia .ind-stat strong {
     font-size: 23px;
     display: block;
-    color: #e5c58a;
+    color: color-mix(in srgb, #e5c58a, #000 var(--tone));
   }
   #page-independencia .ind-accent {
     border-color: #665333;
-    background: linear-gradient(145deg, color-mix(in srgb, var(--c0), #fff 7%), color-mix(in srgb, var(--c0), #fff 5%));
+    background: linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--c0), var(--ink) 7%),
+      color-mix(in srgb, var(--c0), var(--ink) 5%)
+    );
   }
   nav button[data-page="mentor"] {
     margin: 0;
@@ -2171,11 +2299,11 @@ footer {
     box-shadow: none;
   }
   nav#nav button.active {
-    border-color: color-mix(in srgb, var(--c1) 29%, rgb(126, 126, 126));
+    border-color: color-mix(in srgb, var(--c1) 29%, color-mix(in srgb, var(--c0), var(--ink) 48%));
     background: linear-gradient(
       145deg,
-      color-mix(in srgb, var(--c1) 29%, rgb(55, 55, 55)),
-      color-mix(in srgb, var(--c1) 27%, rgb(37, 37, 37))
+      color-mix(in srgb, var(--c1) 29%, color-mix(in srgb, var(--c0), var(--ink) 19%)),
+      color-mix(in srgb, var(--c1) 27%, color-mix(in srgb, var(--c0), var(--ink) 11%))
     );
     box-shadow: inset 0 2px color-mix(in srgb, var(--c1) 74%, rgb(192, 192, 192));
   }
@@ -2212,7 +2340,7 @@ footer {
 }
 .physical-kicker {
   display: block;
-  color: color-mix(in srgb, var(--c1) 57%, rgb(184, 184, 184));
+  color: color-mix(in srgb, var(--c1-text) 57%, var(--c3));
   font-size: 12px;
   font-weight: 850;
   letter-spacing: 0.1em;
@@ -2226,10 +2354,10 @@ footer {
 }
 .physical-date-chip {
   padding: 9px 12px;
-  border: 1px solid color-mix(in srgb, var(--c1) 18%, rgb(60, 60, 60));
+  border: 1px solid color-mix(in srgb, var(--c1) 18%, color-mix(in srgb, var(--c0), var(--ink) 21%));
   border-radius: 12px;
-  background: color-mix(in srgb, var(--c0), #fff 6%);
-  color: color-mix(in srgb, var(--c1) 32%, rgb(188, 188, 188));
+  background: color-mix(in srgb, var(--c0), var(--ink) 6%);
+  color: color-mix(in srgb, var(--c1-text) 32%, var(--c3));
   font-size: 12px;
   white-space: nowrap;
 }
@@ -2240,15 +2368,19 @@ footer {
   align-items: center;
   padding: 22px;
   margin-bottom: 16px;
-  border: 1px solid color-mix(in srgb, var(--c1) 20%, rgb(62, 62, 62));
+  border: 1px solid color-mix(in srgb, var(--c1) 20%, color-mix(in srgb, var(--c0), var(--ink) 22%));
   border-radius: 18px;
   background:
     radial-gradient(
       ellipse at 76% 50%,
-      color-mix(in srgb, color-mix(in srgb, var(--c1) 28%, rgb(73, 73, 73)) 16%, transparent),
+      color-mix(
+        in srgb,
+        color-mix(in srgb, var(--c1) 28%, color-mix(in srgb, var(--c0), var(--ink) 26%)) 16%,
+        transparent
+      ),
       transparent 45%
     ),
-    linear-gradient(135deg, color-mix(in srgb, var(--c0), #fff 8%), color-mix(in srgb, var(--c0), #fff 3%));
+    linear-gradient(135deg, color-mix(in srgb, var(--c0), var(--ink) 8%), color-mix(in srgb, var(--c0), var(--ink) 3%));
 }
 .physical-profile-copy h3 {
   font-size: 19px;
@@ -2295,7 +2427,7 @@ footer {
 }
 .figure-markers circle {
   fill: color-mix(in srgb, var(--c1) 10%, rgb(236, 236, 236));
-  stroke: color-mix(in srgb, var(--c1) 33%, rgb(132, 132, 132));
+  stroke: color-mix(in srgb, var(--c1) 33%, color-mix(in srgb, var(--c0), var(--ink) 50%));
   stroke-width: 2;
 }
 .figure-callout {
@@ -2318,9 +2450,13 @@ footer {
 }
 .physical-form {
   padding: 20px;
-  border: 1px solid color-mix(in srgb, var(--c1) 16%, rgb(52, 52, 52));
+  border: 1px solid color-mix(in srgb, var(--c1) 16%, color-mix(in srgb, var(--c0), var(--ink) 17%));
   border-radius: 18px;
-  background: linear-gradient(145deg, color-mix(in srgb, var(--c0), #fff 7%), color-mix(in srgb, var(--c0), #fff 3%));
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--c0), var(--ink) 7%),
+    color-mix(in srgb, var(--c0), var(--ink) 3%)
+  );
 }
 .physical-section-heading {
   display: flex;
@@ -2349,12 +2485,12 @@ footer {
 }
 .physical-metric-card {
   padding: 15px;
-  border: 1px solid color-mix(in srgb, var(--c1) 20%, rgb(75, 75, 75));
+  border: 1px solid color-mix(in srgb, var(--c1) 20%, color-mix(in srgb, var(--c0), var(--ink) 27%));
   border-radius: 14px;
   background: linear-gradient(
     135deg,
-    color-mix(in srgb, var(--c1) 22%, rgb(43, 43, 43)),
-    color-mix(in srgb, var(--c0), #fff 7%)
+    color-mix(in srgb, var(--c1) 22%, color-mix(in srgb, var(--c0), var(--ink) 14%)),
+    color-mix(in srgb, var(--c0), var(--ink) 7%)
   );
 }
 .physical-metric-card label {
@@ -2376,8 +2512,8 @@ footer {
   font-size: 23px;
   font-weight: 750;
   color: var(--c3);
-  background: color-mix(in srgb, var(--c0), #fff 3%);
-  border-color: color-mix(in srgb, var(--c1) 20%, rgb(74, 74, 74));
+  background: color-mix(in srgb, var(--c0), var(--ink) 3%);
+  border-color: color-mix(in srgb, var(--c1) 20%, color-mix(in srgb, var(--c0), var(--ink) 26%));
 }
 .physical-input-unit span {
   color: color-mix(in srgb, var(--c3) 68%, var(--c0));
@@ -2404,9 +2540,9 @@ footer {
 }
 .physical-measure-group {
   padding: 14px;
-  border: 1px solid color-mix(in srgb, var(--c0), #fff 16%);
+  border: 1px solid color-mix(in srgb, var(--c0), var(--ink) 16%);
   border-radius: 14px;
-  background: color-mix(in srgb, var(--c0), #fff 4%);
+  background: color-mix(in srgb, var(--c0), var(--ink) 4%);
 }
 .physical-group-title {
   display: flex;
@@ -2433,9 +2569,9 @@ footer {
   display: grid;
   place-items: center;
   border-radius: 10px;
-  background: color-mix(in srgb, var(--c1) 25%, rgb(44, 44, 44));
-  border: 1px solid color-mix(in srgb, var(--c1) 24%, rgb(76, 76, 76));
-  color: color-mix(in srgb, var(--c1) 66%, rgb(210, 210, 210));
+  background: color-mix(in srgb, var(--c1) 25%, color-mix(in srgb, var(--c0), var(--ink) 14%));
+  border: 1px solid color-mix(in srgb, var(--c1) 24%, color-mix(in srgb, var(--c0), var(--ink) 27%));
+  color: color-mix(in srgb, var(--c1-text) 66%, var(--c3));
   font-size: 16px;
 }
 .physical-fields-grid {
@@ -2480,7 +2616,7 @@ footer {
 }
 .physical-history-item {
   padding: 13px 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--c0), #fff 16%);
+  border-bottom: 1px solid color-mix(in srgb, var(--c0), var(--ink) 16%);
 }
 .physical-history-item:last-child {
   border-bottom: 0;
@@ -2501,7 +2637,7 @@ footer {
 }
 .physical-history-weight {
   font-size: 17px;
-  color: color-mix(in srgb, var(--c1) 90%, rgb(226, 226, 226));
+  color: color-mix(in srgb, var(--c1-text) 90%, var(--c3));
 }
 .physical-history-measures {
   display: flex;
@@ -2511,9 +2647,9 @@ footer {
 }
 .physical-history-measures span {
   padding: 5px 8px;
-  border: 1px solid color-mix(in srgb, var(--c1) 15%, rgb(58, 58, 58));
+  border: 1px solid color-mix(in srgb, var(--c1) 15%, color-mix(in srgb, var(--c0), var(--ink) 20%));
   border-radius: 8px;
-  background: color-mix(in srgb, var(--c0), #fff 6%);
+  background: color-mix(in srgb, var(--c0), var(--ink) 6%);
   color: color-mix(in srgb, var(--c3) 74%, var(--c0));
   font-size: 12px;
 }
@@ -2524,8 +2660,8 @@ footer {
   margin-bottom: 12px;
 }
 .physical-template-card {
-  background: color-mix(in srgb, var(--c0), #fff 6%) !important;
-  border-color: color-mix(in srgb, var(--c1) 16%, rgb(58, 58, 58));
+  background: color-mix(in srgb, var(--c0), var(--ink) 6%) !important;
+  border-color: color-mix(in srgb, var(--c1) 16%, color-mix(in srgb, var(--c0), var(--ink) 20%));
 }
 @media (max-width: 760px) {
   #page-physical .physical-heading {
@@ -2634,7 +2770,7 @@ footer {
 }
 .body-hotspots circle {
   fill: color-mix(in srgb, var(--c1) 10%, rgb(242, 242, 242));
-  stroke: color-mix(in srgb, var(--c1) 27%, rgb(126, 126, 126));
+  stroke: color-mix(in srgb, var(--c1) 27%, color-mix(in srgb, var(--c0), var(--ink) 48%));
   stroke-width: 2.2;
 }
 .body-callout-lines path {
@@ -2766,9 +2902,9 @@ footer {
   height: 36px;
   padding: 0;
   border-radius: 11px;
-  border: 1px solid color-mix(in srgb, var(--c1) 19%, rgb(65, 65, 65));
-  background: color-mix(in srgb, var(--c0), #fff 6%);
-  color: color-mix(in srgb, var(--c1) 90%, rgb(220, 220, 220));
+  border: 1px solid color-mix(in srgb, var(--c1) 19%, color-mix(in srgb, var(--c0), var(--ink) 23%));
+  background: color-mix(in srgb, var(--c0), var(--ink) 6%);
+  color: color-mix(in srgb, var(--c1-text) 90%, var(--c3));
   font-size: 18px;
 }
 #page-training .workout-calendar-grid {
@@ -2788,9 +2924,9 @@ footer {
   position: relative;
   min-width: 0;
   min-height: 56px;
-  border: 1px solid color-mix(in srgb, var(--c0), #fff 13%);
+  border: 1px solid color-mix(in srgb, var(--c0), var(--ink) 13%);
   border-radius: 12px;
-  background: color-mix(in srgb, var(--c0), #fff 3%);
+  background: color-mix(in srgb, var(--c0), var(--ink) 3%);
   color: #625c69;
   display: flex;
   flex-direction: column;
@@ -2813,7 +2949,7 @@ footer {
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--c0), #fff 19%);
+  background: color-mix(in srgb, var(--c0), var(--ink) 19%);
 }
 #page-training .workout-calendar-day.outside-month {
   opacity: 0.28;
@@ -2821,10 +2957,10 @@ footer {
 #page-training .workout-calendar-day.is-trained {
   background: linear-gradient(
     145deg,
-    color-mix(in srgb, var(--c1) 38%, rgb(55, 55, 55)),
-    color-mix(in srgb, var(--c1) 34%, rgb(34, 34, 34))
+    color-mix(in srgb, var(--c1) 38%, color-mix(in srgb, var(--c0), var(--ink) 19%)),
+    color-mix(in srgb, var(--c1) 34%, color-mix(in srgb, var(--c0), var(--ink) 10%))
   );
-  border-color: color-mix(in srgb, var(--c1) 51%, rgb(146, 146, 146));
+  border-color: color-mix(in srgb, var(--c1) 51%, color-mix(in srgb, var(--c0), var(--ink) 56%));
   color: var(--c3);
   box-shadow:
     inset 0 0 15px color-mix(in srgb, color-mix(in srgb, var(--c1) 82%, rgb(166, 166, 166)) 13%, transparent),
@@ -2868,7 +3004,7 @@ footer {
   height: 8px;
   border-radius: 50%;
   display: inline-block;
-  background: color-mix(in srgb, var(--c0), #fff 19%);
+  background: color-mix(in srgb, var(--c0), var(--ink) 19%);
 }
 #page-training .workout-calendar-legend .trained {
   background: color-mix(in srgb, var(--c1) 74%, rgb(182, 182, 182));
@@ -2877,7 +3013,7 @@ footer {
 #page-training .workout-day-details {
   margin-top: 17px;
   padding-top: 15px;
-  border-top: 1px solid color-mix(in srgb, var(--c0), #fff 16%);
+  border-top: 1px solid color-mix(in srgb, var(--c0), var(--ink) 16%);
 }
 #page-training .workout-day-details h4 {
   margin: 0;
@@ -2886,7 +3022,7 @@ footer {
 }
 #page-training .workout-day-session {
   padding: 13px 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--c0), #fff 13%);
+  border-bottom: 1px solid color-mix(in srgb, var(--c0), var(--ink) 13%);
 }
 #page-training .workout-day-session:last-child {
   border-bottom: 0;
@@ -2894,7 +3030,7 @@ footer {
 #page-training .workout-day-exercise {
   margin-top: 8px;
   padding-left: 10px;
-  border-left: 2px solid color-mix(in srgb, var(--c1) 35%, rgb(111, 111, 111));
+  border-left: 2px solid color-mix(in srgb, var(--c1) 35%, color-mix(in srgb, var(--c0), var(--ink) 41%));
   color: color-mix(in srgb, var(--c3) 74%, var(--c0));
   font-size: 12px;
   line-height: 1.55;
@@ -2933,7 +3069,7 @@ footer {
 }
 #page-training #workoutHistory .listitem {
   padding: 12px 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--c0), #fff 16%);
+  border-bottom: 1px solid color-mix(in srgb, var(--c0), var(--ink) 16%);
 }
 #page-training #workoutHistory .listitem:last-child {
   border-bottom: 0;
@@ -3007,9 +3143,9 @@ footer {
   }
 }
 #page-independencia {
-  --fin-bg: color-mix(in srgb, var(--c0), #fff 3%);
-  --fin-surface: color-mix(in srgb, var(--c0), #fff 7%);
-  --fin-line: color-mix(in srgb, var(--c0), #fff 14%);
+  --fin-bg: color-mix(in srgb, var(--c0), var(--ink) 3%);
+  --fin-surface: color-mix(in srgb, var(--c0), var(--ink) 7%);
+  --fin-line: color-mix(in srgb, var(--c0), var(--ink) 14%);
   --fin-text: #f0f1f3;
   --fin-muted: #9298a4;
   --fin-accent: #c5a875;
@@ -3068,14 +3204,14 @@ footer {
   gap: 14px;
   text-align: left;
   padding: 15px 16px;
-  border: 1px solid color-mix(in srgb, var(--c0), #fff 21%);
+  border: 1px solid color-mix(in srgb, var(--c0), var(--ink) 21%);
   border-radius: 11px;
-  background: color-mix(in srgb, var(--c0), #fff 9%);
+  background: color-mix(in srgb, var(--c0), var(--ink) 9%);
   color: var(--fin-text);
 }
 #page-independencia .fin-project-card:hover {
   border-color: #8b795a;
-  background: color-mix(in srgb, var(--c0), #fff 11%);
+  background: color-mix(in srgb, var(--c0), var(--ink) 11%);
 }
 #page-independencia .fin-project-card h3 {
   font-size: 15px;
@@ -3142,8 +3278,8 @@ footer {
 }
 #page-independencia .fin-panel input,
 #page-independencia .fin-panel select {
-  background: color-mix(in srgb, var(--c0), #fff 4%);
-  border-color: color-mix(in srgb, var(--c0), #fff 18%);
+  background: color-mix(in srgb, var(--c0), var(--ink) 4%);
+  border-color: color-mix(in srgb, var(--c0), var(--ink) 18%);
   border-radius: 8px;
   padding: 10px 11px;
   font-size: 13px;
@@ -3156,20 +3292,20 @@ footer {
 #page-independencia .fin-panel button.primary {
   background: #e6e7e9;
   border-color: #e6e7e9;
-  color: color-mix(in srgb, var(--c0), #fff 6%);
+  color: color-mix(in srgb, var(--c0), var(--ink) 6%);
   border-radius: 8px;
   font-size: 12px;
   padding: 9px 12px;
 }
 #page-independencia .fin-panel .listitem {
-  border-color: color-mix(in srgb, var(--c0), #fff 15%);
+  border-color: color-mix(in srgb, var(--c0), var(--ink) 15%);
 }
 #page-independencia .fin-wide {
   grid-column: 1/-1;
 }
 #page-independencia .fin-project-map {
-  background: color-mix(in srgb, var(--c0), #fff 6%);
-  border-color: color-mix(in srgb, var(--c0), #fff 19%);
+  background: color-mix(in srgb, var(--c0), var(--ink) 6%);
+  border-color: color-mix(in srgb, var(--c0), var(--ink) 19%);
 }
 #page-independencia .fin-stage-grid {
   display: grid;
@@ -3178,8 +3314,8 @@ footer {
   margin: 14px 0;
 }
 #page-independencia .fin-stage {
-  background: color-mix(in srgb, var(--c0), #fff 9%);
-  border: 1px solid color-mix(in srgb, var(--c0), #fff 16%);
+  background: color-mix(in srgb, var(--c0), var(--ink) 9%);
+  border: 1px solid color-mix(in srgb, var(--c0), var(--ink) 16%);
   border-radius: 10px;
   padding: 12px;
   min-width: 0;
@@ -3256,9 +3392,9 @@ footer {
   gap: 9px;
 }
 #page-independencia .fin-project-item {
-  border: 1px solid color-mix(in srgb, var(--c0), #fff 18%);
+  border: 1px solid color-mix(in srgb, var(--c0), var(--ink) 18%);
   border-radius: 11px;
-  background: color-mix(in srgb, var(--c0), #fff 7%);
+  background: color-mix(in srgb, var(--c0), var(--ink) 7%);
   overflow: hidden;
 }
 #page-independencia .fin-project-item summary {
@@ -3295,18 +3431,18 @@ footer {
 }
 #page-independencia .fin-project-detail {
   padding: 0 15px 14px;
-  border-top: 1px solid color-mix(in srgb, var(--c0), #fff 16%);
+  border-top: 1px solid color-mix(in srgb, var(--c0), var(--ink) 16%);
 }
 #page-independencia .fin-project-form {
   padding: 16px;
-  border: 1px solid color-mix(in srgb, var(--c0), #fff 19%);
+  border: 1px solid color-mix(in srgb, var(--c0), var(--ink) 19%);
   border-radius: 12px;
-  background: color-mix(in srgb, var(--c0), #fff 7%);
+  background: color-mix(in srgb, var(--c0), var(--ink) 7%);
 }
 #page-independencia .fin-project-form textarea {
   width: 100%;
-  background: color-mix(in srgb, var(--c0), #fff 4%);
-  border: 1px solid color-mix(in srgb, var(--c0), #fff 18%);
+  background: color-mix(in srgb, var(--c0), var(--ink) 4%);
+  border: 1px solid color-mix(in srgb, var(--c0), var(--ink) 18%);
   border-radius: 8px;
   color: var(--fin-text);
   padding: 10px;
@@ -3328,11 +3464,11 @@ footer {
   place-items: center;
   width: 34px;
   height: 34px;
-  border: 1px solid #4a4254;
+  border: 1px solid color-mix(in srgb, var(--c0), var(--ink) 27%);
   border-radius: 50%;
   font-size: 22px;
   margin-bottom: 8px;
-  color: color-mix(in srgb, var(--c1) 57%, rgb(200, 200, 200));
+  color: color-mix(in srgb, var(--c1-text) 57%, var(--c3));
 }
 #page-independencia .fin-project-empty strong {
   font-size: 13px;
@@ -3357,7 +3493,7 @@ footer {
 #page-independencia .fin-project-goals {
   margin-top: 15px;
   padding-top: 12px;
-  border-top: 1px solid color-mix(in srgb, var(--c0), #fff 16%);
+  border-top: 1px solid color-mix(in srgb, var(--c0), var(--ink) 16%);
 }
 #page-independencia .fin-project-goals > strong {
   font-size: 12px;
@@ -3374,7 +3510,7 @@ footer {
   margin-top: 14px;
   padding: 12px;
   border-radius: 10px;
-  background: color-mix(in srgb, var(--c0), #fff 4%);
+  background: color-mix(in srgb, var(--c0), var(--ink) 4%);
 }
 #page-independencia .fin-project-goal-form label {
   margin-top: 0;
@@ -3429,14 +3565,14 @@ footer {
   transition: transform 0.18s ease;
 }
 #page-independencia details[open].fin-accordion {
-  border-color: color-mix(in srgb, var(--c1) 18%, rgb(100, 100, 100));
+  border-color: color-mix(in srgb, var(--c1) 18%, color-mix(in srgb, var(--c0), var(--ink) 37%));
 }
 #page-independencia details[open] .fin-accordion-toggle {
   transform: rotate(45deg);
 }
 #page-independencia .fin-accordion-body {
   padding: 0 19px 19px;
-  border-top: 1px solid color-mix(in srgb, var(--c0), #fff 15%);
+  border-top: 1px solid color-mix(in srgb, var(--c0), var(--ink) 15%);
 }
 #page-independencia .fin-accordion-body > form:first-child {
   padding-top: 5px;
@@ -3469,7 +3605,7 @@ footer {
 #page-training .training-eyebrow {
   font-size: 12px;
   letter-spacing: 0.1em;
-  color: color-mix(in srgb, var(--c1) 45%, rgb(188, 188, 188));
+  color: color-mix(in srgb, var(--c1-text) 45%, var(--c3));
   font-weight: 750;
 }
 #page-training .training-library-heading h3 {
@@ -3477,8 +3613,12 @@ footer {
 }
 #page-training .training-action-card {
   margin: 11px 0;
-  background: linear-gradient(145deg, color-mix(in srgb, var(--c0), #fff 7%), color-mix(in srgb, var(--c0), #fff 4%));
-  border: 1px solid color-mix(in srgb, var(--c0), #fff 16%);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--c0), var(--ink) 7%),
+    color-mix(in srgb, var(--c0), var(--ink) 4%)
+  );
+  border: 1px solid color-mix(in srgb, var(--c0), var(--ink) 16%);
   border-radius: 15px;
   overflow: hidden;
 }
@@ -3507,9 +3647,9 @@ footer {
   flex: 0 0 34px;
   display: grid;
   place-items: center;
-  border: 1px solid color-mix(in srgb, var(--c1) 20%, rgb(82, 82, 82));
+  border: 1px solid color-mix(in srgb, var(--c1) 20%, color-mix(in srgb, var(--c0), var(--ink) 30%));
   border-radius: 11px;
-  color: color-mix(in srgb, var(--c1) 67%, rgb(212, 212, 212));
+  color: color-mix(in srgb, var(--c1-text) 67%, var(--c3));
   font-size: 20px;
   font-weight: 400;
 }
@@ -3529,20 +3669,20 @@ footer {
 #page-training .training-action-card > summary > i {
   width: 26px;
   height: 26px;
-  border: 1px solid color-mix(in srgb, var(--c1) 16%, rgb(66, 66, 66));
+  border: 1px solid color-mix(in srgb, var(--c1) 16%, color-mix(in srgb, var(--c0), var(--ink) 23%));
   border-radius: 50%;
   display: grid;
   place-items: center;
-  color: color-mix(in srgb, var(--c1) 59%, rgb(200, 200, 200));
+  color: color-mix(in srgb, var(--c1-text) 59%, var(--c3));
   font-style: normal;
   font-size: 18px;
   transition: transform 0.18s;
 }
 #page-training .training-action-card[open] {
-  border-color: color-mix(in srgb, var(--c1) 24%, rgb(97, 97, 97));
+  border-color: color-mix(in srgb, var(--c1) 24%, color-mix(in srgb, var(--c0), var(--ink) 36%));
 }
 #page-training .training-action-card[open] > summary {
-  border-bottom: 1px solid color-mix(in srgb, var(--c0), #fff 16%);
+  border-bottom: 1px solid color-mix(in srgb, var(--c0), var(--ink) 16%);
 }
 #page-training .training-action-card[open] > summary > i {
   transform: rotate(45deg);
@@ -3555,7 +3695,7 @@ footer {
 }
 #page-training .training-action-body .physical-template-card {
   padding: 14px;
-  border: 1px solid color-mix(in srgb, var(--c1) 18%, rgb(54, 54, 54));
+  border: 1px solid color-mix(in srgb, var(--c1) 18%, color-mix(in srgb, var(--c0), var(--ink) 18%));
   border-radius: 12px;
   margin-bottom: 14px;
 }
@@ -3590,7 +3730,7 @@ footer {
 }
 #page-training #workoutHistory .listitem {
   padding: 12px 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--c0), #fff 16%);
+  border-bottom: 1px solid color-mix(in srgb, var(--c0), var(--ink) 16%);
 }
 #page-training #workoutHistory .listitem:last-child {
   border-bottom: 0;
@@ -3630,7 +3770,7 @@ footer {
 #page-training .training-back {
   border: 0;
   background: transparent;
-  color: color-mix(in srgb, var(--c1) 53%, rgb(198, 198, 198));
+  color: color-mix(in srgb, var(--c1-text) 53%, var(--c3));
   padding: 8px 4px;
   font-weight: 650;
 }
@@ -3639,18 +3779,26 @@ footer {
   background:
     radial-gradient(
       ellipse at top right,
-      color-mix(in srgb, color-mix(in srgb, var(--c1) 38%, rgb(76, 76, 76)) 40%, transparent),
+      color-mix(
+        in srgb,
+        color-mix(in srgb, var(--c1) 38%, color-mix(in srgb, var(--c0), var(--ink) 27%)) 40%,
+        transparent
+      ),
       transparent 65%
     ),
-    linear-gradient(145deg, color-mix(in srgb, var(--c1) 30%, rgb(34, 34, 34)), color-mix(in srgb, var(--c0), #fff 4%));
-  border: 1px solid color-mix(in srgb, var(--c1) 27%, rgb(62, 62, 62));
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--c1) 30%, color-mix(in srgb, var(--c0), var(--ink) 10%)),
+      color-mix(in srgb, var(--c0), var(--ink) 4%)
+    );
+  border: 1px solid color-mix(in srgb, var(--c1) 27%, color-mix(in srgb, var(--c0), var(--ink) 22%));
   border-radius: 20px;
   margin-bottom: 16px;
 }
 #page-training .training-hub-kicker {
   font-size: 12px;
   letter-spacing: 0.1em;
-  color: color-mix(in srgb, var(--c1) 53%, rgb(198, 198, 198));
+  color: color-mix(in srgb, var(--c1-text) 53%, var(--c3));
   font-weight: 800;
 }
 #page-training .training-hub-feature h3 {
@@ -3687,7 +3835,7 @@ footer {
 }
 #page-training .training-quick-icon {
   font-size: 23px;
-  color: color-mix(in srgb, var(--c1) 90%, rgb(208, 208, 208));
+  color: color-mix(in srgb, var(--c1-text) 90%, var(--c3));
   margin-bottom: 5px;
 }
 #page-training .training-quick-grid small {
@@ -3697,9 +3845,9 @@ footer {
   margin-top: 14px;
 }
 #page-training .training-secondary {
-  border: 1px solid color-mix(in srgb, var(--c1) 21%, rgb(84, 84, 84));
-  background: color-mix(in srgb, var(--c0), #fff 7%);
-  color: color-mix(in srgb, var(--c1) 68%, rgb(215, 215, 215));
+  border: 1px solid color-mix(in srgb, var(--c1) 21%, color-mix(in srgb, var(--c0), var(--ink) 30%));
+  background: color-mix(in srgb, var(--c0), var(--ink) 7%);
+  color: color-mix(in srgb, var(--c1-text) 68%, var(--c3));
   border-radius: 12px;
   padding: 12px 15px;
   width: 100%;
@@ -3718,8 +3866,9 @@ footer {
   border-radius: 12px;
 }
 #page-training .training-active-panel {
-  border: 1px solid color-mix(in srgb, var(--c1) 29%, rgb(106, 106, 106));
-  box-shadow: 0 0 24px color-mix(in srgb, color-mix(in srgb, var(--c1) 75%, rgb(148, 148, 148)) 9%, transparent);
+  border: 1px solid color-mix(in srgb, var(--c1) 29%, color-mix(in srgb, var(--c0), var(--ink) 39%));
+  box-shadow: 0 0 24px
+    color-mix(in srgb, color-mix(in srgb, var(--c1) 75%, color-mix(in srgb, var(--c0), var(--ink) 57%)) 9%, transparent);
 }
 #page-training .training-screen {
   animation: trainingScreenIn 0.18s ease-out;
@@ -3759,8 +3908,8 @@ footer {
   min-height: 100svh;
   background: radial-gradient(
     ellipse at 50% 50%,
-    color-mix(in srgb, var(--c1) 47%, rgb(40, 40, 40)) 0%,
-    color-mix(in srgb, var(--c0), #fff 1%) 52%,
+    color-mix(in srgb, var(--c1) 47%, color-mix(in srgb, var(--c0), var(--ink) 13%)) 0%,
+    color-mix(in srgb, var(--c0), var(--ink) 1%) 52%,
     var(--c0) 100%
   );
   padding: clamp(16px, 4vw, 48px);
@@ -3815,7 +3964,12 @@ footer {
     ellipse at 50% 42%,
     color-mix(in srgb, color-mix(in srgb, var(--c1) 10%, rgb(210, 210, 210)) 19%, transparent) 0%,
     color-mix(in srgb, color-mix(in srgb, var(--c1) 90%, rgb(154, 154, 154)) 14%, transparent) 24%,
-    color-mix(in srgb, color-mix(in srgb, var(--c1) 62%, rgb(64, 64, 64)) 33%, transparent) 52%,
+    color-mix(
+        in srgb,
+        color-mix(in srgb, var(--c1) 62%, color-mix(in srgb, var(--c0), var(--ink) 22%)) 33%,
+        transparent
+      )
+      52%,
     var(--c0) 72%
   );
   box-shadow:
@@ -3851,13 +4005,22 @@ footer {
   border-radius: 24px;
   background: linear-gradient(
     145deg,
-    color-mix(in srgb, color-mix(in srgb, var(--c1) 26%, rgb(22, 22, 22)) 80%, transparent),
-    color-mix(in srgb, color-mix(in srgb, var(--c1) 27%, rgb(10, 10, 10)) 80%, transparent)
+    color-mix(
+      in srgb,
+      color-mix(in srgb, var(--c1) 26%, color-mix(in srgb, var(--c0), var(--ink) 5%)) 80%,
+      transparent
+    ),
+    color-mix(in srgb, color-mix(in srgb, var(--c1) 27%, var(--c0)) 80%, transparent)
   );
   backdrop-filter: blur(18px);
   box-shadow:
     0 25px 100px #000b,
-    0 0 50px color-mix(in srgb, color-mix(in srgb, var(--c1) 75%, rgb(148, 148, 148)) 13%, transparent);
+    0 0 50px
+      color-mix(
+        in srgb,
+        color-mix(in srgb, var(--c1) 75%, color-mix(in srgb, var(--c0), var(--ink) 57%)) 13%,
+        transparent
+      );
 }
 .auth-card:before {
   content: "";
@@ -3868,7 +4031,7 @@ footer {
     120deg,
     color-mix(in srgb, color-mix(in srgb, var(--c1) 86%, rgb(192, 192, 192)) 7%, transparent),
     transparent 45%,
-    color-mix(in srgb, color-mix(in srgb, var(--c1) 75%, rgb(148, 148, 148)) 4%, transparent)
+    color-mix(in srgb, color-mix(in srgb, var(--c1) 75%, color-mix(in srgb, var(--c0), var(--ink) 57%)) 4%, transparent)
   );
   pointer-events: none;
 }
@@ -3897,11 +4060,15 @@ footer {
   color: color-mix(in srgb, var(--c3) 81%, var(--c0));
 }
 .auth-card label {
-  color: color-mix(in srgb, var(--c1) 50%, rgb(210, 210, 210));
+  color: color-mix(in srgb, var(--c1-text) 50%, var(--c3));
 }
 .auth-card input {
-  background: color-mix(in srgb, color-mix(in srgb, var(--c1) 38%, rgb(12, 12, 12)) 80%, transparent);
-  border-color: color-mix(in srgb, var(--c1) 24%, rgb(88, 88, 88));
+  background: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--c1) 38%, color-mix(in srgb, var(--c0), var(--ink) 1%)) 80%,
+    transparent
+  );
+  border-color: color-mix(in srgb, var(--c1) 24%, color-mix(in srgb, var(--c0), var(--ink) 32%));
 }
 .auth-card input:focus {
   border-color: color-mix(in srgb, var(--c1) 90%, rgb(196, 196, 196));
@@ -3911,9 +4078,14 @@ footer {
   background: linear-gradient(
     135deg,
     color-mix(in srgb, var(--c1) 90%, rgb(180, 180, 180)),
-    color-mix(in srgb, var(--c1) 53%, rgb(122, 122, 122))
+    color-mix(in srgb, var(--c1) 53%, color-mix(in srgb, var(--c0), var(--ink) 46%))
   );
-  box-shadow: 0 8px 24px color-mix(in srgb, color-mix(in srgb, var(--c1) 65%, rgb(138, 138, 138)) 27%, transparent);
+  box-shadow: 0 8px 24px
+    color-mix(
+      in srgb,
+      color-mix(in srgb, var(--c1) 65%, color-mix(in srgb, var(--c0), var(--ink) 52%)) 27%,
+      transparent
+    );
 }
 .auth-note {
   text-align: center;
@@ -3976,10 +4148,14 @@ footer {
 .area-tab {
   width: 100%;
   min-width: 0;
-  border: 1px solid color-mix(in srgb, var(--c1) 15%, rgb(61, 61, 61));
+  border: 1px solid color-mix(in srgb, var(--c1) 15%, color-mix(in srgb, var(--c0), var(--ink) 21%));
   border-radius: 15px;
   padding: 17px 10px;
-  background: linear-gradient(145deg, color-mix(in srgb, var(--c0), #fff 6%), color-mix(in srgb, var(--c0), #fff 3%));
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--c0), var(--ink) 6%),
+    color-mix(in srgb, var(--c0), var(--ink) 3%)
+  );
   color: color-mix(in srgb, var(--c3) 69%, var(--c0));
   font-weight: 900;
   letter-spacing: 0.13em;
@@ -3990,21 +4166,25 @@ footer {
   color: color-mix(in srgb, var(--c3) 98%, var(--c0));
   background: linear-gradient(
     135deg,
-    color-mix(in srgb, var(--c1) 38%, rgb(55, 55, 55)),
-    color-mix(in srgb, var(--c0), #fff 7%)
+    color-mix(in srgb, var(--c1) 38%, color-mix(in srgb, var(--c0), var(--ink) 19%)),
+    color-mix(in srgb, var(--c0), var(--ink) 7%)
   );
   box-shadow: 0 0 20px color-mix(in srgb, color-mix(in srgb, var(--c1) 82%, rgb(166, 166, 166)) 13%, transparent);
 }
 .area-tab.active[data-area="body"] {
   border-color: #48a5b6;
-  color: #d6faff;
-  background: linear-gradient(135deg, #183641, #142129);
+  color: color-mix(in srgb, #d6faff, #000 var(--tone));
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--c0), var(--ink) 14%),
+    color-mix(in srgb, var(--c0), var(--ink) 9%)
+  );
   box-shadow: 0 0 20px #4cc9df22;
 }
 .area-tab.active[data-area="finance"] {
   border-color: #c5a36a;
-  color: #ffe9bf;
-  background: linear-gradient(135deg, #382d1d, color-mix(in srgb, var(--c0), #fff 5%));
+  color: color-mix(in srgb, #ffe9bf, #000 var(--tone));
+  background: linear-gradient(135deg, #382d1d, color-mix(in srgb, var(--c0), var(--ink) 5%));
   box-shadow: 0 0 20px #c5a36a22;
 }
 .nexum-subnav {
@@ -4028,9 +4208,9 @@ footer {
 }
 .meal-row {
   padding: 13px;
-  border: 1px solid #2e3541;
+  border: 1px solid color-mix(in srgb, var(--c0), var(--ink) 19%);
   border-radius: 13px;
-  background: color-mix(in srgb, var(--c0), #fff 6%);
+  background: color-mix(in srgb, var(--c0), var(--ink) 6%);
   margin: 9px 0;
 }
 .meal-row h4 {
@@ -4042,7 +4222,7 @@ footer {
 }
 .meal-row.done {
   border-color: #347b69;
-  background: #12251f;
+  background: color-mix(in srgb, var(--c0), var(--ink) 8%);
 }
 .meal-row .meal-actions {
   display: flex;
@@ -4055,16 +4235,16 @@ footer {
   gap: 10px;
 }
 .nutrition-title {
-  color: #9de5f0;
+  color: color-mix(in srgb, #9de5f0, #000 var(--tone));
   font-size: 12px;
   letter-spacing: 0.1em;
   font-weight: 800;
 }
 :root {
   --bg: var(--c0);
-  --panel: color-mix(in srgb, var(--c0), #fff 5%);
-  --panel2: color-mix(in srgb, var(--c0), #fff 7%);
-  --line: color-mix(in srgb, var(--c0), #fff 16%);
+  --panel: color-mix(in srgb, var(--c0), var(--ink) 5%);
+  --panel2: color-mix(in srgb, var(--c0), var(--ink) 7%);
+  --line: color-mix(in srgb, var(--c0), var(--ink) 16%);
   --text: var(--c3);
   --muted: color-mix(in srgb, var(--c3) 63%, var(--c0));
   --accent: var(--c1);
@@ -4103,7 +4283,7 @@ body {
   min-height: 82px;
   margin: 0 -42px 34px -286px;
   padding: 17px 42px 17px 286px;
-  background: color-mix(in srgb, color-mix(in srgb, var(--c0), #fff 1%) 82%, transparent);
+  background: color-mix(in srgb, color-mix(in srgb, var(--c0), var(--ink) 1%) 82%, transparent);
   border-bottom: 1px solid color-mix(in srgb, var(--c1) 15%, transparent);
   backdrop-filter: blur(18px);
   position: relative;
@@ -4116,13 +4296,13 @@ body {
   width: 44px;
   height: 44px;
   border-radius: 14px;
-  border: 1px solid color-mix(in srgb, var(--c1) 38%, rgb(113, 113, 113));
+  border: 1px solid color-mix(in srgb, var(--c1) 38%, color-mix(in srgb, var(--c0), var(--ink) 42%));
   background: linear-gradient(
     145deg,
-    color-mix(in srgb, var(--c1) 32%, rgb(38, 38, 38)),
-    color-mix(in srgb, var(--c0), #fff 4%)
+    color-mix(in srgb, var(--c1) 32%, color-mix(in srgb, var(--c0), var(--ink) 12%)),
+    color-mix(in srgb, var(--c0), var(--ink) 4%)
   );
-  color: color-mix(in srgb, var(--c1) 90%, rgb(226, 226, 226));
+  color: color-mix(in srgb, var(--c1-text) 90%, var(--c3));
   box-shadow: 0 0 26px color-mix(in srgb, var(--c1) 14%, transparent);
   font-size: 23px;
 }
@@ -4142,8 +4322,8 @@ body {
 }
 .top .actions button {
   border-radius: 10px;
-  border-color: color-mix(in srgb, var(--c1) 19%, rgb(55, 55, 55));
-  background: color-mix(in srgb, var(--c0), #fff 6%);
+  border-color: color-mix(in srgb, var(--c1) 19%, color-mix(in srgb, var(--c0), var(--ink) 19%));
+  background: color-mix(in srgb, var(--c0), var(--ink) 6%);
   color: color-mix(in srgb, var(--c3) 85%, var(--c0));
 }
 #nav {
@@ -4151,11 +4331,11 @@ body {
   padding: 116px 15px 24px;
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--c0), #fff 4%) 0%,
-    color-mix(in srgb, var(--c0), #fff 2%) 72%,
+    color-mix(in srgb, var(--c0), var(--ink) 4%) 0%,
+    color-mix(in srgb, var(--c0), var(--ink) 2%) 72%,
     var(--c0) 100%
   );
-  border-right: 1px solid color-mix(in srgb, var(--c0), #fff 13%);
+  border-right: 1px solid color-mix(in srgb, var(--c0), var(--ink) 13%);
   box-shadow: 16px 0 48px #0003;
 }
 nav#nav::before {
@@ -4188,8 +4368,8 @@ nav#nav button {
 }
 nav#nav button:hover {
   transform: translateX(2px);
-  background: color-mix(in srgb, var(--c1) 23%, rgb(35, 35, 35));
-  border-color: color-mix(in srgb, var(--c1) 24%, rgb(59, 59, 59));
+  background: color-mix(in srgb, var(--c1) 23%, color-mix(in srgb, var(--c0), var(--ink) 11%));
+  border-color: color-mix(in srgb, var(--c1) 24%, color-mix(in srgb, var(--c0), var(--ink) 20%));
 }
 nav#nav button.active {
   background: linear-gradient(
@@ -4197,7 +4377,7 @@ nav#nav button.active {
     color-mix(in srgb, var(--c2) 28%, transparent),
     color-mix(in srgb, var(--c1) 8%, transparent)
   );
-  border-color: color-mix(in srgb, var(--c1) 32%, rgb(102, 102, 102));
+  border-color: color-mix(in srgb, var(--c1) 32%, color-mix(in srgb, var(--c0), var(--ink) 38%));
   box-shadow:
     inset 3px 0 var(--c1-light),
     0 8px 22px #0002;
@@ -4220,7 +4400,7 @@ main section > h2 {
   gap: 20px;
   padding: 28px 34px;
   margin: 0 0 22px;
-  border: 1px solid color-mix(in srgb, var(--c1) 26%, rgb(55, 55, 55));
+  border: 1px solid color-mix(in srgb, var(--c1) 26%, color-mix(in srgb, var(--c0), var(--ink) 19%));
   border-radius: 22px;
   overflow: hidden;
   position: relative;
@@ -4228,9 +4408,9 @@ main section > h2 {
     radial-gradient(circle at 82% 50%, color-mix(in srgb, var(--c1) 22%, transparent), transparent 24%),
     linear-gradient(
       115deg,
-      color-mix(in srgb, var(--c0), #fff 7%) 0%,
-      color-mix(in srgb, var(--c0), #fff 5%) 54%,
-      color-mix(in srgb, var(--c0), #fff 4%) 100%
+      color-mix(in srgb, var(--c0), var(--ink) 7%) 0%,
+      color-mix(in srgb, var(--c0), var(--ink) 5%) 54%,
+      color-mix(in srgb, var(--c0), var(--ink) 4%) 100%
     );
   box-shadow: 0 18px 55px color-mix(in srgb, var(--c0) 24%, transparent);
 }
@@ -4249,7 +4429,7 @@ main section > h2 {
   display: flex;
   align-items: center;
   gap: 9px;
-  color: color-mix(in srgb, var(--c1) 55%, rgb(193, 193, 193));
+  color: color-mix(in srgb, var(--c1-text) 55%, var(--c3));
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.1em;
@@ -4276,7 +4456,7 @@ main section > h2 {
 }
 .dashboard-mantra {
   font-size: 12px;
-  color: color-mix(in srgb, var(--c1) 33%, rgb(200, 200, 200));
+  color: color-mix(in srgb, var(--c1-text) 33%, var(--c3));
   margin: 0;
   letter-spacing: 0.015em;
 }
@@ -4291,9 +4471,9 @@ main section > h2 {
   background: radial-gradient(
     circle at 35% 30%,
     var(--c1-lighter) 0%,
-    color-mix(in srgb, var(--c1) 54%, rgb(146, 146, 146)) 16%,
-    color-mix(in srgb, var(--c1) 45%, rgb(72, 72, 72)) 42%,
-    color-mix(in srgb, var(--c0), #fff 7%) 70%
+    color-mix(in srgb, var(--c1) 54%, color-mix(in srgb, var(--c0), var(--ink) 56%)) 16%,
+    color-mix(in srgb, var(--c1) 45%, color-mix(in srgb, var(--c0), var(--ink) 26%)) 42%,
+    color-mix(in srgb, var(--c0), var(--ink) 7%) 70%
   );
   border: 1px solid color-mix(in srgb, color-mix(in srgb, var(--c1) 85%, rgb(217, 217, 217)) 45%, transparent);
   box-shadow:
@@ -4328,9 +4508,13 @@ main section > h2 {
 .stat {
   min-height: 105px;
   padding: 19px 20px;
-  border: 1px solid color-mix(in srgb, var(--c1) 21%, rgb(50, 50, 50));
+  border: 1px solid color-mix(in srgb, var(--c1) 21%, color-mix(in srgb, var(--c0), var(--ink) 17%));
   border-radius: 17px;
-  background: linear-gradient(145deg, color-mix(in srgb, var(--c0), #fff 8%), color-mix(in srgb, var(--c0), #fff 4%));
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--c0), var(--ink) 8%),
+    color-mix(in srgb, var(--c0), var(--ink) 4%)
+  );
   box-shadow: 0 12px 30px #0002;
 }
 .stat strong {
@@ -4355,16 +4539,20 @@ main section > h2 {
   min-width: 0;
   padding: 13px 14px;
   text-align: left;
-  border: 1px solid color-mix(in srgb, var(--c1) 17%, rgb(50, 50, 50));
+  border: 1px solid color-mix(in srgb, var(--c1) 17%, color-mix(in srgb, var(--c0), var(--ink) 17%));
   border-radius: 14px;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--c0), #fff 7%), color-mix(in srgb, var(--c0), #fff 4%));
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--c0), var(--ink) 7%),
+    color-mix(in srgb, var(--c0), var(--ink) 4%)
+  );
   color: color-mix(in srgb, var(--c3) 99%, var(--c0));
   cursor: pointer;
   transition: 0.18s;
 }
 .shortcut-card:hover {
-  border-color: color-mix(in srgb, var(--c1) 33%, rgb(127, 127, 127));
-  background: color-mix(in srgb, var(--c1) 26%, rgb(34, 34, 34));
+  border-color: color-mix(in srgb, var(--c1) 33%, color-mix(in srgb, var(--c0), var(--ink) 48%));
+  background: color-mix(in srgb, var(--c1) 26%, color-mix(in srgb, var(--c0), var(--ink) 10%));
   transform: translateY(-2px);
 }
 .shortcut-icon {
@@ -4374,8 +4562,8 @@ main section > h2 {
   display: grid;
   place-items: center;
   border-radius: 11px;
-  background: color-mix(in srgb, var(--c1) 29%, rgb(43, 43, 43));
-  color: color-mix(in srgb, var(--c1) 90%, rgb(220, 220, 220));
+  background: color-mix(in srgb, var(--c1) 29%, color-mix(in srgb, var(--c0), var(--ink) 14%));
+  color: color-mix(in srgb, var(--c1-text) 90%, var(--c3));
   font-size: 18px;
 }
 .shortcut-card > span:nth-child(2) {
@@ -4394,19 +4582,19 @@ main section > h2 {
 }
 .shortcut-card > b {
   margin-left: auto;
-  color: color-mix(in srgb, var(--c1) 32%, rgb(157, 157, 157));
+  color: color-mix(in srgb, var(--c1-text) 32%, var(--c3));
   font-size: 13px;
 }
 .grid {
   gap: 15px;
 }
 .card {
-  border: 1px solid color-mix(in srgb, var(--c0), #fff 16%);
+  border: 1px solid color-mix(in srgb, var(--c0), var(--ink) 16%);
   border-radius: 17px;
   background: linear-gradient(
     145deg,
-    color-mix(in srgb, color-mix(in srgb, var(--c0), #fff 7%) 98%, transparent),
-    color-mix(in srgb, color-mix(in srgb, var(--c0), #fff 3%) 98%, transparent)
+    color-mix(in srgb, color-mix(in srgb, var(--c0), var(--ink) 7%) 98%, transparent),
+    color-mix(in srgb, color-mix(in srgb, var(--c0), var(--ink) 3%) 98%, transparent)
   );
   box-shadow: 0 12px 34px color-mix(in srgb, var(--c0) 20%, transparent);
 }
@@ -4433,8 +4621,8 @@ button:hover {
 input,
 select,
 textarea {
-  background: color-mix(in srgb, var(--c0), #fff 3%) !important;
-  border-color: color-mix(in srgb, var(--c1) 16%, rgb(58, 58, 58)) !important;
+  background: color-mix(in srgb, var(--c0), var(--ink) 3%) !important;
+  border-color: color-mix(in srgb, var(--c1) 16%, color-mix(in srgb, var(--c0), var(--ink) 20%)) !important;
   color: var(--c3) !important;
   border-radius: 10px !important;
 }
@@ -4448,24 +4636,24 @@ button.primary {
   background: linear-gradient(
     135deg,
     color-mix(in srgb, var(--c1) 61%, rgb(154, 154, 154)),
-    color-mix(in srgb, var(--c1) 45%, rgb(107, 107, 107))
+    color-mix(in srgb, var(--c1) 45%, color-mix(in srgb, var(--c0), var(--ink) 40%))
   ) !important;
   border-color: color-mix(in srgb, var(--c1) 59%, rgb(166, 166, 166)) !important;
   color: white !important;
   box-shadow: 0 7px 20px color-mix(in srgb, var(--c2) 20%, transparent);
 }
 .pill {
-  border-color: color-mix(in srgb, var(--c1) 24%, rgb(74, 74, 74));
-  background: color-mix(in srgb, var(--c1) 25%, rgb(34, 34, 34));
-  color: color-mix(in srgb, var(--c1) 57%, rgb(212, 212, 212));
+  border-color: color-mix(in srgb, var(--c1) 24%, color-mix(in srgb, var(--c0), var(--ink) 26%));
+  background: color-mix(in srgb, var(--c1) 25%, color-mix(in srgb, var(--c0), var(--ink) 10%));
+  color: color-mix(in srgb, var(--c1-text) 57%, var(--c3));
 }
 #page-today .card.span12 {
   background: linear-gradient(
     100deg,
-    color-mix(in srgb, var(--c1) 24%, rgb(32, 32, 32)),
-    color-mix(in srgb, var(--c0), #fff 4%)
+    color-mix(in srgb, var(--c1) 24%, color-mix(in srgb, var(--c0), var(--ink) 9%)),
+    color-mix(in srgb, var(--c0), var(--ink) 4%)
   );
-  border-color: color-mix(in srgb, var(--c1) 23%, rgb(69, 69, 69));
+  border-color: color-mix(in srgb, var(--c1) 23%, color-mix(in srgb, var(--c0), var(--ink) 24%));
 }
 #page-today .card.span12 p {
   color: color-mix(in srgb, var(--c3) 81%, var(--c0));
@@ -4558,7 +4746,7 @@ button.primary {
   gap: 4px;
   padding: 3px 10px;
   border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--c0), #fff 21%);
+  border: 1px solid color-mix(in srgb, var(--c0), var(--ink) 21%);
   font-size: 12px;
   line-height: 1.4;
   white-space: nowrap;
@@ -4569,14 +4757,14 @@ button.primary {
 }
 .sync-badge.ok {
   color: color-mix(in srgb, var(--c3) 66%, var(--c0));
-  border-color: #3b4a3b;
+  border-color: color-mix(in srgb, var(--c0), var(--ink) 23%);
 }
 .sync-badge.warn {
-  color: #e5c58a;
+  color: color-mix(in srgb, #e5c58a, #000 var(--tone));
   border-color: #665333;
 }
 .sync-badge.err {
-  color: #d58b8b;
+  color: color-mix(in srgb, #d58b8b, #000 var(--tone));
   border-color: #6a3b3b;
   cursor: pointer;
 }
@@ -4604,7 +4792,7 @@ textarea:focus-visible,
 .day-progress {
   height: 6px;
   border-radius: 6px;
-  background: color-mix(in srgb, var(--c1) 19%, rgb(34, 34, 34));
+  background: color-mix(in srgb, var(--c1) 19%, color-mix(in srgb, var(--c0), var(--ink) 10%));
   overflow: hidden;
   margin: -4px 0 16px;
 }
@@ -4613,7 +4801,11 @@ textarea:focus-visible,
   height: 100%;
   width: 0;
   border-radius: 6px;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--c1) 41%, rgb(125, 125, 125)), var(--c1-light));
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--c1) 41%, color-mix(in srgb, var(--c0), var(--ink) 47%)),
+    var(--c1-light)
+  );
   transition: width 0.35s ease;
 }
 .ns {
@@ -4638,9 +4830,9 @@ nav#nav button#moreBtn::before {
   height: 28px;
   margin: 0;
   border-radius: 9px;
-  border: 2px solid color-mix(in srgb, var(--c1) 20%, rgb(94, 94, 94));
-  background: color-mix(in srgb, var(--c0), #fff 6%) !important;
-  border-color: color-mix(in srgb, var(--c1) 20%, rgb(94, 94, 94)) !important;
+  border: 2px solid color-mix(in srgb, var(--c1) 20%, color-mix(in srgb, var(--c0), var(--ink) 35%));
+  background: color-mix(in srgb, var(--c0), var(--ink) 6%) !important;
+  border-color: color-mix(in srgb, var(--c1) 20%, color-mix(in srgb, var(--c0), var(--ink) 35%)) !important;
   display: grid;
   place-content: center;
   cursor: pointer;
@@ -4649,12 +4841,16 @@ nav#nav button#moreBtn::before {
     border-color 0.15s;
 }
 .habit input[type="checkbox"]:checked {
-  background: linear-gradient(135deg, var(--c1), color-mix(in srgb, var(--c1) 41%, rgb(125, 125, 125))) !important;
+  background: linear-gradient(
+    135deg,
+    var(--c1),
+    color-mix(in srgb, var(--c1) 41%, color-mix(in srgb, var(--c0), var(--ink) 47%))
+  ) !important;
   border-color: var(--c1-light) !important;
 }
 .habit input[type="checkbox"]:checked::after {
   content: "✓";
-  color: #fff;
+  color: var(--on1);
   font-weight: 800;
   font-size: 17px;
   line-height: 1;
@@ -4665,7 +4861,7 @@ nav#nav button#moreBtn::before {
 .habit.done .name > div:first-child {
   opacity: 0.62;
   text-decoration: line-through;
-  text-decoration-color: color-mix(in srgb, var(--c1) 15%, rgb(126, 126, 126));
+  text-decoration-color: color-mix(in srgb, var(--c1) 15%, color-mix(in srgb, var(--c0), var(--ink) 48%));
 }
 .habit.pulse {
   animation: habitPulse 0.35s ease-out;
@@ -4701,8 +4897,12 @@ nav#nav button#moreBtn::before {
   max-height: 82dvh;
   overflow: auto;
   padding: 10px 16px calc(18px + env(safe-area-inset-bottom));
-  background: linear-gradient(180deg, color-mix(in srgb, var(--c0), #fff 6%), color-mix(in srgb, var(--c0), #fff 2%));
-  border-top: 1px solid color-mix(in srgb, var(--c1) 23%, rgb(78, 78, 78));
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--c0), var(--ink) 6%),
+    color-mix(in srgb, var(--c0), var(--ink) 2%)
+  );
+  border-top: 1px solid color-mix(in srgb, var(--c1) 23%, color-mix(in srgb, var(--c0), var(--ink) 28%));
   border-radius: 22px 22px 0 0;
   box-shadow: 0 -18px 50px #000a;
   animation: moreUp 0.22s ease-out;
@@ -4711,7 +4911,7 @@ nav#nav button#moreBtn::before {
   width: 42px;
   height: 4px;
   border-radius: 4px;
-  background: color-mix(in srgb, var(--c1) 18%, rgb(78, 78, 78));
+  background: color-mix(in srgb, var(--c1) 18%, color-mix(in srgb, var(--c0), var(--ink) 28%));
   margin: 2px auto 12px;
 }
 .more-panel h2 {
@@ -4732,8 +4932,8 @@ nav#nav button#moreBtn::before {
   min-height: 84px;
   padding: 10px 6px;
   border-radius: 14px;
-  border: 1px solid color-mix(in srgb, var(--c1) 21%, rgb(58, 58, 58));
-  background: color-mix(in srgb, var(--c0), #fff 7%);
+  border: 1px solid color-mix(in srgb, var(--c1) 21%, color-mix(in srgb, var(--c0), var(--ink) 20%));
+  background: color-mix(in srgb, var(--c0), var(--ink) 7%);
   color: color-mix(in srgb, var(--c3) 97%, var(--c0));
   font-size: 13px;
 }
@@ -4746,10 +4946,10 @@ nav#nav button#moreBtn::before {
 }
 .more-item.gold {
   border-color: #625137;
-  color: #e7cc98;
+  color: color-mix(in srgb, #e7cc98, #000 var(--tone));
 }
 .more-item.violet {
-  border-color: color-mix(in srgb, var(--c1) 26%, rgb(74, 74, 74));
+  border-color: color-mix(in srgb, var(--c1) 26%, color-mix(in srgb, var(--c0), var(--ink) 26%));
   color: var(--c1-lighter);
 }
 .more-logout {
@@ -4758,8 +4958,8 @@ nav#nav button#moreBtn::before {
   min-height: 46px;
   border-radius: 12px;
   border: 1px solid #5b3a43;
-  background: color-mix(in srgb, var(--c0), #fff 7%);
-  color: #e6a3ad;
+  background: color-mix(in srgb, var(--c0), var(--ink) 7%);
+  color: color-mix(in srgb, #e6a3ad, #000 var(--tone));
 }
 body.more-open {
   overflow: hidden;
@@ -4869,11 +5069,11 @@ body.more-open {
     display: inline;
   }
   nav#nav button#moreBtn.active {
-    border-color: color-mix(in srgb, var(--c1) 29%, rgb(126, 126, 126));
+    border-color: color-mix(in srgb, var(--c1) 29%, color-mix(in srgb, var(--c0), var(--ink) 48%));
     background: linear-gradient(
       145deg,
-      color-mix(in srgb, var(--c1) 29%, rgb(55, 55, 55)),
-      color-mix(in srgb, var(--c1) 27%, rgb(37, 37, 37))
+      color-mix(in srgb, var(--c1) 29%, color-mix(in srgb, var(--c0), var(--ink) 19%)),
+      color-mix(in srgb, var(--c1) 27%, color-mix(in srgb, var(--c0), var(--ink) 11%))
     );
     box-shadow: inset 0 2px color-mix(in srgb, var(--c1) 74%, rgb(192, 192, 192));
     color: var(--c3);
@@ -4923,12 +5123,12 @@ body.more-open {
   border-radius: 999px;
   border: 1px solid #665333;
   background: rgba(199, 166, 107, 0.1);
-  color: #e7cc98;
+  color: color-mix(in srgb, #e7cc98, #000 var(--tone));
   font-size: 13px;
   font-weight: 700;
 }
 .streak-chip.zero {
-  border-color: color-mix(in srgb, var(--c0), #fff 21%);
+  border-color: color-mix(in srgb, var(--c0), var(--ink) 21%);
   background: transparent;
   color: color-mix(in srgb, var(--c3) 68%, var(--c0));
   font-weight: 500;
@@ -4941,9 +5141,9 @@ body.more-open {
 }
 .cn-stat {
   padding: 10px 12px;
-  border: 1px solid color-mix(in srgb, var(--c1) 21%, rgb(50, 50, 50));
+  border: 1px solid color-mix(in srgb, var(--c1) 21%, color-mix(in srgb, var(--c0), var(--ink) 17%));
   border-radius: 12px;
-  background: color-mix(in srgb, var(--c0), #fff 5%);
+  background: color-mix(in srgb, var(--c0), var(--ink) 5%);
 }
 .cn-stat strong {
   display: block;
@@ -4963,20 +5163,20 @@ body.more-open {
 .cd {
   aspect-ratio: 1;
   border-radius: 7px;
-  background: color-mix(in srgb, var(--c0), #fff 6%);
-  border: 1px solid color-mix(in srgb, var(--c0), #fff 13%);
+  background: color-mix(in srgb, var(--c0), var(--ink) 6%);
+  border: 1px solid color-mix(in srgb, var(--c0), var(--ink) 13%);
   cursor: pointer;
 }
 .cd.l1 {
-  background: color-mix(in srgb, var(--c1) 20%, rgb(44, 44, 44));
-  border-color: color-mix(in srgb, var(--c1) 22%, rgb(62, 62, 62));
+  background: color-mix(in srgb, var(--c1) 20%, color-mix(in srgb, var(--c0), var(--ink) 14%));
+  border-color: color-mix(in srgb, var(--c1) 22%, color-mix(in srgb, var(--c0), var(--ink) 22%));
 }
 .cd.l2 {
-  background: color-mix(in srgb, var(--c1) 33%, rgb(82, 82, 82));
-  border-color: color-mix(in srgb, var(--c1) 34%, rgb(100, 100, 100));
+  background: color-mix(in srgb, var(--c1) 33%, color-mix(in srgb, var(--c0), var(--ink) 30%));
+  border-color: color-mix(in srgb, var(--c1) 34%, color-mix(in srgb, var(--c0), var(--ink) 37%));
 }
 .cd.l3 {
-  background: color-mix(in srgb, var(--c1) 45%, rgb(138, 138, 138));
+  background: color-mix(in srgb, var(--c1) 45%, color-mix(in srgb, var(--c0), var(--ink) 52%));
   border-color: color-mix(in srgb, var(--c1) 53%, rgb(155, 155, 155));
 }
 .cd.l4 {
@@ -5033,9 +5233,9 @@ body.more-open {
 }
 :root {
   --bg: var(--c0);
-  --panel: color-mix(in srgb, var(--c0), #fff 4%);
-  --panel2: color-mix(in srgb, var(--c1) 24%, rgb(32, 32, 32));
-  --line: color-mix(in srgb, var(--c1) 24%, rgb(52, 52, 52));
+  --panel: color-mix(in srgb, var(--c0), var(--ink) 4%);
+  --panel2: color-mix(in srgb, var(--c1) 24%, color-mix(in srgb, var(--c0), var(--ink) 9%));
+  --line: color-mix(in srgb, var(--c1) 24%, color-mix(in srgb, var(--c0), var(--ink) 17%));
   --text: color-mix(in srgb, var(--c3) 99%, var(--c0));
   --muted: color-mix(in srgb, var(--c3) 68%, var(--c0));
   --accent: var(--c1-light);
@@ -5066,33 +5266,28 @@ nav#nav {
   z-index: 1;
 }
 .brand .mark {
-  border-color: color-mix(in srgb, var(--c1) 30%, rgb(122, 122, 122));
+  border-color: color-mix(in srgb, var(--c1) 30%, color-mix(in srgb, var(--c0), var(--ink) 46%));
   color: var(--c1-lighter);
   background: linear-gradient(
     145deg,
-    color-mix(in srgb, var(--c1) 39%, rgb(39, 39, 39)),
-    color-mix(in srgb, var(--c0), #fff 4%)
+    color-mix(in srgb, var(--c1) 39%, color-mix(in srgb, var(--c0), var(--ink) 12%)),
+    color-mix(in srgb, var(--c0), var(--ink) 4%)
   );
   box-shadow: 0 0 22px color-mix(in srgb, var(--c1) 14%, transparent);
 }
 .brand h1 {
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--c1) 10%, rgb(242, 242, 242)),
-    var(--c1-light) 55%,
-    #87c8ff
-  );
+  background: linear-gradient(90deg, var(--c3), var(--c1-text) 55%, var(--c2));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 .brand p {
-  color: color-mix(in srgb, var(--c1) 33%, rgb(170, 170, 170));
+  color: color-mix(in srgb, var(--c1-text) 33%, var(--c3));
   letter-spacing: 0.1em;
 }
 nav#nav::before {
   content: "NEXUM LAB";
-  color: color-mix(in srgb, var(--c1) 61%, rgb(221, 221, 221));
+  color: color-mix(in srgb, var(--c1-text) 61%, var(--c3));
 }
 nav#nav::after {
   content: "PERSONAL DEVELOPMENT DIMENSION";
@@ -5101,12 +5296,21 @@ nav#nav::after {
 nav#nav button.active {
   background: linear-gradient(
     100deg,
-    color-mix(in srgb, color-mix(in srgb, var(--c1) 54%, rgb(143, 143, 143)) 20%, transparent),
-    color-mix(in srgb, color-mix(in srgb, var(--c1) 39%, rgb(119, 119, 119)) 12%, transparent)
+    color-mix(
+      in srgb,
+      color-mix(in srgb, var(--c1) 54%, color-mix(in srgb, var(--c0), var(--ink) 54%)) 20%,
+      transparent
+    ),
+    color-mix(
+      in srgb,
+      color-mix(in srgb, var(--c1) 39%, color-mix(in srgb, var(--c0), var(--ink) 45%)) 12%,
+      transparent
+    )
   );
-  border-color: color-mix(in srgb, var(--c1) 31%, rgb(105, 105, 105));
+  border-color: color-mix(in srgb, var(--c1) 31%, color-mix(in srgb, var(--c0), var(--ink) 39%));
   color: var(--c3);
-  box-shadow: inset 0 0 18px color-mix(in srgb, color-mix(in srgb, var(--c1) 54%, rgb(148, 148, 148)) 8%, transparent);
+  box-shadow: inset 0 0 18px
+    color-mix(in srgb, color-mix(in srgb, var(--c1) 54%, color-mix(in srgb, var(--c0), var(--ink) 57%)) 8%, transparent);
 }
 button.primary {
   background: linear-gradient(
@@ -5115,7 +5319,7 @@ button.primary {
     color-mix(in srgb, var(--c1) 51%, rgb(165, 165, 165))
   );
   border-color: color-mix(in srgb, var(--c1) 72%, rgb(196, 196, 196));
-  color: color-mix(in srgb, var(--c0), #fff 3%);
+  color: color-mix(in srgb, var(--c0), var(--ink) 3%);
 }
 .card {
   box-shadow: 0 8px 32px color-mix(in srgb, var(--c0) 12%, transparent);
@@ -5150,7 +5354,7 @@ button.primary {
 .exercise-accordion summary:after {
   content: "＋";
   float: right;
-  color: var(--accent, color-mix(in srgb, var(--c1) 83%, rgb(194, 194, 194)));
+  color: var(--accent, color-mix(in srgb, var(--c1-text) 83%, var(--c3)));
 }
 .exercise-accordion[open] summary:after {
   content: "−";
@@ -5429,23 +5633,27 @@ button.primary {
   border-radius: 99px;
   padding: 8px 14px;
   font-size: 13px;
-  background: color-mix(in srgb, var(--c0), #fff 5%);
-  border-color: color-mix(in srgb, var(--c1) 22%, rgb(64, 64, 64));
-  color: color-mix(in srgb, var(--c1) 62%, rgb(222, 222, 222));
+  background: color-mix(in srgb, var(--c0), var(--ink) 5%);
+  border-color: color-mix(in srgb, var(--c1) 22%, color-mix(in srgb, var(--c0), var(--ink) 22%));
+  color: color-mix(in srgb, var(--c1-text) 62%, var(--c3));
 }
 #page-training .training-hub-feature {
   position: relative;
   overflow: hidden;
   padding: 24px 22px;
   border-radius: 22px;
-  border: 1px solid color-mix(in srgb, var(--c1) 26%, rgb(81, 81, 81));
+  border: 1px solid color-mix(in srgb, var(--c1) 26%, color-mix(in srgb, var(--c0), var(--ink) 29%));
   background:
     radial-gradient(
       120% 140% at 100% 0%,
       color-mix(in srgb, color-mix(in srgb, var(--c1) 78%, rgb(181, 181, 181)) 32%, transparent),
       transparent 55%
     ),
-    linear-gradient(160deg, color-mix(in srgb, var(--c1) 35%, rgb(34, 34, 34)), color-mix(in srgb, var(--c0), #fff 3%));
+    linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--c1) 35%, color-mix(in srgb, var(--c0), var(--ink) 10%)),
+      color-mix(in srgb, var(--c0), var(--ink) 3%)
+    );
   box-shadow: 0 18px 50px -20px var(--tr-glow);
 }
 #page-training .training-hub-feature h3 {
@@ -5467,7 +5675,7 @@ button.primary {
   font-size: 15px;
   background: linear-gradient(135deg, color-mix(in srgb, var(--c1) 90%, rgb(224, 224, 224)), var(--c1));
   border-color: color-mix(in srgb, var(--c1) 90%, rgb(224, 224, 224));
-  color: color-mix(in srgb, var(--c1) 46%, rgb(30, 30, 30));
+  color: var(--on1);
 }
 #page-training .training-quick-grid {
   display: grid;
@@ -5484,14 +5692,18 @@ button.primary {
   min-height: 112px;
   padding: 16px;
   border-radius: var(--tr-r);
-  background: linear-gradient(160deg, color-mix(in srgb, var(--c0), #fff 6%), color-mix(in srgb, var(--c0), #fff 3%));
-  border: 1px solid color-mix(in srgb, var(--c0), #fff 15%);
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--c0), var(--ink) 6%),
+    color-mix(in srgb, var(--c0), var(--ink) 3%)
+  );
+  border: 1px solid color-mix(in srgb, var(--c0), var(--ink) 15%);
   transition:
     transform 0.15s,
     border-color 0.15s;
 }
 #page-training .training-quick-grid > button:hover {
-  border-color: color-mix(in srgb, var(--c1) 31%, rgb(134, 134, 134));
+  border-color: color-mix(in srgb, var(--c1) 31%, color-mix(in srgb, var(--c0), var(--ink) 51%));
   transform: translateY(-2px);
 }
 #page-training .training-quick-grid > button:active {
@@ -5507,7 +5719,7 @@ button.primary {
   font-size: 18px;
   color: var(--c1-lighter);
   background: color-mix(in srgb, color-mix(in srgb, var(--c1) 78%, rgb(181, 181, 181)) 14%, transparent);
-  border: 1px solid color-mix(in srgb, var(--c1) 26%, rgb(83, 83, 83));
+  border: 1px solid color-mix(in srgb, var(--c1) 26%, color-mix(in srgb, var(--c0), var(--ink) 30%));
 }
 #page-training .training-quick-grid strong {
   font-size: 15px;
@@ -5524,18 +5736,22 @@ button.primary {
   min-height: 46px;
   border-style: dashed;
   background: transparent;
-  color: color-mix(in srgb, var(--c1) 55%, rgb(211, 211, 211));
+  color: color-mix(in srgb, var(--c1-text) 55%, var(--c3));
   border-radius: 14px;
 }
 #page-training .program-card {
   margin: 12px 0;
   padding: 14px;
   border-radius: var(--tr-r);
-  background: linear-gradient(160deg, color-mix(in srgb, var(--c0), #fff 6%), color-mix(in srgb, var(--c0), #fff 3%));
-  border: 1px solid color-mix(in srgb, var(--c0), #fff 15%);
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--c0), var(--ink) 6%),
+    color-mix(in srgb, var(--c0), var(--ink) 3%)
+  );
+  border: 1px solid color-mix(in srgb, var(--c0), var(--ink) 15%);
 }
 #page-training .program-card.is-selected {
-  border-color: color-mix(in srgb, var(--c1) 31%, rgb(134, 134, 134));
+  border-color: color-mix(in srgb, var(--c1) 31%, color-mix(in srgb, var(--c0), var(--ink) 51%));
   box-shadow: 0 10px 34px -18px var(--tr-glow);
 }
 #page-training .program-icon {
@@ -5548,7 +5764,7 @@ button.primary {
   font-size: 20px;
   color: var(--c1-lighter);
   background: color-mix(in srgb, color-mix(in srgb, var(--c1) 78%, rgb(181, 181, 181)) 14%, transparent);
-  border: 1px solid color-mix(in srgb, var(--c1) 26%, rgb(83, 83, 83));
+  border: 1px solid color-mix(in srgb, var(--c1) 26%, color-mix(in srgb, var(--c0), var(--ink) 30%));
 }
 #page-training .program-card-info strong {
   font-size: 16px;
@@ -5560,13 +5776,13 @@ button.primary {
   min-height: 44px;
   margin-top: 12px;
   border-radius: 12px;
-  background: color-mix(in srgb, var(--c0), #fff 8%);
-  color: color-mix(in srgb, var(--c1) 55%, rgb(211, 211, 211));
-  border-color: color-mix(in srgb, var(--c1) 20%, rgb(52, 52, 52));
+  background: color-mix(in srgb, var(--c0), var(--ink) 8%);
+  color: color-mix(in srgb, var(--c1-text) 55%, var(--c3));
+  border-color: color-mix(in srgb, var(--c1) 20%, color-mix(in srgb, var(--c0), var(--ink) 17%));
 }
 #page-training .program-select-btn.selected {
-  background: color-mix(in srgb, var(--c1) 29%, rgb(41, 41, 41));
-  border-color: color-mix(in srgb, var(--c1) 27%, rgb(98, 98, 98));
+  background: color-mix(in srgb, var(--c1) 29%, color-mix(in srgb, var(--c0), var(--ink) 13%));
+  border-color: color-mix(in srgb, var(--c1) 27%, color-mix(in srgb, var(--c0), var(--ink) 36%));
 }
 #page-training .program-detail {
   padding-top: 6px;
@@ -5590,7 +5806,7 @@ button.primary {
 #page-training .program-eyebrow {
   font-size: 12px;
   letter-spacing: 0.1em;
-  color: color-mix(in srgb, var(--c1) 45%, rgb(188, 188, 188));
+  color: color-mix(in srgb, var(--c1-text) 45%, var(--c3));
   font-weight: 750;
 }
 #page-training .program-selected-mark {
@@ -5605,8 +5821,8 @@ button.primary {
   margin: 10px 0;
   padding: 14px;
   border-radius: 14px;
-  background: color-mix(in srgb, var(--c0), #fff 5%);
-  border: 1px solid color-mix(in srgb, var(--c0), #fff 14%);
+  background: color-mix(in srgb, var(--c0), var(--ink) 5%);
+  border: 1px solid color-mix(in srgb, var(--c0), var(--ink) 14%);
   border-left: 3px solid var(--c1);
 }
 #page-training .program-day-title {
@@ -5630,7 +5846,7 @@ button.primary {
   font-weight: 700;
   background: linear-gradient(135deg, color-mix(in srgb, var(--c1) 90%, rgb(224, 224, 224)), var(--c1));
   border-color: color-mix(in srgb, var(--c1) 90%, rgb(224, 224, 224));
-  color: color-mix(in srgb, var(--c1) 46%, rgb(30, 30, 30));
+  color: var(--on1);
 }
 #page-training .program-start-day:disabled {
   opacity: 0.4;
@@ -5641,7 +5857,7 @@ button.primary {
 #page-training .program-exercises-preview summary {
   cursor: pointer;
   font-size: 12px;
-  color: color-mix(in srgb, var(--c1) 45%, rgb(188, 188, 188));
+  color: color-mix(in srgb, var(--c1-text) 45%, var(--c3));
   padding: 6px 0;
 }
 #page-training .program-exercise-line {
@@ -5649,7 +5865,7 @@ button.primary {
   justify-content: space-between;
   gap: 10px;
   padding: 9px 0;
-  border-bottom: 1px dashed color-mix(in srgb, var(--c0), #fff 15%);
+  border-bottom: 1px dashed color-mix(in srgb, var(--c0), var(--ink) 15%);
   font-size: 14px;
 }
 #page-training .program-exercise-line:last-child {
@@ -5663,7 +5879,7 @@ button.primary {
 #page-training .tr-progress {
   height: 8px;
   border-radius: 99px;
-  background: color-mix(in srgb, var(--c1) 20%, rgb(40, 40, 40));
+  background: color-mix(in srgb, var(--c1) 20%, color-mix(in srgb, var(--c0), var(--ink) 13%));
   margin: 12px 0;
 }
 #page-training .tr-progress i {
@@ -5674,11 +5890,15 @@ button.primary {
 #page-training .exercise-accordion {
   margin: 12px 0;
   border-radius: var(--tr-r);
-  background: linear-gradient(160deg, color-mix(in srgb, var(--c0), #fff 6%), color-mix(in srgb, var(--c0), #fff 3%));
-  border: 1px solid color-mix(in srgb, var(--c0), #fff 15%);
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--c0), var(--ink) 6%),
+    color-mix(in srgb, var(--c0), var(--ink) 3%)
+  );
+  border: 1px solid color-mix(in srgb, var(--c0), var(--ink) 15%);
 }
 #page-training .exercise-accordion[open] {
-  border-color: color-mix(in srgb, var(--c1) 27%, rgb(98, 98, 98));
+  border-color: color-mix(in srgb, var(--c1) 27%, color-mix(in srgb, var(--c0), var(--ink) 36%));
 }
 #page-training .exercise-accordion summary {
   padding: 16px;
@@ -5692,7 +5912,7 @@ button.primary {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--c1) 25%, rgb(39, 39, 39));
+  background: color-mix(in srgb, var(--c1) 25%, color-mix(in srgb, var(--c0), var(--ink) 12%));
   font-size: 16px;
 }
 #page-training .set-edit-row {
@@ -5700,8 +5920,8 @@ button.primary {
   gap: 10px;
   padding: 12px;
   margin: 10px 0;
-  background: color-mix(in srgb, var(--c0), #fff 5%);
-  border: 1px solid color-mix(in srgb, var(--c0), #fff 14%);
+  background: color-mix(in srgb, var(--c0), var(--ink) 5%);
+  border: 1px solid color-mix(in srgb, var(--c0), var(--ink) 14%);
   border-radius: 14px;
 }
 #page-training .set-edit-row .set-number {
@@ -5733,7 +5953,7 @@ button.primary {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   border-radius: 12px;
-  background: color-mix(in srgb, var(--c0), #fff 1%);
+  background: color-mix(in srgb, var(--c0), var(--ink) 1%);
   -moz-appearance: textfield;
 }
 #page-training .set-edit-row input::-webkit-outer-spin-button,
@@ -5762,7 +5982,11 @@ button.primary {
   background: transparent;
 }
 #page-training #trainingTimer.timer-panel {
-  background: color-mix(in srgb, color-mix(in srgb, var(--c1) 32%, rgb(26, 26, 26)) 92%, transparent);
+  background: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--c1) 32%, color-mix(in srgb, var(--c0), var(--ink) 7%)) 92%,
+    transparent
+  );
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
   border: 1px solid color-mix(in srgb, color-mix(in srgb, var(--c1) 78%, rgb(181, 181, 181)) 55%, transparent);
@@ -5783,15 +6007,15 @@ button.primary {
   font-size: 12px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--c1) 45%, rgb(188, 188, 188));
+  color: color-mix(in srgb, var(--c1-text) 45%, var(--c3));
 }
 #page-training #trainingTimer .actions button {
   min-height: 40px;
   border-radius: 12px;
 }
 #page-training #trainingTimer #timerSkipBtn {
-  background: color-mix(in srgb, var(--c1) 30%, rgb(48, 48, 48));
-  border-color: color-mix(in srgb, var(--c1) 27%, rgb(98, 98, 98));
+  background: color-mix(in srgb, var(--c1) 30%, color-mix(in srgb, var(--c0), var(--ink) 16%));
+  border-color: color-mix(in srgb, var(--c1) 27%, color-mix(in srgb, var(--c0), var(--ink) 36%));
 }
 #page-training .workout-calendar-month {
   font-size: 20px;
@@ -5810,8 +6034,8 @@ button.primary {
   justify-content: center;
   gap: 3px;
   border-radius: 12px;
-  background: color-mix(in srgb, var(--c0), #fff 5%);
-  border: 1px solid color-mix(in srgb, var(--c1) 20%, rgb(40, 40, 40));
+  background: color-mix(in srgb, var(--c0), var(--ink) 5%);
+  border: 1px solid color-mix(in srgb, var(--c1) 20%, color-mix(in srgb, var(--c0), var(--ink) 13%));
   font-variant-numeric: tabular-nums;
 }
 #page-training .workout-calendar-day .day-dot {
@@ -5822,7 +6046,7 @@ button.primary {
 }
 #page-training .workout-calendar-day.is-trained {
   background: color-mix(in srgb, color-mix(in srgb, var(--c1) 78%, rgb(181, 181, 181)) 16%, transparent);
-  border-color: color-mix(in srgb, var(--c1) 27%, rgb(98, 98, 98));
+  border-color: color-mix(in srgb, var(--c1) 27%, color-mix(in srgb, var(--c0), var(--ink) 36%));
 }
 #page-training .workout-calendar-day.is-trained .day-dot {
   background: var(--c1-lighter);
@@ -5836,22 +6060,22 @@ button.primary {
 #page-training .workout-calendar-day.is-selected {
   background: linear-gradient(135deg, color-mix(in srgb, var(--c1) 90%, rgb(224, 224, 224)), var(--c1));
   border-color: color-mix(in srgb, var(--c1) 90%, rgb(224, 224, 224));
-  color: color-mix(in srgb, var(--c1) 46%, rgb(30, 30, 30));
+  color: var(--on1);
   font-weight: 800;
 }
 #page-training .workout-calendar-day.is-selected .day-dot {
-  background: color-mix(in srgb, var(--c1) 46%, rgb(30, 30, 30));
+  background: color-mix(in srgb, var(--c1) 46%, color-mix(in srgb, var(--c0), var(--ink) 9%));
 }
 #page-training .workout-day-session {
   margin: 12px 0;
   padding: 14px;
   border-radius: 14px;
-  background: color-mix(in srgb, var(--c0), #fff 5%);
-  border: 1px solid color-mix(in srgb, var(--c0), #fff 14%);
+  background: color-mix(in srgb, var(--c0), var(--ink) 5%);
+  border: 1px solid color-mix(in srgb, var(--c0), var(--ink) 14%);
 }
 #page-training .workout-day-exercise {
   padding: 8px 0;
-  border-bottom: 1px dashed color-mix(in srgb, var(--c0), #fff 15%);
+  border-bottom: 1px dashed color-mix(in srgb, var(--c0), var(--ink) 15%);
   font-size: 14px;
 }
 #page-training .workout-day-exercise:last-child {
@@ -5875,9 +6099,9 @@ button.primary {
   }
 }
 .ex-dialog {
-  border: 1px solid color-mix(in srgb, var(--c1) 26%, rgb(81, 81, 81));
+  border: 1px solid color-mix(in srgb, var(--c1) 26%, color-mix(in srgb, var(--c0), var(--ink) 29%));
   border-radius: 20px;
-  background: color-mix(in srgb, var(--c0), #fff 4%);
+  background: color-mix(in srgb, var(--c0), var(--ink) 4%);
   color: var(--c3);
   padding: 0;
   width: min(440px, calc(100vw - 24px));
@@ -5911,8 +6135,8 @@ button.primary {
   font-size: 16px;
   padding: 0 12px;
   border-radius: 12px;
-  background: color-mix(in srgb, var(--c0), #fff 1%);
-  border: 1px solid color-mix(in srgb, var(--c0), #fff 15%);
+  background: color-mix(in srgb, var(--c0), var(--ink) 1%);
+  border: 1px solid color-mix(in srgb, var(--c0), var(--ink) 15%);
   color: var(--c3);
   text-transform: none;
   letter-spacing: 0;
@@ -5931,7 +6155,7 @@ button.primary {
   margin: 0;
   min-height: 18px;
   font-size: 13px;
-  color: #ff8a8a;
+  color: color-mix(in srgb, #ff8a8a, #000 var(--tone));
 }
 .ex-actions {
   display: flex;
@@ -5946,7 +6170,7 @@ button.primary {
 .ex-actions .primary {
   background: linear-gradient(135deg, color-mix(in srgb, var(--c1) 90%, rgb(224, 224, 224)), var(--c1));
   border-color: color-mix(in srgb, var(--c1) 90%, rgb(224, 224, 224));
-  color: color-mix(in srgb, var(--c1) 46%, rgb(30, 30, 30));
+  color: var(--on1);
 }
 @media (max-width: 520px) {
   .ex-dialog {
@@ -5979,13 +6203,13 @@ button.primary {
   padding: 8px 14px;
   border-radius: 99px;
   font-size: 13px;
-  background: color-mix(in srgb, var(--c0), #fff 8%);
-  border-color: color-mix(in srgb, var(--c1) 20%, rgb(52, 52, 52));
+  background: color-mix(in srgb, var(--c0), var(--ink) 8%);
+  border-color: color-mix(in srgb, var(--c1) 20%, color-mix(in srgb, var(--c0), var(--ink) 17%));
 }
 .meal-chips button.on {
   background: linear-gradient(135deg, color-mix(in srgb, var(--c1) 90%, rgb(224, 224, 224)), var(--c1));
   border-color: color-mix(in srgb, var(--c1) 90%, rgb(224, 224, 224));
-  color: color-mix(in srgb, var(--c1) 46%, rgb(30, 30, 30));
+  color: var(--on1);
   font-weight: 700;
 }
 #toastBox {
@@ -6002,8 +6226,12 @@ button.primary {
 .toast {
   padding: 12px 16px;
   border-radius: 14px;
-  background: color-mix(in srgb, color-mix(in srgb, var(--c1) 30%, rgb(28, 28, 28)) 96%, transparent);
-  border: 1px solid color-mix(in srgb, var(--c1) 27%, rgb(98, 98, 98));
+  background: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--c1) 30%, color-mix(in srgb, var(--c0), var(--ink) 8%)) 96%,
+    transparent
+  );
+  border: 1px solid color-mix(in srgb, var(--c1) 27%, color-mix(in srgb, var(--c0), var(--ink) 36%));
   color: var(--c3);
   font-size: 14px;
   line-height: 1.4;
@@ -6050,7 +6278,7 @@ button.primary {
   padding: 16px;
   border-radius: 18px;
   border: 1px solid rgba(128, 201, 163, 0.45);
-  background: linear-gradient(160deg, rgba(128, 201, 163, 0.1), color-mix(in srgb, var(--c0), #fff 3%));
+  background: linear-gradient(160deg, rgba(128, 201, 163, 0.1), color-mix(in srgb, var(--c0), var(--ink) 3%));
 }
 .training-resume strong {
   display: block;
@@ -6097,10 +6325,10 @@ nav#nav,
     gap: 2px;
     margin: 0;
     padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
-    background: color-mix(in srgb, color-mix(in srgb, var(--c0), #fff 2%) 94%, transparent);
+    background: color-mix(in srgb, color-mix(in srgb, var(--c0), var(--ink) 2%) 94%, transparent);
     -webkit-backdrop-filter: blur(16px);
     backdrop-filter: blur(16px);
-    border-top: 1px solid color-mix(in srgb, var(--c1) 23%, rgb(51, 51, 51));
+    border-top: 1px solid color-mix(in srgb, var(--c1) 23%, color-mix(in srgb, var(--c0), var(--ink) 17%));
   }
   #nexumAreas .area-tab {
     display: flex;
@@ -6171,7 +6399,7 @@ nav#nav,
     background: color-mix(in srgb, var(--c0) 92%, transparent);
     -webkit-backdrop-filter: blur(14px);
     backdrop-filter: blur(14px);
-    border-bottom: 1px solid color-mix(in srgb, var(--c1) 23%, rgb(39, 39, 39));
+    border-bottom: 1px solid color-mix(in srgb, var(--c1) 23%, color-mix(in srgb, var(--c0), var(--ink) 12%));
   }
   #nexumAreas.nexum-area-switch {
     position: fixed;
@@ -6185,8 +6413,12 @@ nav#nav,
     gap: 6px;
     margin: 0;
     padding: 18px 14px;
-    background: linear-gradient(180deg, color-mix(in srgb, var(--c0), #fff 4%), color-mix(in srgb, var(--c0), #fff 1%));
-    border-right: 1px solid color-mix(in srgb, var(--c1) 23%, rgb(39, 39, 39));
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--c0), var(--ink) 4%),
+      color-mix(in srgb, var(--c0), var(--ink) 1%)
+    );
+    border-right: 1px solid color-mix(in srgb, var(--c1) 23%, color-mix(in srgb, var(--c0), var(--ink) 12%));
   }
   #nexumAreas .area-tab {
     display: flex;
@@ -6211,7 +6443,7 @@ nav#nav,
   }
   #nexumAreas .area-tab.active {
     background: color-mix(in srgb, color-mix(in srgb, var(--c1) 78%, rgb(181, 181, 181)) 18%, transparent);
-    border-color: color-mix(in srgb, var(--c1) 32%, rgb(115, 115, 115));
+    border-color: color-mix(in srgb, var(--c1) 32%, color-mix(in srgb, var(--c0), var(--ink) 43%));
     color: color-mix(in srgb, var(--c3) 98%, var(--c0));
     box-shadow: none;
   }
@@ -6243,8 +6475,8 @@ nav#nav,
   gap: 4px;
   margin: 0 0 16px;
   padding: 4px;
-  background: color-mix(in srgb, var(--c0), #fff 4%);
-  border: 1px solid color-mix(in srgb, var(--c1) 20%, rgb(41, 41, 41));
+  background: color-mix(in srgb, var(--c0), var(--ink) 4%);
+  border: 1px solid color-mix(in srgb, var(--c1) 20%, color-mix(in srgb, var(--c0), var(--ink) 13%));
   border-radius: 14px;
   scrollbar-width: none;
 }
@@ -6274,11 +6506,11 @@ nav#nav,
   margin: 0 0 14px;
   padding: 16px 18px;
   border-radius: 18px;
-  border: 1px solid color-mix(in srgb, var(--c1) 26%, rgb(81, 81, 81));
+  border: 1px solid color-mix(in srgb, var(--c1) 26%, color-mix(in srgb, var(--c0), var(--ink) 29%));
   background: linear-gradient(
     135deg,
     color-mix(in srgb, color-mix(in srgb, var(--c1) 78%, rgb(181, 181, 181)) 20%, transparent),
-    color-mix(in srgb, var(--c0), #fff 4%)
+    color-mix(in srgb, var(--c0), var(--ink) 4%)
   );
 }
 .today-workout strong {
@@ -6294,7 +6526,7 @@ nav#nav,
 .today-workout .tw-eyebrow {
   font-size: 11px;
   letter-spacing: 0.12em;
-  color: color-mix(in srgb, var(--c1) 61%, rgb(203, 203, 203));
+  color: color-mix(in srgb, var(--c1-text) 61%, var(--c3));
   font-weight: 750;
 }
 .today-workout button {
@@ -6304,7 +6536,7 @@ nav#nav,
 }
 .today-workout.done {
   border-color: rgba(128, 201, 163, 0.45);
-  background: linear-gradient(135deg, rgba(128, 201, 163, 0.12), color-mix(in srgb, var(--c0), #fff 4%));
+  background: linear-gradient(135deg, rgba(128, 201, 163, 0.12), color-mix(in srgb, var(--c0), var(--ink) 4%));
 }
 .today-workout.live {
   border-color: rgba(128, 201, 163, 0.45);
@@ -6322,7 +6554,7 @@ nav#nav,
   z-index: 6;
   margin: -4px -2px 8px;
   padding: 10px 2px;
-  background: linear-gradient(color-mix(in srgb, var(--c0), #fff 2%) 72%, transparent);
+  background: linear-gradient(color-mix(in srgb, var(--c0), var(--ink) 2%) 72%, transparent);
 }
 @media (min-width: 761px) {
   #page-training .training-active-panel > .row:first-child {
@@ -6356,7 +6588,7 @@ details.fold > summary::before {
   height: 30px;
   border-radius: 10px;
   background: linear-gradient(135deg, color-mix(in srgb, var(--c1) 90%, rgb(224, 224, 224)), var(--c1));
-  color: color-mix(in srgb, var(--c1) 46%, rgb(30, 30, 30));
+  color: var(--on1);
   font-weight: 800;
   transition: transform 0.18s;
 }
@@ -6367,7 +6599,7 @@ details.fold > form {
   padding: 0 18px 18px;
 }
 details.fold[open] {
-  border-color: color-mix(in srgb, var(--c1) 27%, rgb(98, 98, 98));
+  border-color: color-mix(in srgb, var(--c1) 27%, color-mix(in srgb, var(--c0), var(--ink) 36%));
 }
 .row-menu {
   position: relative;
@@ -6380,8 +6612,8 @@ details.fold[open] {
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  border: 1px solid color-mix(in srgb, var(--c1) 20%, rgb(52, 52, 52));
-  background: color-mix(in srgb, var(--c0), #fff 8%);
+  border: 1px solid color-mix(in srgb, var(--c1) 20%, color-mix(in srgb, var(--c0), var(--ink) 17%));
+  background: color-mix(in srgb, var(--c0), var(--ink) 8%);
   font-size: 18px;
 }
 .row-menu > summary::-webkit-details-marker {
@@ -6396,8 +6628,8 @@ details.fold[open] {
   display: grid;
   gap: 6px;
   padding: 8px;
-  background: color-mix(in srgb, var(--c0), #fff 6%);
-  border: 1px solid color-mix(in srgb, var(--c1) 23%, rgb(64, 64, 64));
+  background: color-mix(in srgb, var(--c0), var(--ink) 6%);
+  border: 1px solid color-mix(in srgb, var(--c1) 23%, color-mix(in srgb, var(--c0), var(--ink) 22%));
   border-radius: 14px;
   box-shadow: 0 14px 34px color-mix(in srgb, var(--c0) 60%, transparent);
 }
@@ -6498,10 +6730,10 @@ main button {
 .pv-stat {
   background: linear-gradient(
     160deg,
-    color-mix(in srgb, var(--c1) 25%, rgb(32, 32, 32)),
-    color-mix(in srgb, var(--c0), #fff 4%)
+    color-mix(in srgb, var(--c1) 25%, color-mix(in srgb, var(--c0), var(--ink) 9%)),
+    color-mix(in srgb, var(--c0), var(--ink) 4%)
   );
-  border: 1px solid color-mix(in srgb, var(--c1) 18%, rgb(60, 60, 60));
+  border: 1px solid color-mix(in srgb, var(--c1) 18%, color-mix(in srgb, var(--c0), var(--ink) 21%));
   border-radius: 16px;
   padding: 14px;
   min-width: 0;
@@ -6550,7 +6782,7 @@ main button {
 }
 .pv-delta.up,
 .pv-delta.down {
-  color: color-mix(in srgb, var(--c1) 55%, rgb(211, 211, 211));
+  color: color-mix(in srgb, var(--c1-text) 55%, var(--c3));
 }
 .pv-delta.flat {
   color: color-mix(in srgb, var(--c3) 62%, var(--c0));
@@ -6577,12 +6809,12 @@ main button {
   display: block;
 }
 .pv-grid {
-  stroke: color-mix(in srgb, var(--c1) 21%, rgb(52, 52, 52));
+  stroke: color-mix(in srgb, var(--c1) 21%, color-mix(in srgb, var(--c0), var(--ink) 17%));
   stroke-width: 1;
   stroke-dasharray: 3 4;
 }
 .pv-axis {
-  fill: color-mix(in srgb, var(--c1) 12%, rgb(140, 140, 140));
+  fill: color-mix(in srgb, var(--c1) 12%, color-mix(in srgb, var(--c0), var(--ink) 53%));
   font-size: 11px;
 }
 .pv-line {
@@ -6593,7 +6825,7 @@ main button {
   stroke-linecap: round;
 }
 .pv-dot {
-  fill: color-mix(in srgb, var(--c0), #fff 4%);
+  fill: color-mix(in srgb, var(--c0), var(--ink) 4%);
   stroke: color-mix(in srgb, var(--c1) 76%, rgb(192, 192, 192));
   stroke-width: 2;
 }
@@ -6638,9 +6870,9 @@ main button {
   pointer-events: none;
 }
 .pv-more {
-  border: 1px solid color-mix(in srgb, var(--c1) 16%, rgb(52, 52, 52));
+  border: 1px solid color-mix(in srgb, var(--c1) 16%, color-mix(in srgb, var(--c0), var(--ink) 17%));
   border-radius: 14px;
-  background: color-mix(in srgb, var(--c0), #fff 3%);
+  background: color-mix(in srgb, var(--c0), var(--ink) 3%);
 }
 .pv-more > summary {
   cursor: pointer;
@@ -6656,7 +6888,7 @@ main button {
 }
 .pv-more > summary::before {
   content: "▸";
-  color: color-mix(in srgb, var(--c1) 76%, rgb(192, 192, 192));
+  color: color-mix(in srgb, var(--c1-text) 76%, var(--c3));
   transition: transform 0.15s;
 }
 .pv-more[open] > summary::before {
@@ -6707,7 +6939,7 @@ main button {
 /* histórico */
 .pv-entry {
   padding: 14px 0;
-  border-top: 1px solid color-mix(in srgb, var(--c0), #fff 14%);
+  border-top: 1px solid color-mix(in srgb, var(--c0), var(--ink) 14%);
 }
 .pv-entry:first-child {
   border-top: 0;
@@ -6727,8 +6959,8 @@ main button {
 }
 .pv-badge {
   font-size: 11px;
-  color: color-mix(in srgb, var(--c1) 90%, rgb(224, 224, 224));
-  border: 1px solid color-mix(in srgb, var(--c1) 27%, rgb(98, 98, 98));
+  color: color-mix(in srgb, var(--c1-text) 90%, var(--c3));
+  border: 1px solid color-mix(in srgb, var(--c1) 27%, color-mix(in srgb, var(--c0), var(--ink) 36%));
   border-radius: 999px;
   padding: 1px 8px;
 }
@@ -6754,8 +6986,8 @@ main button {
   font-size: 12px;
   padding: 4px 10px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--c0), #fff 7%);
-  border: 1px solid color-mix(in srgb, var(--c1) 17%, rgb(54, 54, 54));
+  background: color-mix(in srgb, var(--c0), var(--ink) 7%);
+  border: 1px solid color-mix(in srgb, var(--c1) 17%, color-mix(in srgb, var(--c0), var(--ink) 18%));
   color: color-mix(in srgb, var(--c3) 85%, var(--c0));
 }
 .pv-chip b {
@@ -6769,7 +7001,7 @@ main button {
 }
 .pv-chip i.up,
 .pv-chip i.down {
-  color: color-mix(in srgb, var(--c1) 55%, rgb(211, 211, 211));
+  color: color-mix(in srgb, var(--c1-text) 55%, var(--c3));
 }
 .pv-note {
   margin: 8px 0 0;
@@ -6852,10 +7084,10 @@ main button {
 .ci-card {
   background: linear-gradient(
     160deg,
-    color-mix(in srgb, var(--c1) 25%, rgb(32, 32, 32)),
-    color-mix(in srgb, var(--c0), #fff 4%)
+    color-mix(in srgb, var(--c1) 25%, color-mix(in srgb, var(--c0), var(--ink) 9%)),
+    color-mix(in srgb, var(--c0), var(--ink) 4%)
   );
-  border: 1px solid color-mix(in srgb, var(--c1) 18%, rgb(60, 60, 60));
+  border: 1px solid color-mix(in srgb, var(--c1) 18%, color-mix(in srgb, var(--c0), var(--ink) 21%));
   border-radius: 16px;
   padding: 14px 16px;
   margin-bottom: 14px;
@@ -6888,15 +7120,15 @@ main button {
   min-height: 40px;
   padding: 0;
   border-radius: 12px;
-  background: color-mix(in srgb, var(--c0), #fff 7%);
-  border: 1px solid color-mix(in srgb, var(--c1) 17%, rgb(54, 54, 54));
+  background: color-mix(in srgb, var(--c0), var(--ink) 7%);
+  border: 1px solid color-mix(in srgb, var(--c1) 17%, color-mix(in srgb, var(--c0), var(--ink) 18%));
   color: color-mix(in srgb, var(--c3) 76%, var(--c0));
   font-weight: 700;
 }
 .ci-dot.on {
   background: linear-gradient(135deg, color-mix(in srgb, var(--c1) 90%, rgb(224, 224, 224)), var(--c1));
   border-color: color-mix(in srgb, var(--c1) 90%, rgb(224, 224, 224));
-  color: color-mix(in srgb, var(--c1) 46%, rgb(30, 30, 30));
+  color: var(--on1);
 }
 .ci-ends {
   grid-column: 2;
@@ -6918,11 +7150,11 @@ main button {
   padding: 14px 16px;
   margin-bottom: 14px;
   border-radius: 16px;
-  border: 1px solid color-mix(in srgb, var(--c1) 27%, rgb(98, 98, 98));
+  border: 1px solid color-mix(in srgb, var(--c1) 27%, color-mix(in srgb, var(--c0), var(--ink) 36%));
   background: linear-gradient(
     160deg,
     color-mix(in srgb, color-mix(in srgb, var(--c1) 78%, rgb(181, 181, 181)) 18%, transparent),
-    color-mix(in srgb, var(--c0), #fff 4%)
+    color-mix(in srgb, var(--c0), var(--ink) 4%)
   );
 }
 .rv-nudge strong {
@@ -6963,10 +7195,10 @@ main button {
 .rv-stat {
   background: linear-gradient(
     160deg,
-    color-mix(in srgb, var(--c1) 25%, rgb(32, 32, 32)),
-    color-mix(in srgb, var(--c0), #fff 4%)
+    color-mix(in srgb, var(--c1) 25%, color-mix(in srgb, var(--c0), var(--ink) 9%)),
+    color-mix(in srgb, var(--c0), var(--ink) 4%)
   );
-  border: 1px solid color-mix(in srgb, var(--c1) 18%, rgb(60, 60, 60));
+  border: 1px solid color-mix(in srgb, var(--c1) 18%, color-mix(in srgb, var(--c0), var(--ink) 21%));
   border-radius: 14px;
   padding: 12px 14px;
   min-width: 0;
@@ -6989,7 +7221,7 @@ main button {
 }
 .rv-d {
   display: block;
-  color: color-mix(in srgb, var(--c1) 55%, rgb(211, 211, 211));
+  color: color-mix(in srgb, var(--c1-text) 55%, var(--c3));
   font-weight: 600;
 }
 .rv-d.flat {
@@ -7009,8 +7241,8 @@ main button {
 }
 .rv-bar-fill {
   height: 84px;
-  background: color-mix(in srgb, var(--c0), #fff 4%);
-  border: 1px solid color-mix(in srgb, var(--c0), #fff 14%);
+  background: color-mix(in srgb, var(--c0), var(--ink) 4%);
+  border: 1px solid color-mix(in srgb, var(--c0), var(--ink) 14%);
   border-radius: 10px;
   display: flex;
   align-items: flex-end;
@@ -7033,7 +7265,7 @@ main button {
 }
 .rv-pattern {
   padding: 10px 0;
-  border-top: 1px solid color-mix(in srgb, var(--c0), #fff 14%);
+  border-top: 1px solid color-mix(in srgb, var(--c0), var(--ink) 14%);
 }
 .rv-pattern:first-child {
   border-top: 0;
@@ -7048,7 +7280,7 @@ main button {
   color: color-mix(in srgb, var(--c3) 56%, var(--c0));
 }
 .rv-lastfocus {
-  border: 1px solid color-mix(in srgb, var(--c1) 27%, rgb(98, 98, 98));
+  border: 1px solid color-mix(in srgb, var(--c1) 27%, color-mix(in srgb, var(--c0), var(--ink) 36%));
   border-radius: 12px;
   padding: 10px 14px;
   margin-bottom: 12px;
@@ -7060,7 +7292,7 @@ main button {
   color: color-mix(in srgb, var(--c3) 76%, var(--c0));
 }
 .rv-past {
-  border-top: 1px solid color-mix(in srgb, var(--c0), #fff 14%);
+  border-top: 1px solid color-mix(in srgb, var(--c0), var(--ink) 14%);
   padding: 10px 0;
 }
 .rv-past summary {
@@ -7146,10 +7378,14 @@ main button {
   margin: 0 0 14px;
   padding: 18px;
   border-radius: 20px;
-  border: 1px solid color-mix(in srgb, var(--c1) 33%, rgb(117, 117, 117));
+  border: 1px solid color-mix(in srgb, var(--c1) 33%, color-mix(in srgb, var(--c0), var(--ink) 44%));
   background:
     radial-gradient(circle at 90% 0%, color-mix(in srgb, var(--c1) 28%, transparent), transparent 45%),
-    linear-gradient(145deg, color-mix(in srgb, var(--c1) 29%, rgb(39, 39, 39)), color-mix(in srgb, var(--c0), #fff 4%));
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--c1) 29%, color-mix(in srgb, var(--c0), var(--ink) 12%)),
+      color-mix(in srgb, var(--c0), var(--ink) 4%)
+    );
   box-shadow: 0 0 28px color-mix(in srgb, var(--c1) 14%, transparent);
 }
 .fc-card h3 {
@@ -7161,7 +7397,7 @@ main button {
   font-size: 11px;
   letter-spacing: 0.14em;
   font-weight: 800;
-  color: color-mix(in srgb, var(--c1) 61%, rgb(203, 203, 203));
+  color: color-mix(in srgb, var(--c1-text) 61%, var(--c3));
 }
 .fc-meta {
   margin: 2px 0 0;
@@ -7201,7 +7437,7 @@ main button {
   border: 0;
   background: none;
   padding: 6px 0;
-  color: color-mix(in srgb, var(--c1) 61%, rgb(203, 203, 203));
+  color: color-mix(in srgb, var(--c1-text) 61%, var(--c3));
   font-size: 13px;
 }
 .fc-clock {
@@ -7215,7 +7451,7 @@ main button {
 .fc-card.complete,
 .fc-card.done-time {
   border-color: rgba(128, 201, 163, 0.5);
-  background: linear-gradient(135deg, rgba(128, 201, 163, 0.14), color-mix(in srgb, var(--c0), #fff 4%));
+  background: linear-gradient(135deg, rgba(128, 201, 163, 0.14), color-mix(in srgb, var(--c0), var(--ink) 4%));
 }
 .hp-title {
   display: flex;
@@ -7240,7 +7476,7 @@ main button {
 .hp-done summary span,
 .hp-title span {
   margin-left: 6px;
-  color: color-mix(in srgb, var(--c1) 61%, rgb(203, 203, 203));
+  color: color-mix(in srgb, var(--c1-text) 61%, var(--c3));
 }
 .ci-compact {
   display: flex;
@@ -7249,13 +7485,13 @@ main button {
   gap: 4px 12px;
   margin-bottom: 14px;
   padding: 10px 14px;
-  border: 1px solid color-mix(in srgb, var(--c1) 17%, rgb(54, 54, 54));
+  border: 1px solid color-mix(in srgb, var(--c1) 17%, color-mix(in srgb, var(--c0), var(--ink) 18%));
   border-radius: 14px;
-  background: color-mix(in srgb, var(--c0), #fff 4%);
+  background: color-mix(in srgb, var(--c0), var(--ink) 4%);
   font-size: 14px;
 }
 .ci-compact > span:first-child {
-  color: #80c9a3;
+  color: color-mix(in srgb, #80c9a3, #000 var(--tone));
 }
 .ci-compact .ci-sum {
   flex: 1;
@@ -7267,7 +7503,7 @@ main button {
   text-align: right;
 }
 .hb-streak {
-  color: #f0b46b;
+  color: color-mix(in srgb, #f0b46b, #000 var(--tone));
   font-size: 12px;
 }
 .mentor-chips {
@@ -7285,16 +7521,16 @@ main button {
   min-height: 36px;
   padding: 6px 14px;
   border-radius: 999px;
-  border-color: color-mix(in srgb, var(--c1) 27%, rgb(98, 98, 98));
+  border-color: color-mix(in srgb, var(--c1) 27%, color-mix(in srgb, var(--c0), var(--ink) 36%));
   background: color-mix(in srgb, color-mix(in srgb, var(--c1) 78%, rgb(181, 181, 181)) 12%, transparent);
-  color: color-mix(in srgb, var(--c1) 62%, rgb(229, 229, 229));
+  color: color-mix(in srgb, var(--c1-text) 62%, var(--c3));
   font-size: 13px;
   white-space: nowrap;
 }
 .pv-empty-cta {
   grid-column: 1 / -1;
   padding: 20px;
-  border: 1px dashed color-mix(in srgb, var(--c1) 27%, rgb(98, 98, 98));
+  border: 1px dashed color-mix(in srgb, var(--c1) 27%, color-mix(in srgb, var(--c0), var(--ink) 36%));
   border-radius: 18px;
   background: color-mix(in srgb, color-mix(in srgb, var(--c1) 78%, rgb(181, 181, 181)) 8%, transparent);
   text-align: center;
@@ -7314,7 +7550,7 @@ main button {
   width: auto;
 }
 #nutritionSummary .macro-left {
-  color: color-mix(in srgb, var(--c1) 62%, rgb(229, 229, 229));
+  color: color-mix(in srgb, var(--c1-text) 62%, var(--c3));
   font-weight: 650;
   margin-top: 6px;
 }
@@ -7346,11 +7582,11 @@ main button {
 }
 .gl-ring {
   fill: none;
-  stroke: color-mix(in srgb, var(--c1) 23%, rgb(51, 51, 51));
+  stroke: color-mix(in srgb, var(--c1) 23%, color-mix(in srgb, var(--c0), var(--ink) 17%));
   stroke-width: 1;
 }
 .gl-axis {
-  stroke: color-mix(in srgb, var(--c1) 23%, rgb(51, 51, 51));
+  stroke: color-mix(in srgb, var(--c1) 23%, color-mix(in srgb, var(--c0), var(--ink) 17%));
   stroke-width: 1;
 }
 .gl-now {
@@ -7361,7 +7597,7 @@ main button {
 }
 .gl-prev {
   fill: none;
-  stroke: color-mix(in srgb, var(--c1) 13%, rgb(127, 127, 127));
+  stroke: color-mix(in srgb, var(--c1) 13%, color-mix(in srgb, var(--c0), var(--ink) 48%));
   stroke-width: 1.5;
   stroke-dasharray: 4 3;
 }
@@ -7409,7 +7645,7 @@ main button {
 }
 .gl-slider output {
   font-weight: 800;
-  color: color-mix(in srgb, var(--c1) 90%, rgb(228, 228, 228));
+  color: color-mix(in srgb, var(--c1-text) 90%, var(--c3));
   text-align: right;
 }
 .gl-goal {
@@ -7438,18 +7674,18 @@ main button {
   color: var(--muted);
 }
 .gl-due.soon {
-  color: #f0b46b;
+  color: color-mix(in srgb, #f0b46b, #000 var(--tone));
 }
 .gl-due.late {
-  color: #e17b8b;
+  color: color-mix(in srgb, #e17b8b, #000 var(--tone));
 }
 .gl-next {
   margin: 4px 0 8px;
   font-size: 14px;
-  color: color-mix(in srgb, var(--c1) 48%, rgb(222, 222, 222));
+  color: color-mix(in srgb, var(--c1-text) 48%, var(--c3));
 }
 .gl-next.missing {
-  color: #f0b46b;
+  color: color-mix(in srgb, #f0b46b, #000 var(--tone));
 }
 .gl-prog {
   margin: 6px 0 10px;
@@ -7471,8 +7707,8 @@ main button {
   margin: 0 0 14px;
   padding: 14px 16px;
   border-radius: 16px;
-  border: 1px solid color-mix(in srgb, var(--c1) 18%, rgb(60, 60, 60));
-  background: color-mix(in srgb, var(--c0), #fff 4%);
+  border: 1px solid color-mix(in srgb, var(--c1) 18%, color-mix(in srgb, var(--c0), var(--ink) 21%));
+  background: color-mix(in srgb, var(--c0), var(--ink) 4%);
 }
 .gl-today strong {
   display: block;
@@ -7490,7 +7726,7 @@ main button {
 }
 .gl-today.empty {
   border-style: dashed;
-  border-color: color-mix(in srgb, var(--c1) 27%, rgb(98, 98, 98));
+  border-color: color-mix(in srgb, var(--c1) 27%, color-mix(in srgb, var(--c0), var(--ink) 36%));
 }
 
 /* ===== Rituais do dia (rituals.js) ===== */
@@ -7498,11 +7734,11 @@ main button {
   margin: 0 0 14px;
   padding: 16px;
   border-radius: 18px;
-  border: 1px solid color-mix(in srgb, var(--c1) 18%, rgb(60, 60, 60));
+  border: 1px solid color-mix(in srgb, var(--c1) 18%, color-mix(in srgb, var(--c0), var(--ink) 21%));
   background: linear-gradient(
     160deg,
-    color-mix(in srgb, var(--c1) 25%, rgb(32, 32, 32)),
-    color-mix(in srgb, var(--c0), #fff 4%)
+    color-mix(in srgb, var(--c1) 25%, color-mix(in srgb, var(--c0), var(--ink) 9%)),
+    color-mix(in srgb, var(--c0), var(--ink) 4%)
   );
 }
 .rt-card h3 {
@@ -7546,7 +7782,7 @@ main button {
   text-align: right;
 }
 .rt-card.closing {
-  border-color: color-mix(in srgb, var(--c1) 26%, rgb(81, 81, 81));
+  border-color: color-mix(in srgb, var(--c1) 26%, color-mix(in srgb, var(--c0), var(--ink) 29%));
 }
 .rt-closed {
   display: flex;
@@ -7555,9 +7791,9 @@ main button {
   gap: 4px 12px;
   margin-bottom: 14px;
   padding: 10px 14px;
-  border: 1px solid color-mix(in srgb, var(--c1) 17%, rgb(54, 54, 54));
+  border: 1px solid color-mix(in srgb, var(--c1) 17%, color-mix(in srgb, var(--c0), var(--ink) 18%));
   border-radius: 14px;
-  background: color-mix(in srgb, var(--c0), #fff 4%);
+  background: color-mix(in srgb, var(--c0), var(--ink) 4%);
   font-size: 14px;
 }
 .rt-closed .ci-sum {
@@ -7569,17 +7805,17 @@ main button {
   border-color: rgba(240, 180, 107, 0.6);
   background:
     radial-gradient(circle at 90% 0%, rgba(240, 180, 107, 0.2), transparent 45%),
-    linear-gradient(145deg, color-mix(in srgb, var(--c0), #fff 9%), color-mix(in srgb, var(--c0), #fff 4%));
+    linear-gradient(145deg, color-mix(in srgb, var(--c0), var(--ink) 9%), color-mix(in srgb, var(--c0), var(--ink) 4%));
 }
 .fc-card.warn .fc-eyebrow {
-  color: #f0b46b;
+  color: color-mix(in srgb, #f0b46b, #000 var(--tone));
 }
 .hb-min {
   margin-left: 4px;
   padding: 1px 6px;
   border-radius: 999px;
   background: rgba(240, 180, 107, 0.15);
-  color: #f0b46b;
+  color: color-mix(in srgb, #f0b46b, #000 var(--tone));
   font-size: 10px;
 }
 
@@ -7624,11 +7860,11 @@ main button {
   margin: 0 0 14px;
   padding: 14px 16px;
   border-radius: 16px;
-  border: 1px solid color-mix(in srgb, var(--c1) 27%, rgb(98, 98, 98));
+  border: 1px solid color-mix(in srgb, var(--c1) 27%, color-mix(in srgb, var(--c0), var(--ink) 36%));
   background: linear-gradient(
     160deg,
     color-mix(in srgb, color-mix(in srgb, var(--c1) 78%, rgb(181, 181, 181)) 16%, transparent),
-    color-mix(in srgb, var(--c0), #fff 4%)
+    color-mix(in srgb, var(--c0), var(--ink) 4%)
   );
   font-size: 16px;
   line-height: 1.5;
@@ -7639,7 +7875,7 @@ main button {
 .rv-more summary {
   cursor: pointer;
   padding: 10px 2px;
-  color: color-mix(in srgb, var(--c1) 61%, rgb(203, 203, 203));
+  color: color-mix(in srgb, var(--c1-text) 61%, var(--c3));
   font-size: 14px;
 }
 .rv-more .rv-stats {
@@ -7665,7 +7901,7 @@ main button {
   font-size: 15px;
 }
 .fin-ov-grid strong.neg {
-  color: #e17b8b;
+  color: color-mix(in srgb, #e17b8b, #000 var(--tone));
 }
 .fin-ov-line,
 .fin-ov-tip {
@@ -7673,7 +7909,7 @@ main button {
   font-size: 14px;
 }
 .fin-ov-tip {
-  color: color-mix(in srgb, var(--c1) 62%, rgb(229, 229, 229));
+  color: color-mix(in srgb, var(--c1-text) 62%, var(--c3));
 }
 .fail-pattern {
   display: grid;
@@ -7880,7 +8116,7 @@ main button {
   place-items: center;
   padding: 24px 16px;
   overflow-y: auto;
-  background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--c0), #fff 7%), var(--c0) 70%);
+  background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--c0), var(--ink) 7%), var(--c0) 70%);
 }
 .read-focus.hidden {
   display: none;
