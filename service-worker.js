@@ -27,7 +27,7 @@ self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_VERSION);
     // addAll falha tudo se um item falhar; por isso um a um, sem derrubar a instalação.
-    await Promise.all(SHELL.map(url => cache.add(url).catch(() => {})));
+    await Promise.all(SHELL.map(url => cache.add(new Request(url, { cache: 'reload' })).catch(() => {})));
     await self.skipWaiting();
   })());
 });
@@ -52,7 +52,8 @@ self.addEventListener('fetch', event => {
   if (req.mode === 'navigate') {
     event.respondWith((async () => {
       try {
-        const res = await fetch(req);
+        // no-cache: revalida com o servidor (ignora o cache HTTP de 10 min do GitHub Pages).
+        const res = await fetch(req.url, { cache: 'no-cache' });
         if (res && res.ok) (await caches.open(CACHE_VERSION)).put('./index.html', res.clone());
         return res;
       } catch (_) {
@@ -67,7 +68,7 @@ self.addEventListener('fetch', event => {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_VERSION);
       try {
-        const res = await fetch(req);
+        const res = await fetch(req, { cache: 'no-cache' });
         if (res && res.ok) cache.put(req, res.clone());
         return res;
       } catch (_) {
