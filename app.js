@@ -2860,6 +2860,87 @@ function normalizeProgram(p) {
     days: [{ key: p.day || "A", label: p.dayName || "", exercises: Array.isArray(p.exercises) ? p.exercises : [] }],
   };
 }
+// Importa uma ficha de treino de um JSON (ex.: { "treinos": [{ nome, foco, exercicios: [{ nome, series, reps, carga }] }] }).
+// Também aceita { nome, dias|days } e uma lista direta de treinos. Retorna { program } ou { error }.
+function parseRepsRange(v) {
+  const nums = String(v ?? "").match(/\d+/g);
+  if (!nums) return [8, 12];
+  const min = Math.max(1, Math.min(999, Number(nums[0])));
+  const max = Math.max(min, Math.min(999, Number(nums[1] ?? nums[0])));
+  return [min, max];
+}
+function parseProgramImport(raw, fallbackName = "Ficha importada") {
+  const pick = (o, ...keys) => {
+    for (const k of keys) if (o && o[k] != null && o[k] !== "") return o[k];
+    return undefined;
+  };
+  const root = Array.isArray(raw) ? { treinos: raw } : raw;
+  if (!root || typeof root !== "object") return { error: "Arquivo inválido." };
+  const dayList = pick(root, "treinos", "dias", "days", "workouts");
+  if (!Array.isArray(dayList) || !dayList.length)
+    return { error: 'Não encontrei a lista de treinos (campo "treinos").' };
+  const used = new Set(),
+    days = [];
+  dayList.slice(0, trainingDayKeys.length).forEach((d, i) => {
+    const exList = pick(d, "exercicios", "exercícios", "exercises");
+    if (!Array.isArray(exList)) return;
+    const title = String(pick(d, "nome", "name", "label") ?? "").trim();
+    let key = (/\b([A-F])\s*$/i.exec(title) || [])[1]?.toUpperCase();
+    if (!key || used.has(key)) key = trainingDayKeys.find((k) => !used.has(k)) || trainingDayKeys[i];
+    used.add(key);
+    const exercises = exList
+      .map((x) => {
+        const name = String(pick(x, "nome", "name") ?? "").trim();
+        if (!name) return null;
+        const [repsMin, repsMax] = Array.isArray(x.reps)
+          ? [x.reps[0], x.reps[1] ?? x.reps[0]]
+          : parseRepsRange(pick(x, "reps", "repeticoes", "repetições"));
+        const load = pick(x, "carga", "load", "peso");
+        return {
+          id: uid(),
+          name: name.slice(0, 80),
+          sets: Math.max(1, Math.min(20, Math.round(Number(pick(x, "series", "séries", "sets"))) || 3)),
+          repsMin: Number(repsMin) || 8,
+          repsMax: Number(repsMax) || Number(repsMin) || 12,
+          load: load != null && load !== "" && Number.isFinite(Number(load)) ? Number(load) : "",
+          rest: Math.max(0, Math.min(900, Math.round(Number(pick(x, "descanso", "rest"))) || 90)),
+        };
+      })
+      .filter(Boolean);
+    // "Treino A" vira só a letra; o foco ("Peito / Ombro") é o nome do dia.
+    const focus = String(pick(d, "foco", "focus") ?? "").trim();
+    const label = focus || (title && !/^treino\s+[A-F]$/i.test(title) && title !== key ? title : "");
+    if (exercises.length) days.push({ key, label: label.slice(0, 40), exercises });
+  });
+  if (!days.length) return { error: "Nenhum exercício válido encontrado no arquivo." };
+  days.sort((a, b) => a.key.localeCompare(b.key));
+  const name = String(pick(root, "nome", "name", "ficha", "titulo", "título") ?? "").trim() || fallbackName;
+  return { program: { id: uid(), name: name.slice(0, 80), days, createdAt: new Date().toISOString() } };
+}
+$("importProgramBtn").onclick = () => $("importProgramFile").click();
+$("importProgramFile").onchange = async (e) => {
+  const f = e.target.files[0];
+  e.target.value = "";
+  if (!f) return;
+  let res;
+  try {
+    res = parseProgramImport(
+      JSON.parse(await f.text()),
+      f.name.replace(/\.json$/i, "").replace(/^[0-9a-f]{8}-/i, "") || undefined,
+    );
+  } catch {
+    res = { error: "O arquivo não é um JSON válido." };
+  }
+  if (res.error) return toast(res.error);
+  const p = res.program,
+    count = p.days.reduce((n, d) => n + d.exercises.length, 0);
+  data.workoutPrograms = data.workoutPrograms || [];
+  data.workoutPrograms.push(p);
+  window.selectedTrainingProgramId = p.id;
+  save();
+  renderTraining();
+  toast(`Ficha "${p.name}" importada: ${p.days.length} dias, ${count} exercícios.`);
+};
 function exerciseProgressionMarkup(programId, programName, exerciseName) {
   // A progressão pertence ao exercício: considera sessões anteriores pelo nome,
   // inclusive registros antigos sem programId ou com outra ficha.

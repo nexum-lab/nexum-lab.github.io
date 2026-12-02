@@ -1,0 +1,58 @@
+{
+  "treinos": [
+    {
+      "nome": "Treino A",
+      "foco": "Peito / Ombro / Tríceps",
+      "exercicios": [
+        { "nome": "Supino máquina", "series": 4, "reps": "6–10", "carga": 46 },
+        { "nome": "Supino inclinado máquina", "series": 4, "reps": "8–12", "carga": 20 },
+        { "nome": "Peck deck", "series": 3, "reps": "10–15", "carga": 50 },
+        { "nome": "Cross over", "series": 3, "reps": "12–15", "carga": 13.5 },
+        { "nome": "Desenvolvimento máquina", "series": 3, "reps": "8–12", "carga": 23 },
+        { "nome": "Elevação lateral polia", "series": 4, "reps": "12–20", "carga": 7 },
+        { "nome": "Tríceps corda", "series": 3, "reps": "10–15", "carga": 22.5 }
+      ]
+    },
+    {
+      "nome": "Treino B",
+      "foco": "Costas / Bíceps",
+      "exercicios": [
+        { "nome": "Puxada alta", "series": 4, "reps": "8–12", "carga": 59 },
+        { "nome": "Remada baixa triângulo", "series": 4, "reps": "8–12", "carga": 50 },
+        { "nome": "Remada cavalinho", "series": 3, "reps": "8–12", "carga": 30 },
+        { "nome": "Crucifixo inverso", "series": 4, "reps": "12–15", "carga": 13.5 },
+        { "nome": "Rosca scott", "series": 4, "reps": "8–12", "carga": 23 },
+        { "nome": "Rosca martelo halter", "series": 4, "reps": "10–12", "carga": 12 },
+        { "nome": "Abdominal na polia", "series": 3, "reps": "10–15", "carga": null }
+      ]
+    },
+    {
+      "nome": "Treino C",
+      "foco": "Pernas",
+      "exercicios": [
+        { "nome": "Agachamento", "series": 4, "reps": "6–10", "carga": 10 },
+        { "nome": "Legpress", "series": 4, "reps": "8–12", "carga": 80 },
+        { "nome": "Stiff", "series": 3, "reps": "8–10", "carga": null },
+        { "nome": "Cadeira flexora", "series": 4, "reps": "10–12", "carga": 50 },
+        { "nome": "Cadeira extensora", "series": 3, "reps": "10–15", "carga": 50 },
+        { "nome": "Hip thrust", "series": 3, "reps": "8–12", "carga": null },
+        { "nome": "Panturrilha", "series": 5, "reps": "10–15", "carga": 20 },
+        { "nome": "Abdutora", "series": 3, "reps": "12–15", "carga": null }
+      ]
+    },
+    {
+      "nome": "Treino D",
+      "foco": "Upper (Peito / Costas / Ombro / Braços)",
+      "exercicios": [
+        { "nome": "Supino reto", "series": 4, "reps": "6–10", "carga": 20 },
+        { "nome": "Puxada alta triângulo", "series": 4, "reps": "8–12", "carga": 43 },
+        { "nome": "Remada baixa", "series": 3, "reps": "8–12", "carga": 43 },
+        { "nome": "Elevação lateral", "series": 4, "reps": "12–20", "carga": 5 },
+        { "nome": "Tríceps testa polia", "series": 3, "reps": "10–12", "carga": 20 },
+        { "nome": "Tríceps máquina", "series": 3, "reps": "10–12", "carga": 43 },
+        { "nome": "Rosca direta barra W", "series": 3, "reps": "8–12", "carga": 10 },
+        { "nome": "Elevação de pernas", "series": 3, "reps": "10–15", "carga": null }
+      ]
+    }
+  ]
+}
