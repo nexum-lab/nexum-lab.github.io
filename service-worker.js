@@ -1,7 +1,7 @@
 // CAVERNA — service worker: push + modo offline.
 // CACHE_VERSION é gerado automaticamente (hash dos arquivos de SHELL): rode `npm run stamp`
 // depois de editar qualquer arquivo do app. O CI falha se estiver desatualizado.
-const CACHE_VERSION = 'nexum-lab-00990cbcea';
+const CACHE_VERSION = 'nexum-lab-9d411055d5';
 const SHELL = [
   './',
   './index.html',

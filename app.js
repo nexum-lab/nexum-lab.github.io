@@ -1317,7 +1317,7 @@ function nutritionRenderDiary() {
     .map(([label, key, goal, unit]) => {
       const val = sum(key),
         pct = goal ? Math.min(100, (val / goal) * 100) : 0;
-      return `<div class="card span3"><div class="meal-meta">${label}</div><h3>${Math.round(val * 10) / 10} <small>${unit}</small></h3><div class="water-track"><i style="width:${pct}%;background:linear-gradient(90deg,#8a5cf6,#51c9d9)"></i></div><div class="meal-meta macro-left">Faltam ${goal ? Math.max(0, Math.round((goal - val) * 10) / 10) : 0} ${unit}</div><div class="meal-meta">Meta ${goal || 0} ${unit}</div></div>`;
+      return `<div class="card span3"><div class="meal-meta">${label}</div><h3>${Math.round(val * 10) / 10} <small>${unit}</small></h3><div class="water-track"><i style="width:${pct}%;background:linear-gradient(90deg,var(--c1),var(--c2))"></i></div><div class="meal-meta macro-left">Faltam ${goal ? Math.max(0, Math.round((goal - val) * 10) / 10) : 0} ${unit}</div><div class="meal-meta">Meta ${goal || 0} ${unit}</div></div>`;
     })
     .join("");
   $("nutritionLoggedCount").textContent = logs.length + " item" + (logs.length === 1 ? "" : "s");
@@ -1817,7 +1817,7 @@ function renderBodyChart() {
     )
     .join("");
   const diff = pts[pts.length - 1].v - pts[0].v;
-  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(meta[1])}: de ${bodyFmt(pts[0].v)} a ${bodyFmt(pts[pts.length - 1].v)} ${meta[2]} entre ${esc(bodyDate(pts[0].date))} e ${esc(bodyDate(pts[pts.length - 1].date))}"><defs><linearGradient id="pvArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a875f5" stop-opacity=".35"/><stop offset="1" stop-color="#a875f5" stop-opacity="0"/></linearGradient></defs>${grid}<path d="${area}" fill="url(#pvArea)"/><path d="${line}" class="pv-line"/>${dots}<text x="${L}" y="${H - 8}" class="pv-axis">${esc(bodyDate(pts[0].date))}</text><text x="${W - R}" y="${H - 8}" text-anchor="end" class="pv-axis">${esc(bodyDate(pts[pts.length - 1].date))}</text></svg><p class="pv-chart-foot">${esc(meta[1])} · ${bodyFmt(pts[0].v)} → <b>${bodyFmt(pts[pts.length - 1].v)} ${meta[2]}</b> ${bodyDelta(diff, meta[2])}</p>`;
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(meta[1])}: de ${bodyFmt(pts[0].v)} a ${bodyFmt(pts[pts.length - 1].v)} ${meta[2]} entre ${esc(bodyDate(pts[0].date))} e ${esc(bodyDate(pts[pts.length - 1].date))}"><defs><linearGradient id="pvArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--c1)" stop-opacity=".35"/><stop offset="1" style="stop-color:var(--c1)" stop-opacity="0"/></linearGradient></defs>${grid}<path d="${area}" fill="url(#pvArea)"/><path d="${line}" class="pv-line"/>${dots}<text x="${L}" y="${H - 8}" class="pv-axis">${esc(bodyDate(pts[0].date))}</text><text x="${W - R}" y="${H - 8}" text-anchor="end" class="pv-axis">${esc(bodyDate(pts[pts.length - 1].date))}</text></svg><p class="pv-chart-foot">${esc(meta[1])} · ${bodyFmt(pts[0].v)} → <b>${bodyFmt(pts[pts.length - 1].v)} ${meta[2]}</b> ${bodyDelta(diff, meta[2])}</p>`;
 }
 $("bodyDate").value = today();
 $("workoutDate").value = today();

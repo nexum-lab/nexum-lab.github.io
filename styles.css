@@ -502,7 +502,7 @@ nav button[data-page="mentor"]::before {
   border: 1px solid color-mix(in srgb, var(--c1) 31%, rgb(124, 124, 124));
   color: color-mix(in srgb, var(--c1) 90%, rgb(216, 216, 216));
   font-size: 15px;
-  box-shadow: 0 0 12px #8b45c955;
+  box-shadow: 0 0 12px color-mix(in srgb, color-mix(in srgb, var(--c1) 49%, rgb(135, 135, 135)) 33%, transparent);
 }
 nav button[data-page="mentor"].active {
   background: linear-gradient(
@@ -511,8 +511,8 @@ nav button[data-page="mentor"].active {
     color-mix(in srgb, var(--c0), #fff 7%)
   );
   border-color: var(--mentor-violet-glow);
-  color: #f0dcff;
-  box-shadow: 0 0 16px #8b45c922;
+  color: color-mix(in srgb, var(--c1) 10%, rgb(238, 238, 238));
+  box-shadow: 0 0 16px color-mix(in srgb, color-mix(in srgb, var(--c1) 49%, rgb(135, 135, 135)) 13%, transparent);
 }
 .mentor-chat-shell {
   height: min(760px, calc(100vh - 230px));
@@ -548,7 +548,7 @@ nav button[data-page="mentor"].active {
     color-mix(in srgb, var(--c1) 26%, rgb(56, 56, 56)),
     color-mix(in srgb, var(--c0), #fff 2%) 72%
   );
-  box-shadow: 0 0 18px #8b45c933;
+  box-shadow: 0 0 18px color-mix(in srgb, color-mix(in srgb, var(--c1) 49%, rgb(135, 135, 135)) 20%, transparent);
 }
 .mentor-avatar svg {
   width: 42px;
@@ -588,8 +588,17 @@ nav button[data-page="mentor"].active {
   flex-direction: column;
   gap: 13px;
   background:
-    radial-gradient(ellipse at 100% 0%, #21152d55, transparent 45%),
-    radial-gradient(ellipse at 0% 100%, #24152f33, transparent 50%), color-mix(in srgb, var(--c0), #fff 1%);
+    radial-gradient(
+      ellipse at 100% 0%,
+      color-mix(in srgb, color-mix(in srgb, var(--c1) 33%, rgb(33, 33, 33)) 33%, transparent),
+      transparent 45%
+    ),
+    radial-gradient(
+      ellipse at 0% 100%,
+      color-mix(in srgb, color-mix(in srgb, var(--c1) 34%, rgb(34, 34, 34)) 20%, transparent),
+      transparent 50%
+    ),
+    color-mix(in srgb, var(--c0), #fff 1%);
 }
 .mentor-msg-row {
   display: flex;
@@ -626,7 +635,7 @@ nav button[data-page="mentor"].active {
 .mentor-msg.assistant {
   background: color-mix(in srgb, var(--c0), #fff 7%);
   border-color: color-mix(in srgb, var(--c0), #fff 16%);
-  color: #eeeaf2;
+  color: color-mix(in srgb, var(--c1) 10%, rgb(238, 238, 238));
   border-bottom-left-radius: 5px;
 }
 .mentor-msg .meta {
@@ -682,7 +691,7 @@ nav button[data-page="mentor"].active {
   color: white;
   font-size: 19px;
   padding: 8px 15px;
-  box-shadow: 0 0 16px #8b45c922;
+  box-shadow: 0 0 16px color-mix(in srgb, color-mix(in srgb, var(--c1) 49%, rgb(135, 135, 135)) 13%, transparent);
 }
 .mentor-compose button:hover {
   border-color: color-mix(in srgb, var(--c1) 90%, rgb(220, 220, 220));
@@ -690,7 +699,7 @@ nav button[data-page="mentor"].active {
 }
 .mentor-status {
   min-height: 18px;
-  color: #9c8da9;
+  color: color-mix(in srgb, var(--c1) 13%, rgb(155, 155, 155));
   font-size: 12px;
   margin: 6px 4px 0;
 }
@@ -698,7 +707,7 @@ nav button[data-page="mentor"].active {
   margin: auto;
   max-width: 420px;
   text-align: center;
-  color: #b9afc3;
+  color: color-mix(in srgb, var(--c1) 13%, rgb(185, 185, 185));
   padding: 22px;
 }
 .mentor-welcome strong {
@@ -740,7 +749,7 @@ nav button[data-page="mentor"].active {
   --panel: color-mix(in srgb, var(--c0), #fff 4%);
   --panel2: color-mix(in srgb, var(--c0), #fff 7%);
   --line: color-mix(in srgb, var(--c0), #fff 13%);
-  --text: #f1eef7;
+  --text: color-mix(in srgb, var(--c1) 10%, rgb(242, 242, 242));
   --muted: #9691a3;
   --accent: var(--c1);
   --danger: #e17b8b;
@@ -770,7 +779,7 @@ select {
   font-family: inherit;
 }
 button {
-  border: 1px solid #353044;
+  border: 1px solid color-mix(in srgb, var(--c1) 16%, rgb(58, 58, 58));
   background: linear-gradient(180deg, color-mix(in srgb, var(--c0), #fff 11%), color-mix(in srgb, var(--c0), #fff 7%));
   color: var(--text);
   border-radius: 11px;
@@ -795,7 +804,7 @@ button.primary {
     color-mix(in srgb, var(--c1) 67%, rgb(166, 166, 166)),
     color-mix(in srgb, var(--c1) 45%, rgb(111, 111, 111))
   );
-  box-shadow: 0 5px 18px #8b4bd52b;
+  box-shadow: 0 5px 18px color-mix(in srgb, color-mix(in srgb, var(--c1) 56%, rgb(144, 144, 144)) 17%, transparent);
 }
 button.danger {
   color: #ffb2bc;
@@ -816,10 +825,10 @@ textarea:focus,
 select:focus {
   outline: none;
   border-color: color-mix(in srgb, var(--c1) 50%, rgb(158, 158, 158));
-  box-shadow: 0 0 0 3px #9b63e822;
+  box-shadow: 0 0 0 3px color-mix(in srgb, color-mix(in srgb, var(--c1) 67%, rgb(166, 166, 166)) 13%, transparent);
 }
 label {
-  color: #aaa3b8;
+  color: color-mix(in srgb, var(--c1) 12%, rgb(174, 174, 174));
 }
 .shell {
   max-width: none;
@@ -846,7 +855,7 @@ label {
     color-mix(in srgb, var(--c1) 25%, rgb(44, 44, 44)),
     color-mix(in srgb, var(--c0), #fff 3%)
   );
-  box-shadow: 0 0 28px #9b63e81c;
+  box-shadow: 0 0 28px color-mix(in srgb, color-mix(in srgb, var(--c1) 67%, rgb(166, 166, 166)) 11%, transparent);
   font-size: 25px;
 }
 .brand h1 {
@@ -857,7 +866,7 @@ label {
 .brand p {
   font-size: 12px;
   letter-spacing: 0.1em;
-  color: #9d8caf;
+  color: color-mix(in srgb, var(--c1) 16%, rgb(158, 158, 158));
 }
 .top .actions {
   align-items: center;
@@ -887,7 +896,7 @@ nav#nav {
     color-mix(in srgb, var(--c0), #fff 4%) 0%,
     color-mix(in srgb, var(--c0), #fff 2%) 100%
   );
-  border-right: 1px solid #30283c;
+  border-right: 1px solid color-mix(in srgb, var(--c1) 18%, rgb(50, 50, 50));
   box-shadow: 12px 0 36px #0002;
 }
 nav#nav::before {
@@ -954,12 +963,12 @@ nav#nav button[data-page="admin"]::before {
 }
 nav#nav button:hover {
   background: color-mix(in srgb, var(--c1) 21%, rgb(35, 35, 35));
-  color: #eee4ff;
+  color: color-mix(in srgb, var(--c1) 10%, rgb(242, 242, 242));
   border-color: color-mix(in srgb, var(--c1) 24%, rgb(59, 59, 59));
   box-shadow: none;
 }
 nav#nav button.active {
-  color: #f0e6ff;
+  color: color-mix(in srgb, var(--c1) 10%, rgb(242, 242, 242));
   border-color: color-mix(in srgb, var(--c1) 27%, rgb(91, 91, 91));
   background: linear-gradient(
     100deg,
@@ -1019,7 +1028,7 @@ nav#nav button[data-page="mentor"].active {
   border-color: var(--c1);
   box-shadow:
     inset 3px 0 var(--c1-light),
-    0 0 18px #8b45c922;
+    0 0 18px color-mix(in srgb, color-mix(in srgb, var(--c1) 49%, rgb(135, 135, 135)) 13%, transparent);
 }
 main {
   max-width: 1440px;
@@ -1053,7 +1062,7 @@ main section > h2 {
 .card h3 {
   font-size: 15px;
   letter-spacing: 0.01em;
-  color: #e8e0f2;
+  color: color-mix(in srgb, var(--c1) 10%, rgb(233, 233, 233));
 }
 .stats {
   gap: 13px;
@@ -1086,13 +1095,13 @@ main section > h2 {
 .stat strong {
   font-size: clamp(24px, 3vw, 32px);
   letter-spacing: -0.04em;
-  color: #f1e8ff;
+  color: color-mix(in srgb, var(--c1) 10%, rgb(243, 243, 243));
 }
 .stat span {
   font-size: 12px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #a59bb4;
+  color: color-mix(in srgb, var(--c1) 13%, rgb(168, 168, 168));
 }
 .habit {
   padding: 14px 2px;
@@ -1108,13 +1117,13 @@ main section > h2 {
   color: #9991a6;
 }
 .pill {
-  border-color: #42364f;
+  border-color: color-mix(in srgb, var(--c1) 17%, rgb(66, 66, 66));
   background: color-mix(in srgb, var(--c1) 22%, rgb(35, 35, 35));
   color: color-mix(in srgb, var(--c1) 40%, rgb(198, 198, 198));
   padding: 4px 9px;
 }
 .progress {
-  background: #30283b;
+  background: color-mix(in srgb, var(--c1) 17%, rgb(50, 50, 50));
 }
 .progress i {
   background: linear-gradient(
@@ -1133,7 +1142,7 @@ main section > h2 {
 .training-day,
 .exercise-entry {
   background: color-mix(in srgb, var(--c0), #fff 6%);
-  border-color: #332d40;
+  border-color: color-mix(in srgb, var(--c1) 16%, rgb(55, 55, 55));
   border-radius: 15px;
 }
 .timer-panel {
@@ -1153,7 +1162,13 @@ footer {
   color: #665d72;
 }
 .auth-wrap {
-  background: radial-gradient(ellipse at 50% 0%, #3b245c55, transparent 48%), var(--bg);
+  background:
+    radial-gradient(
+      ellipse at 50% 0%,
+      color-mix(in srgb, color-mix(in srgb, var(--c1) 39%, rgb(64, 64, 64)) 33%, transparent),
+      transparent 48%
+    ),
+    var(--bg);
 }
 .auth-card {
   background: linear-gradient(145deg, color-mix(in srgb, var(--c0), #fff 7%), color-mix(in srgb, var(--c0), #fff 3%));
@@ -1164,7 +1179,7 @@ footer {
   margin-bottom: 12px;
 }
 .auth-card h2 {
-  color: #eee3ff;
+  color: color-mix(in srgb, var(--c1) 10%, rgb(241, 241, 241));
 }
 .mentor-chat-shell {
   border-color: color-mix(in srgb, var(--c1) 20%, rgb(66, 66, 66));
@@ -1208,7 +1223,7 @@ footer {
     padding: 13px 14px;
     align-items: center;
     border-bottom: 1px solid color-mix(in srgb, var(--c0), #fff 13%);
-    background: #0c0b11ef;
+    background: color-mix(in srgb, color-mix(in srgb, var(--c1) 19%, rgb(14, 14, 14)) 94%, transparent);
   }
   .brand {
     gap: 9px;
@@ -1402,14 +1417,14 @@ footer {
 #page-training .program-card {
   padding: 15px;
   margin: 12px 0;
-  border: 1px solid #332c40;
+  border: 1px solid color-mix(in srgb, var(--c1) 17%, rgb(54, 54, 54));
   border-radius: 16px;
   background: linear-gradient(145deg, color-mix(in srgb, var(--c0), #fff 8%), color-mix(in srgb, var(--c0), #fff 4%));
 }
 #page-training .program-card.is-selected {
   border-color: color-mix(in srgb, var(--c1) 40%, rgb(148, 148, 148));
   box-shadow:
-    0 0 0 1px #9364c433,
+    0 0 0 1px color-mix(in srgb, color-mix(in srgb, var(--c1) 40%, rgb(148, 148, 148)) 20%, transparent),
     0 12px 30px #0003;
 }
 .program-card-main {
@@ -1435,7 +1450,7 @@ footer {
 }
 .program-card-info strong {
   font-size: 16px;
-  color: #f1e8ff;
+  color: color-mix(in srgb, var(--c1) 10%, rgb(243, 243, 243));
 }
 .program-card-info .meta {
   margin-top: 4px;
@@ -1468,7 +1483,7 @@ footer {
 .program-detail {
   margin-top: 14px;
   padding-top: 14px;
-  border-top: 1px solid #393044;
+  border-top: 1px solid color-mix(in srgb, var(--c1) 16%, rgb(58, 58, 58));
 }
 .program-detail-head {
   display: flex;
@@ -1489,7 +1504,7 @@ footer {
 .progression-card h4 {
   font-size: 17px;
   margin: 4px 0;
-  color: #f2eaff;
+  color: color-mix(in srgb, var(--c1) 10%, rgb(244, 244, 244));
 }
 .program-detail-head p {
   font-size: 12px;
@@ -1524,7 +1539,7 @@ footer {
   margin-bottom: 8px;
 }
 .program-day-title strong {
-  color: #e8dcf7;
+  color: color-mix(in srgb, var(--c1) 10%, rgb(234, 234, 234));
   font-size: 13px;
 }
 .program-day-title span {
@@ -1540,10 +1555,10 @@ footer {
   justify-content: space-between;
   gap: 8px;
   font-size: 12px;
-  color: #d7d0df;
+  color: color-mix(in srgb, var(--c1) 10%, rgb(216, 216, 216));
 }
 .program-exercise-line small {
-  color: #a99bb9;
+  color: color-mix(in srgb, var(--c1) 16%, rgb(170, 170, 170));
   white-space: nowrap;
 }
 .program-open-day {
@@ -1570,7 +1585,7 @@ footer {
 .progression-card {
   padding: 15px;
   margin: 10px 0;
-  border: 1px solid #332c40;
+  border: 1px solid color-mix(in srgb, var(--c1) 17%, rgb(54, 54, 54));
   border-radius: 15px;
   background: linear-gradient(145deg, color-mix(in srgb, var(--c0), #fff 7%), color-mix(in srgb, var(--c0), #fff 4%));
 }
@@ -1619,10 +1634,12 @@ footer {
   stroke-width: 3;
   stroke-linecap: round;
   stroke-linejoin: round;
-  filter: drop-shadow(0 0 4px #a875f566);
+  filter: drop-shadow(
+    0 0 4px color-mix(in srgb, color-mix(in srgb, var(--c1) 78%, rgb(181, 181, 181)) 40%, transparent)
+  );
 }
 .progression-point {
-  fill: #e5d2ff;
+  fill: color-mix(in srgb, var(--c1) 10%, rgb(232, 232, 232));
   stroke: color-mix(in srgb, var(--c1) 41%, rgb(142, 142, 142));
   stroke-width: 2;
 }
@@ -1699,7 +1716,7 @@ footer {
 }
 .exercise-progression {
   margin: 10px 0 4px;
-  border: 1px solid #3b3048;
+  border: 1px solid color-mix(in srgb, var(--c1) 18%, rgb(60, 60, 60));
   border-radius: 10px;
   background: color-mix(in srgb, var(--c0), #fff 5%);
   overflow: hidden;
@@ -1790,7 +1807,7 @@ footer {
   color: #fff;
   font-weight: 750;
   font-size: 12px;
-  box-shadow: 0 5px 16px #7e4bb329;
+  box-shadow: 0 5px 16px color-mix(in srgb, color-mix(in srgb, var(--c1) 37%, rgb(127, 127, 127)) 16%, transparent);
 }
 .program-start-day:hover {
   background: linear-gradient(
@@ -1866,11 +1883,11 @@ footer {
 .exercise-progression-label small {
   font-size: 12px;
   font-weight: 400;
-  color: #a99ab8;
+  color: color-mix(in srgb, var(--c1) 16%, rgb(169, 169, 169));
 }
 .exercise-progress-current {
   margin-left: auto;
-  color: #ead9ff;
+  color: color-mix(in srgb, var(--c1) 10%, rgb(236, 236, 236));
   font-size: 12px;
   white-space: nowrap;
 }
@@ -2208,7 +2225,7 @@ footer {
 }
 .physical-date-chip {
   padding: 9px 12px;
-  border: 1px solid #3b3048;
+  border: 1px solid color-mix(in srgb, var(--c1) 18%, rgb(60, 60, 60));
   border-radius: 12px;
   background: color-mix(in srgb, var(--c0), #fff 6%);
   color: color-mix(in srgb, var(--c1) 32%, rgb(188, 188, 188));
@@ -2225,7 +2242,11 @@ footer {
   border: 1px solid color-mix(in srgb, var(--c1) 20%, rgb(62, 62, 62));
   border-radius: 18px;
   background:
-    radial-gradient(ellipse at 76% 50%, #4b32602a, transparent 45%),
+    radial-gradient(
+      ellipse at 76% 50%,
+      color-mix(in srgb, color-mix(in srgb, var(--c1) 28%, rgb(73, 73, 73)) 16%, transparent),
+      transparent 45%
+    ),
     linear-gradient(135deg, color-mix(in srgb, var(--c0), #fff 8%), color-mix(in srgb, var(--c0), #fff 3%));
 }
 .physical-profile-copy h3 {
@@ -2267,12 +2288,12 @@ footer {
 }
 .figure-detail {
   fill: none;
-  stroke: #ead8ff;
+  stroke: color-mix(in srgb, var(--c1) 10%, rgb(236, 236, 236));
   stroke-opacity: 0.55;
   stroke-width: 1.3;
 }
 .figure-markers circle {
-  fill: #f1d9ff;
+  fill: color-mix(in srgb, var(--c1) 10%, rgb(236, 236, 236));
   stroke: color-mix(in srgb, var(--c1) 33%, rgb(132, 132, 132));
   stroke-width: 2;
 }
@@ -2283,7 +2304,7 @@ footer {
   stroke-dasharray: 3 3;
 }
 .figure-caption {
-  color: #8f829d;
+  color: color-mix(in srgb, var(--c1) 11%, rgb(144, 144, 144));
   font-size: 12px;
   letter-spacing: 0.1em;
   font-weight: 800;
@@ -2291,12 +2312,12 @@ footer {
 .figure-legend {
   display: flex;
   gap: 12px;
-  color: #a99ab8;
+  color: color-mix(in srgb, var(--c1) 16%, rgb(169, 169, 169));
   font-size: 12px;
 }
 .physical-form {
   padding: 20px;
-  border: 1px solid #322b3e;
+  border: 1px solid color-mix(in srgb, var(--c1) 16%, rgb(52, 52, 52));
   border-radius: 18px;
   background: linear-gradient(145deg, color-mix(in srgb, var(--c0), #fff 7%), color-mix(in srgb, var(--c0), #fff 3%));
 }
@@ -2353,12 +2374,12 @@ footer {
 .physical-metric-card input {
   font-size: 23px;
   font-weight: 750;
-  color: #f0e4ff;
+  color: color-mix(in srgb, var(--c1) 10%, rgb(242, 242, 242));
   background: color-mix(in srgb, var(--c0), #fff 3%);
   border-color: color-mix(in srgb, var(--c1) 20%, rgb(74, 74, 74));
 }
 .physical-input-unit span {
-  color: #a99ab7;
+  color: color-mix(in srgb, var(--c1) 15%, rgb(168, 168, 168));
   font-size: 12px;
 }
 .physical-measure-layout {
@@ -2399,7 +2420,7 @@ footer {
 }
 .physical-group-title strong {
   font-size: 12px;
-  color: #e9ddf5;
+  color: color-mix(in srgb, var(--c1) 10%, rgb(233, 233, 233));
 }
 .physical-group-title small {
   font-size: 12px;
@@ -2475,7 +2496,7 @@ footer {
 }
 .physical-history-top small {
   font-size: 12px;
-  color: #9886aa;
+  color: color-mix(in srgb, var(--c1) 16%, rgb(152, 152, 152));
 }
 .physical-history-weight {
   font-size: 17px;
@@ -2489,10 +2510,10 @@ footer {
 }
 .physical-history-measures span {
   padding: 5px 8px;
-  border: 1px solid #393043;
+  border: 1px solid color-mix(in srgb, var(--c1) 15%, rgb(58, 58, 58));
   border-radius: 8px;
   background: color-mix(in srgb, var(--c0), #fff 6%);
-  color: #b9adbf;
+  color: color-mix(in srgb, var(--c1) 11%, rgb(182, 182, 182));
   font-size: 12px;
 }
 .physical-workout-section {
@@ -2503,7 +2524,7 @@ footer {
 }
 .physical-template-card {
   background: color-mix(in srgb, var(--c0), #fff 6%) !important;
-  border-color: #3a3045;
+  border-color: color-mix(in srgb, var(--c1) 16%, rgb(58, 58, 58));
 }
 @media (max-width: 760px) {
   #page-physical .physical-heading {
@@ -2598,20 +2619,20 @@ footer {
 }
 .silhouette-detail {
   fill: none;
-  stroke: #f0ddff;
+  stroke: color-mix(in srgb, var(--c1) 10%, rgb(238, 238, 238));
   stroke-opacity: 0.27;
   stroke-width: 1.25;
   stroke-linecap: round;
 }
 .silhouette-highlight {
   fill: none;
-  stroke: #f5eaff;
+  stroke: color-mix(in srgb, var(--c1) 10%, rgb(244, 244, 244));
   stroke-opacity: 0.35;
   stroke-width: 2;
   stroke-linecap: round;
 }
 .body-hotspots circle {
-  fill: #f3e6ff;
+  fill: color-mix(in srgb, var(--c1) 10%, rgb(242, 242, 242));
   stroke: color-mix(in srgb, var(--c1) 27%, rgb(126, 126, 126));
   stroke-width: 2.2;
 }
@@ -2624,7 +2645,7 @@ footer {
 }
 .figure-caption {
   margin-top: 0;
-  color: #9c8baa;
+  color: color-mix(in srgb, var(--c1) 14%, rgb(154, 154, 154));
   font-size: 12px;
   letter-spacing: 0.1em;
   font-weight: 800;
@@ -2633,7 +2654,7 @@ footer {
   display: flex;
   gap: 14px;
   margin-top: 8px;
-  color: #aa9bb8;
+  color: color-mix(in srgb, var(--c1) 15%, rgb(170, 170, 170));
   font-size: 12px;
 }
 .figure-legend span {
@@ -2691,12 +2712,14 @@ footer {
   object-fit: contain;
   object-position: center bottom;
   display: block;
-  filter: drop-shadow(0 0 18px #a66bdb22);
+  filter: drop-shadow(
+    0 0 18px color-mix(in srgb, color-mix(in srgb, var(--c1) 55%, rgb(163, 163, 163)) 13%, transparent)
+  );
   border-radius: 12px;
 }
 .real-model-caption {
   margin-top: 6px;
-  color: #9c8baa;
+  color: color-mix(in srgb, var(--c1) 14%, rgb(154, 154, 154));
   font-size: 12px;
   letter-spacing: 0.1em;
   font-weight: 800;
@@ -2730,7 +2753,7 @@ footer {
   font-size: 15px;
   font-weight: 800;
   letter-spacing: 0.02em;
-  color: #f0e7fb;
+  color: color-mix(in srgb, var(--c1) 10%, rgb(241, 241, 241));
   text-transform: capitalize;
 }
 #page-training .workout-calendar-nav {
@@ -2801,10 +2824,10 @@ footer {
     color-mix(in srgb, var(--c1) 34%, rgb(34, 34, 34))
   );
   border-color: color-mix(in srgb, var(--c1) 51%, rgb(146, 146, 146));
-  color: #f5e8ff;
+  color: color-mix(in srgb, var(--c1) 10%, rgb(243, 243, 243));
   box-shadow:
-    inset 0 0 15px #a855f722,
-    0 0 12px #a855f733;
+    inset 0 0 15px color-mix(in srgb, color-mix(in srgb, var(--c1) 82%, rgb(166, 166, 166)) 13%, transparent),
+    0 0 12px color-mix(in srgb, color-mix(in srgb, var(--c1) 82%, rgb(166, 166, 166)) 20%, transparent);
 }
 #page-training .workout-calendar-day.is-trained .day-dot {
   background: color-mix(in srgb, var(--c1) 90%, rgb(211, 211, 211));
@@ -2857,7 +2880,7 @@ footer {
 }
 #page-training .workout-day-details h4 {
   margin: 0;
-  color: #eadcf7;
+  color: color-mix(in srgb, var(--c1) 10%, rgb(234, 234, 234));
   font-size: 14px;
 }
 #page-training .workout-day-session {
@@ -2871,7 +2894,7 @@ footer {
   margin-top: 8px;
   padding-left: 10px;
   border-left: 2px solid color-mix(in srgb, var(--c1) 35%, rgb(111, 111, 111));
-  color: #b8adbf;
+  color: color-mix(in srgb, var(--c1) 11%, rgb(182, 182, 182));
   font-size: 12px;
   line-height: 1.55;
 }
@@ -3405,7 +3428,7 @@ footer {
   transition: transform 0.18s ease;
 }
 #page-independencia details[open].fin-accordion {
-  border-color: #625078;
+  border-color: color-mix(in srgb, var(--c1) 18%, rgb(100, 100, 100));
 }
 #page-independencia details[open] .fin-accordion-toggle {
   transform: rotate(45deg);
@@ -3505,7 +3528,7 @@ footer {
 #page-training .training-action-card > summary > i {
   width: 26px;
   height: 26px;
-  border: 1px solid #40364d;
+  border: 1px solid color-mix(in srgb, var(--c1) 16%, rgb(66, 66, 66));
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -3531,7 +3554,7 @@ footer {
 }
 #page-training .training-action-body .physical-template-card {
   padding: 14px;
-  border: 1px solid #342b40;
+  border: 1px solid color-mix(in srgb, var(--c1) 18%, rgb(54, 54, 54));
   border-radius: 12px;
   margin-bottom: 14px;
 }
@@ -3613,7 +3636,11 @@ footer {
 #page-training .training-hub-feature {
   padding: 24px;
   background:
-    radial-gradient(ellipse at top right, #4b2c6b66, transparent 65%),
+    radial-gradient(
+      ellipse at top right,
+      color-mix(in srgb, color-mix(in srgb, var(--c1) 38%, rgb(76, 76, 76)) 40%, transparent),
+      transparent 65%
+    ),
     linear-gradient(145deg, color-mix(in srgb, var(--c1) 30%, rgb(34, 34, 34)), color-mix(in srgb, var(--c0), #fff 4%));
   border: 1px solid color-mix(in srgb, var(--c1) 27%, rgb(62, 62, 62));
   border-radius: 20px;
@@ -3691,7 +3718,7 @@ footer {
 }
 #page-training .training-active-panel {
   border: 1px solid color-mix(in srgb, var(--c1) 29%, rgb(106, 106, 106));
-  box-shadow: 0 0 24px #7c3aed18;
+  box-shadow: 0 0 24px color-mix(in srgb, color-mix(in srgb, var(--c1) 75%, rgb(148, 148, 148)) 9%, transparent);
 }
 #page-training .training-screen {
   animation: trainingScreenIn 0.18s ease-out;
@@ -3754,7 +3781,9 @@ footer {
   min-height: 440px;
   border-radius: 50%;
   transform: rotate(-18deg);
-  filter: drop-shadow(0 0 40px #9b55ff55);
+  filter: drop-shadow(
+    0 0 40px color-mix(in srgb, color-mix(in srgb, var(--c1) 90%, rgb(170, 170, 170)) 33%, transparent)
+  );
 }
 .portal-rings:before,
 .portal-rings:after {
@@ -3762,29 +3791,35 @@ footer {
   position: absolute;
   inset: 8%;
   border-radius: 50%;
-  border: 1px solid #9c6aff55;
+  border: 1px solid color-mix(in srgb, color-mix(in srgb, var(--c1) 90%, rgb(180, 180, 180)) 33%, transparent);
   box-shadow:
-    inset 0 0 50px #873cff25,
-    0 0 45px #873cff30;
+    inset 0 0 50px color-mix(in srgb, color-mix(in srgb, var(--c1) 90%, rgb(158, 158, 158)) 15%, transparent),
+    0 0 45px color-mix(in srgb, color-mix(in srgb, var(--c1) 90%, rgb(158, 158, 158)) 19%, transparent);
   animation: portalPulse 7s ease-in-out infinite;
 }
 .portal-rings:after {
   inset: 16%;
-  border-color: #d7b2ff77;
+  border-color: color-mix(in srgb, color-mix(in srgb, var(--c1) 10%, rgb(216, 216, 216)) 47%, transparent);
   border-width: 2px;
   box-shadow:
-    0 0 30px #a855ff88,
-    inset 0 0 45px #a855ff55;
+    0 0 30px color-mix(in srgb, color-mix(in srgb, var(--c1) 90%, rgb(170, 170, 170)) 53%, transparent),
+    inset 0 0 45px color-mix(in srgb, color-mix(in srgb, var(--c1) 90%, rgb(170, 170, 170)) 33%, transparent);
   animation-delay: -2s;
 }
 .portal-core {
   position: absolute;
   inset: 22%;
   border-radius: 50%;
-  background: radial-gradient(ellipse at 50% 42%, #d5a6ff30 0%, #8a35ff24 24%, #3a146d55 52%, var(--c0) 72%);
+  background: radial-gradient(
+    ellipse at 50% 42%,
+    color-mix(in srgb, color-mix(in srgb, var(--c1) 10%, rgb(210, 210, 210)) 19%, transparent) 0%,
+    color-mix(in srgb, color-mix(in srgb, var(--c1) 90%, rgb(154, 154, 154)) 14%, transparent) 24%,
+    color-mix(in srgb, color-mix(in srgb, var(--c1) 62%, rgb(64, 64, 64)) 33%, transparent) 52%,
+    var(--c0) 72%
+  );
   box-shadow:
-    0 0 90px #8c37ff66,
-    inset 0 0 60px #a45aff66;
+    0 0 90px color-mix(in srgb, color-mix(in srgb, var(--c1) 90%, rgb(155, 155, 155)) 40%, transparent),
+    inset 0 0 60px color-mix(in srgb, color-mix(in srgb, var(--c1) 90%, rgb(172, 172, 172)) 40%, transparent);
   animation: portalBreath 5s ease-in-out infinite;
 }
 .portal-core:before {
@@ -3792,7 +3827,7 @@ footer {
   position: absolute;
   inset: 8%;
   border-radius: 50%;
-  border: 1px dashed #d8b5ff66;
+  border: 1px dashed color-mix(in srgb, color-mix(in srgb, var(--c1) 10%, rgb(218, 218, 218)) 40%, transparent);
   animation: portalSpin 35s linear infinite;
 }
 .portal-core:after {
@@ -3811,20 +3846,29 @@ footer {
   z-index: 1;
   width: min(100%, 460px);
   padding: clamp(25px, 4vw, 42px);
-  border: 1px solid #c7a5ff55;
+  border: 1px solid color-mix(in srgb, color-mix(in srgb, var(--c1) 10%, rgb(210, 210, 210)) 33%, transparent);
   border-radius: 24px;
-  background: linear-gradient(145deg, #14101dcc, #08070dcc);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, color-mix(in srgb, var(--c1) 26%, rgb(22, 22, 22)) 80%, transparent),
+    color-mix(in srgb, color-mix(in srgb, var(--c1) 27%, rgb(10, 10, 10)) 80%, transparent)
+  );
   backdrop-filter: blur(18px);
   box-shadow:
     0 25px 100px #000b,
-    0 0 50px #7c3aed20;
+    0 0 50px color-mix(in srgb, color-mix(in srgb, var(--c1) 75%, rgb(148, 148, 148)) 13%, transparent);
 }
 .auth-card:before {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(120deg, #c084fc12, transparent 45%, #7c3aed0b);
+  background: linear-gradient(
+    120deg,
+    color-mix(in srgb, color-mix(in srgb, var(--c1) 86%, rgb(192, 192, 192)) 7%, transparent),
+    transparent 45%,
+    color-mix(in srgb, color-mix(in srgb, var(--c1) 75%, rgb(148, 148, 148)) 4%, transparent)
+  );
   pointer-events: none;
 }
 .auth-card .brand {
@@ -3837,13 +3881,13 @@ footer {
   height: 60px;
   font-size: 32px;
   border-radius: 18px;
-  box-shadow: 0 0 30px #a855f755;
+  box-shadow: 0 0 30px color-mix(in srgb, color-mix(in srgb, var(--c1) 82%, rgb(166, 166, 166)) 33%, transparent);
 }
 .auth-card h2 {
   text-align: center;
   font-size: clamp(22px, 4vw, 28px);
   letter-spacing: 0.08em;
-  text-shadow: 0 0 24px #a855f744;
+  text-shadow: 0 0 24px color-mix(in srgb, color-mix(in srgb, var(--c1) 82%, rgb(166, 166, 166)) 27%, transparent);
 }
 .auth-card .sub {
   text-align: center;
@@ -3855,12 +3899,12 @@ footer {
   color: color-mix(in srgb, var(--c1) 50%, rgb(210, 210, 210));
 }
 .auth-card input {
-  background: #090711cc;
+  background: color-mix(in srgb, color-mix(in srgb, var(--c1) 38%, rgb(12, 12, 12)) 80%, transparent);
   border-color: color-mix(in srgb, var(--c1) 24%, rgb(88, 88, 88));
 }
 .auth-card input:focus {
   border-color: color-mix(in srgb, var(--c1) 90%, rgb(196, 196, 196));
-  box-shadow: 0 0 0 3px #a855f522;
+  box-shadow: 0 0 0 3px color-mix(in srgb, color-mix(in srgb, var(--c1) 80%, rgb(165, 165, 165)) 13%, transparent);
 }
 .auth-actions button.primary {
   background: linear-gradient(
@@ -3868,11 +3912,11 @@ footer {
     color-mix(in srgb, var(--c1) 90%, rgb(180, 180, 180)),
     color-mix(in srgb, var(--c1) 53%, rgb(122, 122, 122))
   );
-  box-shadow: 0 8px 24px #8b35df44;
+  box-shadow: 0 8px 24px color-mix(in srgb, color-mix(in srgb, var(--c1) 65%, rgb(138, 138, 138)) 27%, transparent);
 }
 .auth-note {
   text-align: center;
-  color: #9d8caf;
+  color: color-mix(in srgb, var(--c1) 16%, rgb(158, 158, 158));
 }
 #authMessage {
   text-align: center;
@@ -3931,24 +3975,24 @@ footer {
 .area-tab {
   width: 100%;
   min-width: 0;
-  border: 1px solid #3b3347;
+  border: 1px solid color-mix(in srgb, var(--c1) 15%, rgb(61, 61, 61));
   border-radius: 15px;
   padding: 17px 10px;
   background: linear-gradient(145deg, color-mix(in srgb, var(--c0), #fff 6%), color-mix(in srgb, var(--c0), #fff 3%));
-  color: #a99ab8;
+  color: color-mix(in srgb, var(--c1) 16%, rgb(169, 169, 169));
   font-weight: 900;
   letter-spacing: 0.13em;
   font-size: clamp(13px, 3.5vw, 16px);
 }
 .area-tab.active {
   border-color: color-mix(in srgb, var(--c1) 59%, rgb(166, 166, 166));
-  color: #f0dcff;
+  color: color-mix(in srgb, var(--c1) 10%, rgb(238, 238, 238));
   background: linear-gradient(
     135deg,
     color-mix(in srgb, var(--c1) 38%, rgb(55, 55, 55)),
     color-mix(in srgb, var(--c0), #fff 7%)
   );
-  box-shadow: 0 0 20px #a855f722;
+  box-shadow: 0 0 20px color-mix(in srgb, color-mix(in srgb, var(--c1) 82%, rgb(166, 166, 166)) 13%, transparent);
 }
 .area-tab.active[data-area="body"] {
   border-color: #48a5b6;
@@ -4020,7 +4064,7 @@ footer {
   --panel: color-mix(in srgb, var(--c0), #fff 5%);
   --panel2: color-mix(in srgb, var(--c0), #fff 7%);
   --line: color-mix(in srgb, var(--c0), #fff 16%);
-  --text: #f4f2fa;
+  --text: color-mix(in srgb, var(--c1) 10%, rgb(246, 246, 246));
   --muted: #9993a6;
   --accent: var(--c1);
   --accent2: var(--c2);
@@ -4035,7 +4079,7 @@ body {
   background:
     radial-gradient(ellipse at 78% 0%, color-mix(in srgb, var(--c2) 13%, transparent), transparent 34%),
     radial-gradient(ellipse at 5% 72%, color-mix(in srgb, var(--c2) 4%, transparent), transparent 28%), var(--c0);
-  color: #f4f2fa;
+  color: color-mix(in srgb, var(--c1) 10%, rgb(246, 246, 246));
   font-family:
     Inter,
     ui-sans-serif,
@@ -4084,13 +4128,13 @@ body {
 .brand h1 {
   font-size: 17px;
   letter-spacing: 0.1em;
-  color: #f4efff;
+  color: color-mix(in srgb, var(--c1) 10%, rgb(247, 247, 247));
   font-weight: 800;
 }
 .brand p {
   font-size: 12px;
   letter-spacing: 0.1em;
-  color: #9588a8;
+  color: color-mix(in srgb, var(--c1) 14%, rgb(152, 152, 152));
 }
 .top .actions {
   align-items: center;
@@ -4119,7 +4163,7 @@ nav#nav::before {
   left: 22px;
   font-size: 12px;
   letter-spacing: 0.1em;
-  color: #f1e7ff;
+  color: color-mix(in srgb, var(--c1) 10%, rgb(243, 243, 243));
 }
 nav#nav::after {
   content: "PERSONAL DEVELOPMENT DIMENSION";
@@ -4156,7 +4200,7 @@ nav#nav button.active {
   box-shadow:
     inset 3px 0 var(--c1-light),
     0 8px 22px #0002;
-  color: #f7f0ff;
+  color: color-mix(in srgb, var(--c1) 10%, rgb(248, 248, 248));
 }
 main {
   max-width: 1480px;
@@ -4165,7 +4209,7 @@ main {
   min-height: calc(100dvh - 150px);
 }
 main section > h2 {
-  color: #f6f1ff;
+  color: color-mix(in srgb, var(--c1) 10%, rgb(248, 248, 248));
 }
 .dashboard-welcome {
   min-height: 188px;
@@ -4222,12 +4266,12 @@ main section > h2 {
   font-weight: 780;
   letter-spacing: -0.055em;
   margin: 0 0 7px;
-  color: #f8f4ff;
+  color: color-mix(in srgb, var(--c1) 10%, rgb(250, 250, 250));
 }
 .dashboard-welcome .sub {
   font-size: 12px;
   margin: 0 0 10px;
-  color: #aaa1b7;
+  color: color-mix(in srgb, var(--c1) 12%, rgb(172, 172, 172));
 }
 .dashboard-mantra {
   font-size: 12px;
@@ -4271,7 +4315,7 @@ main section > h2 {
 }
 .dashboard-orb span {
   font-size: 58px;
-  color: #f3eaff;
+  color: color-mix(in srgb, var(--c1) 10%, rgb(244, 244, 244));
   text-shadow: 0 0 24px color-mix(in srgb, var(--c1) 90%, rgb(220, 220, 220));
   transform: translateY(-3px);
 }
@@ -4290,12 +4334,12 @@ main section > h2 {
 }
 .stat strong {
   font-size: 31px;
-  color: #f5edff;
+  color: color-mix(in srgb, var(--c1) 10%, rgb(246, 246, 246));
 }
 .stat span {
   font-size: 12px;
   letter-spacing: 0.12em;
-  color: #a69ab4;
+  color: color-mix(in srgb, var(--c1) 13%, rgb(167, 167, 167));
 }
 .dashboard-shortcuts {
   display: grid;
@@ -4310,10 +4354,10 @@ main section > h2 {
   min-width: 0;
   padding: 13px 14px;
   text-align: left;
-  border: 1px solid #30283b;
+  border: 1px solid color-mix(in srgb, var(--c1) 17%, rgb(50, 50, 50));
   border-radius: 14px;
   background: linear-gradient(135deg, color-mix(in srgb, var(--c0), #fff 7%), color-mix(in srgb, var(--c0), #fff 4%));
-  color: #eee8f6;
+  color: color-mix(in srgb, var(--c1) 10%, rgb(239, 239, 239));
   cursor: pointer;
   transition: 0.18s;
 }
@@ -4367,7 +4411,7 @@ main section > h2 {
 }
 .card h3 {
   font-size: 14px;
-  color: #eee7f7;
+  color: color-mix(in srgb, var(--c1) 10%, rgb(239, 239, 239));
   letter-spacing: 0.015em;
 }
 button,
@@ -4389,8 +4433,8 @@ input,
 select,
 textarea {
   background: color-mix(in srgb, var(--c0), #fff 3%) !important;
-  border-color: #393044 !important;
-  color: #f4f2fa !important;
+  border-color: color-mix(in srgb, var(--c1) 16%, rgb(58, 58, 58)) !important;
+  color: color-mix(in srgb, var(--c1) 10%, rgb(246, 246, 246)) !important;
   border-radius: 10px !important;
 }
 input:focus,
@@ -4620,7 +4664,7 @@ nav#nav button#moreBtn::before {
 .habit.done .name > div:first-child {
   opacity: 0.62;
   text-decoration: line-through;
-  text-decoration-color: #7a6a93;
+  text-decoration-color: color-mix(in srgb, var(--c1) 15%, rgb(126, 126, 126));
 }
 .habit.pulse {
   animation: habitPulse 0.35s ease-out;
@@ -4666,7 +4710,7 @@ nav#nav button#moreBtn::before {
   width: 42px;
   height: 4px;
   border-radius: 4px;
-  background: #4a3f5e;
+  background: color-mix(in srgb, var(--c1) 18%, rgb(78, 78, 78));
   margin: 2px auto 12px;
 }
 .more-panel h2 {
@@ -4689,7 +4733,7 @@ nav#nav button#moreBtn::before {
   border-radius: 14px;
   border: 1px solid color-mix(in srgb, var(--c1) 21%, rgb(58, 58, 58));
   background: color-mix(in srgb, var(--c0), #fff 7%);
-  color: #e9e1f5;
+  color: color-mix(in srgb, var(--c1) 10%, rgb(235, 235, 235));
   font-size: 13px;
 }
 .more-item[hidden] {
@@ -4831,7 +4875,7 @@ body.more-open {
       color-mix(in srgb, var(--c1) 27%, rgb(37, 37, 37))
     );
     box-shadow: inset 0 2px color-mix(in srgb, var(--c1) 74%, rgb(192, 192, 192));
-    color: #f7f0ff;
+    color: color-mix(in srgb, var(--c1) 10%, rgb(248, 248, 248));
   }
   .dashboard-welcome {
     min-height: 0;
@@ -4885,7 +4929,7 @@ body.more-open {
 .streak-chip.zero {
   border-color: color-mix(in srgb, var(--c0), #fff 21%);
   background: transparent;
-  color: #a69ab4;
+  color: color-mix(in srgb, var(--c1) 13%, rgb(167, 167, 167));
   font-weight: 500;
 }
 .cn-stats {
@@ -4907,7 +4951,7 @@ body.more-open {
 }
 .cn-stat span {
   font-size: 12px;
-  color: #a69ab4;
+  color: color-mix(in srgb, var(--c1) 13%, rgb(167, 167, 167));
   line-height: 1.25;
 }
 .cn-grid {
@@ -4937,7 +4981,7 @@ body.more-open {
 .cd.l4 {
   background: linear-gradient(135deg, var(--c1-light), var(--c1));
   border-color: color-mix(in srgb, var(--c1) 90%, rgb(222, 222, 222));
-  box-shadow: 0 0 10px #9b5de544;
+  box-shadow: 0 0 10px color-mix(in srgb, color-mix(in srgb, var(--c1) 65%, rgb(161, 161, 161)) 27%, transparent);
 }
 .cd.today {
   outline: 2px solid #e7cc98;
@@ -4991,8 +5035,8 @@ body.more-open {
   --panel: color-mix(in srgb, var(--c0), #fff 4%);
   --panel2: color-mix(in srgb, var(--c1) 24%, rgb(32, 32, 32));
   --line: color-mix(in srgb, var(--c1) 24%, rgb(52, 52, 52));
-  --text: #eee9f7;
-  --muted: #a29ab5;
+  --text: color-mix(in srgb, var(--c1) 10%, rgb(240, 240, 240));
+  --muted: color-mix(in srgb, var(--c1) 14%, rgb(168, 168, 168));
   --accent: var(--c1-light);
   --ok: #8ed9c2;
 }
@@ -5031,7 +5075,12 @@ nav#nav {
   box-shadow: 0 0 22px color-mix(in srgb, var(--c1) 14%, transparent);
 }
 .brand h1 {
-  background: linear-gradient(90deg, #eee4ff, var(--c1-light) 55%, #87c8ff);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--c1) 10%, rgb(242, 242, 242)),
+    var(--c1-light) 55%,
+    #87c8ff
+  );
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -5052,10 +5101,10 @@ nav#nav button.active {
   background: linear-gradient(
     100deg,
     color-mix(in srgb, color-mix(in srgb, var(--c1) 54%, rgb(143, 143, 143)) 20%, transparent),
-    rgba(68, 92, 170, 0.12)
+    color-mix(in srgb, color-mix(in srgb, var(--c1) 39%, rgb(119, 119, 119)) 12%, transparent)
   );
   border-color: color-mix(in srgb, var(--c1) 31%, rgb(105, 105, 105));
-  color: #f0e4ff;
+  color: color-mix(in srgb, var(--c1) 10%, rgb(242, 242, 242));
   box-shadow: inset 0 0 18px color-mix(in srgb, color-mix(in srgb, var(--c1) 54%, rgb(148, 148, 148)) 8%, transparent);
 }
 button.primary {
@@ -5178,7 +5227,7 @@ button.primary {
   font-family: Georgia, serif;
   font-size: 20px;
   font-style: italic;
-  color: #625278;
+  color: color-mix(in srgb, var(--c1) 17%, rgb(101, 101, 101));
   margin: 0 0 18px;
 }
 .gratitude-paper-write label {
@@ -5218,7 +5267,7 @@ button.primary {
 .gratitude-entry-date {
   font-family: Georgia, serif;
   font-style: italic;
-  color: #63577b;
+  color: color-mix(in srgb, var(--c1) 15%, rgb(105, 105, 105));
   font-size: 14px;
   margin-bottom: 10px;
 }
@@ -5246,7 +5295,7 @@ button.primary {
 }
 .gratitude-empty p {
   line-height: 32px;
-  color: #514b60;
+  color: color-mix(in srgb, var(--c1) 11%, rgb(86, 86, 86));
 }
 @media (max-width: 850px) {
   .gratitude-layout {
@@ -5321,10 +5370,10 @@ button.primary {
   background: linear-gradient(135deg, #ffffff66, transparent 35%, #00000000) !important;
 }
 #page-gratitude .gratitude-paper-title {
-  color: #514263 !important;
+  color: color-mix(in srgb, var(--c1) 18%, rgb(82, 82, 82)) !important;
 }
 #page-gratitude .gratitude-paper-write label {
-  color: #484153 !important;
+  color: color-mix(in srgb, var(--c1) 11%, rgb(74, 74, 74)) !important;
 }
 #page-gratitude .gratitude-paper-write input,
 #page-gratitude .gratitude-paper-write textarea {
@@ -5346,7 +5395,7 @@ button.primary {
   color: #625a70 !important;
 }
 #page-gratitude .gratitude-empty p {
-  color: #514b60 !important;
+  color: color-mix(in srgb, var(--c1) 11%, rgb(86, 86, 86)) !important;
 }
 #page-gratitude button.danger {
   color: #7b2436 !important;
@@ -5404,7 +5453,7 @@ button.primary {
   margin: 6px 0 8px;
 }
 #page-training .training-hub-feature p {
-  color: #b9b0c9;
+  color: color-mix(in srgb, var(--c1) 17%, rgb(188, 188, 188));
   margin: 0 0 18px;
 }
 #page-training .training-hub-cta {
@@ -5417,7 +5466,7 @@ button.primary {
   font-size: 15px;
   background: linear-gradient(135deg, color-mix(in srgb, var(--c1) 90%, rgb(224, 224, 224)), var(--c1));
   border-color: color-mix(in srgb, var(--c1) 90%, rgb(224, 224, 224));
-  color: #1a0f2e;
+  color: color-mix(in srgb, var(--c1) 46%, rgb(30, 30, 30));
 }
 #page-training .training-quick-grid {
   display: grid;
@@ -5580,7 +5629,7 @@ button.primary {
   font-weight: 700;
   background: linear-gradient(135deg, color-mix(in srgb, var(--c1) 90%, rgb(224, 224, 224)), var(--c1));
   border-color: color-mix(in srgb, var(--c1) 90%, rgb(224, 224, 224));
-  color: #1a0f2e;
+  color: color-mix(in srgb, var(--c1) 46%, rgb(30, 30, 30));
 }
 #page-training .program-start-day:disabled {
   opacity: 0.4;
@@ -5712,7 +5761,7 @@ button.primary {
   background: transparent;
 }
 #page-training #trainingTimer.timer-panel {
-  background: rgba(22, 17, 36, 0.92);
+  background: color-mix(in srgb, color-mix(in srgb, var(--c1) 32%, rgb(26, 26, 26)) 92%, transparent);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
   border: 1px solid color-mix(in srgb, color-mix(in srgb, var(--c1) 78%, rgb(181, 181, 181)) 55%, transparent);
@@ -5726,7 +5775,7 @@ button.primary {
   font-size: clamp(34px, 11vw, 44px);
   font-weight: 800;
   letter-spacing: 0.02em;
-  color: #efe4ff;
+  color: color-mix(in srgb, var(--c1) 10%, rgb(242, 242, 242));
   font-variant-numeric: tabular-nums;
 }
 #page-training #trainingTimer #timerCaption {
@@ -5786,11 +5835,11 @@ button.primary {
 #page-training .workout-calendar-day.is-selected {
   background: linear-gradient(135deg, color-mix(in srgb, var(--c1) 90%, rgb(224, 224, 224)), var(--c1));
   border-color: color-mix(in srgb, var(--c1) 90%, rgb(224, 224, 224));
-  color: #1a0f2e;
+  color: color-mix(in srgb, var(--c1) 46%, rgb(30, 30, 30));
   font-weight: 800;
 }
 #page-training .workout-calendar-day.is-selected .day-dot {
-  background: #1a0f2e;
+  background: color-mix(in srgb, var(--c1) 46%, rgb(30, 30, 30));
 }
 #page-training .workout-day-session {
   margin: 12px 0;
@@ -5828,7 +5877,7 @@ button.primary {
   border: 1px solid color-mix(in srgb, var(--c1) 26%, rgb(81, 81, 81));
   border-radius: 20px;
   background: color-mix(in srgb, var(--c0), #fff 4%);
-  color: #f3eefc;
+  color: color-mix(in srgb, var(--c1) 10%, rgb(245, 245, 245));
   padding: 0;
   width: min(440px, calc(100vw - 24px));
   max-width: none;
@@ -5854,7 +5903,7 @@ button.primary {
   font-size: 12px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #9b92ad;
+  color: color-mix(in srgb, var(--c1) 13%, rgb(160, 160, 160));
 }
 .ex-dialog input {
   height: 48px;
@@ -5863,7 +5912,7 @@ button.primary {
   border-radius: 12px;
   background: color-mix(in srgb, var(--c0), #fff 1%);
   border: 1px solid color-mix(in srgb, var(--c0), #fff 15%);
-  color: #f3eefc;
+  color: color-mix(in srgb, var(--c1) 10%, rgb(245, 245, 245));
   text-transform: none;
   letter-spacing: 0;
 }
@@ -5896,7 +5945,7 @@ button.primary {
 .ex-actions .primary {
   background: linear-gradient(135deg, color-mix(in srgb, var(--c1) 90%, rgb(224, 224, 224)), var(--c1));
   border-color: color-mix(in srgb, var(--c1) 90%, rgb(224, 224, 224));
-  color: #1a0f2e;
+  color: color-mix(in srgb, var(--c1) 46%, rgb(30, 30, 30));
 }
 @media (max-width: 520px) {
   .ex-dialog {
@@ -5911,7 +5960,7 @@ button.primary {
   font-size: 12px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #9b92ad;
+  color: color-mix(in srgb, var(--c1) 13%, rgb(160, 160, 160));
 }
 .np-kcal {
   margin: 0;
@@ -5935,7 +5984,7 @@ button.primary {
 .meal-chips button.on {
   background: linear-gradient(135deg, color-mix(in srgb, var(--c1) 90%, rgb(224, 224, 224)), var(--c1));
   border-color: color-mix(in srgb, var(--c1) 90%, rgb(224, 224, 224));
-  color: #1a0f2e;
+  color: color-mix(in srgb, var(--c1) 46%, rgb(30, 30, 30));
   font-weight: 700;
 }
 #toastBox {
@@ -5952,9 +6001,9 @@ button.primary {
 .toast {
   padding: 12px 16px;
   border-radius: 14px;
-  background: rgba(24, 19, 38, 0.96);
+  background: color-mix(in srgb, color-mix(in srgb, var(--c1) 30%, rgb(28, 28, 28)) 96%, transparent);
   border: 1px solid color-mix(in srgb, var(--c1) 27%, rgb(98, 98, 98));
-  color: #f3eefc;
+  color: color-mix(in srgb, var(--c1) 10%, rgb(245, 245, 245));
   font-size: 14px;
   line-height: 1.4;
   box-shadow: 0 12px 34px color-mix(in srgb, var(--c0) 55%, transparent);
@@ -6064,11 +6113,11 @@ nav#nav,
     border-radius: 14px;
     background: transparent;
     box-shadow: none;
-    color: #9a90ab;
+    color: color-mix(in srgb, var(--c1) 12%, rgb(158, 158, 158));
   }
   #nexumAreas .area-tab.active {
     background: color-mix(in srgb, color-mix(in srgb, var(--c1) 78%, rgb(181, 181, 181)) 18%, transparent);
-    color: #f0dcff;
+    color: color-mix(in srgb, var(--c1) 10%, rgb(238, 238, 238));
     box-shadow: inset 0 2px 0 var(--c1);
   }
   .shell {
@@ -6150,7 +6199,7 @@ nav#nav,
     border-radius: 12px;
     background: transparent;
     box-shadow: none;
-    color: #a99ab8;
+    color: color-mix(in srgb, var(--c1) 16%, rgb(169, 169, 169));
     text-align: left;
   }
   #nexumAreas .area-tab .tl {
@@ -6162,7 +6211,7 @@ nav#nav,
   #nexumAreas .area-tab.active {
     background: color-mix(in srgb, color-mix(in srgb, var(--c1) 78%, rgb(181, 181, 181)) 18%, transparent);
     border-color: color-mix(in srgb, var(--c1) 32%, rgb(115, 115, 115));
-    color: #f0dcff;
+    color: color-mix(in srgb, var(--c1) 10%, rgb(238, 238, 238));
     box-shadow: none;
   }
   .shell {
@@ -6207,14 +6256,14 @@ nav#nav,
   border: 0;
   border-radius: 10px;
   background: transparent;
-  color: #a99ab8;
+  color: color-mix(in srgb, var(--c1) 16%, rgb(169, 169, 169));
   font-size: 13px;
   padding: 8px 14px;
   white-space: nowrap;
 }
 .nexum-subnav button.active {
   background: color-mix(in srgb, color-mix(in srgb, var(--c1) 78%, rgb(181, 181, 181)) 20%, transparent);
-  color: #f3e7ff;
+  color: color-mix(in srgb, var(--c1) 10%, rgb(243, 243, 243));
 } /* Hoje: treino do dia */
 .today-workout {
   display: flex;
@@ -6306,7 +6355,7 @@ details.fold > summary::before {
   height: 30px;
   border-radius: 10px;
   background: linear-gradient(135deg, color-mix(in srgb, var(--c1) 90%, rgb(224, 224, 224)), var(--c1));
-  color: #1a0f2e;
+  color: color-mix(in srgb, var(--c1) 46%, rgb(30, 30, 30));
   font-weight: 800;
   transition: transform 0.18s;
 }
@@ -6451,7 +6500,7 @@ main button {
     color-mix(in srgb, var(--c1) 25%, rgb(32, 32, 32)),
     color-mix(in srgb, var(--c0), #fff 4%)
   );
-  border: 1px solid #3b3048;
+  border: 1px solid color-mix(in srgb, var(--c1) 18%, rgb(60, 60, 60));
   border-radius: 16px;
   padding: 14px;
   min-width: 0;
@@ -6474,11 +6523,11 @@ main button {
 .pv-stat strong small {
   font-size: 13px;
   font-weight: 600;
-  color: #9c8baa;
+  color: color-mix(in srgb, var(--c1) 14%, rgb(154, 154, 154));
   margin-left: 4px;
 }
 .pv-stat > small {
-  color: #9c8baa;
+  color: color-mix(in srgb, var(--c1) 14%, rgb(154, 154, 154));
   font-size: 12px;
 }
 .pv-stat-deltas {
@@ -6491,7 +6540,7 @@ main button {
 }
 .pv-stat-deltas em {
   font-style: normal;
-  color: #8c7d9c;
+  color: color-mix(in srgb, var(--c1) 12%, rgb(140, 140, 140));
 }
 .pv-delta {
   font-weight: 700;
@@ -6503,7 +6552,7 @@ main button {
   color: color-mix(in srgb, var(--c1) 55%, rgb(211, 211, 211));
 }
 .pv-delta.flat {
-  color: #9c8baa;
+  color: color-mix(in srgb, var(--c1) 14%, rgb(154, 154, 154));
 }
 .pv-card-head {
   display: flex;
@@ -6532,7 +6581,7 @@ main button {
   stroke-dasharray: 3 4;
 }
 .pv-axis {
-  fill: #8c7d9c;
+  fill: color-mix(in srgb, var(--c1) 12%, rgb(140, 140, 140));
   font-size: 11px;
 }
 .pv-line {
@@ -6584,11 +6633,11 @@ main button {
   transform: translateY(-50%);
   font-style: normal;
   font-size: 12px;
-  color: #8c7d9c;
+  color: color-mix(in srgb, var(--c1) 12%, rgb(140, 140, 140));
   pointer-events: none;
 }
 .pv-more {
-  border: 1px solid #322b3e;
+  border: 1px solid color-mix(in srgb, var(--c1) 16%, rgb(52, 52, 52));
   border-radius: 14px;
   background: color-mix(in srgb, var(--c0), #fff 3%);
 }
@@ -6613,7 +6662,7 @@ main button {
   transform: rotate(90deg);
 }
 .pv-more > summary small {
-  color: #8c7d9c;
+  color: color-mix(in srgb, var(--c1) 12%, rgb(140, 140, 140));
   font-weight: 400;
 }
 .pv-groups {
@@ -6636,7 +6685,7 @@ main button {
 .pv-group legend small {
   display: block;
   font-weight: 400;
-  color: #8c7d9c;
+  color: color-mix(in srgb, var(--c1) 12%, rgb(140, 140, 140));
   font-size: 12px;
 }
 .pv-fields {
@@ -6692,7 +6741,7 @@ main button {
 }
 .pv-entry-weight small {
   font-size: 12px;
-  color: #9c8baa;
+  color: color-mix(in srgb, var(--c1) 14%, rgb(154, 154, 154));
 }
 .pv-chips {
   display: flex;
@@ -6705,12 +6754,12 @@ main button {
   padding: 4px 10px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--c0), #fff 7%);
-  border: 1px solid #332c40;
+  border: 1px solid color-mix(in srgb, var(--c1) 17%, rgb(54, 54, 54));
   color: color-mix(in srgb, var(--c1) 26%, rgb(208, 208, 208));
 }
 .pv-chip b {
   font-weight: 600;
-  color: #9c8baa;
+  color: color-mix(in srgb, var(--c1) 14%, rgb(154, 154, 154));
 }
 .pv-chip i {
   font-style: normal;
@@ -6723,7 +6772,7 @@ main button {
 }
 .pv-note {
   margin: 8px 0 0;
-  color: #9c8baa;
+  color: color-mix(in srgb, var(--c1) 14%, rgb(154, 154, 154));
   font-size: 13px;
 }
 /* modelo corporal */
@@ -6805,7 +6854,7 @@ main button {
     color-mix(in srgb, var(--c1) 25%, rgb(32, 32, 32)),
     color-mix(in srgb, var(--c0), #fff 4%)
   );
-  border: 1px solid #3b3048;
+  border: 1px solid color-mix(in srgb, var(--c1) 18%, rgb(60, 60, 60));
   border-radius: 16px;
   padding: 14px 16px;
   margin-bottom: 14px;
@@ -6839,20 +6888,20 @@ main button {
   padding: 0;
   border-radius: 12px;
   background: color-mix(in srgb, var(--c0), #fff 7%);
-  border: 1px solid #332c40;
+  border: 1px solid color-mix(in srgb, var(--c1) 17%, rgb(54, 54, 54));
   color: color-mix(in srgb, var(--c1) 23%, rgb(186, 186, 186));
   font-weight: 700;
 }
 .ci-dot.on {
   background: linear-gradient(135deg, color-mix(in srgb, var(--c1) 90%, rgb(224, 224, 224)), var(--c1));
   border-color: color-mix(in srgb, var(--c1) 90%, rgb(224, 224, 224));
-  color: #1a0f2e;
+  color: color-mix(in srgb, var(--c1) 46%, rgb(30, 30, 30));
 }
 .ci-ends {
   grid-column: 2;
   display: flex;
   justify-content: space-between;
-  color: #8c7d9c;
+  color: color-mix(in srgb, var(--c1) 12%, rgb(140, 140, 140));
   font-size: 11px;
   margin-top: -2px;
 }
@@ -6916,7 +6965,7 @@ main button {
     color-mix(in srgb, var(--c1) 25%, rgb(32, 32, 32)),
     color-mix(in srgb, var(--c0), #fff 4%)
   );
-  border: 1px solid #3b3048;
+  border: 1px solid color-mix(in srgb, var(--c1) 18%, rgb(60, 60, 60));
   border-radius: 14px;
   padding: 12px 14px;
   min-width: 0;
@@ -6934,7 +6983,7 @@ main button {
 }
 .rv-stat small {
   display: block;
-  color: #9c8baa;
+  color: color-mix(in srgb, var(--c1) 14%, rgb(154, 154, 154));
   font-size: 12px;
 }
 .rv-d {
@@ -6943,7 +6992,7 @@ main button {
   font-weight: 600;
 }
 .rv-d.flat {
-  color: #9c8baa;
+  color: color-mix(in srgb, var(--c1) 14%, rgb(154, 154, 154));
   font-weight: 400;
 }
 .rv-bars {
@@ -6955,7 +7004,7 @@ main button {
 .rv-bar {
   text-align: center;
   font-size: 11px;
-  color: #8c7d9c;
+  color: color-mix(in srgb, var(--c1) 12%, rgb(140, 140, 140));
 }
 .rv-bar-fill {
   height: 84px;
@@ -6995,7 +7044,7 @@ main button {
   font-size: 14px;
 }
 .rv-pattern small {
-  color: #8c7d9c;
+  color: color-mix(in srgb, var(--c1) 12%, rgb(140, 140, 140));
 }
 .rv-lastfocus {
   border: 1px solid color-mix(in srgb, var(--c1) 27%, rgb(98, 98, 98));
@@ -7120,7 +7169,7 @@ main button {
 }
 .fc-hint {
   margin: 8px 0 14px;
-  color: #a99ab8;
+  color: color-mix(in srgb, var(--c1) 16%, rgb(169, 169, 169));
   font-size: 13px;
 }
 .fc-actions {
@@ -7160,7 +7209,7 @@ main button {
   letter-spacing: 0.04em;
   font-variant-numeric: tabular-nums;
   margin: 6px 0 0;
-  color: #f0dcff;
+  color: color-mix(in srgb, var(--c1) 10%, rgb(238, 238, 238));
 }
 .fc-card.complete,
 .fc-card.done-time {
@@ -7199,7 +7248,7 @@ main button {
   gap: 4px 12px;
   margin-bottom: 14px;
   padding: 10px 14px;
-  border: 1px solid #332c40;
+  border: 1px solid color-mix(in srgb, var(--c1) 17%, rgb(54, 54, 54));
   border-radius: 14px;
   background: color-mix(in srgb, var(--c0), #fff 4%);
   font-size: 14px;
@@ -7311,7 +7360,7 @@ main button {
 }
 .gl-prev {
   fill: none;
-  stroke: #7c6c92;
+  stroke: color-mix(in srgb, var(--c1) 13%, rgb(127, 127, 127));
   stroke-width: 1.5;
   stroke-dasharray: 4 3;
 }
@@ -7421,7 +7470,7 @@ main button {
   margin: 0 0 14px;
   padding: 14px 16px;
   border-radius: 16px;
-  border: 1px solid #3b3048;
+  border: 1px solid color-mix(in srgb, var(--c1) 18%, rgb(60, 60, 60));
   background: color-mix(in srgb, var(--c0), #fff 4%);
 }
 .gl-today strong {
@@ -7448,7 +7497,7 @@ main button {
   margin: 0 0 14px;
   padding: 16px;
   border-radius: 18px;
-  border: 1px solid #3b3048;
+  border: 1px solid color-mix(in srgb, var(--c1) 18%, rgb(60, 60, 60));
   background: linear-gradient(
     160deg,
     color-mix(in srgb, var(--c1) 25%, rgb(32, 32, 32)),
@@ -7505,7 +7554,7 @@ main button {
   gap: 4px 12px;
   margin-bottom: 14px;
   padding: 10px 14px;
-  border: 1px solid #332c40;
+  border: 1px solid color-mix(in srgb, var(--c1) 17%, rgb(54, 54, 54));
   border-radius: 14px;
   background: color-mix(in srgb, var(--c0), #fff 4%);
   font-size: 14px;
