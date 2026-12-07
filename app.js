@@ -3416,7 +3416,18 @@ $("startSelectedDay").onclick = async () => {
   $("activeTrainingPanel").classList.remove("hidden");
   renderActiveTraining();
   $("activeTrainingPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+  markTrainingHabitsDone();
 };
+// Ao iniciar um treino, conclui automaticamente o(s) hábito(s) de treino programados para hoje.
+function markTrainingHabitsDone() {
+  const re = /trein|academia|muscula|workout/i;
+  const pending = (data.habits || []).filter(
+    (h) => re.test(h.name || "") && scheduled(h) && !data.checks[checkKey(h.id)],
+  );
+  if (!pending.length) return;
+  pending.forEach((h) => window.toggleHabit(h.id, true));
+  toast(`Hábito "${pending[0].name}" marcado como concluído.`, "ok");
+}
 function renderActiveTraining() {
   {
     const dv = $("trainingDayView");
