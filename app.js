@@ -1437,6 +1437,19 @@ function formatWaterMl(value) {
       : (n / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 2 }) + " L"
     : n.toLocaleString("pt-BR") + " ml";
 }
+// Hábito de água: pelo nome ("Beber a meta de água", "Hidratação"...). Ativo e previsto para hoje, via `scheduled`.
+function isWaterHabit(h) {
+  return !!h && h.active !== false && /(^|[^a-záéíóúâêôãõç])(água|agua|hidrat)/i.test(String(h.name || ""));
+}
+// Ao bater a meta de água do dia, marca sozinho o(s) hábito(s) de água ainda pendentes. Nunca desmarca.
+function waterAutoCheck() {
+  const goal = Math.max(250, Number(data.water?.goalMl) || 3000);
+  if (waterTodayTotal() < goal) return;
+  const pending = data.habits.filter((h) => isWaterHabit(h) && scheduled(h) && !data.checks[checkKey(h.id)]);
+  if (!pending.length) return;
+  pending.forEach((h) => window.toggleHabit(h.id, true));
+  toast(`Meta de ${formatWaterMl(goal)} batida: hábito "${pending[0].name}" marcado como concluído. 💧`, "ok");
+}
 function renderWaterCard() {
   const consumed = waterTodayTotal(),
     goal = Math.max(250, Number(data.water?.goalMl) || 3000),
@@ -1467,6 +1480,7 @@ window.addWater = (amount) => {
   data.water.daily = data.water.daily || {};
   data.water.daily[today()] = (Number(data.water.daily[today()]) || 0) + ml;
   save();
+  waterAutoCheck();
 };
 $("waterCustomForm").onsubmit = (e) => {
   e.preventDefault();
@@ -1489,6 +1503,7 @@ $("waterGoalForm").onsubmit = (e) => {
   data.water = data.water || { daily: {} };
   data.water.goalMl = Math.round(liters * 1000);
   save();
+  waterAutoCheck();
   $("waterGoalForm").closest("details").open = false;
 };
 function renderToday() {

@@ -23,3 +23,13 @@ test('ISBN: rejeita EAN de produto comum e tamanhos inválidos', () => {
   assert.equal(bookIsbnOk('12345'), false);
   assert.equal(bookIsbnOk(''), false);
 });
+
+const { isWaterHabit } = loadFunctions(['isWaterHabit']);
+test('isWaterHabit: reconhece hábitos de água ativos', () => {
+  assert.equal(isWaterHabit({ name: 'Beber a meta de água' }), true);
+  assert.equal(isWaterHabit({ name: 'Hidratação' }), true);
+  assert.equal(isWaterHabit({ name: 'Beber agua' }), true);
+  assert.equal(isWaterHabit({ name: 'Beber água', active: false }), false);
+  assert.equal(isWaterHabit({ name: 'Ler 10 páginas' }), false);
+  assert.equal(isWaterHabit(null), false);
+});
