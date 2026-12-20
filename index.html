@@ -63,6 +63,7 @@
   <button type="button" class="more-logout" id="moreLogout">Sair da conta</button>
  </div>
 </div>
+<div id="rcOverlay" class="rc-overlay hidden" role="dialog" aria-modal="true" aria-label="Recap do mês"></div>
 <main>
 <section id="page-today">
   <header class="today-head">
@@ -70,6 +71,7 @@
   <span class="streak-chip zero" id="streakChip"></span>
 </header>
 <div id="gmHero" class="gm-hero"></div>
+<button type="button" class="rc-entry" data-on-click="rcOpen()">📊 Recap do mês · treino, corpo e hábitos</button>
 <div id="todayAssistant"></div>
 <div class="today-progress"><div class="today-progress-top"><strong><span id="doneCount">0</span><small>/<span id="totalCount">0</span> rituais</small></strong><span class="meta">Execução do dia <b id="percentCount">0%</b></span></div>
 <div class="day-progress" role="progressbar" aria-label="Execução do dia" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="dayProgress"><i id="dayProgressBar"></i></div></div>
@@ -315,4 +317,5 @@
 <script src="./insights.js"></script>
 <script src="./gamify.js"></script>
 <script src="./assistant.js"></script>
+<script src="./recap.js"></script>
 </body></html>
