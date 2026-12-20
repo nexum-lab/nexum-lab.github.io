@@ -46,3 +46,4 @@ test('Aura: tarefas por prazo, vencidas e progresso da semana', () => {
   assert.deepEqual(s.aura.pendingTasks.map((t) => [t.text, t.overdue]), [['Vencida', true], ['Futura', false], ['Sem prazo', false]]);
   assert.deepEqual(s.aura.week, { delivered: 1, target: 4, expectedByNow: 3, behind: true });
 });
+

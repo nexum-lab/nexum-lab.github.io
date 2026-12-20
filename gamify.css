@@ -481,3 +481,9 @@ select {
   margin: 0 0 10px;
   font-size: 14px;
 }
+
+/* Assistente: reações (bloco perdido / travado) */
+.as-react{margin:10px 0;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,170,60,.45);background:rgba(255,170,60,.08);display:grid;gap:6px}
+.as-react b{font-size:.95rem}
+.as-react span{font-size:.82rem;opacity:.8}
+.as-react .as-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}

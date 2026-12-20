@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { loadFunctions } from './load-functions.mjs';
 
 const a = loadFunctions(
-  ['AS_KINDS', 'AS_DAYS', 'asTimeMin', 'asDaysList', 'asSafeUrl', 'asShortcutUrl', 'asCleanBlocks', 'asBlocksOn', 'asPlan', 'asPick', 'asAddDays', 'asAuraGap', 'asDoneCount', 'asNextTask', 'asCleanTasks', 'asNag'],
+  ['AS_KINDS', 'AS_DAYS', 'asTimeMin', 'asDaysList', 'asSafeUrl', 'asShortcutUrl', 'asCleanBlocks', 'asBlocksOn', 'asPlan', 'asPick', 'asAddDays', 'asAuraGap', 'asDoneCount', 'asNextTask', 'asCleanTasks', 'asNag', 'asNextSlot', 'asMissStreak', 'AS_STUCK_DAYS', 'asStuckBlock'],
   { URL, encodeURIComponent },
   'assistant.js',
 );
@@ -159,4 +159,39 @@ test('asParseVoice: comandos de voz', () => {
   assert.equal(p('bebi água').ml, 250);
   assert.equal(J(p('o que eu faço agora?')), J({ type: 'mentor', text: 'o que eu faço agora?' }));
   assert.equal(p('').type, 'none');
+});
+
+test('asPlan: remarcado usa novo horário; pulado sai da fila', () => {
+  const log = { e: { movedTo: '11:00' }, au: { skippedAt: 1 } };
+  const p = a.asPlan(blocks, log, 1, 10 * 60, null);
+  const e = p.find((b) => b.id === 'e'), au = p.find((b) => b.id === 'au');
+  assert.equal(e.time, '11:00');
+  assert.equal(e.status, 'upcoming');
+  assert.equal(au.status, 'skipped');
+  assert.equal(a.asPick(p).id, 'e');
+});
+
+test('asNextSlot: próximo horário livre sem sobrepor outros blocos', () => {
+  const plan = a.asPlan(blocks, {}, 1, 10 * 60, null); // e(09:00-10:00) missed, au 14:00-15:30
+  assert.equal(a.asNextSlot(plan.filter((b) => b.id !== 'e'), 10 * 60, 60), '10:05');
+  assert.equal(a.asNextSlot(plan.filter((b) => b.id !== 'e'), 13 * 60 + 30, 60), '15:30');
+  assert.equal(a.asNextSlot(plan, 23 * 60 + 30, 60), null);
+});
+
+test('asMissStreak: conta só dias programados e para no dia feito', () => {
+  const b = { id: 'e', days: 'week' };
+  // hoje = segunda 2026-12-21; sexta 18, qui 17, qua 16 falhos; fim de semana não conta
+  assert.equal(a.asMissStreak(b, {}, '2026-12-21', 5), 3); // sex, qui, qua (sáb/dom não contam; limite de 5 dias)
+  assert.equal(a.asMissStreak(b, { '2026-12-17': { e: { doneAt: 1 } } }, '2026-12-21'), 1);
+  assert.equal(a.asMissStreak(b, { '2026-12-16': { e: { doneAt: 1 } } }, '2026-12-21'), 2);
+});
+
+test('asStuckBlock: pergunta só com 3+ dias e uma vez por dia', () => {
+  const day = '2026-12-21';
+  const plan = a.asPlan([{ id: 'e', kind: 'estudo', name: 'Estudo', time: '09:00', minutes: 60, days: 'week', active: true }], {}, 1, 8 * 60, null);
+  const st = a.asStuckBlock({ blocks: [], log: {} }, plan, day);
+  assert.equal(st.block.id, 'e');
+  assert.ok(st.days >= 3);
+  assert.equal(a.asStuckBlock({ log: {}, reasons: { e: { date: day, reason: 'tempo' } } }, plan, day), null);
+  assert.equal(a.asStuckBlock({ log: { '2026-12-18': { e: { doneAt: 1 } } } }, plan, day), null);
 });

@@ -139,3 +139,11 @@ test('alvo da Aura: tarefa de prazo mais próximo, com o prazo', () => {
   assert.match(assistantBriefing(at('08:00'), pay), /Alvo da Aura: Fechar frascos \(prazo 28\/12\)\./);
   assert.match(assistantNudges(at('14:00'), pay, none)[0].body, /Alvo: Fechar frascos \(prazo 28\/12\)\./);
 });
+
+test('assistantNudges: bloco pulado não avisa; remarcado avisa no novo horário', () => {
+  const blk = [{ id: 'x', name: 'Estudo', kind: 'estudo', time: '09:00', minutes: 60, days: 'all', active: true }];
+  const mk = (e) => ({ assistant: { blocks: blk, log: { '2026-12-01': { x: e } } } });
+  assert.equal(assistantNudges(at('09:00'), mk({ skippedAt: 1 }), none).length, 0);
+  assert.equal(assistantNudges(at('09:00'), mk({ movedTo: '11:00' }), none).length, 0);
+  assert.deepEqual(assistantNudges(at('11:00'), mk({ movedTo: '11:00' }), none).map((n) => n.kind), ['as_x_s']);
+});
