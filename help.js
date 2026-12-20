@@ -216,7 +216,10 @@ let helpQuery = "";
 function helpHtml(openId) {
   const shell = document.getElementById("appShell"),
     logged = !!shell && getComputedStyle(shell).display !== "none",
-    list = HELP_SECTIONS.filter((s) => helpMatches(s, helpQuery));
+    list = HELP_SECTIONS.filter(
+      (s) =>
+        (s.id !== "mentor" || (typeof adminAuthorized !== "undefined" && adminAuthorized)) && helpMatches(s, helpQuery),
+    );
   return (
     `<div class="hp-head"><div><span class="as-eyebrow">GUIA</span><h2>Como usar o app</h2></div>` +
     `<button type="button" class="small rc-close" data-on-click="helpClose()" aria-label="Fechar">✕</button></div>` +

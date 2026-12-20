@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadFunctions } from './load-functions.mjs';
 
-const s = loadFunctions(['DP_CATALOG', 'dpDefault', 'DP_PAGES', 'dpNormalize', 'dpIds', 'dpMove', 'dpLayout', 'dpFmt', 'dpSummary'], {}, 'dash.js');
+const s = loadFunctions(['DP_CATALOG', 'dpDefault', 'DP_PAGES', 'dpNormalize', 'dpAllowed', 'dpIds', 'dpMove', 'dpLayout', 'dpFmt', 'dpSummary'], {}, 'dash.js');
 const J = (x) => JSON.parse(JSON.stringify(x));
 
 test('dpNormalize: nome curto e só ids conhecidos, sem repetição', () => {
@@ -16,6 +16,12 @@ test('dpNormalize: nome curto e só ids conhecidos, sem repetição', () => {
 test('dpIds: padrão quando não escolheu; lista vazia é respeitada', () => {
   assert.deepEqual(J(s.dpIds({})), J(s.dpDefault()));
   assert.deepEqual(J(s.dpIds({ cards: [] })), []);
+});
+
+test('Mentor só aparece no painel para a conta administradora', () => {
+  assert.equal(s.dpAllowed('mentor'), false);
+  assert.equal(s.dpAllowed('agua'), true);
+  assert.deepEqual(J(s.dpIds({ cards: ['mentor', 'agua'] })), ['agua']);
 });
 
 test('dpMove: sobe, desce e respeita os limites', () => {

@@ -615,3 +615,5 @@ select {
 .dp-edit{display:grid;gap:8px}
 .dp-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border:1px solid rgba(255,255,255,.1);border-radius:12px}
 .dp-btns{display:flex;gap:4px}
+body.no-mentor [data-area="mentor"],body.no-mentor [data-page="mentor"],body.no-mentor [data-more-page="mentor"],body.no-mentor #page-mentor,body.no-mentor .fin-mentor,body.no-mentor [data-on-click="rvAskMentor()"]{display:none!important}
+@media (max-width:760px){body.no-mentor #nexumAreas.nexum-area-switch{grid-template-columns:repeat(5,minmax(0,1fr))}}
