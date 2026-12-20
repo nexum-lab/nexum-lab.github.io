@@ -110,6 +110,23 @@ const HELP_SECTIONS = [
     tip: "O «Resumo da semana», na lista de cursos, exporta um JSON da semana por matéria, ótimo para fechar o domingo.",
   },
   {
+    id: "sonhos",
+    icon: "✨",
+    title: "Sonhos",
+    page: "dream",
+    where: "Mais → Sonhos",
+    what: "Um espaço para descrever cada sonho com todos os detalhes, como na lei da atração, e visualizá-lo todos os dias.",
+    steps: [
+      "Toque em «Novo sonho», dê um nome (ex.: Minha casa dos sonhos) e escolha a categoria.",
+      "Responda às perguntas no presente, como se já tivesse acontecido: o que você vê, ouve, cheira e sente, quem está com você e como é um dia nessa realidade. Cada categoria tem perguntas específicas.",
+      "Toque em «Exportar JSON» ou «Copiar para a IA» e cole numa IA para ela criar a imagem do seu sonho.",
+      "Envie a imagem de volta em «Enviar imagem». Ela aparece no topo do sonho e no lembrete diário.",
+      "Em «O que eu me comprometo a fazer», liste as ações concretas, com prazo se quiser, e marque conforme cumprir.",
+      "Em Hoje, o card «Visualize seu sonho» mostra a imagem e o próximo compromisso. Toque em «Visualizei» para manter a sequência. Os lembretes push avisam de manhã e à noite (ajuste os horários em Sonhos → Lembretes).",
+    ],
+    tip: "Visualizar por 2 minutos, com emoção, todos os dias, vale mais do que uma hora uma vez por mês.",
+  },
+  {
     id: "biblioteca",
     icon: "📚",
     title: "Biblioteca",

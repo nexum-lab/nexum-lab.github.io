@@ -57,6 +57,7 @@
       <button type="button" class="more-item violet" data-more-page="goals"><span class="mi" aria-hidden="true">◎</span><span>Metas</span></button>
       <button type="button" class="more-item violet" data-more-page="exec"><span class="mi" aria-hidden="true">⚑</span><span>Execução</span></button>
       <button type="button" class="more-item" data-more-page="study"><span class="mi" aria-hidden="true">✎</span><span>Estudo</span></button>
+      <button type="button" class="more-item violet" data-more-page="dream"><span class="mi" aria-hidden="true">✨</span><span>Sonhos</span></button>
       <button type="button" class="more-item" data-more-page="books"><span class="mi" aria-hidden="true">▤</span><span>Biblioteca</span></button>
    <button type="button" class="more-item" data-more-page="gratitude"><span class="mi" aria-hidden="true">♡</span><span>Gratidão</span></button>
    <button type="button" class="more-item violet" data-more-page="review"><span class="mi" aria-hidden="true">◎</span><span>Revisão semanal</span></button>
@@ -82,6 +83,7 @@
 <div id="todayAssistant"></div>
 <div id="todayExec"></div>
 <div id="todayStudy"></div>
+<div id="todayDream"></div>
 <div class="today-progress"><div class="today-progress-top"><strong><span id="doneCount">0</span><small>/<span id="totalCount">0</span> rituais</small></strong><span class="meta">Execução do dia <b id="percentCount">0%</b></span></div>
 <div class="day-progress" role="progressbar" aria-label="Execução do dia" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="dayProgress"><i id="dayProgressBar"></i></div></div>
   <div id="todayPlan"></div>
@@ -234,6 +236,10 @@
 <div id="bkNotes" class="bk-notes hidden" role="dialog" aria-modal="true" aria-label="Insights do livro"></div>
 <div id="stViewer" class="st-viewer hidden" role="dialog" aria-modal="true" aria-label="Mapa mental"></div>
 </section>
+<section id="page-dream" class="hidden">
+<h2>Sonhos</h2><p class="sub">Descreva, visualize e conquiste.</p>
+<div id="drRoot"></div>
+</section>
 <section id="page-books" class="hidden">
 <h2>Biblioteca</h2><p class="sub">Acompanhe a leitura atual, sessões e livros concluídos.</p>
 <div id="bookStats" class="book-stats"></div>
@@ -341,5 +347,6 @@
 <script src="./help.js"></script>
 <script src="./dash.js"></script>
 <script src="./study.js"></script>
+<script src="./dream.js"></script>
 <script src="./exec.js"></script>
 </body></html>

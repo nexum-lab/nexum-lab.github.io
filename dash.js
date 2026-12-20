@@ -9,6 +9,7 @@ const DP_CATALOG = [
   { id: "estudo", icon: "✎", title: "Estudo", hint: "Tempo estudado na semana" },
   { id: "leitura", icon: "📚", title: "Leitura", hint: "Livro atual e progresso" },
   { id: "execucao", icon: "⚑", title: "Execução", hint: "Projeto principal e próxima ação" },
+  { id: "sonhos", icon: "✨", title: "Sonhos", hint: "Visualize e cumpra seus compromissos" },
   { id: "metas", icon: "🎯", title: "Metas", hint: "Metas e Roda da vida" },
   { id: "revisao", icon: "🔁", title: "Revisão semanal", hint: "Para onde a semana foi" },
   { id: "mentor", icon: "🕯️", title: "Mentor", hint: "Conversa direta" },
@@ -30,6 +31,7 @@ const DP_PAGES = {
   leitura: "books",
   execucao: "exec",
   metas: "goals",
+  sonhos: "dream",
   revisao: "review",
   mentor: "mentor",
   gratidao: "gratitude",
@@ -106,6 +108,13 @@ function dpSummary(id, c) {
       return c.execMain
         ? { main: c.execMain, sub: c.execNext ? "→ " + c.execNext : "defina a próxima ação" }
         : { main: "Definir projeto", sub: "um por vez" };
+    case "sonhos":
+      return c.dream
+        ? {
+            main: c.dream,
+            sub: c.dreamNext ? "→ " + c.dreamNext : c.dreamSeen ? "visualizado hoje ✓" : "visualize hoje",
+          }
+        : { main: "Criar sonho", sub: "descreva em detalhes" };
     case "metas":
       return { main: `${c.goals} meta${c.goals === 1 ? "" : "s"}`, sub: "ativas" };
     default: {
@@ -154,6 +163,19 @@ function dpContext() {
     bookPct: book && book.total ? Math.min(100, Math.round(((book.current || 0) / book.total) * 100)) : null,
     execMain: ex.main && ex.main.name ? ex.main.name : "",
     execNext: ex.next && ex.next.text ? ex.next.text : "",
+    dream: (() => {
+      const x = typeof drPick === "function" && data.dreams ? drPick(data.dreams.list, today()) : null;
+      return x ? x.title : "";
+    })(),
+    dreamNext: (() => {
+      const x = typeof drPick === "function" && data.dreams ? drPick(data.dreams.list, today()) : null,
+        n = x && typeof drNextStep === "function" ? drNextStep(x) : null;
+      return n ? n.text : "";
+    })(),
+    dreamSeen: (() => {
+      const x = typeof drPick === "function" && data.dreams ? drPick(data.dreams.list, today()) : null;
+      return !!(x && data.dreams.log && (data.dreams.log[today()] || []).includes(x.id));
+    })(),
     goals: (data.goals || []).filter((x) => x && !x.done).length,
   };
 }

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { weeklyStudyNudges, reviewNudges, ruleNudges, firstStep, dueNudges, nudgePrefs, missedYesterday, minutes, addDays, DEFAULT_PREFS } from '../supabase/functions/caverna-push-reminders/nudges.ts';
+import { dreamNudges, weeklyStudyNudges, reviewNudges, ruleNudges, firstStep, dueNudges, nudgePrefs, missedYesterday, minutes, addDays, DEFAULT_PREFS } from '../supabase/functions/caverna-push-reminders/nudges.ts';
 
 // 2026-12-01 é terça (2)
 const at = (time, date = '2026-12-01', weekday = 2) => ({ date, time, weekday });
@@ -207,4 +207,21 @@ test('weeklyStudyNudges: domingo 21h, só com estudo na semana, uma vez', () => 
   assert.equal(weeklyStudyNudges(sun('21:05'), pay, new Set(['as_resumo_s'])).length, 0);
   assert.equal(weeklyStudyNudges({ date: '2026-12-28', time: '21:00', weekday: 1 }, pay, none).length, 0);
   assert.equal(weeklyStudyNudges(sun('21:00'), { study: { sessions: [] } }, none).length, 0);
+});
+
+test('dreamNudges: dois horários, mostra o compromisso e some quando já visualizou', () => {
+  const pay = { dreams: { list: [{ id: 'd1', title: 'Casa', steps: [{ text: 'Poupar 500', done: false }] }], remind: { on: true, t1: '07:30', t2: '21:30' }, log: {} } };
+  assert.equal(dreamNudges(at('07:29'), pay, none).length, 0);
+  const m = dreamNudges(at('07:30'), pay, none);
+  assert.equal(m.length, 1);
+  assert.equal(m[0].kind, 'as_sonho_a_s');
+  assert.match(m[0].body, /Casa/);
+  assert.match(m[0].body, /Poupar 500/);
+  assert.equal(dreamNudges(at('07:31'), pay, new Set(['as_sonho_a_s'])).length, 0);
+  assert.equal(dreamNudges(at('21:31'), pay, none)[0].kind, 'as_sonho_b_s');
+  const seen = { dreams: { ...pay.dreams, log: { '2026-12-01': ['d1'] } } };
+  assert.equal(dreamNudges(at('07:30'), seen, none).length, 0);
+  assert.equal(dreamNudges(at('07:30'), { dreams: { ...pay.dreams, remind: { on: false } } }, none).length, 0);
+  assert.equal(dreamNudges(at('07:30'), { dreams: { list: [{ id: 'x', title: 'a', done: true }] } }, none).length, 0);
+  assert.equal(dreamNudges(at('07:30'), {}, none).length, 0);
 });
