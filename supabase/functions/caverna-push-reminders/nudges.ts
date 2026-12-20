@@ -129,6 +129,39 @@ const AS_DAYS: Record<string, number[]> = {
   weekend: [0, 6],
 };
 
+// Cobrança dura (padrão; desliga com assistant.tough === false). Sempre sobre o comportamento, nunca xinga quem você é.
+export function toughMessage(kind: string, name: string, time: string, late: number): string {
+  const n = Math.max(0, Math.round(late || 0)), i = n >= 45 ? 2 : n >= 15 ? 1 : 0;
+  const T: Record<string, string[]> = {
+    treino: [
+      `São ${time} e você ainda não foi treinar. Está esperando o quê?`,
+      `Já são ${n} min de atraso e nada de treino. Vai continuar procrastinando isso também ou vai acordar pra vida?`,
+      `${n} min e você segue sem treinar. Quantas vezes vai prometer e não cumprir? Levanta e vai agora.`,
+    ],
+    leitura: [
+      "Hora da leitura. Hoje não dá prazer, mas um dia vai dar, e só dá se você fizer agora. Abre o livro.",
+      `Você promete e não cumpre. A leitura continua parada há ${n} min. Vai continuar sendo assim?`,
+      `${n} min de atraso na leitura. O prazer vem depois de fazer, não antes. Abre o livro agora, sem negociar.`,
+    ],
+    aura: [
+      `Aura Parfum às ${time}. Você falou que ia construir isso. Abre agora.`,
+      `${n} min de atraso na Aura Parfum. Você disse que era prioridade. Vai continuar enrolando?`,
+      `${n} min e a Aura Parfum segue parada. Ninguém vai construir isso por você. Começa agora.`,
+    ],
+    estudo: [
+      `Estudo às ${time}. Você marcou, então começa agora.`,
+      `${n} min de atraso no estudo. Vai continuar adiando o que você mesmo decidiu fazer?`,
+      `${n} min e o estudo segue parado. Para de negociar com você mesmo e abre o material.`,
+    ],
+  };
+  const D = [
+    `${name} às ${time}. Você combinou isso consigo mesmo. Começa agora.`,
+    `${n} min de atraso em ${name}. Vai continuar prometendo e não cumprindo?`,
+    `${n} min e ${name} segue parado. Para de negociar e faz.`,
+  ];
+  return (T[kind] ?? D)[i];
+}
+
 export function assistantNudges(now: Now, payload: any, alreadySent: Set<string>): Nudge[] {
   const a = payload?.assistant;
   const cur = minutes(now.time);
@@ -155,8 +188,9 @@ export function assistantNudges(now: Now, payload: any, alreadySent: Set<string>
         `${ASSISTANT_LATE_MIN} min de atraso em ${name}.${target} Não deixe pra depois: comece agora.`,
       ],
     ];
-    for (const [suffix, at, title, body] of slots) {
+    for (const [suffix, at, title, soft] of slots) {
       const kind = `as_${b.id}_${suffix}`;
+      const body = a.tough === false ? soft : toughMessage(String(b.kind ?? ""), name, String(e?.movedTo ?? b.time), cur - start) + target;
       if (cur >= at && cur < at + WINDOW_MIN && !alreadySent.has(kind)) out.push({ kind, title, body });
     }
   }

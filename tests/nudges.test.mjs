@@ -147,3 +147,12 @@ test('assistantNudges: bloco pulado não avisa; remarcado avisa no novo horário
   assert.equal(assistantNudges(at('09:00'), mk({ movedTo: '11:00' }), none).length, 0);
   assert.deepEqual(assistantNudges(at('11:00'), mk({ movedTo: '11:00' }), none).map((n) => n.kind), ['as_x_s']);
 });
+
+test('assistantNudges: cobrança dura por padrão, suave com tough=false', () => {
+  const b = [{ id: 'tr', name: 'Treino', kind: 'treino', time: '14:00', minutes: 60, days: 'all', active: true }];
+  const hard = assistantNudges(at('14:20'), { assistant: { blocks: b } }, new Set(['as_tr_s']));
+  assert.match(hard[0].body, /acordar pra vida/);
+  const soft = assistantNudges(at('14:20'), { assistant: { blocks: b, tough: false } }, new Set(['as_tr_s']));
+  assert.match(soft[0].body, /min de atraso em Treino/);
+  assert.match(assistantNudges(at('14:00'), { assistant: { blocks: b } }, none)[0].body, /ainda não foi treinar/);
+});
