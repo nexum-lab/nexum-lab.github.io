@@ -517,6 +517,7 @@ function freshData() {
     assistant: {},
     study: {},
     exec: {},
+    panel: { name: "", cards: null },
   };
 }
 function migrateWorkoutPrograms(list) {
@@ -580,6 +581,7 @@ function normalizeDataRaw(d) {
     assistant: plainObject(d?.assistant),
     study: plainObject(d?.study),
     exec: plainObject(d?.exec),
+    panel: plainObject(d?.panel),
   };
 }
 async function loadUserData(user) {
@@ -1532,6 +1534,7 @@ function renderToday() {
   if (typeof asRender === "function") asRender();
   if (typeof exTodayRender === "function") exTodayRender();
   if (typeof stTodayRender === "function") stTodayRender();
+  if (typeof dpRender === "function") dpRender();
 }
 window.toggleHabit = async (id, v) => {
   const key = checkKey(id);

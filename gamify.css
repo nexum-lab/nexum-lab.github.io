@@ -590,3 +590,28 @@ select {
 .hp-entry{margin-bottom:8px}
 .hp-link{margin-top:10px;width:100%;background:transparent;border:1px dashed rgba(255,255,255,.3);border-radius:12px;padding:11px;color:inherit}
 @media (min-width:700px){.hp-overlay{padding-left:max(14px,calc(50% - 360px));padding-right:max(14px,calc(50% - 360px))}}
+.dp-panel{margin:12px 0}
+.dp-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.dp-grid{display:grid;gap:10px;grid-template-columns:repeat(2,1fr)}
+.dp-grid.dp-n1{grid-template-columns:1fr}
+.dp-grid.dp-n1 .dp-val{font-size:30px}
+.dp-grid.dp-n3{grid-template-columns:repeat(3,1fr)}
+.dp-grid.dp-n3 .dp-sub{display:none}
+.dp-grid.dp-n3 .dp-val{font-size:15px}
+.dp-grid.dp-nx>.dp-card:last-child:nth-child(odd){grid-column:1/-1}
+@media (min-width:700px){.dp-grid.dp-nx{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.dp-grid.dp-nx>.dp-card:last-child:nth-child(odd){grid-column:auto}}
+.dp-card{position:relative;border:1px solid rgba(255,255,255,.12);border-radius:16px;background:linear-gradient(135deg,rgba(255,255,255,.07),rgba(255,255,255,.02));min-width:0}
+.dp-main{all:unset;box-sizing:border-box;display:grid;gap:3px;width:100%;padding:12px 12px 14px;cursor:pointer;border-radius:16px}
+.dp-main:focus-visible{outline:2px solid var(--c2)}
+.dp-ico{font-size:22px}
+.dp-title{font-size:12px;opacity:.75;letter-spacing:.03em}
+.dp-val{font-size:20px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.dp-sub{opacity:.7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dp-bar{display:block;height:5px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:6px}
+.dp-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--c1),var(--c2))}
+.dp-quick{position:absolute;top:8px;right:8px;padding:5px 9px;border-radius:99px;border:1px solid var(--c1);background:rgba(0,0,0,.35);color:inherit;font-size:12px;font-weight:700}
+.dp-name{display:flex;gap:8px;margin-bottom:10px}
+.dp-name input{flex:1}
+.dp-edit{display:grid;gap:8px}
+.dp-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border:1px solid rgba(255,255,255,.1);border-radius:12px}
+.dp-btns{display:flex;gap:4px}
