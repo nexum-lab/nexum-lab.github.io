@@ -174,23 +174,80 @@ function asDoneCount(log) {
   for (const day of Object.values(log || {})) for (const e of Object.values(day || {})) if (e && e.doneAt) n++;
   return n;
 }
+// Próxima entrega: a pendente de prazo mais próximo; sem prazo, a primeira da lista.
 function asNextTask(tasks) {
-  return (Array.isArray(tasks) ? tasks : []).find((t) => t && !t.done) || null;
+  const pending = (Array.isArray(tasks) ? tasks : []).filter((t) => t && !t.done),
+    dated = pending.filter((t) => t.due).sort((x, y) => (x.due < y.due ? -1 : x.due > y.due ? 1 : 0));
+  return dated[0] || pending[0] || null;
 }
-function asCleanTasks(text, existing = []) {
+// Prazo digitado: "28/12", "28/12/2026" ou "2026-12-28" → "AAAA-MM-DD" (vazio se inválido). Sem ano: neste ano, ou no próximo se já passou há muito.
+function asParseDue(str, todayKey) {
+  const s = String(str || "").trim();
+  let y, m, d;
+  let r = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+  if (r) [y, m, d] = [+r[1], +r[2], +r[3]];
+  else if ((r = /^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?$/.exec(s))) {
+    [d, m] = [+r[1], +r[2]];
+    y = r[3] ? (r[3].length === 2 ? 2000 + +r[3] : +r[3]) : +todayKey.slice(0, 4);
+    if (
+      !r[3] &&
+      Date.parse(`${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}T12:00:00Z`) <
+        Date.parse(todayKey + "T12:00:00Z") - 180 * 86400000
+    )
+      y++;
+  } else return "";
+  const key = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`,
+    dt = new Date(key + "T12:00:00Z");
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() + 1 === m && dt.getUTCDate() === d ? key : "";
+}
+const asShortDate = (key) => (key ? key.slice(8, 10) + "/" + key.slice(5, 7) : "");
+// Uma tarefa por linha: "[x] texto | 28/12" ([x] = entregue; "| prazo" é opcional). O "feito" vem só da marca [x],
+// porque a caixa de texto mostra as entregues com ela.
+function asCleanTasks(text, existing = [], todayKey = "2000-01-01") {
   return String(text || "")
     .split("\n")
-    .map((s) => s.trim().slice(0, 100))
+    .map((s) => s.trim())
     .filter(Boolean)
     .slice(0, 30)
-    .map((t, i) => {
-      const old = existing.find((x) => x.text === t);
+    .map((line, i) => {
+      const done = /^\[x\]\s*/i.test(line),
+        body = line.replace(/^\[x\]\s*/i, ""),
+        cut = body.lastIndexOf("|"),
+        tail = cut >= 0 ? body.slice(cut + 1) : "",
+        due = cut >= 0 ? asParseDue(tail, todayKey) : "",
+        label = (cut >= 0 && (due || !tail.trim()) ? body.slice(0, cut) : body).trim().slice(0, 100);
+      if (!label) return null;
+      const old = existing.find((x) => x.text === label);
       return {
         id: old ? old.id : "t" + i + Math.random().toString(36).slice(2, 6),
-        text: t,
-        done: old ? !!old.done : false,
+        text: label,
+        done,
+        ...(due ? { due } : {}),
+        ...(done ? { doneAt: (old && old.doneAt) || todayKey } : {}),
       };
-    });
+    })
+    .filter(Boolean);
+}
+// Texto de uma tarefa para a caixa de edição (inverso de asCleanTasks).
+function asTaskLine(t) {
+  return (t.done ? "[x] " : "") + t.text + (t.due ? " | " + asShortDate(t.due) : "");
+}
+function asMondayOf(dateKey) {
+  const d = new Date(dateKey + "T12:00:00Z"),
+    dow = (d.getUTCDay() + 6) % 7;
+  d.setUTCDate(d.getUTCDate() - dow);
+  return d.toISOString().slice(0, 10);
+}
+// Semana da Aura Parfum: entregas feitas (doneAt na semana), meta, quanto já deveria estar entregue hoje e tarefas vencidas.
+function asAuraWeek(tasks, todayKey, target) {
+  const list = Array.isArray(tasks) ? tasks : [],
+    goal = Math.min(14, Math.max(1, Math.round(Number(target)) || 3)),
+    monday = asMondayOf(todayKey),
+    delivered = list.filter((t) => t && t.done && t.doneAt && t.doneAt >= monday && t.doneAt <= todayKey).length,
+    dow = Math.min(5, ((new Date(todayKey + "T12:00:00Z").getUTCDay() + 6) % 7) + 1),
+    expected = Math.ceil((goal * dow) / 5),
+    overdue = list.filter((t) => t && !t.done && t.due && t.due < todayKey);
+  return { delivered, goal, expected, behind: delivered < expected && dow >= 2, overdue };
 }
 // Mensagem de cobrança do assistente.
 function asNag(b, auraGap) {
@@ -260,6 +317,59 @@ function asShiftAll(d, hours) {
       time: asShiftTime(asTimeMin(cur.time) == null ? defaults[k] : cur.time, hours),
     };
   }
+}
+
+// ---- Voz: "iniciar estudo", "terminei", "marcar remédio", "bebi 500 ml de água", ou qualquer pergunta para o Mentor ----
+const asNorm = (s) =>
+  String(s || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9 ]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+// Item cujo nome combina com o que foi dito (um contém o outro, ou compartilham uma palavra de 4+ letras).
+function asMatchName(said, items) {
+  const t = asNorm(said);
+  if (!t) return null;
+  const words = t.split(" ").filter((w) => w.length >= 4);
+  let best = null;
+  for (const it of items) {
+    const n = asNorm(it.name);
+    if (!n) continue;
+    const score =
+      n === t ? 3 : n.includes(t) || t.includes(n) ? 2 : words.some((w) => n.split(" ").includes(w)) ? 1 : 0;
+    if (score && (!best || score > best.score)) best = { it, score };
+  }
+  return best ? best.it : null;
+}
+// ctx = { blocks: [{id,name}], habits: [{id,name}], currentId } → { type, id?, ml?, text? }
+function asParseVoice(said, ctx) {
+  const t = asNorm(said);
+  if (!t) return { type: "none" };
+  if (/\bagua\b/.test(t) && /\b(bebi|tomei|beber|tomar|mais|registrar|agua)\b/.test(t)) {
+    const n = /(\d{2,4})\s*(ml|mililitros)?/.exec(t),
+      litros = /(\d+(?:[.,]\d+)?)\s*(l|litro|litros)\b/.exec(said.toLowerCase());
+    let ml = n ? +n[1] : /\bgarrafa\b/.test(t) ? 500 : /\blitro\b/.test(t) ? 1000 : 250;
+    if (litros) ml = Math.round(parseFloat(litros[1].replace(",", ".")) * 1000);
+    return { type: "agua", ml: Math.min(5000, Math.max(50, ml)) };
+  }
+  let m = /^(iniciar|inicia|comecar|comeco|vou comecar|foco|bora)\b\s*(.*)$/.exec(t);
+  if (m) {
+    const b = m[2] ? asMatchName(m[2], ctx.blocks) : ctx.blocks.find((x) => x.id === ctx.currentId);
+    return b ? { type: "iniciar_bloco", id: b.id, name: b.name } : { type: "none" };
+  }
+  m = /^(terminei|concluir|conclui|acabei|finalizei|fim)\b\s*(.*)$/.exec(t);
+  if (m) {
+    const b = m[2] ? asMatchName(m[2], ctx.blocks) : ctx.blocks.find((x) => x.id === ctx.currentId);
+    return b ? { type: "concluir_bloco", id: b.id, name: b.name } : { type: "none" };
+  }
+  m = /^(marcar|marca|fiz|completei|cumpri|feito)\b\s*(.*)$/.exec(t);
+  if (m) {
+    const h = asMatchName(m[2], ctx.habits);
+    return h ? { type: "marcar_habito", id: String(h.id), name: h.name } : { type: "none" };
+  }
+  return { type: "mentor", text: String(said).trim() };
 }
 
 /* ---------- Parte 2: tela ---------- */
@@ -332,7 +442,7 @@ window.asFinish = async (id) => {
   if (b.kind === "aura") {
     const task = asNextTask(a.aura.tasks);
     if (task && (await askConfirm(`Você entregou «${task.text}»?`, { ok: "Sim, entreguei", cancel: "Ainda não" })))
-      task.done = true;
+      Object.assign(task, { done: true, doneAt: today() });
   }
   const key = today();
   a.log[key] = a.log[key] || {};
@@ -393,7 +503,9 @@ function asRenderCore() {
   box.innerHTML =
     `<div class="as-card ${esc(pick.status)}"><div class="as-head"><span class="as-eyebrow">ASSISTENTE · ${esc(label.toUpperCase())}</span>${clock}</div>` +
     `<strong class="as-title">${esc(pick.name)}</strong><small class="as-when">${when}</small>` +
-    (task ? `<div class="as-task">Próxima entrega: <b>${esc(task.text)}</b></div>` : "") +
+    (task
+      ? `<div class="as-task">Próxima entrega: <b>${esc(task.text)}</b>${task.due ? ` · prazo ${esc(asShortDate(task.due))}${task.due < today() ? " (atrasada)" : ""}` : ""}</div>`
+      : "") +
     (nag ? `<p class="as-nag">${esc(nag)}</p>` : "") +
     `<div class="as-actions">${buttons}</div>${warn}</div>` +
     asAgendaHtml(a, plan);
@@ -403,11 +515,79 @@ function asRender() {
   const box = document.getElementById("todayAssistant");
   if (!box || typeof data === "undefined") return;
   const on = !!asState().inverted;
+  const speech = window.SpeechRecognition || window.webkitSpeechRecognition;
   box.insertAdjacentHTML(
     "beforeend",
-    `<button type="button" class="as-invert${on ? " on" : ""}" data-on-click="asToggleInvert()" aria-pressed="${on}">${on ? "☀ Voltar ao dia normal" : "🌙 Inverter o dia (turno da noite)"}</button>`,
+    (speech
+      ? `<button type="button" class="as-voice" id="asVoiceBtn" data-on-click="asVoice()">🎤 Falar com o assistente</button>`
+      : "") +
+      `<button type="button" class="as-invert${on ? " on" : ""}" data-on-click="asToggleInvert()" aria-pressed="${on}">${on ? "☀ Voltar ao dia normal" : "🌙 Inverter o dia (turno da noite)"}</button>`,
   );
 }
+let asListening = null;
+window.asVoice = () => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition,
+    btn = document.getElementById("asVoiceBtn");
+  if (!SR) return toast("Seu navegador não tem reconhecimento de voz.");
+  if (asListening) {
+    asListening.stop();
+    return;
+  }
+  const rec = new SR();
+  rec.lang = "pt-BR";
+  rec.interimResults = false;
+  rec.maxAlternatives = 1;
+  asListening = rec;
+  if (btn) btn.textContent = "🎙 Ouvindo… toque para parar";
+  rec.onresult = (e) => {
+    const said = e.results[0][0].transcript,
+      a = asState(),
+      cur = asCurrent(),
+      cmd = asParseVoice(said, {
+        blocks: a.blocks,
+        habits: data.habits,
+        currentId: cur.pick ? cur.pick.id : "",
+      });
+    if (cmd.type === "agua") {
+      addWater(cmd.ml);
+      toast(`Entendi: “${said}” → +${cmd.ml} ml de água.`, "ok");
+    } else if (cmd.type === "iniciar_bloco") {
+      toast(`Entendi: iniciar ${cmd.name}.`, "ok");
+      asStart(cmd.id);
+    } else if (cmd.type === "concluir_bloco") {
+      toast(`Entendi: concluir ${cmd.name}.`, "ok");
+      asFinish(cmd.id);
+    } else if (cmd.type === "marcar_habito") {
+      toast(`Entendi: marcar ${cmd.name}.`, "ok");
+      toggleHabit(cmd.id, true);
+    } else if (cmd.type === "mentor") {
+      showPage("mentor");
+      document.getElementById("mentorInput").value = cmd.text;
+      document.getElementById("mentorForm").requestSubmit();
+    } else
+      toast(`Não entendi “${said}”. Tente: “iniciar estudo”, “terminei”, “marcar remédio” ou “bebi 500 ml de água”.`);
+  };
+  rec.onerror = (e) => {
+    const denied = e.error === "not-allowed" || e.error === "service-not-allowed";
+    toast(
+      denied
+        ? "O microfone foi bloqueado. No iPhone, o ditado costuma funcionar só abrindo o app pelo Safari (não pelo ícone da tela de início) e permitindo o microfone."
+        : e.error === "no-speech"
+          ? "Não ouvi nada. Toque e fale logo em seguida."
+          : "Não foi possível ouvir agora (" + e.error + ").",
+    );
+  };
+  rec.onend = () => {
+    asListening = null;
+    const b = document.getElementById("asVoiceBtn");
+    if (b) b.textContent = "🎤 Falar com o assistente";
+  };
+  try {
+    rec.start();
+  } catch {
+    asListening = null;
+  }
+};
 window.asToggleInvert = async () => {
   const a = asState(),
     on = !!a.inverted;
@@ -445,7 +625,16 @@ function asAgendaHtml(a, plan) {
       ? `<p class="as-tom">Amanhã: <b>${esc(t.first.name)}</b> às ${esc(t.first.time)}${t.auraTask ? " · alvo da Aura: " + esc(t.auraTask) : ""}</p>`
       : '<p class="as-tom">Amanhã não há blocos programados.</p>';
   }
-  return `<div class="as-agenda"><span class="as-eyebrow">AGENDA DE HOJE</span><ul>${rows}</ul>${tomorrow}</div>`;
+  let week = "";
+  if (a.blocks.some((b) => b.kind === "aura")) {
+    const w = asAuraWeek(a.aura.tasks, today(), a.aura.weekTarget);
+    week =
+      `<p class="as-week${w.behind || w.overdue.length ? " warn" : ""}">Aura Parfum · semana: <b>${w.delivered} de ${w.goal}</b> entregas` +
+      (w.behind ? ` · atrasada (já deveria ter ${w.expected})` : "") +
+      (w.overdue.length ? ` · ${w.overdue.length} tarefa(s) vencida(s): ${esc(w.overdue[0].text)}` : "") +
+      "</p>";
+  }
+  return `<div class="as-agenda"><span class="as-eyebrow">AGENDA DE HOJE</span><ul>${rows}</ul>${week}${tomorrow}</div>`;
 }
 
 // Mentor: texto da resposta + botões das ações propostas (só ids que existem nos seus dados).
@@ -534,8 +723,9 @@ function asSettingsRender() {
       .join("") +
     `<div class="as-edit-row"><button type="button" id="asAdd" class="small">+ Novo bloco</button></div>` +
     `<label class="as-check"><input type="checkbox" id="asPush"${a.push !== false ? " checked" : ""}> Avisar por push no horário dos blocos (e 15 min depois, se eu não começar)</label>` +
-    `<label class="meta" for="asAuraTasks">Aura Parfum — tarefas, uma por linha (a primeira pendente vira o alvo do bloco)</label>` +
-    `<textarea id="asAuraTasks" rows="5" placeholder="Ex.: Fechar fornecedor de frascos">${esc(a.aura.tasks.map((t) => t.text).join("\n"))}</textarea>` +
+    `<label class="meta" for="asAuraTasks">Aura Parfum — tarefas, uma por linha. Prazo opcional depois de “|” (ex.: Fechar frascos | 28/12). Marque entregues com [x] no início. A primeira pendente vira o alvo do bloco</label>` +
+    `<textarea id="asAuraTasks" rows="5" placeholder="Ex.: Fechar fornecedor de frascos">${esc(a.aura.tasks.map(asTaskLine).join("\n"))}</textarea>` +
+    `<label class="meta" for="asAuraTarget">Meta da semana (entregas da Aura Parfum)</label><input id="asAuraTarget" type="number" min="1" max="14" value="${Number(a.aura.weekTarget) || 3}">` +
     `<div class="as-edit-row"><button type="button" class="primary" id="asSave">Salvar assistente</button><button type="button" id="asHealth">Criar lembretes de saúde</button></div><p class="meta" id="asStatus" role="status"></p>`;
 }
 function asReadEditors() {
@@ -581,7 +771,11 @@ document.addEventListener("click", (e) => {
       return status("A playlist precisa ser um link https://");
     a.blocks = clean;
     a.push = document.getElementById("asPush").checked;
-    a.aura.tasks = asCleanTasks(document.getElementById("asAuraTasks").value, a.aura.tasks);
+    a.aura.tasks = asCleanTasks(document.getElementById("asAuraTasks").value, a.aura.tasks, today());
+    a.aura.weekTarget = Math.min(
+      14,
+      Math.max(1, Math.round(Number(document.getElementById("asAuraTarget").value)) || 3),
+    );
     save();
     status("Assistente salvo.");
     asRender();

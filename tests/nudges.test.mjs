@@ -133,3 +133,9 @@ test('dueNudges: plano e fechamento carregam o briefing', () => {
   const close = dueNudges(at('21:00'), pay, nudgePrefs(pay), none).find((n) => n.kind === 'close');
   assert.match(close.body, /Blocos de hoje: 0 de 1/);
 });
+
+test('alvo da Aura: tarefa de prazo mais próximo, com o prazo', () => {
+  const pay = asPay([blk()], { aura: { tasks: [{ text: 'Sem prazo', done: false }, { text: 'Fechar frascos', done: false, due: '2026-12-28' }] } });
+  assert.match(assistantBriefing(at('08:00'), pay), /Alvo da Aura: Fechar frascos \(prazo 28\/12\)\./);
+  assert.match(assistantNudges(at('14:00'), pay, none)[0].body, /Alvo: Fechar frascos \(prazo 28\/12\)\./);
+});

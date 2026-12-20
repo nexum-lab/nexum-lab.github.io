@@ -26,8 +26,23 @@ test('status dos blocos de hoje e filtros', () => {
 
 test('Aura: dias parada, tarefas pendentes e blocos dos últimos 7 dias', () => {
   const s = summarizeAssistant(base({ log: { '2026-12-18': { au: { doneAt: 1 } }, '2026-12-17': { e: { doneAt: 1 } } } }), '2026-12-21', '10:00', 1);
-  assert.deepEqual(s.aura, { doneToday: false, daysSinceLastBlock: 2, pendingTasks: ['Fechar frascos'] });
+  assert.equal(s.aura.doneToday, false);
+  assert.equal(s.aura.daysSinceLastBlock, 2);
+  assert.deepEqual(s.aura.pendingTasks, [{ text: 'Fechar frascos', due: null, overdue: false }]);
   assert.equal(s.blocksDoneLast7Days, 2);
   const none = summarizeAssistant({ assistant: { blocks: [blocks[0]], log: {} } }, '2026-12-21', '10:00', 1);
   assert.equal(none.aura, null);
+});
+
+test('Aura: tarefas por prazo, vencidas e progresso da semana', () => {
+  const tasks = [
+    { text: 'Sem prazo', done: false },
+    { text: 'Vencida', done: false, due: '2026-12-18' },
+    { text: 'Futura', done: false, due: '2026-12-30' },
+    { text: 'Feita', done: true, doneAt: '2026-12-21' }, // segunda desta semana
+    { text: 'Antiga', done: true, doneAt: '2026-12-10' },
+  ];
+  const s = summarizeAssistant(base({ aura: { tasks, weekTarget: 4 } }), '2026-12-23', '10:00', 3); // quarta
+  assert.deepEqual(s.aura.pendingTasks.map((t) => [t.text, t.overdue]), [['Vencida', true], ['Futura', false], ['Sem prazo', false]]);
+  assert.deepEqual(s.aura.week, { delivered: 1, target: 4, expectedByNow: 3, behind: true });
 });
