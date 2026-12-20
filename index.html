@@ -53,6 +53,7 @@
   <h2 id="moreTitle">Mais</h2>
   <div class="more-grid">
       <button type="button" class="more-item violet" data-more-page="goals"><span class="mi" aria-hidden="true">◎</span><span>Metas</span></button>
+      <button type="button" class="more-item" data-more-page="study"><span class="mi" aria-hidden="true">✎</span><span>Estudo</span></button>
       <button type="button" class="more-item" data-more-page="books"><span class="mi" aria-hidden="true">▤</span><span>Biblioteca</span></button>
    <button type="button" class="more-item" data-more-page="gratitude"><span class="mi" aria-hidden="true">♡</span><span>Gratidão</span></button>
    <button type="button" class="more-item violet" data-more-page="review"><span class="mi" aria-hidden="true">◎</span><span>Revisão semanal</span></button>
@@ -215,6 +216,11 @@
  </div>
 </section>
 
+<section id="page-study" class="hidden">
+<h2>Estudo</h2><p class="sub">Seus cursos, sessões com Modo Foco, insights e mapas mentais por aula.</p>
+<div id="studyRoot"></div>
+<div id="stViewer" class="st-viewer hidden" role="dialog" aria-modal="true" aria-label="Mapa mental"></div>
+</section>
 <section id="page-books" class="hidden">
 <h2>Biblioteca</h2><p class="sub">Acompanhe a leitura atual, sessões e livros concluídos.</p>
 <div id="bookStats" class="book-stats"></div>
@@ -318,4 +324,5 @@
 <script src="./gamify.js"></script>
 <script src="./assistant.js"></script>
 <script src="./recap.js"></script>
+<script src="./study.js"></script>
 </body></html>

@@ -522,3 +522,26 @@ select {
 .rc-nav{display:flex;gap:8px}
 .rc-nav button{flex:1}
 .rc-top select{flex:1;min-width:0;text-align:center;font-weight:800}
+
+/* Aba Estudo */
+#studyRoot{display:grid;gap:12px}
+.st-week{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+.st-timer.running{display:grid;gap:8px;text-align:center}
+.st-timer .as-clock{font-size:3rem}
+.st-chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+.st-chips input{width:90px}
+.st-course{padding:12px 0;border-top:1px solid rgba(255,255,255,.1);display:grid;gap:6px}
+.st-course.on .st-pick b{color:var(--c2)}
+.st-course-top{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.st-pick{background:none;border:0;padding:0;text-align:left;font-size:1.02rem}
+.st-lesson{border-top:1px solid rgba(255,255,255,.1);padding:8px 0}
+.st-lesson summary{display:flex;align-items:center;gap:8px;cursor:pointer}
+.st-lesson.done b{text-decoration:line-through;opacity:.7}
+.st-maps{display:grid;gap:6px;margin:6px 0}
+.st-map{display:flex;gap:6px;align-items:center}
+.st-upload{display:inline-block;margin:8px 0;padding:10px 14px;border:1px dashed var(--c1);border-radius:12px;cursor:pointer}
+.st-upload input{display:none}
+.st-form{margin-top:12px;display:grid;gap:8px}
+.st-viewer{position:fixed;inset:0;z-index:210;background:rgba(0,0,0,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px}
+.st-viewer.hidden{display:none}
+.st-viewer img{max-width:100%;max-height:82vh;object-fit:contain;border-radius:12px;background:#fff}

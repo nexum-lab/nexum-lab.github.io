@@ -515,6 +515,7 @@ function freshData() {
     minDone: {},
     nudgePrefs: {},
     assistant: {},
+    study: {},
   };
 }
 function migrateWorkoutPrograms(list) {
@@ -576,6 +577,7 @@ function normalizeDataRaw(d) {
     minDone: plainObject(d?.minDone),
     nudgePrefs: plainObject(d?.nudgePrefs),
     assistant: plainObject(d?.assistant),
+    study: plainObject(d?.study),
   };
 }
 async function loadUserData(user) {
@@ -4310,6 +4312,8 @@ function renderAll() {
   if (pageVisible("habits")) renderHabits();
   if (pageVisible("physical")) renderPhysical();
   if (pageVisible("books")) renderBooks();
+  if (pageVisible("study") && typeof stRender === "function" && !document.activeElement?.closest?.("#page-study"))
+    stRender();
   if (pageVisible("gratitude")) renderGratitude();
   if (pageVisible("failures")) renderFailures();
   if (pageVisible("training")) renderTraining();
