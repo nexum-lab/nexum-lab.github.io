@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { loadFunctions } from './load-functions.mjs';
 
 const s = loadFunctions(
-  ['stUrl', 'stAddDays', 'stFmtMin', 'stWeekStats', 'stCourseMinutes', 'stCourseProgress', 'stWeekRange', 'stWeekReport', 'stParseEdital', 'stEditalProgress', 'stSplitTopics', 'stExamInstruction', 'stFileKind', 'stPace', 'ST_REVIEW_GAPS', 'stReviewPlan', 'stReviewsDue', 'stCanComplete', 'stAudioExt', 'stMapPath', 'stNormalize'],
+  ['stUrl', 'stAddDays', 'stFmtMin', 'stWeekStats', 'stCourseMinutes', 'stCourseProgress', 'stWeekRange', 'stWeekReport', 'stCourseReport', 'stParseEdital', 'stEditalProgress', 'stSplitTopics', 'stExamInstruction', 'stFileKind', 'stPace', 'ST_REVIEW_GAPS', 'stReviewPlan', 'stReviewsDue', 'stCanComplete', 'stAudioExt', 'stMapPath', 'stNormalize'],
   { URL },
   'study.js',
 );
@@ -171,4 +171,29 @@ test('relatório por matéria: só a matéria, com tópicos, resumos e edital', 
   const all = J(s.stWeekReport(study, '2026-12-27'));
   assert.equal(all.resumo.sessoes, 2);
   assert.equal(all.materia, undefined);
+});
+
+test('stCourseReport: módulos, professor, assunto, mapas e instrução', () => {
+  const study = {
+    exam: { name: 'TRT', banca: 'FCC' },
+    courses: [{ id: 'c', name: 'Vende-C', kind: 'curso', notes: 'geral', totalLessons: 5 }],
+    lessons: [
+      { id: 'l1', courseId: 'c', title: 'M1 · Funil', module: 'M1', teacher: 'Flávio', subject: 'Funil', insights: 'x', maps: [{ name: 'Mapa 1', kind: 'img', data: 'data:image/jpeg;base64,AA' }, { name: 'P', kind: 'pdf' }] },
+      { id: 'l2', courseId: 'c', title: 'M2 · Preço', module: 'M2', done: true, maps: [] },
+      { id: 'x', courseId: 'outro', title: 'z', maps: [] },
+    ],
+    sessions: [{ courseId: 'c', lessonId: 'l1', date: '2026-12-20', minutes: 30, notes: 'n', topics: ['a'], summary: 'r' }],
+  };
+  const r = J(s.stCourseReport(study, 'c', 20));
+  assert.equal(r.curso.tipo, 'curso');
+  assert.equal(r.concurso, undefined);
+  assert.equal(r.modulos.length, 2);
+  assert.equal(r.modulos[0].aulas[0].professor, 'Flávio');
+  assert.equal(r.modulos[0].aulas[0].mapas_mentais[0].imagem_base64, 'data:image/jpeg;base64,AA');
+  assert.equal(r.modulos[0].aulas[0].mapas_mentais[1].observacao, 'arquivo não incluído');
+  assert.equal(r.sessoes[0].resumo, 'r');
+  assert.match(r.instrucao_para_ia, /20 perguntas/);
+  assert.equal(s.stCourseReport(study, 'nada'), null);
+  study.courses[0].kind = 'materia';
+  assert.equal(J(s.stCourseReport(study, 'c', 10)).concurso.banca, 'FCC');
 });

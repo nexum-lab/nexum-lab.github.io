@@ -172,6 +172,76 @@ function stWeekReport(study, todayKey, courseId, nQuestions) {
       : "Com base neste JSON do meu estudo da semana, faça um questionário de 10 perguntas (misture múltipla escolha, resposta curta e um caso prático de venda). Faça uma pergunta por vez, espere minha resposta, corrija e explique. No final, dê uma nota e diga o que devo revisar.",
   };
 }
+// Relatório completo de um curso (tudo o que foi estudado, por módulo), com os mapas mentais em base64 quando carregados.
+function stCourseReport(study, courseId, nQuestions) {
+  const s = study || {},
+    courses = Array.isArray(s.courses) ? s.courses : [],
+    c = courses.find((x) => x && x.id === courseId);
+  if (!c) return null;
+  const lessons = (Array.isArray(s.lessons) ? s.lessons : []).filter((l) => l && l.courseId === courseId),
+    sessions = (Array.isArray(s.sessions) ? s.sessions : []).filter((x) => x && x.courseId === courseId),
+    exam = c.kind === "materia" && s.exam && s.exam.name ? s.exam : null,
+    mods = [],
+    ltitle = (id) => (lessons.find((l) => l.id === id) || {}).title || "";
+  for (const l of lessons) {
+    const name = String(l.module || "").trim();
+    let g = mods.find((m) => m.modulo === name);
+    if (!g) mods.push((g = { modulo: name, aulas: [] }));
+    g.aulas.push({
+      titulo: l.title,
+      professor: l.teacher || "",
+      assunto: l.subject || "",
+      concluida: !!l.done,
+      o_que_esperava: l.expect || "",
+      ideia_principal: l.key || "",
+      insights: l.insights || "",
+      recordacao_sem_olhar: l.recall || "",
+      acao_para_aplicar: l.action || "",
+      resultado: l.result || "",
+      mapas_mentais: (Array.isArray(l.maps) ? l.maps : []).map((m) => ({
+        nome: m.name || "",
+        tipo: m.kind === "pdf" ? "pdf" : "imagem",
+        ...(m.data ? { imagem_base64: m.data } : { observacao: "arquivo não incluído" }),
+      })),
+    });
+  }
+  const edital = Array.isArray(c.edital) && c.edital.length ? c.edital : null,
+    qn = Math.min(60, Math.max(5, Math.round(Number(nQuestions)) || 10));
+  return {
+    curso: {
+      nome: c.name,
+      tipo: c.kind === "materia" ? "matéria de concurso" : "curso",
+      prazo: c.deadline || "",
+      total_aulas: c.totalLessons || lessons.length,
+      aulas_concluidas: lessons.filter((l) => l.done).length,
+      minutos_estudados: sessions.reduce((a, x) => a + (Number(x.minutes) || 0), 0),
+    },
+    ...(exam
+      ? { concurso: { nome: exam.name, banca: exam.banca || "", cargo: exam.cargo || "", data_prova: exam.date || "" } }
+      : {}),
+    ...(edital
+      ? {
+          edital: {
+            estudados: edital.filter((e) => e.done).map((e) => e.text),
+            pendentes: edital.filter((e) => !e.done).map((e) => e.text),
+          },
+        }
+      : {}),
+    anotacoes_gerais_do_curso: c.notes || "",
+    modulos: mods,
+    sessoes: sessions.map((x) => ({
+      data: x.date,
+      aula: ltitle(x.lessonId),
+      minutos: Number(x.minutes) || 0,
+      anotacoes: x.notes || "",
+      ...(Array.isArray(x.topics) && x.topics.length ? { topicos: x.topics } : {}),
+      ...(x.summary ? { resumo: x.summary } : {}),
+    })),
+    instrucao_para_ia: exam
+      ? stExamInstruction(exam, c.name, qn).replace("na semana", "até agora")
+      : `Com base neste JSON do curso «${c.name}» (módulos, professor, assunto, anotações, resumos e os mapas mentais em imagem base64), crie um questionário de ${qn} perguntas sobre o que estudei. Misture múltipla escolha, resposta curta e um caso prático. Faça uma pergunta por vez, espere minha resposta, corrija e explique. No final, dê uma nota e diga o que devo revisar. Se faltar conteúdo para alguma pergunta, avise em vez de inventar.`,
+  };
+}
 function stCourseMinutes(sessions, courseId) {
   return (sessions || []).filter((s) => s && s.courseId === courseId).reduce((a, s) => a + (Number(s.minutes) || 0), 0);
 }
@@ -256,6 +326,7 @@ function stNormalize(raw) {
   });
   s.lessons.forEach((l) => {
     l.maps = list(l.maps);
+    for (const f of ["module", "teacher", "subject"]) l[f] = String(l[f] || "").slice(0, 80);
     l.audios = list(l.audios);
     l.rev = list(l.rev).filter((r) => /^\d{4}-\d{2}-\d{2}$/.test(String(r.on || "")));
     for (const f of ["expect", "key", "recall", "action", "result"]) l[f] = String(l[f] || "").slice(0, 2000);
@@ -309,6 +380,7 @@ function stWriteTimer(t) {
   } catch {}
 }
 let stDuration = 45;
+let stView = ""; // id do curso aberto na página exclusiva (vazio = lista de cursos)
 const stOpen = new Set(); // aulas abertas (a tela é redesenhada a cada salvamento)
 document.addEventListener(
   "toggle",
@@ -343,7 +415,9 @@ function stLessonHtml(l) {
       .join(" · ");
   return (
     `<details class="st-lesson${l.done ? " done" : ""}" data-lesson="${l.id}"${stOpen.has(l.id) ? " open" : ""}><summary><label class="st-check"><input type="checkbox" ${l.done ? "checked" : ""} data-on-change="stToggleLesson('${l.id}',this.checked)"></label>` +
-    `<b>${esc(l.title)}</b><small>${l.maps.length ? " · " + l.maps.length + " mapa(s)" : ""}${l.insights ? " · com insights" : ""}</small></summary>` +
+    `<b>${esc(l.title)}</b><small>${l.teacher ? " · " + esc(l.teacher) : ""}${l.maps.length ? " · " + l.maps.length + " mapa(s)" : ""}${l.insights ? " · com insights" : ""}</small></summary>` +
+    `<div class="formgrid"><div><label>Módulo</label><input maxlength="80" value="${esc(l.module || "")}" placeholder="Ex.: Módulo 2" data-on-change="stSaveMeta('${l.id}','module',this.value)"></div><div><label>Professor</label><input maxlength="80" value="${esc(l.teacher || "")}" data-on-change="stSaveMeta('${l.id}','teacher',this.value)"></div></div>` +
+    `<label>Assunto tratado</label><input maxlength="80" value="${esc(l.subject || "")}" placeholder="Ex.: Funil de vendas" data-on-change="stSaveMeta('${l.id}','subject',this.value)">` +
     `<div class="st-step"><b>1 · Antes de assistir</b>${stField(l, "expect", "O que espero aprender? Como isso ajuda a Aura Parfum?", 2, "Em 1 ou 2 linhas…")}</div>` +
     `<div class="st-step"><b>2 · Durante</b>${stField(l, "key", "Ideia principal (nas suas palavras)", 2, "Pause a cada 10 min e escreva sem copiar")}` +
     `<label>Insights da aula</label><textarea rows="4" maxlength="4000" placeholder="O que você entendeu, o que vai aplicar, dúvidas…" data-on-change="stSaveInsights('${l.id}',this.value)">${esc(l.insights || "")}</textarea></div>` +
@@ -473,6 +547,8 @@ function stRender() {
       `<label class="as-check"><input type="checkbox" name="focus" checked> Ligar o Modo Foco do iPhone (atalho «${esc(s.shortcut)}»)</label>` +
       `<button class="primary" type="submit">Começar a estudar</button></form>`;
   }
+  const view = stView && s.courses.find((c) => c.id === stView);
+  if (stView && !view) stView = "";
   const courseCards = s.courses
     .map((c) => {
       const p = stCourseProgress(s.lessons, c.id, c.totalLessons),
@@ -488,40 +564,199 @@ function stRender() {
                 : "Curso concluído. 🏁"
           : "";
       return (
-        `<div class="st-course${c.id === s.selected ? " on" : ""}"><div class="st-course-top"><button type="button" class="st-pick" data-on-click="stSelectCourse('${c.id}')"><b>${esc(c.name)}</b>${c.kind === "materia" ? ' <small class="meta">· matéria</small>' : ""}</button>` +
-        (c.link ? `<a href="${esc(c.link)}" target="_blank" rel="noopener">abrir ↗</a>` : "") +
-        `</div><div class="day-progress"><i style="width:${p.pct}%"></i></div><small class="meta">${p.done}/${p.total || "?"} aulas · ${stFmtMin(mins)} estudados${c.edital && c.edital.length ? ` · edital ${stEditalProgress(c.edital).pct}%` : ""}</small>` +
+        `<div class="st-course"><div class="st-course-top"><button type="button" class="st-pick" data-on-click="stOpenCourse('${c.id}')"><b>${esc(c.name)}</b>${c.kind === "materia" ? ' <small class="meta">· concurso</small>' : ""}</button>` +
+        `<button type="button" class="small primary" data-on-click="stOpenCourse('${c.id}')">Abrir ›</button></div>` +
+        `<div class="day-progress"><i style="width:${p.pct}%"></i></div><small class="meta">${p.done}/${p.total || "?"} aulas · ${stFmtMin(mins)} estudados${c.edital && c.edital.length ? ` · edital ${stEditalProgress(c.edital).pct}%` : ""}</small>` +
         (paceTxt ? `<div class="st-pace${pace && pace.late ? " late" : ""}">${esc(paceTxt)}</div>` : "") +
-        (c.impact ? `<small class="meta">Impacta: ${esc(c.impact)}</small>` : "") +
-        `<div class="formgrid"><div><label>Prazo</label><input type="date" value="${esc(c.deadline || "")}" data-on-change="stSetDeadline('${c.id}',this.value)"></div><div><label>Impacta</label><select data-on-change="stSetImpact('${c.id}',this.value)">${["", "Aura Parfum", "Saúde", "Estudo/Carreira"].map((o) => `<option value="${o}"${o === (c.impact || "") ? " selected" : ""}>${o || "—"}</option>`).join("")}</select></div></div>` +
-        `<div class="actions"><button type="button" class="small danger" data-on-click="stDeleteCourse('${c.id}')">Excluir curso</button></div></div>`
+        `</div>`
       );
     })
     .join("");
-  const lessons = course ? s.lessons.filter((l) => l.courseId === course.id) : [];
+  const settingsHtml =
+    `<div class="card"><h3>Revisão espaçada</h3><label>Horário do aviso de revisão (push)</label><input type="time" value="${esc(s.reviewTime)}" data-on-change="stSetReviewTime(this.value)"><small class="meta">Ao concluir uma aula, o app agenda revisões para 1, 3 e 7 dias depois.</small></div>` +
+    `<div class="card"><h3>Modo Foco do iPhone</h3><label>Nome do atalho</label><input value="${esc(s.shortcut)}" maxlength="60" data-on-change="stSetShortcut(this.value)"><small class="meta">Crie no app Atalhos uma ação «Definir Foco» com esse nome exato.</small></div>`;
+  if (view) {
+    const lessons = s.lessons.filter((l) => l.courseId === view.id),
+      p = stCourseProgress(s.lessons, view.id, view.totalLessons),
+      pace = stPace(p, view.deadline, today()),
+      mods = [...new Set(lessons.map((l) => l.module || ""))],
+      lessonsHtml = mods
+        .map(
+          (m) =>
+            (mods.length > 1 || m ? `<h4 class="st-mod">${esc(m || "Sem módulo")}</h4>` : "") +
+            lessons
+              .filter((l) => (l.module || "") === m)
+              .map(stLessonHtml)
+              .join(""),
+        )
+        .join(""),
+      startHtml = timer
+        ? ""
+        : `<form class="card st-timer" data-on-submit="stStart(event)"><h3>Estudar agora</h3><input type="hidden" name="course" value="${view.id}"><div class="st-chips">` +
+          [25, 45, 60, 90]
+            .map(
+              (m) =>
+                `<button type="button" class="small${m === stDuration ? " primary" : ""}" data-on-click="stDur(${m})">${m} min</button>`,
+            )
+            .join("") +
+          `<input name="minutes" type="number" min="5" max="480" value="${stDuration}" aria-label="Minutos"></div>` +
+          `<label class="as-check"><input type="checkbox" name="focus" checked> Ligar o Modo Foco do iPhone (atalho «${esc(s.shortcut)}»)</label>` +
+          `<button class="primary" type="submit">Começar a estudar</button></form>`;
+    box.innerHTML =
+      `<button type="button" class="small" data-on-click="stCloseCourse()">← Meus cursos</button>` +
+      `<div class="card"><h3>${esc(view.name)}${view.kind === "materia" ? ' <small class="meta">· concurso</small>' : ""}</h3>` +
+      (view.link ? `<a href="${esc(view.link)}" target="_blank" rel="noopener">abrir o curso ↗</a>` : "") +
+      `<div class="day-progress"><i style="width:${p.pct}%"></i></div><small class="meta">${p.done}/${p.total || "?"} aulas · ${stFmtMin(stCourseMinutes(s.sessions, view.id))} estudados</small>` +
+      (pace && p.total
+        ? `<div class="st-pace${pace.late ? " late" : ""}">${pace.late ? `Prazo vencido com ${pace.remaining} aula(s) pendente(s).` : pace.remaining ? `Faltam ${pace.daysLeft} dia(s) · ritmo: ${pace.perDay} aula(s)/dia.` : "Curso concluído. 🏁"}</div>`
+        : "") +
+      `<div class="formgrid"><div><label>Prazo</label><input type="date" value="${esc(view.deadline || "")}" data-on-change="stSetDeadline('${view.id}',this.value)"></div><div><label>Impacta</label><select data-on-change="stSetImpact('${view.id}',this.value)">${["", "Aura Parfum", "Saúde", "Estudo/Carreira"].map((o) => `<option value="${o}"${o === (view.impact || "") ? " selected" : ""}>${o || "—"}</option>`).join("")}</select></div></div></div>` +
+      (timer && timer.courseId === view.id
+        ? timerHtml
+        : timer
+          ? '<div class="card"><p class="meta">Há uma sessão em andamento em outro curso.</p></div>'
+          : startHtml) +
+      (view.kind === "materia" ? stExamHtml(s) + stEditalHtml(view) : "") +
+      `<div class="card"><h3>Módulos e aulas</h3>` +
+      `<label>Insights gerais do curso</label><textarea rows="3" maxlength="4000" placeholder="Ideias que valem para o curso inteiro…" data-on-change="stSaveCourseNotes(this.value)">${esc(view.notes || "")}</textarea>` +
+      `${lessonsHtml || '<p class="meta">Nenhum módulo cadastrado ainda.</p>'}` +
+      `<form class="st-form" data-on-submit="stAddLesson(event)"><label>Novo módulo / aula</label><div class="formgrid"><div><input name="module" maxlength="80" list="stModList" placeholder="Módulo (ex.: Módulo 2)"></div><div><input name="teacher" maxlength="80" placeholder="Professor"></div></div>` +
+      `<datalist id="stModList">${mods
+        .filter(Boolean)
+        .map((m) => `<option value="${esc(m)}">`)
+        .join("")}</datalist>` +
+      `<div class="row"><input name="subject" required maxlength="120" placeholder="Assunto tratado (ex.: Funil de vendas)"><button class="primary small" type="submit">+ Aula</button></div></form></div>` +
+      `<div class="card"><h3>📤 Exportar para uma IA</h3><p class="meta">Gera um JSON com tudo o que você estudou neste curso (módulos, professor, assunto, anotações, resumos) e os mapas mentais em imagem, para a IA montar o questionário.</p>` +
+      `<label>Questões</label><select data-on-change="stSetExamQ(this.value)">${[10, 20, 30, 40].map((n) => `<option value="${n}"${n === s.examQ ? " selected" : ""}>${n}</option>`).join("")}</select>` +
+      `<label class="as-check"><input type="checkbox" id="stIncMaps" checked> Incluir os mapas mentais (imagens)</label>` +
+      `<div class="actions"><button type="button" class="small primary" data-on-click="stExportCourse()">⬇ Exportar JSON</button><button type="button" class="small" data-on-click="stCopyCourse()">📋 Copiar para o chat</button></div></div>` +
+      `<div class="card"><div class="actions"><button type="button" class="small danger" data-on-click="stDeleteCourse('${view.id}')">Excluir curso</button></div></div>`;
+    return;
+  }
   box.innerHTML =
     `<div class="st-week"><b>${stFmtMin(week.minutes)}</b> estudados nesta semana · ${week.sessions} sessão(ões)</div>` +
     stReviewHtml(s) +
-    timerHtml +
-    stWeekSummaryHtml(s) +
-    stExamHtml(s) +
-    `<div class="card"><h3>Meus cursos / matérias</h3>${courseCards || '<p class="meta">Nenhum curso ainda.</p>'}` +
+    (timer ? timerHtml : "") +
+    `<div class="card"><h3>Meus cursos</h3>${courseCards || '<p class="meta">Nenhum curso ainda. Cadastre o primeiro abaixo.</p>'}` +
     `<form class="st-form" data-on-submit="stAddCourse(event)"><label>Novo curso</label><input name="name" required maxlength="80" placeholder="Nome do curso">` +
-    `<label>Tipo</label><select name="kind"><option value="curso">Curso</option><option value="materia">Matéria de concurso</option></select>` +
+    `<label>É para concurso?</label><select name="kind" data-on-change="stKindToggle(this.value)"><option value="curso">Não</option><option value="materia">Sim, é uma matéria de concurso</option></select>` +
+    `<div id="stExamFields" class="hidden"><label>Concurso</label><input name="examName" maxlength="80" value="${esc(s.exam.name)}" placeholder="Ex.: TRT 2ª Região">` +
+    `<div class="formgrid"><div><label>Banca</label><input name="examBanca" maxlength="40" value="${esc(s.exam.banca)}" placeholder="Ex.: FCC"></div><div><label>Data da prova</label><input name="examDate" type="date" value="${esc(s.exam.date)}"></div></div></div>` +
     `<div class="formgrid"><div><input name="link" maxlength="300" placeholder="Link (opcional, https://…)"></div><div><input name="total" type="number" min="1" max="999" placeholder="Total de aulas (opcional)"></div></div>` +
     `<div class="formgrid"><div><label>Prazo para terminar</label><input name="deadline" type="date"></div><div><label>Impacta</label><select name="impact"><option value="">—</option><option>Aura Parfum</option><option>Saúde</option><option>Estudo/Carreira</option></select></div></div>` +
-    `<button class="primary small" type="submit">+ Adicionar curso</button></form></div>` +
-    (course
-      ? `<div class="card"><h3>${esc(course.name)} · aulas</h3>` +
-        `<label>Insights gerais do curso</label><textarea rows="3" maxlength="4000" placeholder="Ideias que valem para o curso inteiro…" data-on-change="stSaveCourseNotes(this.value)">${esc(course.notes || "")}</textarea>` +
-        `${lessons.map(stLessonHtml).join("") || '<p class="meta">Nenhuma aula cadastrada.</p>'}` +
-        `<form class="st-form" data-on-submit="stAddLesson(event)"><div class="row"><input name="title" required maxlength="120" placeholder="Nova aula (ex.: Aula 3 · Funil de vendas)"><button class="primary small" type="submit">+ Aula</button></div></form></div>`
-      : "") +
-    stEditalHtml(course) +
+    `<button class="primary small" type="submit">+ Criar curso</button></form></div>` +
+    (timer ? "" : s.courses.length ? timerHtml : "") +
+    stWeekSummaryHtml(s) +
     stScriptsHtml(s) +
-    `<div class="card"><h3>Revisão espaçada</h3><label>Horário do aviso de revisão (push)</label><input type="time" value="${esc(s.reviewTime)}" data-on-change="stSetReviewTime(this.value)"><small class="meta">Ao concluir uma aula, o app agenda revisões para 1, 3 e 7 dias depois.</small></div>` +
-    `<div class="card"><h3>Modo Foco do iPhone</h3><label>Nome do atalho</label><input value="${esc(s.shortcut)}" maxlength="60" data-on-change="stSetShortcut(this.value)"><small class="meta">Crie no app Atalhos uma ação «Definir Foco» com esse nome exato.</small></div>`;
+    settingsHtml;
 }
+window.stOpenCourse = (id) => {
+  const s = stState();
+  if (!s.courses.some((c) => c.id === id)) return;
+  stView = id;
+  s.selected = id;
+  stRender();
+  window.scrollTo(0, 0);
+};
+window.stCloseCourse = () => {
+  stView = "";
+  stRender();
+  window.scrollTo(0, 0);
+};
+window.stKindToggle = (v) => {
+  const el = document.getElementById("stExamFields");
+  if (el) el.classList.toggle("hidden", v !== "materia");
+};
+window.stSaveMeta = (id, f, v) => {
+  const l = stState().lessons.find((x) => x.id === id);
+  if (!l || !["module", "teacher", "subject"].includes(f)) return;
+  l[f] = String(v || "")
+    .trim()
+    .slice(0, 80);
+  save();
+  stRender();
+};
+async function stBlobToDataUrl(blob) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(String(r.result));
+    r.onerror = () => rej(r.error);
+    r.readAsDataURL(blob);
+  });
+}
+// Monta o JSON do curso; baixa as imagens dos mapas (até ~12 MB no total) e as incorpora em base64.
+async function stCourseJson(withMaps) {
+  const s = stState(),
+    id = stView || s.selected,
+    rep = stCourseReport(s, id, s.examQ);
+  if (!rep) return null;
+  if (withMaps && sb) {
+    let budget = 12 * 1024 * 1024;
+    const lessons = s.lessons.filter((l) => l.courseId === id);
+    for (const l of lessons) {
+      for (const m of l.maps || []) {
+        if (m.kind === "pdf") continue;
+        const { data: blob, error } = await sb.storage.from(ST_BUCKET).download(m.path);
+        if (error || !blob || blob.size > budget) continue;
+        budget -= blob.size;
+        const url = await stBlobToDataUrl(blob);
+        const tgt = rep.modulos
+          .flatMap((g) => g.aulas)
+          .find((a) => a.titulo === l.title && a.mapas_mentais.some((x) => x.nome === (m.name || "")));
+        const slot = tgt && tgt.mapas_mentais.find((x) => x.nome === (m.name || "") && !x.imagem_base64);
+        if (slot) {
+          delete slot.observacao;
+          slot.imagem_base64 = url;
+        }
+      }
+    }
+  }
+  return JSON.stringify(rep, null, 2);
+}
+window.stExportCourse = async () => {
+  const inc = document.getElementById("stIncMaps");
+  toast("Montando o arquivo…");
+  const text = await stCourseJson(!inc || inc.checked);
+  if (!text) return;
+  const c = stState().courses.find((x) => x.id === stView),
+    slug = String((c && c.name) || "curso")
+      .normalize("NFD")
+      .replace(/[^\w]+/g, "-")
+      .toLowerCase()
+      .slice(0, 24),
+    name = `curso-${slug}-${today()}.json`,
+    file = new File([text], name, { type: "application/json" });
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: "Estudo do curso" });
+      return;
+    }
+  } catch (e) {
+    if (e && e.name === "AbortError") return;
+  }
+  const url = URL.createObjectURL(file),
+    a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  toast("JSON baixado.", "ok");
+};
+window.stCopyCourse = async () => {
+  const inc = document.getElementById("stIncMaps"),
+    text = await stCourseJson(!!(inc && inc.checked));
+  if (!text) return;
+  try {
+    await navigator.clipboard.writeText(
+      "Segue o JSON do que estudei neste curso. Siga a instrução dentro dele.\n\n" + text,
+    );
+    toast("Copiado. Cole na IA.", "ok");
+  } catch {
+    toast("Não consegui copiar (pode ser grande). Use Exportar JSON.");
+  }
+};
 
 window.stDur = (m) => {
   stDuration = m;
@@ -563,8 +798,23 @@ window.stAddCourse = (ev) => {
     };
   s.courses.push(c);
   s.selected = c.id;
+  if (c.kind === "materia") {
+    const en = String(f.get("examName") || "")
+      .trim()
+      .slice(0, 80);
+    if (en) {
+      s.exam.name = en;
+      s.exam.banca = String(f.get("examBanca") || "")
+        .trim()
+        .slice(0, 40);
+      const d = String(f.get("examDate") || "");
+      s.exam.date = /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : "";
+    }
+  }
+  stView = c.id;
   save();
   stRender();
+  window.scrollTo(0, 0);
 };
 window.stSetDeadline = (id, v) => {
   const c = stState().courses.find((x) => x.id === id);
@@ -599,17 +849,34 @@ window.stDeleteCourse = async (id) => {
   s.courses = s.courses.filter((x) => x.id !== id);
   s.lessons = s.lessons.filter((l) => l.courseId !== id);
   s.sessions = s.sessions.filter((x) => x.courseId !== id);
+  if (stView === id) stView = "";
   save();
   stRender();
 };
 window.stAddLesson = (ev) => {
   ev.preventDefault();
   const s = stState(),
-    title = String(new FormData(ev.target).get("title") || "")
-      .trim()
-      .slice(0, 120);
-  if (!title || !s.selected) return;
-  s.lessons.push({ id: uid(), courseId: s.selected, title, done: false, insights: "", maps: [], createdAt: today() });
+    f = new FormData(ev.target),
+    t = (k, n) =>
+      String(f.get(k) || "")
+        .trim()
+        .slice(0, n),
+    subject = t("subject", 80),
+    module = t("module", 80),
+    id = stView || s.selected;
+  if (!subject || !id) return;
+  s.lessons.push({
+    id: uid(),
+    courseId: id,
+    title: module ? `${module} · ${subject}` : subject,
+    module,
+    teacher: t("teacher", 80),
+    subject,
+    done: false,
+    insights: "",
+    maps: [],
+    createdAt: today(),
+  });
   save();
   stRender();
 };
