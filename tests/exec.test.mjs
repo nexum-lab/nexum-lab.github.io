@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { loadFunctions } from './load-functions.mjs';
 
 const a = loadFunctions(['AS_KINDS', 'AS_DAYS', 'asTimeMin', 'asDaysList', 'asCleanBlocks', 'asSafeUrl'], {}, 'assistant.js');
-const s = loadFunctions(['exDow', 'exAddDays', 'exRoutine', 'exDayScore', 'exWeek', 'exCanSwitch', 'exNormalize'], { asDaysList: a.asDaysList }, 'exec.js');
+const s = loadFunctions(['exDow', 'exAddDays', 'exRoutine', 'exDayScore', 'exWeek', 'exCanSwitch', 'exNormalize', 'exTriggerCounts', 'exFailedYesterday', 'exDayOk'], { asDaysList: a.asDaysList }, 'exec.js');
 const J = (x) => JSON.parse(JSON.stringify(x));
 
 test('rotinas prontas passam pela limpeza de blocos e têm horários distintos', () => {
@@ -62,4 +62,22 @@ test('Dia difícil mantém a sequência e treinos são contados', () => {
   assert.equal(s2.exDayOk(blocks, log, {}, '2026-12-22'), false);
   assert.equal(s2.exStreak(blocks, log, hard, '2026-12-23'), 2); // 23 está em 50%: não conta ainda; 22 (difícil) e 21 contam
   assert.equal(s2.exKindDays(blocks, log, '2026-12-23', 'treino', 7), 2);
+});
+
+test('retrospectiva: gatilhos e "ontem falhou"', () => {
+  assert.deepEqual(J(s.exTriggerCounts([{ trigger: 'A' }, { trigger: 'B' }, { trigger: 'A' }, {}])), [['A', 2], ['B', 1]]);
+  const blocks = [{ id: 't', active: true, days: 'all' }];
+  assert.equal(s.exFailedYesterday(blocks, {}, {}, '2026-12-23'), true);
+  assert.equal(s.exFailedYesterday(blocks, { '2026-12-22': { t: { doneAt: 1 } } }, {}, '2026-12-23'), false);
+  assert.equal(s.exFailedYesterday(blocks, {}, { '2026-12-22': true }, '2026-12-23'), false);
+  assert.equal(s.exFailedYesterday([], {}, {}, '2026-12-23'), false);
+});
+
+test('exNormalize: regras, próxima ação e quedas', () => {
+  const n = J(s.exNormalize({ rules: [{ id: 'a b', when: 'x', then: 'y', time: '9:5' }, { id: '', when: 'x', then: 'y' }], next: { for: '2026-12-02', text: 'z' }, autopsies: [{ project: 'P', pct: 200 }] }));
+  assert.equal(n.rules.length, 1);
+  assert.equal(n.rules[0].id, 'ab');
+  assert.equal(n.rules[0].time, '');
+  assert.equal(n.next.text, 'z');
+  assert.equal(n.autopsies[0].pct, 100);
 });

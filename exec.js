@@ -89,6 +89,17 @@ function exStreak(blocks, log, hardDays, todayKey) {
   }
   return n;
 }
+// Gatilhos mais frequentes nas quedas (retrospectiva), do mais comum para o menos.
+function exTriggerCounts(autopsies) {
+  const m = {};
+  for (const q of Array.isArray(autopsies) ? autopsies : []) if (q && q.trigger) m[q.trigger] = (m[q.trigger] || 0) + 1;
+  return Object.entries(m).sort((a, b) => b[1] - a[1]);
+}
+// Ontem tinha blocos e não fechou (menos de 60%): "nunca falhe duas vezes".
+function exFailedYesterday(blocks, log, hardDays, todayKey) {
+  const y = exAddDays(todayKey, -1);
+  return exDayScore(blocks, log, y).total > 0 && !exDayOk(blocks, log, hardDays, y);
+}
 // Troca de projeto só no dia da revisão semanal (padrão: domingo) ou quando não há projeto principal.
 function exCanSwitch(dateKey, reviewDay, hasMain) {
   return !hasMain || exDow(dateKey) === (Number.isInteger(reviewDay) ? reviewDay : 0);
@@ -115,14 +126,46 @@ function exNormalize(raw) {
   const hd = x.hardDays && typeof x.hardDays === "object" && !Array.isArray(x.hardDays) ? x.hardDays : {};
   x.hardDays = {};
   for (const k of Object.keys(hd).sort().slice(-90)) if (/^\d{4}-\d{2}-\d{2}$/.test(k) && hd[k]) x.hardDays[k] = true;
+  x.rules = list(x.rules)
+    .map((r) => ({
+      id: String(r.id || "")
+        .replace(/[^\w-]/g, "")
+        .slice(0, 30),
+      when: text(r.when, 80),
+      then: text(r.then, 100),
+      time: /^\d{2}:\d{2}$/.test(String(r.time || "")) ? r.time : "",
+    }))
+    .filter((r) => r.id && r.when && r.then)
+    .slice(0, 12);
+  const nx = x.next && typeof x.next === "object" && !Array.isArray(x.next) ? x.next : {};
+  x.next = { for: text(nx.for, 10), text: text(nx.text, 140) };
+  x.autopsies = list(x.autopsies)
+    .map((q) => ({
+      date: text(q.date, 10),
+      project: text(q.project, 80),
+      pct: Math.min(100, Math.max(0, Math.round(Number(q.pct)) || 0)),
+      what: text(q.what, 300),
+      trigger: text(q.trigger, 40),
+      next: text(q.next, 300),
+    }))
+    .slice(-30);
   x.trainTarget = Number.isInteger(x.trainTarget) && x.trainTarget >= 1 && x.trainTarget <= 7 ? x.trainTarget : 5;
   x.reviewDay = Number.isInteger(x.reviewDay) && x.reviewDay >= 0 && x.reviewDay <= 6 ? x.reviewDay : 0;
   return x;
 }
 
 /* ---------- Parte 2: tela ---------- */
+const EX_TRIGGERS = [
+  "Perdi a motivação",
+  "Ideia nova mais empolgante",
+  "Cansaço/baixa energia",
+  "Falta de tempo",
+  "Ficou difícil",
+  "Outro",
+];
 const EX_DAYS = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
 let exSwitchFor = "";
+let exAbandoning = false;
 function exState() {
   data.exec = exNormalize(data.exec);
   return data.exec;
@@ -161,6 +204,27 @@ function exScoreHtml() {
     `<div class="ex-week">${wk.days.map((d) => `<i title="${esc(d.key)}: ${d.pct}%" style="height:${Math.max(6, d.pct)}%"></i>`).join("")}</div>`
   );
 }
+function exNextHtml() {
+  const s = exState(),
+    a = asState(),
+    t = today(),
+    tomorrow = exAddDays(t, 1),
+    failed = exFailedYesterday(a.blocks, a.log, s.hardDays, t),
+    mine = s.next.for === t && s.next.text;
+  return (
+    (failed
+      ? `<div class="ex-fail">Ontem não fechou. A regra é nunca falhar duas vezes: hoje não pode escapar.</div>`
+      : "") +
+    (mine ? `<div class="as-first">🎯 Sua ação mínima de hoje: <b>${esc(s.next.text)}</b></div>` : "") +
+    `<form class="ex-next" data-on-submit="exSetNext(event)"><input name="text" maxlength="140" required placeholder="Amanhã, a menor ação que não posso deixar de fazer é…" value="${esc(s.next.for === tomorrow ? s.next.text : "")}"><button class="small">Salvar</button></form>`
+  );
+}
+function exRulesHtml() {
+  const s = exState();
+  return s.rules.length
+    ? `<div class="ex-rules">${s.rules.map((r) => `<div class="ex-rule">Se <b>${esc(r.when)}</b>, então <b>${esc(r.then)}</b>${r.time ? ` <small>(${esc(r.time)})</small>` : ""}</div>`).join("")}</div>`
+    : "";
+}
 function exTodayRender() {
   const box = document.getElementById("todayExec");
   if (!box || typeof data === "undefined") return;
@@ -170,6 +234,8 @@ function exTodayRender() {
       `<div class="progress"><i style="width:${s.main.pct}%"></i></div><small class="meta">${s.main.pct}% concluído</small>` +
       (s.main.why ? `<p class="ex-why">Por que importa: ${esc(s.main.why)}</p>` : "") +
       exScoreHtml() +
+      exRulesHtml() +
+      exNextHtml() +
       exHardHtml() +
       `<button type="button" class="small" data-on-click="showPage('exec')">Abrir execução</button></div>`
     : `<div class="ex-card"><span class="as-eyebrow">PROJETO PRINCIPAL</span><strong>Nenhum projeto principal definido</strong><small class="meta">Escolha UM projeto para terminar antes de começar outro.</small><button type="button" class="small primary" data-on-click="showPage('exec')">Definir agora</button>${exHardHtml()}</div>`;
@@ -195,7 +261,10 @@ function exRender() {
     (s.main
       ? `<strong class="ex-name">${esc(s.main.name)}</strong><label>Por que isso importa</label><textarea rows="3" maxlength="400" data-on-change="exSaveWhy(this.value)">${esc(s.main.why)}</textarea>` +
         `<label>Progresso: <b>${s.main.pct}%</b></label><input type="range" min="0" max="100" step="5" value="${s.main.pct}" data-on-change="exSetPct(this.value)">` +
-        `<div class="actions"><button type="button" class="primary small" data-on-click="exFinish()">Concluí este projeto 🏁</button></div>`
+        `<div class="actions"><button type="button" class="primary small" data-on-click="exFinish()">Concluí este projeto 🏁</button><button type="button" class="small danger" data-on-click="exAbandonOpen()">Vou abandonar</button></div>` +
+        (exAbandoning
+          ? `<form class="ex-override" data-on-submit="exAbandon(event)"><p class="meta">Antes de largar «${esc(s.main.name)}» (${s.main.pct}%), registre em 3 linhas. Isso vira um padrão para você enxergar.</p><label>O que aconteceu?</label><textarea name="what" rows="2" required maxlength="300"></textarea><label>O que te puxou para longe?</label><select name="trigger">${EX_TRIGGERS.map((t) => `<option>${esc(t)}</option>`).join("")}</select><label>O que você faria diferente?</label><textarea name="next" rows="2" required maxlength="300"></textarea><button class="small danger">Registrar e abandonar</button></form>`
+          : "")
       : `<form data-on-submit="exSetMain(event)"><label>Nome do projeto</label><input name="name" required maxlength="80" placeholder="Ex.: Lançar a Aura Parfum"><label>Por que isso importa?</label><textarea name="why" rows="3" maxlength="400" placeholder="O que muda na sua vida quando isso estiver pronto?"></textarea><button class="primary" style="margin-top:12px">Começar este projeto</button></form>`) +
     `</div>` +
     `<div class="card"><h3>Estacionamento de ideias</h3><p class="meta">Ideia nova? Anote aqui e siga no projeto principal. ${canSwitch && s.main ? "Hoje é dia de revisão: a troca está liberada." : "A troca só é liberada no dia da revisão (" + EX_DAYS[s.reviewDay] + ")."}</p>` +
@@ -203,11 +272,20 @@ function exRender() {
     `<div class="ex-ideas">${parking || '<small class="meta">Nenhuma ideia estacionada.</small>'}</div>` +
     `<label>Dia da revisão semanal</label><select data-on-change="exSetReviewDay(this.value)">${EX_DAYS.map((d, i) => `<option value="${i}"${i === s.reviewDay ? " selected" : ""}>${d}</option>`).join("")}</select></div>` +
     `<div class="card"><h3>Frentes com prazo</h3>${exFrontsHtml()}</div>` +
+    `<div class="card"><h3>Se → então</h3><p class="meta">Decida antes: quando X acontecer, você faz Y. Com horário, o app te avisa por push.</p>${exRulesHtml()}` +
+    s.rules
+      .map(
+        (r) =>
+          `<button type="button" class="small danger" data-on-click="exDropRule('${r.id}')">Remover «${esc(r.when)}»</button>`,
+      )
+      .join("") +
+    `<form class="ex-override" data-on-submit="exAddRule(event)"><input name="when" required maxlength="80" placeholder="Quando… (ex.: eu acordar)"><input name="then" required maxlength="100" placeholder="Então… (ex.: bebo água e calço o tênis)"><input name="time" type="time" aria-label="Horário do lembrete (opcional)"><button class="small primary">Adicionar regra</button></form></div>` +
     `<div class="card"><h3>Dia difícil</h3>${exHardHtml()}<p class="meta">Nas fases de baixa energia, não abandone o sistema: reduza o dia ao mínimo e mantenha a sequência.</p></div>` +
     `<div class="card"><h3>Placar de execução</h3>${exScoreHtml()}<p class="meta">Conta os blocos do assistente concluídos no dia (treino, estudo, projeto, sono…). Um dia ruim não derruba a semana: olhe a média.</p></div>` +
     `<div class="card"><h3>Rotina com hora para tudo</h3><p class="meta">Troca os blocos do assistente por uma rotina pronta. Você ajusta depois em Configurações → Assistente. Atual: ${a.inverted ? "turno da noite" : "dia normal"}.</p>` +
     `<div class="actions"><button type="button" class="small primary" data-on-click="exApplyRoutine('turno')">🌙 Turno da noite</button><button type="button" class="small" data-on-click="exApplyRoutine('normal')">☀ Dia normal (férias)</button></div>` +
     `<p class="meta">Turno: acordar 13:30 · treino 14:00 · trabalho 23:00–07:30 · dormir ~09:30.</p></div>` +
+    exAutopsyHtml() +
     (s.overrides.length
       ? `<div class="card"><h3>Trocas fora da revisão</h3>${s.overrides
           .slice(-5)
@@ -275,6 +353,77 @@ window.exHardEnd = () => {
   const s = exState();
   s.hard = { date: "", items: [false, false, false] };
   exSave();
+};
+function exAutopsyHtml() {
+  const s = exState();
+  if (!s.autopsies.length) return "";
+  const top = exTriggerCounts(s.autopsies)[0];
+  return (
+    `<div class="card"><h3>Quedas: o que se repete</h3>` +
+    (top ? `<p class="meta">Gatilho mais comum: <b>${esc(top[0])}</b> (${top[1]}×).</p>` : "") +
+    s.autopsies
+      .slice(-4)
+      .reverse()
+      .map(
+        (q) =>
+          `<div class="ex-front"><b>${esc(q.project)} · ${q.pct}%</b><small class="meta">${esc(q.date)} · ${esc(q.trigger)}</small><small>${esc(q.what)}</small><small class="meta">Da próxima vez: ${esc(q.next)}</small></div>`,
+      )
+      .join("") +
+    `</div>`
+  );
+}
+// Cartão na Revisão semanal: as quedas recentes e o gatilho que mais se repete.
+function exReviewRender() {
+  const box = document.getElementById("rvAutopsy");
+  if (!box || typeof data === "undefined") return;
+  box.innerHTML = exAutopsyHtml();
+}
+window.exSetNext = (ev) => {
+  ev.preventDefault();
+  const text = String(new FormData(ev.target).get("text") || "").trim();
+  if (!text) return;
+  exState().next = { for: exAddDays(today(), 1), text: text.slice(0, 140) };
+  exSave();
+  toast("Combinado. Amanhã isso não pode falhar.", "ok");
+};
+window.exAddRule = (ev) => {
+  ev.preventDefault();
+  const f = new FormData(ev.target),
+    s = exState(),
+    when = String(f.get("when") || "").trim(),
+    then = String(f.get("then") || "").trim();
+  if (!when || !then || s.rules.length >= 12) return;
+  s.rules.push({ id: "it" + Date.now().toString(36), when, then, time: String(f.get("time") || "") });
+  ev.target.reset();
+  exSave();
+};
+window.exDropRule = (id) => {
+  const s = exState();
+  s.rules = s.rules.filter((r) => r.id !== id);
+  exSave();
+};
+window.exAbandonOpen = () => {
+  exAbandoning = !exAbandoning;
+  exRender();
+};
+window.exAbandon = (ev) => {
+  ev.preventDefault();
+  const f = new FormData(ev.target),
+    s = exState();
+  if (!s.main) return;
+  s.autopsies.push({
+    date: today(),
+    project: s.main.name,
+    pct: s.main.pct,
+    what: String(f.get("what") || "").trim(),
+    trigger: String(f.get("trigger") || ""),
+    next: String(f.get("next") || "").trim(),
+  });
+  s.parking.push({ id: uid(), text: s.main.name, at: today() });
+  s.main = null;
+  exAbandoning = false;
+  exSave();
+  toast("Registrado. O projeto foi para o estacionamento. Escolha o próximo na revisão.", "ok");
 };
 function exSave() {
   save();

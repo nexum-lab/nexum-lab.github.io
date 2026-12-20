@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { loadFunctions } from './load-functions.mjs';
 
 const a = loadFunctions(
-  ['AS_KINDS', 'AS_DAYS', 'asTimeMin', 'asDaysList', 'asSafeUrl', 'asShortcutUrl', 'asCleanBlocks', 'asBlocksOn', 'asPlan', 'asPick', 'asAddDays', 'asAuraGap', 'asDoneCount', 'asNextTask', 'asCleanTasks', 'asNag', 'asTough', 'asNextSlot', 'asMissStreak', 'AS_STUCK_DAYS', 'asStuckBlock'],
+  ['AS_KINDS', 'AS_DAYS', 'asTimeMin', 'asDaysList', 'asSafeUrl', 'asShortcutUrl', 'asCleanBlocks', 'asBlocksOn', 'asPlan', 'asPick', 'asAddDays', 'asAuraGap', 'asDoneCount', 'asNextTask', 'asCleanTasks', 'asNag', 'asTough', 'asNextSlot', 'asMissStreak', 'AS_STUCK_DAYS', 'asStuckBlock', 'AS_FIRST_STEPS', 'asFirstStep'],
   { URL, encodeURIComponent },
   'assistant.js',
 );
@@ -205,4 +205,13 @@ test('asTough: cobrança dura escala com o atraso e não xinga', () => {
     for (const m of [0, 20, 60]) assert.doesNotMatch(a.asTough(k, 'X', '10:00', m), /incompetente|fracassad|idiota|burr/i);
   assert.match(a.asNag({ status: 'due', kind: 'treino', name: 'Treino', time: '18:00', lateMin: 5 }, 0, true), /Está esperando o quê/);
   assert.match(a.asNag({ status: 'due', kind: 'treino', name: 'Treino', time: '18:00', lateMin: 5 }, 0, false), /Está na hora/);
+});
+
+test('asCleanBlocks guarda primeiro passo e recompensa; asFirstStep cai no padrão', () => {
+  const [b] = JSON.parse(J(a.asCleanBlocks([{ id: 'x', kind: 'treino', time: '14:00', first: '  Vista a camiseta ', reward: 'um episódio' }])));
+  assert.equal(b.first, 'Vista a camiseta');
+  assert.equal(b.reward, 'um episódio');
+  assert.equal(a.asFirstStep(b), 'Vista a camiseta');
+  assert.match(a.asFirstStep({ kind: 'treino' }), /tênis/);
+  assert.equal(a.asFirstStep({ kind: 'outro' }), '');
 });

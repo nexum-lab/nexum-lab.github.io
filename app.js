@@ -4324,6 +4324,7 @@ function renderAll() {
     stRender();
   if (pageVisible("exec") && typeof exRender === "function" && !document.activeElement?.closest?.("#page-exec"))
     exRender();
+  if (pageVisible("review") && typeof exReviewRender === "function") exReviewRender();
   if (pageVisible("gratitude")) renderGratitude();
   if (pageVisible("failures")) renderFailures();
   if (pageVisible("training")) renderTraining();
