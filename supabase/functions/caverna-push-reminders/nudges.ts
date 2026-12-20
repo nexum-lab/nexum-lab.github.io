@@ -115,6 +115,7 @@ export function dueNudges(now: Now, payload: any, prefs: NudgePrefs, alreadySent
     }
   }
   out.push(...assistantNudges(now, payload, alreadySent));
+  out.push(...ruleNudges(now, payload, alreadySent));
   return out;
 }
 
@@ -172,6 +173,35 @@ export function toughMessage(kind: string, name: string, time: string, late: num
   return (T[kind] ?? D)[i];
 }
 
+// Primeiro passo de 2 minutos (padrão por tipo; o bloco pode ter o seu em `first`).
+const FIRST_STEPS: Record<string, string> = {
+  treino: "Calce o tênis e encha a garrafa de água",
+  leitura: "Abra o livro na página marcada",
+  estudo: "Abra a próxima aula do curso",
+  aura: "Abra a tarefa-alvo e escreva a primeira linha",
+  projeto: "Abra o projeto e escreva a primeira linha",
+  sono: "Guarde o celular longe da cama e deite",
+};
+export function firstStep(b: any): string {
+  return clip(b?.first, 80).trim() || FIRST_STEPS[String(b?.kind ?? "")] || "";
+}
+
+// Regras "se → então" com horário (payload.exec.rules): um aviso no horário (kind as_<id>_s, que o CHECK do log aceita).
+export function ruleNudges(now: Now, payload: any, alreadySent: Set<string>): Nudge[] {
+  const cur = minutes(now.time);
+  const rules = payload?.exec?.rules;
+  if (cur === null || payload?.assistant?.push === false || !Array.isArray(rules)) return [];
+  const out: Nudge[] = [];
+  for (const r of rules) {
+    if (!r || !/^[\w-]{1,30}$/.test(String(r.id ?? "")) || !r.when || !r.then) continue;
+    const t = minutes(r.time);
+    const kind = `as_${r.id}_s`;
+    if (t === null || cur < t || cur >= t + WINDOW_MIN || alreadySent.has(kind)) continue;
+    out.push({ kind, title: "NEXUM LAB — Se → então", body: `Se ${clip(r.when, 60)}, então ${clip(r.then, 80)}. Faça agora.` });
+  }
+  return out;
+}
+
 export function assistantNudges(now: Now, payload: any, alreadySent: Set<string>): Nudge[] {
   const a = payload?.assistant;
   const cur = minutes(now.time);
@@ -188,7 +218,8 @@ export function assistantNudges(now: Now, payload: any, alreadySent: Set<string>
     if (start === null) continue;
     if (e?.startedAt || e?.doneAt || e?.skippedAt) continue;
     const name = clip(b.name, 40) || "Bloco";
-    const target = b.kind === "aura" && auraTask ? ` Alvo: ${auraTask}.` : "";
+    const first = firstStep(b);
+    const target = (b.kind === "aura" && auraTask ? ` Alvo: ${auraTask}.` : "") + (first ? ` Primeiro passo: ${first}.` : "");
     const slots: [string, number, string, string][] = [
       ["s", start, `NEXUM LAB — ${name} agora`, `Está na hora: ${name}.${target} Comece agora, mesmo que seja pelo mínimo.`],
       [
@@ -227,7 +258,9 @@ export function assistantBriefing(now: Now, payload: any): string {
   if (!list.length) return "";
   const line = list.slice(0, 5).map((b: any) => `${clip(b.name, 24)} ${b.time}`).join(" · ");
   const aura = list.some((b: any) => b.kind === "aura") ? auraTarget(a) : "";
-  return ` Hoje: ${line}.${aura ? ` Alvo da Aura: ${aura}.` : ""}`;
+  const nx = payload?.exec?.next;
+  const mine = nx && nx.for === now.date && nx.text ? ` Ação mínima de hoje: ${clip(nx.text, 80)}.` : "";
+  return ` Hoje: ${line}.${aura ? ` Alvo da Aura: ${aura}.` : ""}${mine}`;
 }
 
 // Anexado ao aviso "Feche o dia": quantos blocos foram feitos hoje e o primeiro de amanhã.
@@ -239,6 +272,7 @@ export function assistantWrapUp(now: Now, payload: any): string {
   const next = blocksOn(a, (now.weekday + 1) % 7)[0];
   const parts: string[] = [];
   if (today.length) parts.push(`Blocos de hoje: ${done} de ${today.length}.`);
+  if (today.length && done / today.length < 0.6) parts.push("Hoje não fechou: amanhã não pode falhar de novo. Deixe decidida a menor ação.");
   if (next) parts.push(`Amanhã começa com ${clip(next.name, 24)} às ${next.time}${next.kind === "aura" && auraTarget(a) ? ` (alvo: ${auraTarget(a)})` : ""}.`);
   return parts.length ? " " + parts.join(" ") : "";
 }

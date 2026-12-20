@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { dueNudges, nudgePrefs, missedYesterday, minutes, addDays, DEFAULT_PREFS } from '../supabase/functions/caverna-push-reminders/nudges.ts';
+import { ruleNudges, firstStep, dueNudges, nudgePrefs, missedYesterday, minutes, addDays, DEFAULT_PREFS } from '../supabase/functions/caverna-push-reminders/nudges.ts';
 
 // 2026-12-01 é terça (2)
 const at = (time, date = '2026-12-01', weekday = 2) => ({ date, time, weekday });
@@ -122,7 +122,7 @@ test('briefing: lista os blocos de hoje e o alvo da Aura; vazio sem assistente',
 test('fechamento: blocos feitos hoje e primeiro de amanhã', () => {
   const pay = asPay([blk(), blk({ id: 'e', kind: 'estudo', name: 'Estudo', time: '09:00' })], { log: { '2026-12-01': { e: { doneAt: 1 } } } });
   // terça (2): hoje 1 de 2; amanhã (quarta) começa com Estudo 09:00
-  assert.equal(assistantWrapUp(at('21:00'), pay), ' Blocos de hoje: 1 de 2. Amanhã começa com Estudo às 09:00.');
+  assert.equal(assistantWrapUp(at('21:00'), pay), ' Blocos de hoje: 1 de 2. Hoje não fechou: amanhã não pode falhar de novo. Deixe decidida a menor ação. Amanhã começa com Estudo às 09:00.');
   assert.equal(assistantWrapUp(at('21:00'), {}), '');
 });
 
@@ -155,4 +155,31 @@ test('assistantNudges: cobrança dura por padrão, suave com tough=false', () =>
   const soft = assistantNudges(at('14:20'), { assistant: { blocks: b, tough: false } }, new Set(['as_tr_s']));
   assert.match(soft[0].body, /min de atraso em Treino/);
   assert.match(assistantNudges(at('14:00'), { assistant: { blocks: b } }, none)[0].body, /ainda não foi treinar/);
+});
+
+test('primeiro passo entra no aviso do bloco; o do bloco vence o padrão', () => {
+  const b = [{ id: 'tr', name: 'Treino', kind: 'treino', time: '14:00', minutes: 60, days: 'all', active: true }];
+  assert.match(assistantNudges(at('14:00'), { assistant: { blocks: b } }, none)[0].body, /Primeiro passo: Calce o tênis/);
+  b[0].first = 'Vista a camiseta';
+  assert.equal(firstStep(b[0]), 'Vista a camiseta');
+  assert.match(assistantNudges(at('14:00'), { assistant: { blocks: b } }, none)[0].body, /Primeiro passo: Vista a camiseta/);
+  assert.equal(firstStep({ kind: 'outro' }), '');
+});
+
+test('ruleNudges: se → então no horário, uma vez, respeita push desligado', () => {
+  const pay = { exec: { rules: [{ id: 'it1', when: 'eu acordar', then: 'bebo água', time: '13:30' }, { id: 'it2', when: 'x', then: 'y', time: '' }] } };
+  assert.equal(ruleNudges(at('13:29'), pay, none).length, 0);
+  const n = ruleNudges(at('13:30'), pay, none);
+  assert.equal(n.length, 1);
+  assert.equal(n[0].kind, 'as_it1_s');
+  assert.match(n[0].body, /Se eu acordar, então bebo água/);
+  assert.equal(ruleNudges(at('13:40'), pay, new Set(['as_it1_s'])).length, 0);
+  assert.equal(ruleNudges(at('13:30'), { ...pay, assistant: { push: false } }, none).length, 0);
+});
+
+test('fechamento avisa quando o dia não fechou e briefing traz a ação mínima', () => {
+  const b = [{ id: 'x', name: 'Estudo', kind: 'estudo', time: '09:00', minutes: 60, days: 'all', active: true }];
+  assert.match(assistantWrapUp(at('21:00'), { assistant: { blocks: b } }), /não pode falhar de novo/);
+  const pay = { assistant: { blocks: b }, exec: { next: { for: '2026-12-01', text: 'abrir a aula 1' } } };
+  assert.match(assistantBriefing(at('08:00'), pay), /Ação mínima de hoje: abrir a aula 1/);
 });

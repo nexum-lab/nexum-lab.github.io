@@ -98,6 +98,19 @@ function asShortcutUrl(name, backUrl) {
     (backUrl ? "&x-success=" + encodeURIComponent(backUrl) : "")
   );
 }
+// Primeiro passo de 2 minutos: a menor ação que tira o bloco do zero. Padrão por tipo; o bloco pode ter o seu.
+const AS_FIRST_STEPS = {
+  treino: "Calce o tênis e encha a garrafa de água",
+  leitura: "Abra o livro na página marcada",
+  estudo: "Abra a próxima aula do curso",
+  aura: "Abra a tarefa-alvo e escreva a primeira linha",
+  projeto: "Abra o projeto e escreva a primeira linha",
+  sono: "Guarde o celular longe da cama e deite",
+};
+function asFirstStep(b) {
+  const own = String((b && b.first) || "").trim();
+  return own || AS_FIRST_STEPS[b && b.kind] || "";
+}
 function asCleanBlocks(list) {
   const kinds = AS_KINDS.map((k) => k[0]),
     out = [];
@@ -119,6 +132,12 @@ function asCleanBlocks(list) {
         .trim()
         .slice(0, 60),
       playlist: asSafeUrl(b.playlist),
+      first: String(b.first || "")
+        .trim()
+        .slice(0, 80),
+      reward: String(b.reward || "")
+        .trim()
+        .slice(0, 80),
       active: b.active !== false,
     });
   }
@@ -479,6 +498,7 @@ function asParseVoice(said, ctx) {
 }
 
 /* ---------- Parte 2: tela ---------- */
+const AS_AWAY_MS = 2 * 60000;
 const AS_TIMER_KEY = "nexumBlockTimer";
 function asState() {
   if (!data.assistant || typeof data.assistant !== "object" || Array.isArray(data.assistant)) data.assistant = {};
@@ -550,14 +570,36 @@ window.asFinish = async (id) => {
     if (task && (await askConfirm(`Você entregou «${task.text}»?`, { ok: "Sim, entreguei", cancel: "Ainda não" })))
       Object.assign(task, { done: true, doneAt: today() });
   }
-  const key = today();
+  const key = today(),
+    leaves = (a.log[key] && a.log[key][id] && a.log[key][id].leaves) || 0;
   a.log[key] = a.log[key] || {};
   a.log[key][id] = { ...(a.log[key][id] || {}), doneAt: Date.now() };
   asWriteTimer(null);
   save();
   toast(`${b.name} concluído. +${GM_XP.block} XP`, "ok");
+  if (b.reward) setTimeout(() => toast(`🎁 Recompensa liberada: ${b.reward}`, "ok"), 1800);
+  if (leaves) setTimeout(() => toast(`Você saiu do foco ${leaves} vez(es) neste bloco.`), 3600);
   asRender();
 };
+
+// Volta pro foco: se você sai do app durante um bloco em andamento e demora para voltar, o app avisa e conta a saída.
+let asHiddenAt = 0;
+document.addEventListener("visibilitychange", () => {
+  if (typeof data === "undefined") return;
+  if (document.visibilityState === "hidden") {
+    asHiddenAt = Date.now();
+    return;
+  }
+  const away = asHiddenAt ? Date.now() - asHiddenAt : 0;
+  asHiddenAt = 0;
+  const t = asReadTimer();
+  if (!t || t.date !== today() || Date.now() >= t.endAt || away < AS_AWAY_MS) return;
+  const a = asState(),
+    e = (a.log[t.date] = a.log[t.date] || {});
+  e[t.blockId] = { ...(e[t.blockId] || {}), leaves: ((e[t.blockId] && e[t.blockId].leaves) || 0) + 1 };
+  save();
+  toast(`Você ficou ${Math.round(away / 60000)} min fora do bloco «${t.name}». Volte pro foco agora.`);
+});
 window.asMove = (id) => {
   const { a, plan } = asCurrent(),
     b = plan.find((x) => x.id === id);
@@ -680,6 +722,12 @@ function asRenderCore() {
       ? `<div class="as-task">Próxima entrega: <b>${esc(task.text)}</b>${task.due ? ` · prazo ${esc(asShortDate(task.due))}${task.due < today() ? " (atrasada)" : ""}` : ""}</div>`
       : "") +
     (nag ? `<p class="as-nag">${esc(nag)}</p>` : "") +
+    (asFirstStep(pick) && pick.status !== "running"
+      ? `<div class="as-first">👟 Primeiro passo (2 min): <b>${esc(asFirstStep(pick))}</b></div>`
+      : "") +
+    (pick.reward && pick.status !== "done"
+      ? `<div class="as-reward">🎁 Depois do bloco: ${esc(pick.reward)}</div>`
+      : "") +
     `<div class="as-actions">${buttons}</div>${warn}</div>` +
     asReactHtml(a, plan) +
     asAgendaHtml(a, plan);
@@ -915,6 +963,8 @@ function asSettingsRender() {
           `<div class="as-edit" data-i="${i}"><div class="as-edit-row"><input data-f="name" value="${esc(b.name)}" aria-label="Nome" maxlength="40"><input data-f="time" type="time" value="${esc(b.time)}" aria-label="Horário"><input data-f="minutes" type="number" min="5" max="480" value="${b.minutes}" aria-label="Minutos"></div>` +
           `<div class="as-edit-row"><select data-f="kind" aria-label="Tipo">${AS_KINDS.map((k) => `<option value="${k[0]}"${k[0] === b.kind ? " selected" : ""}>${k[1]}</option>`).join("")}</select><select data-f="days" aria-label="Dias">${AS_DAYS.map((d) => `<option value="${d[0]}"${d[0] === b.days ? " selected" : ""}>${d[1]}</option>`).join("")}</select></div>` +
           `<input data-f="shortcut" value="${esc(b.shortcut)}" placeholder="Nome do atalho do iPhone (ex.: Foco Leitura)" aria-label="Atalho do iPhone" maxlength="60">` +
+          `<input data-f="first" value="${esc(b.first || "")}" placeholder="Primeiro passo de 2 min (padrão: ${esc(AS_FIRST_STEPS[b.kind] || "—")})" aria-label="Primeiro passo" maxlength="80">` +
+          `<input data-f="reward" value="${esc(b.reward || "")}" placeholder="Recompensa depois do bloco (ex.: um episódio)" aria-label="Recompensa" maxlength="80">` +
           `<input data-f="playlist" value="${esc(b.playlist)}" placeholder="Link da playlist (YouTube Music, https://...)" aria-label="Playlist" inputmode="url">` +
           `<div class="as-edit-row"><label class="as-check"><input type="checkbox" data-f="active"${b.active !== false ? " checked" : ""}> Ativo</label><button type="button" class="small danger" data-as-del="${i}">Remover</button></div></div>`,
       )
@@ -940,6 +990,8 @@ function asReadEditors() {
       days: get("days").value,
       shortcut: get("shortcut").value,
       playlist: get("playlist").value,
+      first: get("first").value,
+      reward: get("reward").value,
       active: get("active").checked,
     };
   });
