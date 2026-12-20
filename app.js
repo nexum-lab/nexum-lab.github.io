@@ -496,6 +496,7 @@ function freshData() {
     closings: {},
     minDone: {},
     nudgePrefs: {},
+    assistant: {},
   };
 }
 function migrateWorkoutPrograms(list) {
@@ -556,6 +557,7 @@ function normalizeDataRaw(d) {
     closings: plainObject(d?.closings),
     minDone: plainObject(d?.minDone),
     nudgePrefs: plainObject(d?.nudgePrefs),
+    assistant: plainObject(d?.assistant),
   };
 }
 async function loadUserData(user) {
@@ -1476,6 +1478,8 @@ function renderToday() {
     : '<div class="empty">Nenhum hábito programado para hoje.</div>';
   renderWaterCard();
   renderConstancy();
+  if (typeof gmRender === "function") gmRender();
+  if (typeof asRender === "function") asRender();
 }
 window.toggleHabit = async (id, v) => {
   const key = checkKey(id);
@@ -3416,7 +3420,18 @@ $("startSelectedDay").onclick = async () => {
   $("activeTrainingPanel").classList.remove("hidden");
   renderActiveTraining();
   $("activeTrainingPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+  markTrainingHabitsDone();
 };
+// Ao iniciar um treino, conclui automaticamente o(s) hábito(s) de treino programados para hoje.
+function markTrainingHabitsDone() {
+  const re = /trein|academia|muscula|workout/i;
+  const pending = (data.habits || []).filter(
+    (h) => re.test(h.name || "") && scheduled(h) && !data.checks[checkKey(h.id)],
+  );
+  if (!pending.length) return;
+  pending.forEach((h) => window.toggleHabit(h.id, true));
+  toast(`Hábito "${pending[0].name}" marcado como concluído.`, "ok");
+}
 function renderActiveTraining() {
   {
     const dv = $("trainingDayView");
@@ -4269,6 +4284,12 @@ function renderAll() {
   if (pageVisible("training")) renderTraining();
   if (pageVisible("independencia")) renderIndependencia();
   if (pageVisible("nutrition")) renderNutrition();
+  if (
+    pageVisible("settings") &&
+    typeof asSettingsRender === "function" &&
+    !document.activeElement?.closest?.("#asSettings")
+  )
+    asSettingsRender();
 }
 $("exportBtn").onclick = () => {
   let blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),

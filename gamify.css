@@ -1,0 +1,406 @@
+/* NEXUM LAB — camada visual "gamificada". Carrega depois de styles.css e só sobrescreve.
+   Usa as cores do Hub de cores (--c0, --c1, --c2), então os temas continuam funcionando. */
+
+:root {
+  --gm-r: 18px;
+  --gm-grad: linear-gradient(135deg, var(--c1), var(--c2));
+  --gm-edge: color-mix(in srgb, var(--c2) 70%, #000);
+  --gm-gold: #f5b942;
+  --gm-fire: linear-gradient(135deg, #ffb340, #ff5d3a);
+  --gm-ok: #3ddc97;
+}
+
+/* ---------- Botões "de jogo": relevo embaixo, afundam ao tocar ---------- */
+button {
+  border-radius: 14px;
+  border-width: 1.5px;
+  font-weight: 600;
+  transition:
+    transform 0.08s ease,
+    box-shadow 0.08s ease,
+    border-color 0.15s ease;
+}
+button.primary {
+  background: var(--gm-grad);
+  border-color: color-mix(in srgb, var(--c1) 60%, #fff);
+  color: var(--on1);
+  font-weight: 750;
+  letter-spacing: 0.01em;
+  box-shadow: 0 4px 0 var(--gm-edge);
+}
+button.primary:hover {
+  filter: brightness(1.08);
+  border-color: color-mix(in srgb, var(--c1) 60%, #fff);
+}
+button.primary:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--gm-edge);
+}
+button.small {
+  border-radius: 11px;
+}
+
+/* ---------- Cartões ---------- */
+.card {
+  border-radius: 22px;
+  border: 1.5px solid color-mix(in srgb, var(--c1) 22%, var(--line));
+  box-shadow: 0 6px 0 color-mix(in srgb, var(--c0) 70%, #000);
+}
+.card h3 {
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+input,
+textarea,
+select {
+  border-radius: 14px;
+}
+
+/* ---------- Cabeçalho do app ---------- */
+.brand .mark {
+  background: var(--gm-grad);
+  color: var(--on1);
+  border: 0;
+  box-shadow: 0 3px 0 var(--gm-edge);
+}
+.brand h1 {
+  font-weight: 900;
+}
+
+/* ---------- Painel de nível (Hoje) ---------- */
+.gm-hero {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin: 4px 0 16px;
+  padding: 16px;
+  border-radius: 24px;
+  border: 1.5px solid color-mix(in srgb, var(--c1) 45%, var(--line));
+  background:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--c1) 26%, transparent), transparent 60%),
+    color-mix(in srgb, var(--c0), var(--ink) 6%);
+  box-shadow: 0 6px 0 color-mix(in srgb, var(--c0) 70%, #000);
+}
+.gm-hero:empty {
+  display: none;
+}
+.gm-level {
+  flex: none;
+  width: 68px;
+  height: 68px;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  line-height: 1;
+  border-radius: 22px;
+  background: var(--gm-grad);
+  color: var(--on1);
+  border: 2px solid color-mix(in srgb, var(--c1) 55%, #fff);
+  box-shadow:
+    0 4px 0 var(--gm-edge),
+    0 0 24px color-mix(in srgb, var(--c1) 45%, transparent);
+  transform: rotate(-4deg);
+}
+.gm-level span {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  opacity: 0.85;
+}
+.gm-level strong {
+  font-size: 30px;
+  font-weight: 900;
+}
+.gm-main {
+  flex: 1;
+  min-width: 0;
+}
+.gm-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.gm-title {
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+}
+.gm-xp {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.gm-bar {
+  height: 14px;
+  margin: 8px 0 12px;
+  border-radius: 99px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--c0), var(--ink) 12%);
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.45);
+}
+.gm-bar i {
+  display: block;
+  height: 100%;
+  min-width: 14px;
+  border-radius: 99px;
+  background: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.18) 0 8px, transparent 8px 16px), var(--gm-grad);
+  transition: width 0.5s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+.gm-quests {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.gm-quest {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px 6px 7px;
+  border-radius: 99px;
+  font-size: 13px;
+  font-weight: 700;
+  border: 1.5px solid var(--line);
+  background: color-mix(in srgb, var(--c0), var(--ink) 4%);
+}
+.gm-quest b {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font-size: 12px;
+  background: color-mix(in srgb, var(--c0), var(--ink) 14%);
+}
+.gm-quest small {
+  color: var(--muted);
+  font-weight: 700;
+}
+.gm-quest.done {
+  border-color: color-mix(in srgb, var(--gm-ok) 70%, transparent);
+  background: color-mix(in srgb, var(--gm-ok) 14%, var(--c0));
+}
+.gm-quest.done b {
+  background: var(--gm-ok);
+  color: #06281a;
+}
+.gm-quest.done small {
+  color: var(--gm-ok);
+}
+
+/* ---------- Hoje: sequência, progresso do dia, hábitos ---------- */
+.today-head h2 {
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+.streak-chip {
+  font-weight: 800;
+  border-width: 1.5px;
+}
+.streak-chip:not(.zero) {
+  color: #2a1000;
+  background: var(--gm-fire);
+  border-color: #ffd08a;
+  box-shadow: 0 3px 0 #b8451f;
+}
+.today-progress-top strong {
+  font-weight: 900;
+}
+.day-progress {
+  height: 14px;
+  border-radius: 99px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--c0), var(--ink) 12%);
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.45);
+}
+.day-progress i {
+  border-radius: 99px;
+  background: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.18) 0 8px, transparent 8px 16px), var(--gm-grad);
+}
+.habit {
+  border-radius: 16px;
+  border: 1.5px solid var(--line);
+  transition:
+    transform 0.1s ease,
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+.habit:active {
+  transform: scale(0.985);
+}
+.habit.done {
+  border-color: color-mix(in srgb, var(--gm-ok) 65%, transparent);
+  background: color-mix(in srgb, var(--gm-ok) 12%, var(--c0));
+}
+.habit.done .name > div:first-child {
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--gm-ok) 60%, transparent);
+}
+.habit input[type="checkbox"] {
+  accent-color: var(--gm-ok);
+}
+
+/* ---------- Navegação ---------- */
+#nexumAreas .area-tab {
+  border-radius: 16px;
+  font-weight: 700;
+}
+#nexumAreas .area-tab.active {
+  background: var(--gm-grad);
+  color: var(--on1);
+  border-color: color-mix(in srgb, var(--c1) 55%, #fff);
+  box-shadow: 0 3px 0 var(--gm-edge);
+}
+#nexumAreas .area-tab.active .ti,
+#nexumAreas .area-tab.active .tl {
+  color: var(--on1);
+}
+@media (max-width: 760px) {
+  #nexumAreas.nexum-area-switch {
+    border-top: 1.5px solid color-mix(in srgb, var(--c1) 30%, var(--line));
+  }
+  #nexumAreas .area-tab.active {
+    transform: translateY(-4px);
+  }
+}
+
+/* ---------- Login ---------- */
+.auth-card .auth-actions button.primary {
+  background-image: var(--gm-grad);
+  background: var(--gm-grad);
+  color: var(--on1);
+  border-color: color-mix(in srgb, var(--c1) 60%, #fff);
+  box-shadow: 0 4px 0 var(--gm-edge);
+}
+.auth-card {
+  border: 2px solid color-mix(in srgb, var(--c1) 50%, var(--line));
+  border-radius: 28px;
+  box-shadow:
+    0 8px 0 color-mix(in srgb, var(--c0) 70%, #000),
+    0 0 60px color-mix(in srgb, var(--c1) 22%, transparent);
+}
+.auth-card h2 {
+  font-weight: 900;
+  background: var(--gm-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: brightness(1.25);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button,
+  .habit,
+  .gm-bar i {
+    transition: none;
+  }
+}
+
+/* ---------- Assistente ---------- */
+.as-card {
+  margin: 0 0 16px;
+  padding: 16px;
+  border-radius: 24px;
+  border: 1.5px solid color-mix(in srgb, var(--c1) 40%, var(--line));
+  background: color-mix(in srgb, var(--c0), var(--ink) 6%);
+  box-shadow: 0 6px 0 color-mix(in srgb, var(--c0) 70%, #000);
+  display: grid;
+  gap: 6px;
+}
+.as-card.due,
+.as-card.missed {
+  border-color: #ff8a4c;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, #ff8a4c 22%, var(--c0)),
+    color-mix(in srgb, var(--c0), var(--ink) 6%)
+  );
+}
+.as-card.running {
+  border-color: var(--gm-ok);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--gm-ok) 16%, var(--c0)),
+    color-mix(in srgb, var(--c0), var(--ink) 6%)
+  );
+}
+.as-card.done {
+  border-color: color-mix(in srgb, var(--gm-ok) 60%, transparent);
+}
+.as-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.as-eyebrow {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--c1-text);
+}
+.as-title {
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+.as-when {
+  color: var(--muted);
+  font-weight: 600;
+}
+.as-clock {
+  font-variant-numeric: tabular-nums;
+  font-size: 26px;
+  font-weight: 900;
+  color: var(--gm-ok);
+}
+.as-task {
+  font-size: 14px;
+}
+.as-nag {
+  margin: 2px 0;
+  font-weight: 700;
+}
+.as-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+}
+.as-warn {
+  margin-top: 6px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  background: color-mix(in srgb, #ff8a4c 18%, var(--c0));
+  border: 1.5px solid #ff8a4c;
+}
+.as-edit {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  margin-bottom: 10px;
+  border-radius: 16px;
+  border: 1.5px solid var(--line);
+}
+.as-edit-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.as-edit-row > input,
+.as-edit-row > select {
+  flex: 1 1 110px;
+  min-width: 0;
+}
+.as-check {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex: 1;
+}
+.as-check input {
+  width: auto;
+}

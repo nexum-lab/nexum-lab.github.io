@@ -1,0 +1,481 @@
+/* NEXUM LAB — assistente pessoal: blocos do dia (leitura, estudo, treino, Aura Parfum...) com Modo Foco do iPhone
+   (via Atalhos), playlist no treino, cobrança quando o bloco atrasa e cobrança da Aura Parfum.
+   Dados em data.assistant = { blocks, aura: { tasks }, log: { "AAAA-MM-DD": { idDoBloco: { startedAt, doneAt } } } }.
+   Carrega depois de app.js e focus.js. */
+
+/* ---------- Parte 1: funções puras (testadas em tests/assistant.test.mjs) ---------- */
+const AS_KINDS = [
+  ["leitura", "Leitura"],
+  ["estudo", "Estudo"],
+  ["treino", "Treino"],
+  ["aura", "Aura Parfum"],
+  ["outro", "Outro"],
+];
+const AS_DAYS = [
+  ["all", "Todos os dias", [0, 1, 2, 3, 4, 5, 6]],
+  ["week", "Seg–Sex", [1, 2, 3, 4, 5]],
+  ["mwf", "Seg / Qua / Sex", [1, 3, 5]],
+  ["weekend", "Fim de semana", [0, 6]],
+];
+const AS_DEFAULT_BLOCKS = [
+  {
+    id: "as-estudo",
+    kind: "estudo",
+    name: "Estudo",
+    time: "09:00",
+    minutes: 60,
+    days: "week",
+    shortcut: "Foco Estudo",
+    playlist: "",
+    active: true,
+  },
+  {
+    id: "as-aura",
+    kind: "aura",
+    name: "Aura Parfum",
+    time: "14:00",
+    minutes: 90,
+    days: "week",
+    shortcut: "Foco Aura",
+    playlist: "",
+    active: true,
+  },
+  {
+    id: "as-treino",
+    kind: "treino",
+    name: "Treino",
+    time: "18:00",
+    minutes: 60,
+    days: "all",
+    shortcut: "",
+    playlist: "",
+    active: true,
+  },
+  {
+    id: "as-leitura",
+    kind: "leitura",
+    name: "Leitura",
+    time: "21:00",
+    minutes: 30,
+    days: "all",
+    shortcut: "Foco Leitura",
+    playlist: "",
+    active: true,
+  },
+];
+const AS_HEALTH_HABITS = [
+  { name: "Tomar o remédio", time: "08:00" },
+  { name: "Tomar creatina", time: "09:00" },
+  { name: "Beber a meta de água", time: "15:00", target: "meta do dia" },
+  { name: "Foco na alimentação planejada", time: "12:30" },
+];
+
+function asTimeMin(time) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(time || "");
+  return m ? Math.min(23, +m[1]) * 60 + Math.min(59, +m[2]) : null;
+}
+function asDaysList(key) {
+  return (AS_DAYS.find((x) => x[0] === key) || AS_DAYS[0])[2];
+}
+// Só aceita links https (playlist) — nenhum outro esquema é aceito.
+function asSafeUrl(u) {
+  try {
+    const url = new URL(String(u || "").trim());
+    return url.protocol === "https:" ? url.href : "";
+  } catch {
+    return "";
+  }
+}
+// Link que abre o atalho do app Atalhos do iPhone e volta para o app ao terminar.
+function asShortcutUrl(name, backUrl) {
+  const n = String(name || "").trim();
+  if (!n) return "";
+  return (
+    "shortcuts://x-callback-url/run-shortcut?name=" +
+    encodeURIComponent(n) +
+    (backUrl ? "&x-success=" + encodeURIComponent(backUrl) : "")
+  );
+}
+function asCleanBlocks(list) {
+  const kinds = AS_KINDS.map((k) => k[0]),
+    out = [];
+  for (const b of Array.isArray(list) ? list : []) {
+    if (!b || typeof b !== "object") continue;
+    const time = asTimeMin(b.time) == null ? "" : String(b.time).padStart(5, "0");
+    if (!time) continue;
+    out.push({
+      id: String(b.id || "as" + out.length + Math.random().toString(36).slice(2, 6)).replace(/[^\w-]/g, ""),
+      kind: kinds.includes(b.kind) ? b.kind : "outro",
+      name:
+        String(b.name || "Bloco")
+          .trim()
+          .slice(0, 40) || "Bloco",
+      time,
+      minutes: Math.min(480, Math.max(5, Math.round(Number(b.minutes)) || 30)),
+      days: AS_DAYS.some((x) => x[0] === b.days) ? b.days : "all",
+      shortcut: String(b.shortcut || "")
+        .trim()
+        .slice(0, 60),
+      playlist: asSafeUrl(b.playlist),
+      active: b.active !== false,
+    });
+  }
+  return out;
+}
+function asBlocksOn(blocks, dow) {
+  return blocks
+    .filter((b) => b.active !== false && asDaysList(b.days).includes(dow))
+    .sort((a, b) => asTimeMin(a.time) - asTimeMin(b.time));
+}
+// Situação de cada bloco de hoje: done | running | due (hora de começar) | missed (passou o horário sem começar) | upcoming.
+function asPlan(blocks, dayLog, dow, nowMin, runningId) {
+  return asBlocksOn(blocks, dow).map((b) => {
+    const e = (dayLog && dayLog[b.id]) || {},
+      start = asTimeMin(b.time),
+      end = start + b.minutes;
+    let status = "upcoming";
+    if (e.doneAt) status = "done";
+    else if (runningId === b.id || e.startedAt) status = "running";
+    else if (nowMin >= end) status = "missed";
+    else if (nowMin >= start) status = "due";
+    return { ...b, status, startMin: start, endMin: end, lateMin: Math.max(0, nowMin - start) };
+  });
+}
+// Qual bloco mostrar agora: o que está rodando, senão o que já devia ter começado, senão o próximo.
+function asPick(plan) {
+  return (
+    plan.find((b) => b.status === "running") ||
+    plan.find((b) => b.status === "due") ||
+    plan.find((b) => b.status === "missed") ||
+    plan.find((b) => b.status === "upcoming") ||
+    null
+  );
+}
+function asAddDays(dateKey, n) {
+  const d = new Date(dateKey + "T12:00:00");
+  d.setDate(d.getDate() + n);
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+// Dias seguidos (até hoje, sem contar hoje se ainda não feito) sem concluir nenhum bloco da Aura Parfum.
+function asAuraGap(blocks, log, todayKey, limit = 30) {
+  const ids = blocks.filter((b) => b.kind === "aura").map((b) => b.id);
+  if (!ids.length) return { gap: 0, doneToday: false };
+  const did = (k) => ids.some((id) => log && log[k] && log[k][id] && log[k][id].doneAt);
+  const doneToday = did(todayKey);
+  let gap = 0;
+  for (let i = doneToday ? 0 : 1; i <= limit; i++) {
+    if (did(asAddDays(todayKey, -i))) break;
+    gap++;
+  }
+  return { gap: doneToday ? 0 : gap, doneToday };
+}
+function asDoneCount(log) {
+  let n = 0;
+  for (const day of Object.values(log || {})) for (const e of Object.values(day || {})) if (e && e.doneAt) n++;
+  return n;
+}
+function asNextTask(tasks) {
+  return (Array.isArray(tasks) ? tasks : []).find((t) => t && !t.done) || null;
+}
+function asCleanTasks(text, existing = []) {
+  return String(text || "")
+    .split("\n")
+    .map((s) => s.trim().slice(0, 100))
+    .filter(Boolean)
+    .slice(0, 30)
+    .map((t, i) => {
+      const old = existing.find((x) => x.text === t);
+      return {
+        id: old ? old.id : "t" + i + Math.random().toString(36).slice(2, 6),
+        text: t,
+        done: old ? !!old.done : false,
+      };
+    });
+}
+// Mensagem de cobrança do assistente.
+function asNag(b, auraGap) {
+  if (!b) return "";
+  if (b.status === "running") return "Em andamento. Mantenha o foco.";
+  if (b.status === "due") {
+    if (b.kind === "aura")
+      return b.lateMin > 10
+        ? `Aura Parfum está esperando há ${b.lateMin} min. Comece agora.`
+        : "Hora da Aura Parfum. Comece agora.";
+    return b.lateMin > 10
+      ? `Você está ${b.lateMin} min atrasado. Comece agora, mesmo pelo mínimo.`
+      : "Está na hora. Comece agora.";
+  }
+  if (b.status === "missed")
+    return b.kind === "aura"
+      ? "O bloco da Aura Parfum passou. Ainda dá tempo de uma versão curta."
+      : "Esse bloco passou. Faça 10 minutos agora ou reagende.";
+  return auraGap >= 1 && b.kind === "aura" ? `Aura Parfum está parada há ${auraGap} dia(s). Não deixe pra depois.` : "";
+}
+
+/* ---------- Parte 2: tela ---------- */
+const AS_TIMER_KEY = "nexumBlockTimer";
+function asState() {
+  if (!data.assistant || typeof data.assistant !== "object" || Array.isArray(data.assistant)) data.assistant = {};
+  const a = data.assistant;
+  if (!Array.isArray(a.blocks)) a.blocks = AS_DEFAULT_BLOCKS.map((b) => ({ ...b }));
+  if (!a.aura || !Array.isArray(a.aura.tasks)) a.aura = { tasks: [] };
+  if (!a.log || typeof a.log !== "object") a.log = {};
+  return a;
+}
+function asReadTimer() {
+  try {
+    const t = JSON.parse(localStorage.getItem(AS_TIMER_KEY) || "null");
+    return t && t.blockId && Number.isFinite(t.endAt) ? t : null;
+  } catch {
+    return null;
+  }
+}
+function asWriteTimer(t) {
+  try {
+    if (t) localStorage.setItem(AS_TIMER_KEY, JSON.stringify(t));
+    else localStorage.removeItem(AS_TIMER_KEY);
+  } catch {}
+}
+const asClock = (ms) => {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+};
+function asNowMin() {
+  const d = new Date();
+  return d.getHours() * 60 + d.getMinutes();
+}
+function asCurrent() {
+  const a = asState(),
+    t = asReadTimer(),
+    key = today(),
+    run = t && t.date === key ? t.blockId : null,
+    plan = asPlan(a.blocks, a.log[key], new Date().getDay(), asNowMin(), run);
+  return { a, plan, pick: asPick(plan), timer: t && t.date === key ? t : null };
+}
+
+window.asStart = (id) => {
+  const a = asState(),
+    b = a.blocks.find((x) => x.id === id);
+  if (!b) return;
+  const key = today();
+  a.log[key] = a.log[key] || {};
+  a.log[key][id] = { ...(a.log[key][id] || {}), startedAt: Date.now() };
+  asWriteTimer({ blockId: id, date: key, endAt: Date.now() + b.minutes * 60000, minutes: b.minutes, name: b.name });
+  save();
+  if (b.kind === "treino") {
+    showPage("training");
+    if (b.playlist) window.open(b.playlist, "_blank", "noopener");
+  }
+  asRender();
+  // Por último: abre o atalho do iPhone (liga o Modo Foco) e volta para o app ao terminar.
+  const url = asShortcutUrl(b.shortcut, location.href.split("#")[0]);
+  if (url) setTimeout(() => (location.href = url), 150);
+};
+window.asPlaylist = (id) => {
+  const b = asState().blocks.find((x) => x.id === id);
+  if (b && b.playlist) window.open(b.playlist, "_blank", "noopener");
+};
+window.asFinish = async (id) => {
+  const a = asState(),
+    b = a.blocks.find((x) => x.id === id);
+  if (!b) return;
+  if (b.kind === "aura") {
+    const task = asNextTask(a.aura.tasks);
+    if (task && (await askConfirm(`Você entregou «${task.text}»?`, { ok: "Sim, entreguei", cancel: "Ainda não" })))
+      task.done = true;
+  }
+  const key = today();
+  a.log[key] = a.log[key] || {};
+  a.log[key][id] = { ...(a.log[key][id] || {}), doneAt: Date.now() };
+  asWriteTimer(null);
+  save();
+  toast(`${b.name} concluído. +${GM_XP.block} XP`, "ok");
+  asRender();
+};
+window.asCancel = (id) => {
+  const a = asState(),
+    key = today();
+  if (a.log[key] && a.log[key][id] && !a.log[key][id].doneAt) delete a.log[key][id];
+  asWriteTimer(null);
+  save();
+  asRender();
+};
+
+function asRender() {
+  const box = document.getElementById("todayAssistant");
+  if (!box || typeof data === "undefined") return;
+  const { a, plan, pick, timer } = asCurrent(),
+    aura = asAuraGap(a.blocks, a.log, today()),
+    auraBlock = plan.find((b) => b.kind === "aura");
+  if (!pick) {
+    box.innerHTML = plan.length
+      ? '<div class="as-card done"><span class="as-eyebrow">ASSISTENTE</span><strong>Blocos de hoje concluídos ✔</strong></div>'
+      : '<div class="as-card"><span class="as-eyebrow">ASSISTENTE</span><strong>Nenhum bloco programado hoje.</strong><small>Configure sua rotina em Configurações → Assistente.</small></div>';
+    return;
+  }
+  const label = AS_KINDS.find((k) => k[0] === pick.kind)?.[1] || "Bloco",
+    nag = asNag(pick, aura.gap),
+    task = pick.kind === "aura" ? asNextTask(a.aura.tasks) : null,
+    until = pick.status === "upcoming" ? pick.startMin - asNowMin() : 0,
+    when =
+      pick.status === "upcoming"
+        ? `começa às ${esc(pick.time)} · em ${until >= 60 ? Math.floor(until / 60) + " h " + (until % 60) + " min" : until + " min"}`
+        : `${esc(pick.time)} · ${pick.minutes} min`;
+  let buttons = "";
+  if (pick.status === "running")
+    buttons = `<button class="primary" data-on-click="asFinish('${pick.id}')">Concluir bloco</button><button data-on-click="asCancel('${pick.id}')">Cancelar</button>`;
+  else {
+    buttons = `<button class="primary" data-on-click="asStart('${pick.id}')">${pick.kind === "treino" ? "Iniciar treino" : "Iniciar foco"}</button>`;
+    if (pick.playlist) buttons += `<button data-on-click="asPlaylist('${pick.id}')">🎵 Playlist</button>`;
+  }
+  const clock =
+    pick.status === "running" && timer
+      ? `<span class="as-clock" id="asClock">${asClock(timer.endAt - Date.now())}</span>`
+      : "";
+  const warn =
+    auraBlock &&
+    pick.id !== auraBlock.id &&
+    auraBlock.status !== "done" &&
+    (auraBlock.status === "due" || auraBlock.status === "missed" || aura.gap >= 2)
+      ? `<div class="as-warn">Aura Parfum ${aura.gap >= 1 ? "parada há " + aura.gap + " dia(s)" : "ainda não foi tocada hoje"}. Não deixe pra depois.</div>`
+      : "";
+  box.innerHTML =
+    `<div class="as-card ${esc(pick.status)}"><div class="as-head"><span class="as-eyebrow">ASSISTENTE · ${esc(label.toUpperCase())}</span>${clock}</div>` +
+    `<strong class="as-title">${esc(pick.name)}</strong><small class="as-when">${when}</small>` +
+    (task ? `<div class="as-task">Próxima entrega: <b>${esc(task.text)}</b></div>` : "") +
+    (nag ? `<p class="as-nag">${esc(nag)}</p>` : "") +
+    `<div class="as-actions">${buttons}</div>${warn}</div>`;
+}
+
+// Cobrança: quando o horário de um bloco chega com o app aberto, avisa uma vez.
+function asTick() {
+  const t = asReadTimer(),
+    el = document.getElementById("asClock");
+  if (t && el) {
+    const left = t.endAt - Date.now();
+    el.textContent = asClock(left);
+    if (left <= 0 && !t.notified) {
+      asWriteTimer({ ...t, notified: true });
+      try {
+        playRestBeep();
+      } catch {}
+      toast(`Tempo do bloco «${t.name}» acabou. Concluiu?`, "ok");
+    }
+  }
+  if (document.visibilityState !== "visible") return;
+  const { plan } = asCurrent(),
+    due = plan.find((b) => b.status === "due");
+  if (due) {
+    const k = "asNag-" + today() + "-" + due.id;
+    if (!sessionStorage.getItem(k)) {
+      sessionStorage.setItem(k, "1");
+      toast(asNag(due, 0), "ok");
+    }
+  }
+}
+let asLastMin = -1;
+setInterval(() => {
+  if (typeof data === "undefined" || !document.getElementById("todayAssistant")) return;
+  asTick();
+  const m = asNowMin();
+  if (m !== asLastMin) {
+    asLastMin = m;
+    asRender();
+  }
+}, 1000);
+
+/* ---------- Configurações ---------- */
+function asSettingsRender() {
+  const box = document.getElementById("asSettings");
+  if (!box || typeof data === "undefined") return;
+  const a = asState();
+  box.innerHTML =
+    a.blocks
+      .map(
+        (b, i) =>
+          `<div class="as-edit" data-i="${i}"><div class="as-edit-row"><input data-f="name" value="${esc(b.name)}" aria-label="Nome" maxlength="40"><input data-f="time" type="time" value="${esc(b.time)}" aria-label="Horário"><input data-f="minutes" type="number" min="5" max="480" value="${b.minutes}" aria-label="Minutos"></div>` +
+          `<div class="as-edit-row"><select data-f="kind" aria-label="Tipo">${AS_KINDS.map((k) => `<option value="${k[0]}"${k[0] === b.kind ? " selected" : ""}>${k[1]}</option>`).join("")}</select><select data-f="days" aria-label="Dias">${AS_DAYS.map((d) => `<option value="${d[0]}"${d[0] === b.days ? " selected" : ""}>${d[1]}</option>`).join("")}</select></div>` +
+          `<input data-f="shortcut" value="${esc(b.shortcut)}" placeholder="Nome do atalho do iPhone (ex.: Foco Leitura)" aria-label="Atalho do iPhone" maxlength="60">` +
+          `<input data-f="playlist" value="${esc(b.playlist)}" placeholder="Link da playlist (YouTube Music, https://...)" aria-label="Playlist" inputmode="url">` +
+          `<div class="as-edit-row"><label class="as-check"><input type="checkbox" data-f="active"${b.active !== false ? " checked" : ""}> Ativo</label><button type="button" class="small danger" data-as-del="${i}">Remover</button></div></div>`,
+      )
+      .join("") +
+    `<div class="as-edit-row"><button type="button" id="asAdd" class="small">+ Novo bloco</button></div>` +
+    `<label class="meta" for="asAuraTasks">Aura Parfum — tarefas, uma por linha (a primeira pendente vira o alvo do bloco)</label>` +
+    `<textarea id="asAuraTasks" rows="5" placeholder="Ex.: Fechar fornecedor de frascos">${esc(a.aura.tasks.map((t) => t.text).join("\n"))}</textarea>` +
+    `<div class="as-edit-row"><button type="button" class="primary" id="asSave">Salvar assistente</button><button type="button" id="asHealth">Criar lembretes de saúde</button></div><p class="meta" id="asStatus" role="status"></p>`;
+}
+function asReadEditors() {
+  const box = document.getElementById("asSettings");
+  return [...box.querySelectorAll(".as-edit")].map((row) => {
+    const get = (f) => row.querySelector(`[data-f="${f}"]`);
+    return {
+      id: asState().blocks[+row.dataset.i]?.id,
+      name: get("name").value,
+      time: get("time").value,
+      minutes: get("minutes").value,
+      kind: get("kind").value,
+      days: get("days").value,
+      shortcut: get("shortcut").value,
+      playlist: get("playlist").value,
+      active: get("active").checked,
+    };
+  });
+}
+document.addEventListener("click", (e) => {
+  const box = document.getElementById("asSettings");
+  if (!box || !box.contains(e.target)) return;
+  const status = (m) => (document.getElementById("asStatus").textContent = m);
+  const a = asState();
+  const del = e.target.closest("[data-as-del]");
+  if (del) {
+    const rows = asReadEditors();
+    rows.splice(+del.dataset.asDel, 1);
+    a.blocks = asCleanBlocks(rows);
+    asSettingsRender();
+  } else if (e.target.id === "asAdd") {
+    a.blocks = asCleanBlocks(
+      asReadEditors().concat([
+        { name: "Novo bloco", time: "10:00", minutes: 30, kind: "outro", days: "all", active: true },
+      ]),
+    );
+    asSettingsRender();
+  } else if (e.target.id === "asSave") {
+    const raw = asReadEditors(),
+      clean = asCleanBlocks(raw);
+    if (clean.length < raw.length) return status("Confira os horários: algum bloco está sem hora válida.");
+    if (raw.some((r) => r.playlist.trim() && !asSafeUrl(r.playlist)))
+      return status("A playlist precisa ser um link https://");
+    a.blocks = clean;
+    a.aura.tasks = asCleanTasks(document.getElementById("asAuraTasks").value, a.aura.tasks);
+    save();
+    status("Assistente salvo.");
+    asRender();
+  } else if (e.target.id === "asHealth") {
+    let added = 0;
+    for (const h of AS_HEALTH_HABITS) {
+      if (data.habits.some((x) => x.name === h.name)) continue;
+      data.habits.push({
+        id: uid(),
+        name: h.name,
+        category: "Saúde",
+        frequency: "daily",
+        days: [],
+        time: h.time,
+        target: h.target || "",
+        minimal: "",
+        active: true,
+        createdAt: today(),
+      });
+      added++;
+    }
+    save();
+    status(
+      added
+        ? `${added} lembrete(s) criado(s) em Hábitos, com horário. Ajuste os horários lá.`
+        : "Os lembretes de saúde já existem em Hábitos.",
+    );
+  }
+});
+asSettingsRender();
+asRender();
