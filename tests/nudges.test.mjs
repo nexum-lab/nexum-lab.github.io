@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { reviewNudges, ruleNudges, firstStep, dueNudges, nudgePrefs, missedYesterday, minutes, addDays, DEFAULT_PREFS } from '../supabase/functions/caverna-push-reminders/nudges.ts';
+import { weeklyStudyNudges, reviewNudges, ruleNudges, firstStep, dueNudges, nudgePrefs, missedYesterday, minutes, addDays, DEFAULT_PREFS } from '../supabase/functions/caverna-push-reminders/nudges.ts';
 
 // 2026-12-01 é terça (2)
 const at = (time, date = '2026-12-01', weekday = 2) => ({ date, time, weekday });
@@ -194,4 +194,17 @@ test('reviewNudges: avisa das revisões vencidas no horário e só uma vez', () 
   assert.equal(reviewNudges(at('18:10'), pay, new Set(['as_revisao_s'])).length, 0);
   assert.equal(reviewNudges(at('18:00'), { study: { lessons: [{ done: true, rev: [{ on: '2026-12-02', done: true }] }] } }, none).length, 0);
   assert.equal(reviewNudges(at('18:00'), { ...pay, assistant: { push: false } }, none).length, 0);
+});
+
+test('weeklyStudyNudges: domingo 21h, só com estudo na semana, uma vez', () => {
+  const sun = (t) => ({ date: '2026-12-27', time: t, weekday: 0 });
+  const pay = { study: { sessions: [{ date: '2026-12-22', minutes: 40 }, { date: '2026-12-23', minutes: 30 }, { date: '2026-12-10', minutes: 90 }] } };
+  assert.equal(weeklyStudyNudges(sun('20:59'), pay, none).length, 0);
+  const n = weeklyStudyNudges(sun('21:00'), pay, none);
+  assert.equal(n.length, 1);
+  assert.equal(n[0].kind, 'as_resumo_s');
+  assert.match(n[0].body, /70 min em 2 sessão/);
+  assert.equal(weeklyStudyNudges(sun('21:05'), pay, new Set(['as_resumo_s'])).length, 0);
+  assert.equal(weeklyStudyNudges({ date: '2026-12-28', time: '21:00', weekday: 1 }, pay, none).length, 0);
+  assert.equal(weeklyStudyNudges(sun('21:00'), { study: { sessions: [] } }, none).length, 0);
 });

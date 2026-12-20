@@ -117,6 +117,7 @@ export function dueNudges(now: Now, payload: any, prefs: NudgePrefs, alreadySent
   out.push(...assistantNudges(now, payload, alreadySent));
   out.push(...ruleNudges(now, payload, alreadySent));
   out.push(...reviewNudges(now, payload, alreadySent));
+  out.push(...weeklyStudyNudges(now, payload, alreadySent));
   return out;
 }
 
@@ -219,6 +220,25 @@ export function reviewNudges(now: Now, payload: any, alreadySent: Set<string>): 
     kind,
     title: "NEXUM LAB — Revisão de estudo",
     body: `${due.length} aula(s) para revisar hoje. 5 min cada, sem olhar: o que você lembra? Comece por «${clip(due[0].title, 40)}».`,
+  }];
+}
+
+// Domingo à noite: o resumo de estudo da semana está pronto (kind as_resumo_s). Só se houve sessão de estudo na semana.
+export function weeklyStudyNudges(now: Now, payload: any, alreadySent: Set<string>): Nudge[] {
+  const cur = minutes(now.time);
+  const st = payload?.study;
+  if (cur === null || now.weekday !== 0 || !st || !Array.isArray(st.sessions) || payload?.assistant?.push === false) return [];
+  const kind = "as_resumo_s";
+  const t = 21 * 60;
+  if (cur < t || cur >= t + WINDOW_MIN || alreadySent.has(kind)) return [];
+  const start = addDays(now.date, -6);
+  const week = st.sessions.filter((x: any) => x && typeof x.date === "string" && x.date >= start && x.date <= now.date);
+  if (!week.length) return [];
+  const mins = week.reduce((a: number, x: any) => a + (Number(x.minutes) || 0), 0);
+  return [{
+    kind,
+    title: "NEXUM LAB — Resumo da semana",
+    body: `Você estudou ${mins} min em ${week.length} sessão(ões) esta semana. Abra Estudo, exporte o JSON e peça o questionário para fixar o conteúdo.`,
   }];
 }
 

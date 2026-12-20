@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { loadFunctions } from './load-functions.mjs';
 
 const s = loadFunctions(
-  ['stUrl', 'stAddDays', 'stFmtMin', 'stWeekStats', 'stCourseMinutes', 'stCourseProgress', 'stFileKind', 'stPace', 'ST_REVIEW_GAPS', 'stReviewPlan', 'stReviewsDue', 'stCanComplete', 'stAudioExt', 'stMapPath', 'stNormalize'],
+  ['stUrl', 'stAddDays', 'stFmtMin', 'stWeekStats', 'stCourseMinutes', 'stCourseProgress', 'stWeekRange', 'stWeekReport', 'stFileKind', 'stPace', 'ST_REVIEW_GAPS', 'stReviewPlan', 'stReviewsDue', 'stCanComplete', 'stAudioExt', 'stMapPath', 'stNormalize'],
   { URL },
   'study.js',
 );
@@ -87,4 +87,38 @@ test('conclusão exige recordação e ação; extensão do áudio; caminho do á
   assert.equal(s.stMapPath('u1', 'l1', 'audio', 5, 'm4a'), 'u1/l1-5.m4a');
   assert.equal(s.stMapPath('u1', 'l1', 'audio', 5, '../x'), 'u1/l1-5.webm');
   assert.equal(s.stMapPath('u1', 'l1', 'pdf', 5), 'u1/l1-5.pdf');
+});
+
+test('stWeekRange: segunda a domingo (domingo pertence à semana que termina)', () => {
+  assert.deepEqual(J(s.stWeekRange('2026-12-23')), { start: '2026-12-21', end: '2026-12-27' });
+  assert.deepEqual(J(s.stWeekRange('2026-12-27')), { start: '2026-12-21', end: '2026-12-27' });
+  assert.deepEqual(J(s.stWeekRange('2026-12-21')), { start: '2026-12-21', end: '2026-12-27' });
+});
+
+test('stWeekReport: só a semana atual, com anotações e aulas trabalhadas', () => {
+  const study = {
+    courses: [{ id: 'c', name: 'Vendas' }],
+    lessons: [
+      { id: 'a', courseId: 'c', title: 'Aula 1', done: true, doneAt: '2026-12-22', insights: 'i', recall: 'r', action: 'x', key: 'k', maps: [{}], audios: [], rev: [{ on: '2026-12-23', done: true }] },
+      { id: 'b', courseId: 'c', title: 'Aula antiga', done: true, doneAt: '2026-12-10', maps: [], audios: [] },
+    ],
+    sessions: [
+      { date: '2026-12-22', courseId: 'c', lessonId: 'a', minutes: 45, notes: 'nota' },
+      { date: '2026-12-10', courseId: 'c', lessonId: 'b', minutes: 99 },
+    ],
+    scripts: [{ title: 'Está caro', kind: 'Objeção', practiced: 3 }, { title: 'Nada', kind: 'Outro', practiced: 0 }],
+  };
+  const r = J(s.stWeekReport(study, '2026-12-27'));
+  assert.deepEqual(r.semana, { inicio: '2026-12-21', fim: '2026-12-27' });
+  assert.equal(r.resumo.minutos_estudados, 45);
+  assert.equal(r.resumo.sessoes, 1);
+  assert.equal(r.resumo.aulas_concluidas, 1);
+  assert.equal(r.resumo.revisoes_feitas, 1);
+  assert.equal(r.sessoes[0].anotacoes, 'nota');
+  assert.equal(r.sessoes[0].aula, 'Aula 1');
+  assert.equal(r.aulas_trabalhadas.length, 1);
+  assert.equal(r.aulas_trabalhadas[0].mapas_mentais, 1);
+  assert.equal(r.roteiros_praticados.length, 1);
+  assert.match(r.instrucao_para_ia, /questionário/);
+  assert.equal(J(s.stWeekReport(null, '2026-12-27')).resumo.sessoes, 0);
 });
