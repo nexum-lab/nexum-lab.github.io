@@ -53,6 +53,7 @@
   <h2 id="moreTitle">Mais</h2>
   <div class="more-grid">
       <button type="button" class="more-item violet" data-more-page="goals"><span class="mi" aria-hidden="true">◎</span><span>Metas</span></button>
+      <button type="button" class="more-item violet" data-more-page="exec"><span class="mi" aria-hidden="true">⚑</span><span>Execução</span></button>
       <button type="button" class="more-item" data-more-page="study"><span class="mi" aria-hidden="true">✎</span><span>Estudo</span></button>
       <button type="button" class="more-item" data-more-page="books"><span class="mi" aria-hidden="true">▤</span><span>Biblioteca</span></button>
    <button type="button" class="more-item" data-more-page="gratitude"><span class="mi" aria-hidden="true">♡</span><span>Gratidão</span></button>
@@ -74,6 +75,7 @@
 <div id="gmHero" class="gm-hero"></div>
 <button type="button" class="rc-entry" data-on-click="rcOpen()">📊 Recap do mês · treino, corpo e hábitos</button>
 <div id="todayAssistant"></div>
+<div id="todayExec"></div>
 <div class="today-progress"><div class="today-progress-top"><strong><span id="doneCount">0</span><small>/<span id="totalCount">0</span> rituais</small></strong><span class="meta">Execução do dia <b id="percentCount">0%</b></span></div>
 <div class="day-progress" role="progressbar" aria-label="Execução do dia" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="dayProgress"><i id="dayProgressBar"></i></div></div>
   <div id="todayPlan"></div>
@@ -216,6 +218,10 @@
  </div>
 </section>
 
+<section id="page-exec" class="hidden">
+<h2>Execução</h2><p class="sub">Um projeto por vez, rotina com hora para tudo e placar diário.</p>
+<div id="execRoot"></div>
+</section>
 <section id="page-study" class="hidden">
 <h2>Estudo</h2><p class="sub">Seus cursos, sessões com Modo Foco, insights e mapas mentais por aula.</p>
 <div id="studyRoot"></div>
@@ -326,4 +332,5 @@
 <script src="./assistant.js"></script>
 <script src="./recap.js"></script>
 <script src="./study.js"></script>
+<script src="./exec.js"></script>
 </body></html>

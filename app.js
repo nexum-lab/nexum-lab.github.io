@@ -516,6 +516,7 @@ function freshData() {
     nudgePrefs: {},
     assistant: {},
     study: {},
+    exec: {},
   };
 }
 function migrateWorkoutPrograms(list) {
@@ -578,6 +579,7 @@ function normalizeDataRaw(d) {
     nudgePrefs: plainObject(d?.nudgePrefs),
     assistant: plainObject(d?.assistant),
     study: plainObject(d?.study),
+    exec: plainObject(d?.exec),
   };
 }
 async function loadUserData(user) {
@@ -1513,6 +1515,7 @@ function renderToday() {
   renderConstancy();
   if (typeof gmRender === "function") gmRender();
   if (typeof asRender === "function") asRender();
+  if (typeof exTodayRender === "function") exTodayRender();
 }
 window.toggleHabit = async (id, v) => {
   const key = checkKey(id);
@@ -4319,6 +4322,8 @@ function renderAll() {
   if (pageVisible("books")) renderBooks();
   if (pageVisible("study") && typeof stRender === "function" && !document.activeElement?.closest?.("#page-study"))
     stRender();
+  if (pageVisible("exec") && typeof exRender === "function" && !document.activeElement?.closest?.("#page-exec"))
+    exRender();
   if (pageVisible("gratitude")) renderGratitude();
   if (pageVisible("failures")) renderFailures();
   if (pageVisible("training")) renderTraining();
