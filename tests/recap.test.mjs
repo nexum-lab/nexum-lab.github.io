@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { loadFunctions } from './load-functions.mjs';
 
 const r = loadFunctions(
-  ['RC_MONTHS', 'rcMonthLabel', 'rcAddMonth', 'rcDays', 'rcNum', 'rcVal', 'rcScheduled', 'rcSessionVolume', 'rcTraining', 'rcBody', 'rcTier', 'rcBuild', 'rcSigned', 'rcSlides'],
+  ['RC_MONTHS', 'rcMonthLabel', 'rcAddMonth', 'rcDays', 'rcNum', 'rcVal', 'rcScheduled', 'rcSessionVolume', 'rcTraining', 'rcBody', 'rcTier', 'rcBuild', 'RC_PAL', 'rcSigned', 'rcSlides'],
   {},
   'recap.js',
 );
@@ -75,6 +75,11 @@ test('rcSlides: capa, treino e corpo com os números certos', () => {
   assert.ok(t.lines.some((l) => l.includes('+1 treinos vs. mês passado')));
   const c = s.find((x) => x.id === 'corpo');
   assert.equal(c.big, '−1,5 kg');
-  assert.equal(s[s.length - 1].id, 'final');
+  const last = s[s.length - 1];
+  assert.equal(last.id, 'resumo');
+  assert.ok(last.tiles.length >= 3 && last.tiles[0][0] === '50%');
+  assert.deepEqual(last.calendar.marks, [2, 4]);
+  assert.equal(last.calendar.offset, 1); // 1º/12/2026 é terça
+  assert.equal(s[0].pal.bg, '#1ed760');
   assert.ok(!J(r.rcSlides(r.rcBuild({}, '2026-12', '2026-12-20'))).some((x) => x.id === 'corpo'));
 });

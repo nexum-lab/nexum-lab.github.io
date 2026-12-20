@@ -140,8 +140,21 @@ function rcBuild(d, ym, todayKey) {
     (g) => g && g.done && typeof g.doneAt === "string" && g.doneAt.slice(0, 7) === ym,
   ).length;
   const training = rcTraining(d, ym);
+  const monthDays = rcDays(ym);
+  const trainedDays = [
+    ...new Set(
+      ((d && d.workoutSessions) || [])
+        .filter((x) => typeof x.date === "string" && x.date.slice(0, 7) === ym)
+        .map((x) => Number(x.date.slice(8, 10))),
+    ),
+  ].sort((a, b) => a - b);
   return {
     ym,
+    calendar: {
+      n: monthDays.length,
+      offset: (new Date(ym + "-01T12:00:00").getDay() + 6) % 7, // segunda = 0
+      marks: trainedDays,
+    },
     daysCounted: days.length,
     habits: {
       sched,
@@ -162,6 +175,15 @@ function rcBuild(d, ym, todayKey) {
     tier: rcTier(pct),
   };
 }
+// Cores por cartão (estilo retrospectiva): fundo chapado, formas grandes e texto em contraste.
+const RC_PAL = {
+  capa: { bg: "#1ed760", shape: "#ff6ad5", ink: "#0b0b0b" },
+  habitos: { bg: "#ff6b3d", shape: "#ffd23f", ink: "#1a0b00" },
+  treino: { bg: "#4d3df5", shape: "#00e5c3", ink: "#ffffff" },
+  corpo: { bg: "#ff4d8d", shape: "#ffe14d", ink: "#2a0014" },
+  disciplina: { bg: "#00b8d9", shape: "#b6ff4d", ink: "#001a22" },
+  resumo: { bg: "#1b0b3a", shape: "#ff6ad5", ink: "#ffffff" },
+};
 function rcSigned(n, dec, unit) {
   return (n > 0 ? "+" : n < 0 ? "−" : "") + rcNum(Math.abs(n), dec) + " " + unit;
 }
@@ -211,6 +233,7 @@ function rcSlides(st, level) {
       big: rcNum(t.sessions),
       label: t.sessions === 1 ? "treino concluído" : "treinos concluídos",
       lines,
+      calendar: st.calendar,
     });
   }
   const b = st.body;
@@ -242,18 +265,24 @@ function rcSlides(st, level) {
       lines,
     });
   }
+  const tiles = [
+    [h.pct === null ? "—" : h.pct + "%", "dos hábitos"],
+    [rcNum(t.sessions), t.sessions === 1 ? "treino" : "treinos"],
+    [rcNum(t.minutes), "min de treino"],
+  ];
+  if (t.volume) tiles.push([rcNum(t.volume), "kg levantados"]);
+  if (st.body.weight) tiles.push([rcSigned(st.body.weight.delta, 1, "kg"), "no peso"]);
+  tiles.push([rcNum(st.waterDays), "dias de água"]);
   slides.push({
-    id: "final",
-    eyebrow: "FECHAMENTO",
+    id: "resumo",
+    eyebrow: "MEU MÊS · " + label.toUpperCase(),
     big: st.tier.emoji,
     label: st.tier.name,
-    lines: [
-      h.pct === null
-        ? "Marque seus hábitos para ver o recap completo."
-        : h.pct + "% dos hábitos · " + rcNum(t.sessions) + " treino(s)",
-      "NEXUM LAB",
-    ],
+    lines: [],
+    tiles: tiles.slice(0, 6),
+    calendar: st.calendar,
   });
+  for (const sl of slides) sl.pal = RC_PAL[sl.id] || RC_PAL.resumo;
   return slides;
 }
 
@@ -268,19 +297,53 @@ function rcCurrent() {
   } catch {}
   return { st, slides: rcSlides(st, level) };
 }
+function rcHandle() {
+  try {
+    return (localStorage.getItem("nexumRecapHandle") || "").trim();
+  } catch {
+    return "";
+  }
+}
+window.rcSetHandle = (v) => {
+  try {
+    localStorage.setItem(
+      "nexumRecapHandle",
+      String(v || "")
+        .trim()
+        .slice(0, 30),
+    );
+  } catch {}
+};
+function rcCalHtml(c) {
+  if (!c) return "";
+  const cells = Array.from({ length: c.offset }, () => "<i></i>")
+    .concat(Array.from({ length: c.n }, (_, k) => `<i class="d${c.marks.includes(k + 1) ? " on" : ""}">${k + 1}</i>`))
+    .join("");
+  return `<div class="rc-cal" aria-label="Dias treinados no mês">${cells}</div>`;
+}
 function rcRender() {
   const box = document.getElementById("rcOverlay");
   if (!box) return;
   const { slides } = rcCurrent();
   rcIdx = Math.min(Math.max(rcIdx, 0), slides.length - 1);
-  const s = slides[rcIdx];
+  const s = slides[rcIdx],
+    p = s.pal;
+  box.style.setProperty("--rc-bg", p.bg);
+  box.style.setProperty("--rc-shape", p.shape);
+  box.style.setProperty("--rc-ink", p.ink);
   box.innerHTML =
     `<div class="rc-top"><button type="button" class="small" data-on-click="rcMonth(-1)" aria-label="Mês anterior">‹</button><b>${esc(rcMonthLabel(rcYm).replace(/^./, (c) => c.toUpperCase()))}</b>` +
     `<button type="button" class="small" data-on-click="rcMonth(1)" aria-label="Próximo mês">›</button>` +
     `<button type="button" class="small rc-close" data-on-click="rcClose()" aria-label="Fechar">✕</button></div>` +
     `<div class="rc-bars">${slides.map((_, i) => `<i class="${i <= rcIdx ? "on" : ""}"></i>`).join("")}</div>` +
-    `<div class="rc-card rc-${esc(s.id)}"><span class="rc-eyebrow">${esc(s.eyebrow)}</span><strong class="rc-big${s.big.length > 6 ? " long" : ""}">${esc(s.big)}</strong><span class="rc-label">${esc(s.label)}</span>` +
-    `<ul>${s.lines.map((l) => `<li>${esc(l)}</li>`).join("")}</ul></div>` +
+    `<div class="rc-card"><span class="rc-eyebrow">${esc(s.eyebrow)}</span><strong class="rc-big${s.big.length > 6 ? " long" : ""}">${esc(s.big)}</strong><span class="rc-label">${esc(s.label)}</span>` +
+    (s.lines.length ? `<ul>${s.lines.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>` : "") +
+    (s.tiles
+      ? `<div class="rc-tiles">${s.tiles.map(([v, l]) => `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join("")}</div>`
+      : "") +
+    rcCalHtml(s.calendar) +
+    `<span class="rc-foot">${esc(rcHandle() || "NEXUM LAB")}</span></div>` +
+    `<input id="rcHandleInput" class="rc-handle" maxlength="30" placeholder="Seu nome ou @ nas imagens" value="${esc(rcHandle())}" data-on-change="rcSetHandle(this.value)">` +
     `<div class="rc-nav"><button type="button" data-on-click="rcStep(-1)">‹ Anterior</button>` +
     `<button type="button" class="primary" data-on-click="rcShare()">Compartilhar</button>` +
     `<button type="button" data-on-click="rcStep(1)">Próximo ›</button></div>`;
@@ -321,47 +384,122 @@ function rcWrap(ctx, text, maxW) {
   if (line) out.push(line);
   return out;
 }
+function rcRound(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
 function rcDraw(slide, idx, total) {
   const cv = document.createElement("canvas");
   cv.width = 1080;
   cv.height = 1920;
   const ctx = cv.getContext("2d"),
-    css = getComputedStyle(document.documentElement),
-    c1 = css.getPropertyValue("--c1").trim() || "#8b5cf6",
-    c2 = css.getPropertyValue("--c2").trim() || "#38bdf8",
-    g = ctx.createLinearGradient(0, 0, 1080, 1920);
-  g.addColorStop(0, "#0b0614");
-  g.addColorStop(0.55, c1);
-  g.addColorStop(1, c2);
-  ctx.fillStyle = g;
+    p = slide.pal,
+    F = "system-ui, -apple-system, sans-serif";
+  ctx.fillStyle = p.bg;
   ctx.fillRect(0, 0, 1080, 1920);
-  ctx.fillStyle = "rgba(0,0,0,.35)";
-  ctx.fillRect(0, 0, 1080, 1920);
-  ctx.fillStyle = "#fff";
+  ctx.fillStyle = p.shape;
+  ctx.beginPath();
+  ctx.arc(960, 220, 420, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalAlpha = 0.55;
+  ctx.beginPath();
+  ctx.arc(60, 1560, 330, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = p.ink;
   ctx.textAlign = "left";
-  ctx.font = "700 44px system-ui, sans-serif";
-  ctx.fillText(slide.eyebrow, 90, 220);
-  ctx.font = "800 " + (slide.big.length > 7 ? 190 : 300) + "px system-ui, sans-serif";
-  ctx.fillText(slide.big, 90, 760);
-  ctx.font = "600 62px system-ui, sans-serif";
-  let y = 860;
-  for (const l of rcWrap(ctx, slide.label, 900)) {
-    ctx.fillText(l, 90, y);
-    y += 76;
-  }
-  ctx.font = "500 50px system-ui, sans-serif";
-  ctx.fillStyle = "rgba(255,255,255,.92)";
-  y += 60;
-  for (const line of slide.lines)
-    for (const l of rcWrap(ctx, line, 900)) {
-      ctx.fillText(l, 90, y);
-      y += 70;
+  ctx.font = "800 46px " + F;
+  ctx.fillText(slide.eyebrow, 80, 190);
+  const hasTiles = !!slide.tiles;
+  let y;
+  if (hasTiles) {
+    // Resumo: selo + nome do mês, grade de números e calendário de treinos.
+    ctx.font = "900 130px " + F;
+    ctx.fillText(slide.big, 80, 360);
+    ctx.font = "900 72px " + F;
+    ctx.fillText(slide.label, 260, 345);
+    y = 440;
+    const tw = 450,
+      th = 170;
+    slide.tiles.forEach(([v, l], i) => {
+      const x = 80 + (i % 2) * (tw + 20),
+        ty = y + Math.floor(i / 2) * (th + 16);
+      ctx.fillStyle = "rgba(255,255,255,.16)";
+      rcRound(ctx, x, ty, tw, th, 32);
+      ctx.fill();
+      ctx.fillStyle = p.ink;
+      ctx.font = "900 " + (String(v).length > 7 ? 54 : 76) + "px " + F;
+      ctx.fillText(v, x + 32, ty + 90);
+      ctx.font = "600 34px " + F;
+      ctx.fillText(l, x + 32, ty + 138);
+    });
+    y += Math.ceil(slide.tiles.length / 2) * (th + 16);
+  } else {
+    ctx.font = "900 " + (slide.big.length > 7 ? 190 : 320) + "px " + F;
+    y = 740;
+    ctx.fillText(slide.big, 80, y);
+    ctx.font = "800 70px " + F;
+    y += 100;
+    for (const l of rcWrap(ctx, slide.label, 920)) {
+      ctx.fillText(l, 80, y);
+      y += 82;
     }
-  ctx.fillStyle = "rgba(255,255,255,.7)";
-  ctx.font = "700 40px system-ui, sans-serif";
-  ctx.fillText("NEXUM LAB", 90, 1800);
+    ctx.font = "600 52px " + F;
+    y += 30;
+    for (const line of slide.lines)
+      for (const l of rcWrap(ctx, line, 920)) {
+        ctx.fillText(l, 80, y);
+        y += 72;
+      }
+  }
+  const c = slide.calendar;
+  if (c) {
+    const cell = hasTiles ? 100 : 110,
+      rad = hasTiles ? 38 : 42,
+      x0 = 80 + (920 - cell * 7) / 2,
+      top = y + 90;
+    ctx.textAlign = "left";
+    ctx.fillStyle = p.ink;
+    ctx.font = "700 36px " + F;
+    ctx.fillText("Dias treinados", 80, top - 30);
+    for (let k = 0; k < c.n; k++) {
+      const pos = c.offset + k,
+        cx = x0 + (pos % 7) * cell + cell / 2,
+        cy = top + Math.floor(pos / 7) * cell + cell / 2,
+        on = c.marks.includes(k + 1);
+      ctx.beginPath();
+      ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+      if (on) {
+        ctx.fillStyle = p.ink;
+        ctx.fill();
+        ctx.fillStyle = p.bg;
+      } else {
+        ctx.strokeStyle = p.ink;
+        ctx.globalAlpha = 0.35;
+        ctx.lineWidth = 4;
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = p.ink;
+      }
+      ctx.font = "800 " + (hasTiles ? 30 : 34) + "px " + F;
+      ctx.textAlign = "center";
+      ctx.fillText(String(k + 1), cx, cy + 11);
+    }
+  }
+  ctx.fillStyle = p.ink;
+  ctx.textAlign = "left";
+  ctx.font = "800 46px " + F;
+  ctx.fillText(rcHandle() || "NEXUM LAB", 80, 1810);
   ctx.textAlign = "right";
-  ctx.fillText(idx + 1 + " / " + total, 990, 1800);
+  ctx.font = "700 38px " + F;
+  ctx.globalAlpha = 0.75;
+  ctx.fillText(rcHandle() ? "NEXUM LAB" : idx + 1 + " / " + total, 1000, 1810);
+  ctx.globalAlpha = 1;
   return cv;
 }
 window.rcShare = async () => {
