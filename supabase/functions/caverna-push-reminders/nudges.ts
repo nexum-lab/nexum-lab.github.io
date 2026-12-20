@@ -85,6 +85,7 @@ export function dueNudges(now: Now, payload: any, prefs: NudgePrefs, alreadySent
           ? `Ontem “${clip(missed[0].name, 40)}” ficou de fora. Hoje não pode falhar de novo. Defina suas 3 prioridades em 1 minuto.`
           : "Quais 3 coisas fazem hoje valer a pena? Defina suas prioridades em 1 minuto, antes que o dia decida por você.",
       });
+      out[out.length - 1].body += assistantBriefing(now, payload);
     }
   }
 
@@ -110,6 +111,7 @@ export function dueNudges(now: Now, payload: any, prefs: NudgePrefs, alreadySent
         title: "NEXUM LAB — Feche o dia",
         body: "1 minuto: o que foi bom hoje e qual é a primeira coisa de amanhã? Deixe decidido agora.",
       });
+      out[out.length - 1].body += assistantWrapUp(now, payload);
     }
   }
   out.push(...assistantNudges(now, payload, alreadySent));
@@ -158,4 +160,38 @@ export function assistantNudges(now: Now, payload: any, alreadySent: Set<string>
     }
   }
   return out;
+}
+
+// ---- Briefing da manhã e fechamento da noite (usam os blocos do assistente) ----
+function blocksOn(a: any, weekday: number): any[] {
+  return (Array.isArray(a?.blocks) ? a.blocks : [])
+    .filter((b: any) => b && b.active !== false && minutes(b.time) !== null && (AS_DAYS[b.days] ?? AS_DAYS.all).includes(weekday))
+    .sort((x: any, y: any) => minutes(x.time)! - minutes(y.time)!);
+}
+const auraTarget = (a: any) => {
+  const t = Array.isArray(a?.aura?.tasks) ? a.aura.tasks.find((x: any) => x && !x.done) : null;
+  return t ? clip(t.text, 60) : "";
+};
+
+// Anexado ao aviso "Plano do dia": " Hoje: Estudo 09:00 · Aura Parfum 14:00. Alvo da Aura: ...".
+export function assistantBriefing(now: Now, payload: any): string {
+  const a = payload?.assistant;
+  const list = blocksOn(a, now.weekday);
+  if (!list.length) return "";
+  const line = list.slice(0, 5).map((b: any) => `${clip(b.name, 24)} ${b.time}`).join(" · ");
+  const aura = list.some((b: any) => b.kind === "aura") ? auraTarget(a) : "";
+  return ` Hoje: ${line}.${aura ? ` Alvo da Aura: ${aura}.` : ""}`;
+}
+
+// Anexado ao aviso "Feche o dia": quantos blocos foram feitos hoje e o primeiro de amanhã.
+export function assistantWrapUp(now: Now, payload: any): string {
+  const a = payload?.assistant;
+  const today = blocksOn(a, now.weekday);
+  const dayLog = a?.log?.[now.date] && typeof a.log[now.date] === "object" ? a.log[now.date] : {};
+  const done = today.filter((b: any) => dayLog[b.id]?.doneAt).length;
+  const next = blocksOn(a, (now.weekday + 1) % 7)[0];
+  const parts: string[] = [];
+  if (today.length) parts.push(`Blocos de hoje: ${done} de ${today.length}.`);
+  if (next) parts.push(`Amanhã começa com ${clip(next.name, 24)} às ${next.time}${next.kind === "aura" && auraTarget(a) ? ` (alvo: ${auraTarget(a)})` : ""}.`);
+  return parts.length ? " " + parts.join(" ") : "";
 }

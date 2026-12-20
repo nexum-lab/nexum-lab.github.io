@@ -108,3 +108,28 @@ test('dueNudges inclui os avisos do assistente', () => {
   const kinds = dueNudges(at('14:00'), pay, nudgePrefs(pay), none).map((n) => n.kind);
   assert.ok(kinds.includes('as_as-aura_s'));
 });
+
+// ---- Briefing da manhã e fechamento ----
+import { assistantBriefing, assistantWrapUp } from '../supabase/functions/caverna-push-reminders/nudges.ts';
+
+test('briefing: lista os blocos de hoje e o alvo da Aura; vazio sem assistente', () => {
+  const pay = asPay([blk(), blk({ id: 'e', kind: 'estudo', name: 'Estudo', time: '09:00' })]);
+  assert.equal(assistantBriefing(at('08:00'), pay), ' Hoje: Estudo 09:00 · Aura Parfum 14:00. Alvo da Aura: Fechar frascos.');
+  assert.equal(assistantBriefing(at('08:00'), {}), '');
+  assert.equal(assistantBriefing(at('08:00', '2026-12-06', 0), pay), ''); // domingo: blocos seg–sex
+});
+
+test('fechamento: blocos feitos hoje e primeiro de amanhã', () => {
+  const pay = asPay([blk(), blk({ id: 'e', kind: 'estudo', name: 'Estudo', time: '09:00' })], { log: { '2026-12-01': { e: { doneAt: 1 } } } });
+  // terça (2): hoje 1 de 2; amanhã (quarta) começa com Estudo 09:00
+  assert.equal(assistantWrapUp(at('21:00'), pay), ' Blocos de hoje: 1 de 2. Amanhã começa com Estudo às 09:00.');
+  assert.equal(assistantWrapUp(at('21:00'), {}), '');
+});
+
+test('dueNudges: plano e fechamento carregam o briefing', () => {
+  const pay = { ...asPay([blk()]), habits: [H('a')], checks: {} };
+  const plan = dueNudges(at('08:00'), pay, nudgePrefs(pay), none).find((n) => n.kind === 'plan');
+  assert.match(plan.body, /Hoje: Aura Parfum 14:00/);
+  const close = dueNudges(at('21:00'), pay, nudgePrefs(pay), none).find((n) => n.kind === 'close');
+  assert.match(close.body, /Blocos de hoje: 0 de 1/);
+});

@@ -212,6 +212,32 @@ function asNag(b, auraGap) {
   return auraGap >= 1 && b.kind === "aura" ? `Aura Parfum está parada há ${auraGap} dia(s). Não deixe pra depois.` : "";
 }
 
+// Ações propostas pelo Mentor no fim da resposta: [[acao:tipo:id]]. Só tipos conhecidos; o app confere os ids antes de mostrar.
+const AS_ACTIONS = ["iniciar_bloco", "concluir_bloco", "abrir_treino", "marcar_habito"];
+function asParseActions(text) {
+  const actions = [],
+    clean = String(text || "")
+      .replace(/\[\[acao:([a-z_]+)(?::([\w-]{1,60}))?\]\]/g, (_, type, id) => {
+        if (AS_ACTIONS.includes(type) && !actions.some((a) => a.type === type && a.id === (id || "")))
+          actions.push({ type, id: id || "" });
+        return "";
+      })
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
+  return { text: clean, actions: actions.slice(0, 3) };
+}
+// Resumo curto do dia para o briefing: "Estudo 09:00 · Aura Parfum 14:00 · Treino 18:00".
+function asAgendaLine(plan) {
+  return plan.map((b) => `${b.name} ${b.time}`).join(" · ");
+}
+// Primeiro bloco de amanhã e alvo da Aura (para o fechamento da noite).
+function asTomorrow(blocks, tasks, dateKey) {
+  const dow = new Date(asAddDays(dateKey, 1) + "T12:00:00").getDay(),
+    list = asBlocksOn(blocks, dow),
+    task = asNextTask(tasks);
+  return { count: list.length, first: list[0] || null, auraTask: task ? task.text : "" };
+}
+
 /* ---------- Parte 2: tela ---------- */
 const AS_TIMER_KEY = "nexumBlockTimer";
 function asState() {
@@ -311,6 +337,7 @@ function asRender() {
     box.innerHTML = plan.length
       ? '<div class="as-card done"><span class="as-eyebrow">ASSISTENTE</span><strong>Blocos de hoje concluídos ✔</strong></div>'
       : '<div class="as-card"><span class="as-eyebrow">ASSISTENTE</span><strong>Nenhum bloco programado hoje.</strong><small>Configure sua rotina em Configurações → Assistente.</small></div>';
+    box.innerHTML += asAgendaHtml(a, plan);
     return;
   }
   const label = AS_KINDS.find((k) => k[0] === pick.kind)?.[1] || "Bloco",
@@ -344,8 +371,59 @@ function asRender() {
     `<strong class="as-title">${esc(pick.name)}</strong><small class="as-when">${when}</small>` +
     (task ? `<div class="as-task">Próxima entrega: <b>${esc(task.text)}</b></div>` : "") +
     (nag ? `<p class="as-nag">${esc(nag)}</p>` : "") +
-    `<div class="as-actions">${buttons}</div>${warn}</div>`;
+    `<div class="as-actions">${buttons}</div>${warn}</div>` +
+    asAgendaHtml(a, plan);
 }
+// Briefing do dia (lista dos blocos com situação) e, à noite ou com tudo feito, a prévia de amanhã.
+function asAgendaHtml(a, plan) {
+  if (!plan.length) return "";
+  const icon = { done: "✔", running: "▶", due: "●", missed: "✕", upcoming: "○" },
+    rows = plan
+      .map(
+        (b) =>
+          `<li class="as-ag ${esc(b.status)}"><b aria-hidden="true">${icon[b.status] || "○"}</b><span>${esc(b.time)}</span>${esc(b.name)}</li>`,
+      )
+      .join("");
+  let tomorrow = "";
+  if (new Date().getHours() >= 20 || plan.every((b) => b.status === "done")) {
+    const t = asTomorrow(a.blocks, a.aura.tasks, today());
+    tomorrow = t.count
+      ? `<p class="as-tom">Amanhã: <b>${esc(t.first.name)}</b> às ${esc(t.first.time)}${t.auraTask ? " · alvo da Aura: " + esc(t.auraTask) : ""}</p>`
+      : '<p class="as-tom">Amanhã não há blocos programados.</p>';
+  }
+  return `<div class="as-agenda"><span class="as-eyebrow">AGENDA DE HOJE</span><ul>${rows}</ul>${tomorrow}</div>`;
+}
+
+// Mentor: texto da resposta + botões das ações propostas (só ids que existem nos seus dados).
+function asMentorHtml(content) {
+  const p = asParseActions(content),
+    a = asState(),
+    btns = [];
+  for (const act of p.actions) {
+    if (act.type === "iniciar_bloco" || act.type === "concluir_bloco") {
+      const b = a.blocks.find((x) => x.id === act.id);
+      if (b) btns.push([act, (act.type === "iniciar_bloco" ? "▶ Iniciar " : "✔ Concluir ") + b.name]);
+    } else if (act.type === "marcar_habito") {
+      const h = data.habits.find((x) => String(x.id) === act.id);
+      if (h) btns.push([act, "✓ Marcar " + h.name]);
+    } else if (act.type === "abrir_treino") btns.push([act, "🏋 Abrir treinos"]);
+  }
+  return (
+    esc(p.text) +
+    (btns.length
+      ? `<div class="as-actions mentor-actions">${btns.map(([act, label]) => `<button type="button" class="primary small" data-on-click="mentorAct('${act.type}','${esc(act.id)}')">${esc(label)}</button>`).join("")}</div>`
+      : "")
+  );
+}
+window.mentorAct = (type, id) => {
+  if (type === "iniciar_bloco") asStart(id);
+  else if (type === "concluir_bloco") asFinish(id);
+  else if (type === "abrir_treino") showPage("training");
+  else if (type === "marcar_habito" && data.habits.some((h) => String(h.id) === id)) {
+    toggleHabit(id, true);
+    toast("Hábito marcado como concluído.", "ok");
+  }
+};
 
 // Cobrança: quando o horário de um bloco chega com o app aberto, avisa uma vez.
 function asTick() {

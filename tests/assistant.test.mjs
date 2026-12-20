@@ -73,3 +73,18 @@ test('asNag e asDoneCount', () => {
   assert.equal(a.asNag(null, 0), '');
   assert.equal(a.asDoneCount({ d1: { x: { doneAt: 1 }, y: { startedAt: 2 } }, d2: { z: { doneAt: 3 } } }), 2);
 });
+
+const m = loadFunctions(['AS_ACTIONS', 'asParseActions', 'asAgendaLine', 'asTomorrow'], { asBlocksOn: a.asBlocksOn, asAddDays: a.asAddDays, asNextTask: a.asNextTask }, 'assistant.js');
+
+test('asParseActions: extrai ações válidas, remove a marcação e ignora tipos desconhecidos/duplicados', () => {
+  const r = m.asParseActions('Comece agora.\n\n[[acao:iniciar_bloco:as-aura]]\n[[acao:iniciar_bloco:as-aura]]\n[[acao:apagar_tudo:x]]\n[[acao:abrir_treino]]');
+  assert.equal(r.text, 'Comece agora.');
+  assert.equal(JSON.stringify(r.actions), JSON.stringify([{ type: 'iniciar_bloco', id: 'as-aura' }, { type: 'abrir_treino', id: '' }]));
+  assert.equal(m.asParseActions('sem ação').actions.length, 0);
+});
+
+test('asTomorrow: primeiro bloco de amanhã e alvo da Aura', () => {
+  const t = m.asTomorrow(blocks, [{ text: 'Frascos', done: false }], '2026-12-21'); // segunda → terça
+  assert.equal(JSON.stringify([t.count, t.first.id, t.auraTask]), JSON.stringify([2, 'e', 'Frascos']));
+  assert.equal(m.asTomorrow(blocks, [], '2026-12-25').count, 1); // sexta → sábado: só a Aura (todos os dias)
+});

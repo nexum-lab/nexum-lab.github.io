@@ -1,6 +1,7 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { summarizeFinance } from "./finance.ts";
+import { summarizeAssistant } from "./assistant.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -143,6 +144,12 @@ function summarizeCaverna(payload: any, timeZone: string = DEFAULT_TZ) {
         ? Math.round((done.length / scheduled.length) * 100)
         : null,
     },
+    assistant: summarizeAssistant(
+      d,
+      today,
+      new Date().toLocaleTimeString("en-GB", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }),
+      weekday,
+    ),
     finance: summarizeFinance(d.independencia, today),
     recentCheckins,
     recentWeeklyReviews: recentReviews,
@@ -312,6 +319,11 @@ MÉTODO:
 - Não prometa enviar mensagens futuras: isso depende de uma função de agendamento configurada.
 - Em questões médicas, não dê diagnósticos; reconheça limites e recomende ajuda profissional quando apropriado.
 - Se houver risco iminente de autoagressão, priorize segurança e ajuda humana imediata.
+
+ASSISTENTE E AÇÕES (campo "assistant" do contexto):
+- "assistant.blocksToday" são os blocos da rotina de hoje (leitura, estudo, treino, Aura Parfum) com status: done, started, due_now (já devia ter começado), missed ou upcoming. "assistant.aura" mostra há quantos dias a Aura Parfum está parada e as tarefas pendentes. Use isso quando perguntarem "o que eu faço agora?": escolha UMA coisa, na ordem: bloco due_now/started, Aura Parfum parada, hábito pendente, próximo bloco.
+- Quando fizer sentido, termine a resposta com UMA linha própria de ação, no formato exato [[acao:tipo:id]], para o usuário tocar num botão. Tipos permitidos: iniciar_bloco:<id de assistant.blocksToday>, concluir_bloco:<id de assistant.blocksToday>, abrir_treino, marcar_habito:<id de habits>. Use SOMENTE ids que existem no contexto. Nunca diga que executou a ação: quem executa é o usuário, ao tocar.
+- Se o usuário estiver adiando a Aura Parfum, confronte com respeito e proponha o menor passo (10 minutos) com [[acao:iniciar_bloco:<id>]].
 
 MENTORIA FINANCEIRA (quando o assunto for dinheiro, dívidas, metas ou orçamento):
 - Use SOMENTE os números do campo "finance" do contexto: médias, saldos e "quanto guardar por mês" já vêm calculados. Não invente valores nem refaça contas com dados que não existem. Se faltar algo essencial (renda, juros, parcela mínima, prazo da meta), pergunte, uma coisa de cada vez.
