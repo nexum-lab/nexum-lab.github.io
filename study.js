@@ -248,7 +248,12 @@ window.stAddLesson = (ev) => {
   save();
   stRender();
 };
-const stLesson = (id) => stState().lessons.find((l) => l.id === id);
+// Aulas e livros (Biblioteca) compartilham insights e mapas mentais: ambos têm id, insights e maps.
+const stLesson = (id) => {
+  const o = stState().lessons.find((l) => l.id === id) || (data.books || []).find((b) => b.id === id);
+  if (o && !Array.isArray(o.maps)) o.maps = [];
+  return o;
+};
 window.stToggleLesson = (id, v) => {
   const l = stLesson(id);
   if (!l) return;
@@ -384,6 +389,7 @@ window.stUpload = async (input, lessonId) => {
   });
   save();
   stRender();
+  bkNotesRender();
   toast("Mapa mental enviado.", "ok");
 };
 window.stViewMap = async (lessonId, i) => {
@@ -422,6 +428,41 @@ window.stDeleteMap = async (lessonId, i) => {
   l.maps.splice(i, 1);
   save();
   stRender();
+  bkNotesRender();
+};
+
+/* Insights e mapas mentais dos livros (Biblioteca) */
+let bkNotesId = "";
+function bkNotesRender() {
+  const box = document.getElementById("bkNotes");
+  if (!box) return;
+  const b = bkNotesId && (data.books || []).find((x) => x.id === bkNotesId);
+  if (!b) {
+    box.classList.add("hidden");
+    box.innerHTML = "";
+    return;
+  }
+  const maps = (Array.isArray(b.maps) ? b.maps : [])
+    .map(
+      (m, i) =>
+        `<span class="st-map"><button type="button" class="small" data-on-click="stViewMap('${b.id}',${i})">${m.kind === "pdf" ? "📄" : "🗺"} ${esc(m.name || "Mapa " + (i + 1))}</button><button type="button" class="small danger" data-on-click="stDeleteMap('${b.id}',${i})" aria-label="Excluir mapa">✕</button></span>`,
+    )
+    .join("");
+  box.innerHTML =
+    `<div class="bk-notes-card"><div class="pv-card-head"><h3>${esc(b.title)}</h3><button type="button" class="small" data-on-click="bkCloseNotes()">✕ Fechar</button></div>` +
+    `<label>Insights do livro</label><textarea rows="8" maxlength="4000" placeholder="Ideias, trechos, o que vai aplicar…" data-on-change="stSaveInsights('${b.id}',this.value)">${esc(b.insights || "")}</textarea>` +
+    `<label>Mapas mentais</label><div class="st-maps">${maps || '<small class="meta">Nenhum mapa ainda.</small>'}</div>` +
+    `<label class="st-upload">⬆ Enviar mapa mental (imagem ou PDF)<input type="file" accept="image/*,application/pdf" data-on-change="stUpload(this,'${b.id}')"></label></div>`;
+  box.classList.remove("hidden");
+}
+window.bkOpenNotes = (id) => {
+  bkNotesId = id;
+  bkNotesRender();
+};
+window.bkCloseNotes = () => {
+  bkNotesId = "";
+  bkNotesRender();
+  if (typeof renderBooks === "function") renderBooks();
 };
 
 // Relógio da sessão: atualiza a cada segundo e avisa quando o tempo acaba.

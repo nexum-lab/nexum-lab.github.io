@@ -1977,9 +1977,12 @@ document.addEventListener(
 function bookPct(b) {
   return b.total ? Math.min(100, Math.round(((b.current || 0) / b.total) * 100)) : 0;
 }
+function bookNotesLabel(b) {
+  return "📝 Insights" + (b.insights || (b.maps && b.maps.length) ? " ●" : "");
+}
 function bookCard(b) {
   const pct = bookPct(b);
-  return `<article class="book-card">${bookCoverHtml(b)}<div class="book-info"><strong class="book-title">${esc(b.title)}</strong><div class="meta">${esc(b.author || "Autor não informado")}</div>${b.total ? `<div class="progress"><i style="width:${pct}%"></i></div><div class="meta">${b.current || 0}/${b.total} págs · ${pct}%</div>` : ""}<div class="book-actions"><button class="small" data-on-click="editBook('${b.id}')">Editar</button><button class="small danger" data-on-click="deleteBook('${b.id}')">Excluir</button></div></div></article>`;
+  return `<article class="book-card">${bookCoverHtml(b)}<div class="book-info"><strong class="book-title">${esc(b.title)}</strong><div class="meta">${esc(b.author || "Autor não informado")}</div>${b.total ? `<div class="progress"><i style="width:${pct}%"></i></div><div class="meta">${b.current || 0}/${b.total} págs · ${pct}%</div>` : ""}<div class="book-actions"><button class="small" data-on-click="bkOpenNotes('${b.id}')">${bookNotesLabel(b)}</button><button class="small" data-on-click="editBook('${b.id}')">Editar</button><button class="small danger" data-on-click="deleteBook('${b.id}')">Excluir</button></div></div></article>`;
 }
 // Confere se a imagem realmente carrega (CSP, 404, capa "indisponível" de 1px) antes de aceitá-la.
 function bookImgOk(url) {
@@ -2274,7 +2277,7 @@ function renderBooks() {
     ? `<div class="book-hero-wrap">${reading
         .map((b) => {
           const pct = bookPct(b);
-          return `<div class="book-hero">${bookCoverHtml(b, "book-cover-lg")}<div class="book-hero-body"><span class="training-eyebrow">LENDO AGORA</span><h3>${esc(b.title)}</h3><div class="meta">${esc(b.author || "Autor não informado")}</div>${b.total ? `<div class="progress"><i style="width:${pct}%"></i></div><div class="meta">${b.current || 0}/${b.total} páginas · ${pct}%</div>` : ""}<div class="book-actions"><button class="small primary" data-on-click="bookReadStart('${b.id}')">▶ Ler agora</button><button class="small" data-on-click="bookQuickRead('${b.id}')">Registrar leitura</button><button class="small" data-on-click="editBook('${b.id}')">Editar</button></div></div></div>`;
+          return `<div class="book-hero">${bookCoverHtml(b, "book-cover-lg")}<div class="book-hero-body"><span class="training-eyebrow">LENDO AGORA</span><h3>${esc(b.title)}</h3><div class="meta">${esc(b.author || "Autor não informado")}</div>${b.total ? `<div class="progress"><i style="width:${pct}%"></i></div><div class="meta">${b.current || 0}/${b.total} páginas · ${pct}%</div>` : ""}<div class="book-actions"><button class="small primary" data-on-click="bookReadStart('${b.id}')">▶ Ler agora</button><button class="small" data-on-click="bookQuickRead('${b.id}')">Registrar leitura</button><button class="small" data-on-click="bkOpenNotes('${b.id}')">${bookNotesLabel(b)}</button><button class="small" data-on-click="editBook('${b.id}')">Editar</button></div></div></div>`;
         })
         .join("")}</div>`
     : "";
@@ -2375,6 +2378,8 @@ window.editBook = (id) => {
 };
 window.deleteBook = async (id) => {
   if (await askConfirm("Excluir livro?", { ok: "Excluir", danger: true })) {
+    const gone = data.books.find((b) => b.id === id);
+    if (gone && gone.maps && typeof stRemoveFiles === "function") stRemoveFiles(gone.maps.map((m) => m.path));
     data.books = data.books.filter((b) => b.id !== id);
     save();
   }
