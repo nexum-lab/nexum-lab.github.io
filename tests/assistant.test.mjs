@@ -88,3 +88,25 @@ test('asTomorrow: primeiro bloco de amanhã e alvo da Aura', () => {
   assert.equal(JSON.stringify([t.count, t.first.id, t.auraTask]), JSON.stringify([2, 'e', 'Frascos']));
   assert.equal(m.asTomorrow(blocks, [], '2026-12-25').count, 1); // sexta → sábado: só a Aura (todos os dias)
 });
+
+const sh = loadFunctions(['AS_SHIFT_HOURS', 'asShiftTime', 'asShiftAll'], { asTimeMin: a.asTimeMin }, 'assistant.js');
+
+test('asShiftTime: desloca 12 h com volta ao redor do dia e ida e volta exata', () => {
+  assert.equal(sh.asShiftTime('09:00', 12), '21:00');
+  assert.equal(sh.asShiftTime('21:30', 12), '09:30');
+  assert.equal(sh.asShiftTime('00:05', -12), '12:05');
+  assert.equal(sh.asShiftTime('', 12), '');
+  assert.equal(sh.asShiftTime(sh.asShiftTime('14:20', 12), -12), '14:20');
+});
+
+test('asShiftAll: blocos, hábitos com horário e avisos; ida e volta restaura', () => {
+  const d = { assistant: { blocks: [{ time: '09:00' }, { time: '21:00' }] }, habits: [{ time: '08:00' }, { time: '' }, {}], nudgePrefs: { plan: { on: false, time: '07:00' } } };
+  sh.asShiftAll(d, 12);
+  assert.equal(JSON.stringify(d.assistant.blocks.map((b) => b.time)), JSON.stringify(['21:00', '09:00']));
+  assert.equal(JSON.stringify(d.habits.map((h) => h.time || null)), JSON.stringify(['20:00', null, null]));
+  assert.equal(JSON.stringify(d.nudgePrefs), JSON.stringify({ plan: { on: false, time: '19:00' }, idle: { on: true, time: '02:00' }, close: { on: true, time: '09:00' } }));
+  sh.asShiftAll(d, -12);
+  assert.equal(JSON.stringify(d.assistant.blocks.map((b) => b.time)), JSON.stringify(['09:00', '21:00']));
+  assert.equal(d.nudgePrefs.close.time, '21:00');
+  assert.equal(d.nudgePrefs.plan.on, false);
+});

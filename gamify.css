@@ -453,3 +453,15 @@ select {
 .mentor-actions {
   margin-top: 10px;
 }
+
+.as-invert {
+  display: block;
+  margin: 0 0 16px;
+  width: 100%;
+  font-size: 14px;
+  border-style: dashed;
+}
+.as-invert.on {
+  border-color: var(--c1);
+  background: color-mix(in srgb, var(--c1) 16%, var(--c0));
+}

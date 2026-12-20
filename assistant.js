@@ -238,6 +238,30 @@ function asTomorrow(blocks, tasks, dateKey) {
   return { count: list.length, first: list[0] || null, auraTask: task ? task.text : "" };
 }
 
+// Modo invertido (turno da noite): desloca todos os horários em 12 h; ligar de novo desfaz.
+const AS_SHIFT_HOURS = 12;
+function asShiftTime(time, hours) {
+  const m = asTimeMin(time);
+  if (m == null) return time;
+  const t = (((m + hours * 60) % 1440) + 1440) % 1440;
+  return String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0");
+}
+// Desloca horários dos blocos, dos hábitos com horário e dos avisos do dia (padrões 08:00/14:00/21:00). Não mexe nos dias da semana.
+function asShiftAll(d, hours) {
+  const a = d.assistant || {};
+  for (const b of a.blocks || []) b.time = asShiftTime(b.time, hours);
+  for (const h of d.habits || []) if (h.time) h.time = asShiftTime(h.time, hours);
+  const defaults = { plan: "08:00", idle: "14:00", close: "21:00" };
+  d.nudgePrefs = d.nudgePrefs && typeof d.nudgePrefs === "object" ? d.nudgePrefs : {};
+  for (const k of Object.keys(defaults)) {
+    const cur = d.nudgePrefs[k] && typeof d.nudgePrefs[k] === "object" ? d.nudgePrefs[k] : {};
+    d.nudgePrefs[k] = {
+      on: typeof cur.on === "boolean" ? cur.on : true,
+      time: asShiftTime(asTimeMin(cur.time) == null ? defaults[k] : cur.time, hours),
+    };
+  }
+}
+
 /* ---------- Parte 2: tela ---------- */
 const AS_TIMER_KEY = "nexumBlockTimer";
 function asState() {
@@ -327,7 +351,7 @@ window.asCancel = (id) => {
   asRender();
 };
 
-function asRender() {
+function asRenderCore() {
   const box = document.getElementById("todayAssistant");
   if (!box || typeof data === "undefined") return;
   const { a, plan, pick, timer } = asCurrent(),
@@ -374,6 +398,36 @@ function asRender() {
     `<div class="as-actions">${buttons}</div>${warn}</div>` +
     asAgendaHtml(a, plan);
 }
+function asRender() {
+  asRenderCore();
+  const box = document.getElementById("todayAssistant");
+  if (!box || typeof data === "undefined") return;
+  const on = !!asState().inverted;
+  box.insertAdjacentHTML(
+    "beforeend",
+    `<button type="button" class="as-invert${on ? " on" : ""}" data-on-click="asToggleInvert()" aria-pressed="${on}">${on ? "☀ Voltar ao dia normal" : "🌙 Inverter o dia (turno da noite)"}</button>`,
+  );
+}
+window.asToggleInvert = async () => {
+  const a = asState(),
+    on = !!a.inverted;
+  const ok = await askConfirm(
+    on
+      ? "Voltar ao dia normal? Os horários dos blocos, hábitos e avisos voltam 12 horas."
+      : "Inverter o dia? Os horários dos blocos, hábitos e avisos serão deslocados em 12 horas (ex.: 09:00 vira 21:00). Dá para desfazer neste mesmo botão.",
+    { ok: on ? "Voltar ao normal" : "Inverter" },
+  );
+  if (!ok) return;
+  asShiftAll(data, on ? -AS_SHIFT_HOURS : AS_SHIFT_HOURS);
+  a.inverted = !on;
+  asWriteTimer(null);
+  save();
+  renderAll();
+  asRender();
+  asSettingsRender();
+  toast(a.inverted ? "Dia invertido: horários deslocados em 12 h." : "Dia normal restaurado.", "ok");
+};
+
 // Briefing do dia (lista dos blocos com situação) e, à noite ou com tudo feito, a prévia de amanhã.
 function asAgendaHtml(a, plan) {
   if (!plan.length) return "";
