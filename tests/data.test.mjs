@@ -5,7 +5,6 @@ import { loadFunctions } from './load-functions.mjs';
 let n = 0;
 const globals = {
   uid: () => 'gen' + ++n,
-  defaultHabits: [{ name: 'Beber água', frequency: 'daily' }],
 };
 const f = loadFunctions(
   ['NUM_KEYS', 'sanitizeData', 'migrateWorkoutPrograms', 'plainObject', 'freshData', 'normalizeDataRaw', 'normalizeData', 'esc'],
@@ -57,7 +56,7 @@ test('normalizeData completa backup vazio/antigo com todos os campos', () => {
     assert.deepEqual({ ...d.checkins }, {});
     assert.deepEqual({ ...d.reviews }, {});
     assert.equal(d.water.goalMl, 3000);
-    assert.ok(d.habits.length >= 1, 'hábitos padrão');
+    assert.equal(d.habits.length, 0, 'conta nova começa sem hábitos');
   }
 });
 

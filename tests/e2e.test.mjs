@@ -90,6 +90,10 @@ test('app logado: selo "Salvo", navegação por ação declarativa e hábito sin
   // data-on-click="showPage('habits')"
   await page.locator('[data-on-click="showPage(\'habits\')"]').first().click();
   await page.waitForSelector('#page-habits', { state: 'visible' });
+  // conta nova começa sem hábitos: cria um pelo formulário
+  await page.evaluate(() => (document.getElementById('habitFold').open = true));
+  await page.fill('#habitName', 'Hábito de teste');
+  await page.locator('#habitForm button[type=submit]').first().click();
 
   // data-on-change="toggleHabit('id',this.checked)" -> grava e envia ao (falso) Supabase
   await page.locator('#page-today').waitFor({ state: 'attached' });

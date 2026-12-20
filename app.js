@@ -496,7 +496,7 @@ function freshData() {
   return {
     profile: { bodyGender: "" },
     water: { goalMl: 3000, daily: {} },
-    habits: defaultHabits.map((h) => ({ ...h, id: uid(), active: true })),
+    habits: [],
     checks: {},
     body: [],
     workouts: [],
@@ -774,22 +774,6 @@ $("logoutBtn").onclick = async () => {
 
 const today = () => new Date().toLocaleDateString("en-CA");
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const defaultHabits = [
-  { name: "Arrumar a cama", category: "Casa", frequency: "daily", days: [], time: "", target: "" },
-  { name: "Higiene pessoal", category: "Rotina", frequency: "daily", days: [], time: "", target: "" },
-  { name: "Treinar", category: "Saúde", frequency: "weekly", days: [1, 3, 5], time: "", target: "" },
-  { name: "Alimentação planejada", category: "Saúde", frequency: "daily", days: [], time: "", target: "" },
-  { name: "Ler 10 páginas", category: "Leitura", frequency: "daily", days: [], time: "", target: "10 páginas" },
-  { name: "Orar", category: "Espiritualidade", frequency: "daily", days: [], time: "", target: "" },
-  {
-    name: "Caderno de gratidão",
-    category: "Espiritualidade",
-    frequency: "daily",
-    days: [],
-    time: "",
-    target: "1 registro",
-  },
-];
 let data = normalizeData(readLocalData());
 let saveFailWarned = false;
 function save() {
@@ -1527,7 +1511,7 @@ function renderToday() {
             `<div class="habit ${data.checks[checkKey(h.id)] ? "done" : ""}"><input type="checkbox" ${data.checks[checkKey(h.id)] ? "checked" : ""} data-on-change="toggleHabit('${h.id}',this.checked)"><div class="name"><div>${esc(h.name)}</div><div class="meta">${esc(h.target || h.category)} ${h.time ? "· " + esc(h.time) : ""}</div></div><span class="pill">${esc(h.category)}</span></div>`,
         )
         .join("")
-    : '<div class="empty">Nenhum hábito programado para hoje.</div>';
+    : '<div class="empty">Nenhum hábito programado para hoje.<br>Crie seu primeiro em <button type="button" class="linklike" data-on-click="showPage(\'habits\')">Hábitos</button>.</div>';
   renderWaterCard();
   renderConstancy();
   if (typeof gmRender === "function") gmRender();
