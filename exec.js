@@ -62,6 +62,33 @@ function exWeek(blocks, log, todayKey) {
   const used = days.filter((d) => d.total > 0);
   return { days, avg: used.length ? Math.round(used.reduce((s, d) => s + d.pct, 0) / used.length) : 0 };
 }
+// Dias (entre os últimos n, contando hoje) em que algum bloco do tipo foi concluído.
+function exKindDays(blocks, log, todayKey, kind, n) {
+  const ids = (Array.isArray(blocks) ? blocks : []).filter((b) => b && b.kind === kind).map((b) => b.id);
+  let c = 0;
+  for (let i = 0; i < n; i++) {
+    const day = (log && log[exAddDays(todayKey, -i)]) || {};
+    if (ids.some((id) => day[id] && day[id].doneAt)) c++;
+  }
+  return c;
+}
+// Dia "ok": mínimo do Dia difícil cumprido, ou pelo menos 60% dos blocos concluídos.
+function exDayOk(blocks, log, hardDays, key) {
+  if (hardDays && hardDays[key]) return true;
+  const s = exDayScore(blocks, log, key);
+  return s.total > 0 && s.pct >= 60;
+}
+// Sequência de dias ok até hoje (hoje ainda aberto não quebra a sequência).
+function exStreak(blocks, log, hardDays, todayKey) {
+  let n = 0,
+    key = todayKey;
+  if (!exDayOk(blocks, log, hardDays, key)) key = exAddDays(key, -1);
+  for (let i = 0; i < 365 && exDayOk(blocks, log, hardDays, key); i++) {
+    n++;
+    key = exAddDays(key, -1);
+  }
+  return n;
+}
 // Troca de projeto só no dia da revisão semanal (padrão: domingo) ou quando não há projeto principal.
 function exCanSwitch(dateKey, reviewDay, hasMain) {
   return !hasMain || exDow(dateKey) === (Number.isInteger(reviewDay) ? reviewDay : 0);
@@ -83,6 +110,12 @@ function exNormalize(raw) {
   x.parking = list(x.parking).map((p) => ({ id: String(p.id || ""), text: text(p.text, 120), at: text(p.at, 10) }));
   x.done = list(x.done);
   x.overrides = list(x.overrides);
+  const h = x.hard && typeof x.hard === "object" && !Array.isArray(x.hard) ? x.hard : {};
+  x.hard = { date: text(h.date, 10), items: [0, 1, 2].map((i) => !!(Array.isArray(h.items) && h.items[i])) };
+  const hd = x.hardDays && typeof x.hardDays === "object" && !Array.isArray(x.hardDays) ? x.hardDays : {};
+  x.hardDays = {};
+  for (const k of Object.keys(hd).sort().slice(-90)) if (/^\d{4}-\d{2}-\d{2}$/.test(k) && hd[k]) x.hardDays[k] = true;
+  x.trainTarget = Number.isInteger(x.trainTarget) && x.trainTarget >= 1 && x.trainTarget <= 7 ? x.trainTarget : 5;
   x.reviewDay = Number.isInteger(x.reviewDay) && x.reviewDay >= 0 && x.reviewDay <= 6 ? x.reviewDay : 0;
   return x;
 }
@@ -94,12 +127,37 @@ function exState() {
   data.exec = exNormalize(data.exec);
   return data.exec;
 }
+const EX_HARD = [
+  "Levantar da cama e tomar água",
+  "Comer e tomar o remédio",
+  "10 min no projeto principal (ou um treino leve)",
+];
+function exHardOn() {
+  return exState().hard.date === today();
+}
+function exHardHtml() {
+  const s = exState();
+  if (!exHardOn())
+    return `<button type="button" class="small ex-hard-btn" data-on-click="exHardStart()">🌧 Hoje está difícil</button>`;
+  const all = s.hard.items.every(Boolean);
+  return (
+    `<div class="ex-hard"><strong>Dia difícil: só o mínimo</strong><small class="meta">Hoje basta isso. Cumprindo os 3, o dia conta e a sequência continua.</small>` +
+    EX_HARD.map(
+      (t, i) =>
+        `<label class="as-check"><input type="checkbox" ${s.hard.items[i] ? "checked" : ""} data-on-change="exHardCheck(${i},this.checked)"> ${esc(t)}</label>`,
+    ).join("") +
+    (all ? `<div class="ex-ok">Mínimo cumprido ✔ A sequência continua.</div>` : "") +
+    `<button type="button" class="small" data-on-click="exHardEnd()">Voltar ao dia normal</button></div>`
+  );
+}
 function exScoreHtml() {
   const a = asState(),
+    s = exState(),
     wk = exWeek(a.blocks, a.log, today()),
-    t = wk.days[wk.days.length - 1];
+    t = wk.days[wk.days.length - 1],
+    streak = exStreak(a.blocks, a.log, s.hardDays, today());
   return (
-    `<div class="ex-score"><div><strong>${t.done}/${t.total}</strong><small>blocos hoje · ${t.pct}%</small></div><div><strong>${wk.avg}%</strong><small>média 7 dias</small></div></div>` +
+    `<div class="ex-score"><div><strong>${t.done}/${t.total}</strong><small>blocos hoje · ${t.pct}%</small></div><div><strong>${wk.avg}%</strong><small>média 7 dias</small></div><div><strong>${streak}</strong><small>dias seguidos</small></div></div>` +
     `<div class="ex-week">${wk.days.map((d) => `<i title="${esc(d.key)}: ${d.pct}%" style="height:${Math.max(6, d.pct)}%"></i>`).join("")}</div>`
   );
 }
@@ -112,8 +170,9 @@ function exTodayRender() {
       `<div class="progress"><i style="width:${s.main.pct}%"></i></div><small class="meta">${s.main.pct}% concluído</small>` +
       (s.main.why ? `<p class="ex-why">Por que importa: ${esc(s.main.why)}</p>` : "") +
       exScoreHtml() +
+      exHardHtml() +
       `<button type="button" class="small" data-on-click="showPage('exec')">Abrir execução</button></div>`
-    : `<div class="ex-card"><span class="as-eyebrow">PROJETO PRINCIPAL</span><strong>Nenhum projeto principal definido</strong><small class="meta">Escolha UM projeto para terminar antes de começar outro.</small><button type="button" class="small primary" data-on-click="showPage('exec')">Definir agora</button></div>`;
+    : `<div class="ex-card"><span class="as-eyebrow">PROJETO PRINCIPAL</span><strong>Nenhum projeto principal definido</strong><small class="meta">Escolha UM projeto para terminar antes de começar outro.</small><button type="button" class="small primary" data-on-click="showPage('exec')">Definir agora</button>${exHardHtml()}</div>`;
 }
 function exRender() {
   exTodayRender();
@@ -143,6 +202,8 @@ function exRender() {
     `<form class="row" data-on-submit="exAddIdea(event)"><input name="text" required maxlength="120" placeholder="Ideia ou projeto novo"><button class="small primary">Estacionar</button></form>` +
     `<div class="ex-ideas">${parking || '<small class="meta">Nenhuma ideia estacionada.</small>'}</div>` +
     `<label>Dia da revisão semanal</label><select data-on-change="exSetReviewDay(this.value)">${EX_DAYS.map((d, i) => `<option value="${i}"${i === s.reviewDay ? " selected" : ""}>${d}</option>`).join("")}</select></div>` +
+    `<div class="card"><h3>Frentes com prazo</h3>${exFrontsHtml()}</div>` +
+    `<div class="card"><h3>Dia difícil</h3>${exHardHtml()}<p class="meta">Nas fases de baixa energia, não abandone o sistema: reduza o dia ao mínimo e mantenha a sequência.</p></div>` +
     `<div class="card"><h3>Placar de execução</h3>${exScoreHtml()}<p class="meta">Conta os blocos do assistente concluídos no dia (treino, estudo, projeto, sono…). Um dia ruim não derruba a semana: olhe a média.</p></div>` +
     `<div class="card"><h3>Rotina com hora para tudo</h3><p class="meta">Troca os blocos do assistente por uma rotina pronta. Você ajusta depois em Configurações → Assistente. Atual: ${a.inverted ? "turno da noite" : "dia normal"}.</p>` +
     `<div class="actions"><button type="button" class="small primary" data-on-click="exApplyRoutine('turno')">🌙 Turno da noite</button><button type="button" class="small" data-on-click="exApplyRoutine('normal')">☀ Dia normal (férias)</button></div>` +
@@ -162,6 +223,59 @@ function exRender() {
           .join("")}</div>`
       : "");
 }
+function exFrontsHtml() {
+  const a = asState(),
+    s = exState(),
+    t = today(),
+    courses = ((data.study && data.study.courses) || []).filter((c) => c && c.deadline),
+    trained = exKindDays(a.blocks, a.log, t, "treino", 7);
+  const rows = courses.map((c) => {
+    const p = stCourseProgress(data.study.lessons, c.id, c.totalLessons),
+      pace = stPace(p, c.deadline, t);
+    const txt = !p.total
+      ? "cadastre as aulas para calcular o ritmo"
+      : pace.late
+        ? `prazo vencido, ${pace.remaining} aula(s) pendente(s)`
+        : pace.remaining
+          ? `${pace.daysLeft} dia(s) restantes · ${pace.perDay} aula(s)/dia`
+          : "concluído 🏁";
+    return `<div class="ex-front"><b>📚 ${esc(c.name)}</b><div class="progress"><i style="width:${p.pct}%"></i></div><small class="meta">${p.done}/${p.total || "?"} aulas · ${esc(txt)}${c.impact ? " · impacta " + esc(c.impact) : ""}</small></div>`;
+  });
+  rows.push(
+    `<div class="ex-front"><b>🏋 Treino</b><div class="progress"><i style="width:${Math.min(100, Math.round((trained / s.trainTarget) * 100))}%"></i></div><small class="meta">${trained}/${s.trainTarget} treinos nos últimos 7 dias · impacta Saúde</small><label>Meta de treinos por semana</label><select data-on-change="exSetTrainTarget(this.value)">${[1, 2, 3, 4, 5, 6, 7].map((n) => `<option value="${n}"${n === s.trainTarget ? " selected" : ""}>${n}</option>`).join("")}</select></div>`,
+  );
+  return (
+    rows.join("") +
+    (courses.length
+      ? ""
+      : `<p class="meta">Defina o prazo de um curso em Mais → Estudo para ele aparecer aqui com o ritmo diário.</p>`)
+  );
+}
+window.exSetTrainTarget = (v) => {
+  exState().trainTarget = Math.min(7, Math.max(1, Math.round(Number(v)) || 5));
+  exSave();
+};
+window.exHardStart = () => {
+  const s = exState();
+  s.hard = { date: today(), items: [false, false, false] };
+  exSave();
+  toast("Dia difícil: só o mínimo hoje.", "ok");
+};
+window.exHardCheck = (i, v) => {
+  const s = exState();
+  if (!exHardOn()) return;
+  s.hard.items[i] = !!v;
+  if (s.hard.items.every(Boolean)) {
+    s.hardDays[today()] = true;
+    toast("Mínimo cumprido. A sequência continua.", "ok");
+  } else delete s.hardDays[today()];
+  exSave();
+};
+window.exHardEnd = () => {
+  const s = exState();
+  s.hard = { date: "", items: [false, false, false] };
+  exSave();
+};
 function exSave() {
   save();
   exRender();

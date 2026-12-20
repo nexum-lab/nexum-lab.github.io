@@ -558,3 +558,8 @@ select {
 .ex-name{font-size:20px;display:block;margin-bottom:6px}
 .ex-idea{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08)}
 .ex-override{display:grid;gap:8px;margin:6px 0 10px}
+.st-pace{font-size:13px;font-weight:600;color:var(--c1,#b9a6ff)}.st-pace.late{color:#ff8a8a}
+.ex-hard{display:grid;gap:8px;border:1px dashed var(--c1,#7c5cff);border-radius:14px;padding:12px}
+.ex-hard-btn{justify-self:start}
+.ex-ok{color:#7be0a4;font-weight:600}
+.ex-front{display:grid;gap:6px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08)}

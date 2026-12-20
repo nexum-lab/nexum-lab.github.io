@@ -49,3 +49,17 @@ test('exNormalize sanitiza', () => {
   assert.equal(n.reviewDay, 0);
   assert.equal(J(s.exNormalize(null)).main, null);
 });
+
+const s2 = loadFunctions(['exDow', 'exAddDays', 'exDayScore', 'exKindDays', 'exDayOk', 'exStreak'], { asDaysList: a.asDaysList }, 'exec.js');
+test('Dia difícil mantém a sequência e treinos são contados', () => {
+  const blocks = [{ id: 't', kind: 'treino', active: true, days: 'all' }, { id: 'e', kind: 'estudo', active: true, days: 'all' }];
+  const log = {
+    '2026-12-21': { t: { doneAt: 1 }, e: { doneAt: 1 } },
+    '2026-12-23': { t: { doneAt: 1 } },
+  };
+  const hard = { '2026-12-22': true };
+  assert.equal(s2.exDayOk(blocks, log, hard, '2026-12-22'), true); // dia difícil cumprido
+  assert.equal(s2.exDayOk(blocks, log, {}, '2026-12-22'), false);
+  assert.equal(s2.exStreak(blocks, log, hard, '2026-12-23'), 2); // 23 está em 50%: não conta ainda; 22 (difícil) e 21 contam
+  assert.equal(s2.exKindDays(blocks, log, '2026-12-23', 'treino', 7), 2);
+});

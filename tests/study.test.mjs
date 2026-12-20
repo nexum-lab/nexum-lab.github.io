@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { loadFunctions } from './load-functions.mjs';
 
 const s = loadFunctions(
-  ['stUrl', 'stAddDays', 'stFmtMin', 'stWeekStats', 'stCourseMinutes', 'stCourseProgress', 'stFileKind', 'stMapPath', 'stNormalize'],
+  ['stUrl', 'stAddDays', 'stFmtMin', 'stWeekStats', 'stCourseMinutes', 'stCourseProgress', 'stFileKind', 'stPace', 'stMapPath', 'stNormalize'],
   { URL },
   'study.js',
 );
@@ -50,4 +50,12 @@ test('stNormalize: completa a forma sem perder dados', () => {
   assert.deepEqual(n.lessons[0].maps, []);
   assert.equal(n.shortcut, 'Foco Estudo');
   assert.deepEqual(J(s.stNormalize(undefined)).sessions, []);
+});
+
+test('stPace: ritmo até o prazo', () => {
+  const p = { done: 2, total: 18 };
+  assert.deepEqual(J(s.stPace(p, '2027-01-05', '2026-12-21')), { daysLeft: 16, remaining: 16, perDay: 1, late: false });
+  assert.equal(s.stPace(p, '', '2026-12-21'), null);
+  assert.equal(J(s.stPace(p, '2026-12-20', '2026-12-21')).late, true);
+  assert.equal(J(s.stPace({ done: 18, total: 18 }, '2026-12-20', '2026-12-21')).late, false);
 });
