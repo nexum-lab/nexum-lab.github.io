@@ -465,3 +465,19 @@ select {
   border-color: var(--c1);
   background: color-mix(in srgb, var(--c1) 16%, var(--c0));
 }
+
+.as-week {
+  margin: 8px 0 0;
+  font-size: 13px;
+}
+.as-week.warn {
+  color: #ff8a4c;
+  font-weight: 700;
+}
+
+.as-voice {
+  display: block;
+  width: 100%;
+  margin: 0 0 10px;
+  font-size: 14px;
+}

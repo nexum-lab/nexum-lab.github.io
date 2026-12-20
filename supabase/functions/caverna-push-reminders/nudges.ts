@@ -134,7 +134,7 @@ export function assistantNudges(now: Now, payload: any, alreadySent: Set<string>
   const cur = minutes(now.time);
   if (cur === null || !a || typeof a !== "object" || a.push === false || !Array.isArray(a.blocks)) return [];
   const dayLog = a.log?.[now.date] && typeof a.log[now.date] === "object" ? a.log[now.date] : {};
-  const auraTask = Array.isArray(a.aura?.tasks) ? a.aura.tasks.find((t: any) => t && !t.done) : null;
+  const auraTask = auraTarget(a);
   const out: Nudge[] = [];
   for (const b of a.blocks) {
     if (!b || b.active === false || !/^[\w-]{1,40}$/.test(String(b.id ?? ""))) continue;
@@ -144,7 +144,7 @@ export function assistantNudges(now: Now, payload: any, alreadySent: Set<string>
     const e = dayLog[b.id];
     if (e?.startedAt || e?.doneAt) continue;
     const name = clip(b.name, 40) || "Bloco";
-    const target = b.kind === "aura" && auraTask ? ` Alvo: ${clip(auraTask.text, 60)}.` : "";
+    const target = b.kind === "aura" && auraTask ? ` Alvo: ${auraTask}.` : "";
     const slots: [string, number, string, string][] = [
       ["s", start, `NEXUM LAB — ${name} agora`, `Está na hora: ${name}.${target} Comece agora, mesmo que seja pelo mínimo.`],
       [
@@ -169,8 +169,10 @@ function blocksOn(a: any, weekday: number): any[] {
     .sort((x: any, y: any) => minutes(x.time)! - minutes(y.time)!);
 }
 const auraTarget = (a: any) => {
-  const t = Array.isArray(a?.aura?.tasks) ? a.aura.tasks.find((x: any) => x && !x.done) : null;
-  return t ? clip(t.text, 60) : "";
+  const pending = (Array.isArray(a?.aura?.tasks) ? a.aura.tasks : []).filter((x: any) => x && !x.done);
+  const isDue = (v: unknown) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
+  const t = pending.filter((x: any) => isDue(x.due)).sort((x: any, y: any) => x.due.localeCompare(y.due))[0] ?? pending[0];
+  return t ? clip(t.text, 60) + (isDue(t.due) ? ` (prazo ${t.due.slice(8, 10)}/${t.due.slice(5, 7)})` : "") : "";
 };
 
 // Anexado ao aviso "Plano do dia": " Hoje: Estudo 09:00 · Aura Parfum 14:00. Alvo da Aura: ...".

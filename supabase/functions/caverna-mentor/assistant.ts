@@ -50,7 +50,17 @@ export function summarizeAssistant(payload: any, today: string, nowTime: string,
       gap++;
     }
   }
-  const tasks = (Array.isArray(a?.aura?.tasks) ? a.aura.tasks : []).filter((t: any) => t && !t.done);
+  const allTasks: any[] = (Array.isArray(a?.aura?.tasks) ? a.aura.tasks : []).filter((t: any) => t);
+  const isDue = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
+  const tasks = allTasks
+    .filter((t: any) => !t.done)
+    .sort((x: any, y: any) => (isDue(x.due) ? x.due : "9999").localeCompare(isDue(y.due) ? y.due : "9999"));
+  // Semana (segunda a hoje): entregas feitas x meta.
+  const dow = (new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7;
+  const monday = addDays(today, -dow);
+  const weekDelivered = allTasks.filter((t: any) => t.done && typeof t.doneAt === "string" && t.doneAt >= monday && t.doneAt <= today).length;
+  const weekTarget = Math.min(14, Math.max(1, Math.round(Number(a?.aura?.weekTarget)) || 3));
+  const expectedByNow = Math.ceil((weekTarget * Math.min(5, dow + 1)) / 5);
   let doneLast7 = 0;
   for (let i = 0; i < 7; i++) for (const e of Object.values(log[addDays(today, -i)] ?? {}) as any[]) if (e?.doneAt) doneLast7++;
 
@@ -58,7 +68,16 @@ export function summarizeAssistant(payload: any, today: string, nowTime: string,
     hasData: true,
     nowTime,
     blocksToday,
-    aura: auraIds.length ? { doneToday, daysSinceLastBlock: gap, pendingTasks: tasks.slice(0, 5).map((t: any) => clip(t.text, 100)) } : null,
+    aura: auraIds.length ? {
+          doneToday,
+          daysSinceLastBlock: gap,
+          pendingTasks: tasks.slice(0, 5).map((t: any) => ({
+            text: clip(t.text, 100),
+            due: isDue(t.due) ? t.due : null,
+            overdue: isDue(t.due) ? t.due < today : false,
+          })),
+          week: { delivered: weekDelivered, target: weekTarget, expectedByNow, behind: weekDelivered < expectedByNow && dow >= 1 },
+        } : null,
     blocksDoneLast7Days: doneLast7,
   };
 }

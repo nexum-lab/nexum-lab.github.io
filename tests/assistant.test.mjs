@@ -61,7 +61,7 @@ test('asAuraGap: conta dias sem concluir a Aura', () => {
 });
 
 test('asCleanTasks/asNextTask: mantém o feito e acha a próxima pendente', () => {
-  const t = a.asCleanTasks('A\n\n B \nC', [{ id: 'k', text: 'A', done: true }]);
+  const t = a.asCleanTasks('[x] A\n\n B \nC', [{ id: 'k', text: 'A', done: true }]);
   assert.deepEqual([...t.map((x) => x.text)], ['A', 'B', 'C']);
   assert.equal(t[0].done, true);
   assert.equal(a.asNextTask(t).text, 'B');
@@ -109,4 +109,54 @@ test('asShiftAll: blocos, hábitos com horário e avisos; ida e volta restaura',
   assert.equal(JSON.stringify(d.assistant.blocks.map((b) => b.time)), JSON.stringify(['09:00', '21:00']));
   assert.equal(d.nudgePrefs.close.time, '21:00');
   assert.equal(d.nudgePrefs.plan.on, false);
+});
+
+const v = loadFunctions(['asParseDue', 'asShortDate', 'asCleanTasks', 'asTaskLine', 'asMondayOf', 'asAuraWeek', 'asNorm', 'asMatchName', 'asParseVoice'], { asTimeMin: a.asTimeMin, asNextTask: a.asNextTask }, 'assistant.js');
+const J = (x) => JSON.stringify(x);
+
+test('asParseDue: formatos, ano implícito e datas inválidas', () => {
+  assert.equal(v.asParseDue('28/12', '2026-12-20'), '2026-12-28');
+  assert.equal(v.asParseDue('5/1', '2026-12-20'), '2027-01-05'); // já passou há muito: próximo ano
+  assert.equal(v.asParseDue('28/12/26', '2026-12-20'), '2026-12-28');
+  assert.equal(v.asParseDue('2026-12-28', '2026-12-20'), '2026-12-28');
+  assert.equal(v.asParseDue('31/02', '2026-12-20'), '');
+  assert.equal(v.asParseDue('amanhã', '2026-12-20'), '');
+});
+
+test('asCleanTasks/asTaskLine: prazo, [x] e ida e volta', () => {
+  const t = v.asCleanTasks('Fechar frascos | 28/12\n[x] Logo | 2026-12-10\nTexto com | barra\n\n', [], '2026-12-20');
+  assert.equal(J(t.map((x) => [x.text, x.done, x.due || null, x.doneAt || null])), J([['Fechar frascos', false, '2026-12-28', null], ['Logo', true, '2026-12-10', '2026-12-20'], ['Texto com | barra', false, null, null]]));
+  assert.equal(t.map(v.asTaskLine).join('|'), 'Fechar frascos | 28/12|[x] Logo | 10/12|Texto com | barra');
+  const keep = v.asCleanTasks('[x] Logo | 10/12', [{ id: 'k', text: 'Logo', done: true, doneAt: '2026-12-15' }], '2026-12-20')[0];
+  assert.equal(J([keep.id, keep.doneAt]), J(['k', '2026-12-15']));
+});
+
+test('asNextTask: prazo mais próximo primeiro', () => {
+  const next = a.asNextTask([{ text: 'A', done: false }, { text: 'C', done: false, due: '2026-12-30' }, { text: 'B', done: false, due: '2026-12-25' }, { text: 'X', done: true, due: '2026-12-01' }]);
+  assert.equal(next.text, 'B');
+});
+
+test('asAuraWeek: entregas da semana, esperado até hoje, atraso e vencidas', () => {
+  const tasks = [{ text: 'a', done: true, doneAt: '2026-12-21' }, { text: 'b', done: false, due: '2026-12-18' }, { text: 'c', done: true, doneAt: '2026-12-10' }];
+  const w = v.asAuraWeek(tasks, '2026-12-23', 5); // quarta: esperado ceil(5*3/5)=3
+  assert.equal(J([w.delivered, w.goal, w.expected, w.behind, w.overdue.length]), J([1, 5, 3, true, 1]));
+  assert.equal(v.asAuraWeek(tasks, '2026-12-21', 3).behind, false); // segunda: nunca "atrasada"
+  assert.equal(v.asMondayOf('2026-12-27'), '2026-12-21'); // domingo
+});
+
+test('asParseVoice: comandos de voz', () => {
+  const ctx = { blocks: [{ id: 'e', name: 'Estudo' }, { id: 'au', name: 'Aura Parfum' }], habits: [{ id: 'h1', name: 'Tomar o remédio' }, { id: 'h2', name: 'Orar' }], currentId: 'au' };
+  const p = (s) => v.asParseVoice(s, ctx);
+  assert.equal(J(p('Iniciar estudo')), J({ type: 'iniciar_bloco', id: 'e', name: 'Estudo' }));
+  assert.equal(p('começar').id, 'au'); // sem nome: o bloco atual
+  assert.equal(J(p('terminei a aura')), J({ type: 'concluir_bloco', id: 'au', name: 'Aura Parfum' }));
+  assert.equal(p('terminei').id, 'au');
+  assert.equal(J(p('marcar remédio')), J({ type: 'marcar_habito', id: 'h1', name: 'Tomar o remédio' }));
+  assert.equal(p('marcar xyz').type, 'none');
+  assert.equal(J(p('bebi 500 ml de água')), J({ type: 'agua', ml: 500 }));
+  assert.equal(p('bebi uma garrafa de água').ml, 500);
+  assert.equal(p('tomei 1,5 litros de água').ml, 1500);
+  assert.equal(p('bebi água').ml, 250);
+  assert.equal(J(p('o que eu faço agora?')), J({ type: 'mentor', text: 'o que eu faço agora?' }));
+  assert.equal(p('').type, 'none');
 });
