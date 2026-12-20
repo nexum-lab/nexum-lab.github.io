@@ -73,3 +73,38 @@ test('dados malformados não quebram', () => {
   assert.deepEqual(dueNudges(at('xx'), {}, DEFAULT_PREFS, none), []);
   assert.deepEqual(dueNudges(at('14:00'), { habits: 'x', checks: 5 }, DEFAULT_PREFS, none), []);
 });
+
+// ---- Assistente ----
+import { assistantNudges } from '../supabase/functions/caverna-push-reminders/nudges.ts';
+const blk = (x = {}) => ({ id: 'as-aura', kind: 'aura', name: 'Aura Parfum', time: '14:00', minutes: 90, days: 'week', active: true, ...x });
+const asPay = (blocks, extra = {}) => ({ habits: [], checks: {}, assistant: { blocks, aura: { tasks: [{ text: 'Fechar frascos', done: false }] }, log: {}, ...extra } });
+
+test('assistente: aviso na hora e aviso de atraso, com alvo da Aura', () => {
+  const pay = asPay([blk()]);
+  const s = assistantNudges(at('14:00'), pay, none);
+  assert.deepEqual(s.map((n) => n.kind), ['as_as-aura_s']);
+  assert.match(s[0].body, /Alvo: Fechar frascos/);
+  assert.deepEqual(assistantNudges(at('14:20'), pay, none).map((n) => n.kind), ['as_as-aura_s', 'as_as-aura_l']);
+  assert.deepEqual(assistantNudges(at('14:20'), pay, new Set(['as_as-aura_s'])).map((n) => n.kind), ['as_as-aura_l']);
+  assert.deepEqual(assistantNudges(at('13:59'), pay, none), []);
+  assert.deepEqual(assistantNudges(at('15:30'), pay, none), []); // fora da janela de 45 min do aviso de atraso (14:15 + 45)
+});
+
+test('assistente: não avisa se iniciado/concluído, fora do dia, inativo, push desligado ou dados inválidos', () => {
+  const log = (e) => ({ log: { '2026-12-01': { 'as-aura': e } } });
+  assert.deepEqual(assistantNudges(at('14:00'), asPay([blk()], log({ startedAt: 1 })), none), []);
+  assert.deepEqual(assistantNudges(at('14:00'), asPay([blk()], log({ doneAt: 1 })), none), []);
+  assert.deepEqual(assistantNudges(at('14:00', '2026-12-06', 0), asPay([blk()]), none), []); // domingo, bloco seg–sex
+  assert.deepEqual(assistantNudges(at('14:00'), asPay([blk({ active: false })]), none), []);
+  const off = asPay([blk()]); off.assistant.push = false;
+  assert.deepEqual(assistantNudges(at('14:00'), off, none), []);
+  assert.deepEqual(assistantNudges(at('14:00'), asPay([blk({ id: 'a b!' }), blk({ time: '99:00' }), null]), none), []);
+  assert.deepEqual(assistantNudges(at('14:00'), {}, none), []);
+  assert.deepEqual(assistantNudges(at('14:00'), { assistant: { blocks: 'x' } }, none), []);
+});
+
+test('dueNudges inclui os avisos do assistente', () => {
+  const pay = asPay([blk()]);
+  const kinds = dueNudges(at('14:00'), pay, nudgePrefs(pay), none).map((n) => n.kind);
+  assert.ok(kinds.includes('as_as-aura_s'));
+});
