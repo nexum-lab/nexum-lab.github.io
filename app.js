@@ -1476,6 +1476,7 @@ function renderToday() {
     : '<div class="empty">Nenhum hábito programado para hoje.</div>';
   renderWaterCard();
   renderConstancy();
+  if (typeof gmRender === "function") gmRender();
 }
 window.toggleHabit = async (id, v) => {
   const key = checkKey(id);
