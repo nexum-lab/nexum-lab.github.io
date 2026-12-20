@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { loadFunctions } from './load-functions.mjs';
 
 const a = loadFunctions(
-  ['AS_KINDS', 'AS_DAYS', 'asTimeMin', 'asDaysList', 'asSafeUrl', 'asShortcutUrl', 'asCleanBlocks', 'asBlocksOn', 'asPlan', 'asPick', 'asAddDays', 'asAuraGap', 'asDoneCount', 'asNextTask', 'asCleanTasks', 'asNag', 'asNextSlot', 'asMissStreak', 'AS_STUCK_DAYS', 'asStuckBlock'],
+  ['AS_KINDS', 'AS_DAYS', 'asTimeMin', 'asDaysList', 'asSafeUrl', 'asShortcutUrl', 'asCleanBlocks', 'asBlocksOn', 'asPlan', 'asPick', 'asAddDays', 'asAuraGap', 'asDoneCount', 'asNextTask', 'asCleanTasks', 'asNag', 'asTough', 'asNextSlot', 'asMissStreak', 'AS_STUCK_DAYS', 'asStuckBlock'],
   { URL, encodeURIComponent },
   'assistant.js',
 );
@@ -194,4 +194,15 @@ test('asStuckBlock: pergunta só com 3+ dias e uma vez por dia', () => {
   assert.ok(st.days >= 3);
   assert.equal(a.asStuckBlock({ log: {}, reasons: { e: { date: day, reason: 'tempo' } } }, plan, day), null);
   assert.equal(a.asStuckBlock({ log: { '2026-12-18': { e: { doneAt: 1 } } } }, plan, day), null);
+});
+
+test('asTough: cobrança dura escala com o atraso e não xinga', () => {
+  assert.match(a.asTough('treino', 'Treino', '14:00', 0), /São 14:00 e você ainda não foi treinar\. Está esperando o quê\?/);
+  assert.match(a.asTough('treino', 'Treino', '14:00', 20), /acordar pra vida/);
+  assert.match(a.asTough('leitura', 'Leitura', '21:00', 20), /Você promete e não cumpre/);
+  assert.match(a.asTough('outro', 'Yoga', '10:00', 50), /50 min e Yoga segue parado/);
+  for (const k of ['treino', 'leitura', 'aura', 'estudo', 'outro'])
+    for (const m of [0, 20, 60]) assert.doesNotMatch(a.asTough(k, 'X', '10:00', m), /incompetente|fracassad|idiota|burr/i);
+  assert.match(a.asNag({ status: 'due', kind: 'treino', name: 'Treino', time: '18:00', lateMin: 5 }, 0, true), /Está esperando o quê/);
+  assert.match(a.asNag({ status: 'due', kind: 'treino', name: 'Treino', time: '18:00', lateMin: 5 }, 0, false), /Está na hora/);
 });

@@ -309,9 +309,44 @@ function asAuraWeek(tasks, todayKey, target) {
   return { delivered, goal, expected, behind: delivered < expected && dow >= 2, overdue };
 }
 // Mensagem de cobrança do assistente.
-function asNag(b, auraGap) {
+// Cobrança dura: direta e sem rodeio, sempre sobre o comportamento (nunca xinga quem você é). Nível pelo atraso: 1 na hora, 2 a partir de 15 min, 3 a partir de 45 min.
+function asTough(kind, name, time, late) {
+  const n = Math.max(0, Math.round(late || 0)),
+    i = n >= 45 ? 2 : n >= 15 ? 1 : 0,
+    T = {
+      treino: [
+        `São ${time} e você ainda não foi treinar. Está esperando o quê?`,
+        `Já são ${n} min de atraso e nada de treino. Vai continuar procrastinando isso também ou vai acordar pra vida?`,
+        `${n} min e você segue sem treinar. Quantas vezes vai prometer e não cumprir? Levanta e vai agora.`,
+      ],
+      leitura: [
+        "Hora da leitura. Hoje não dá prazer, mas um dia vai dar, e só dá se você fizer agora. Abre o livro.",
+        `Você promete e não cumpre. A leitura continua parada há ${n} min. Vai continuar sendo assim?`,
+        `${n} min de atraso na leitura. O prazer vem depois de fazer, não antes. Abre o livro agora, sem negociar.`,
+      ],
+      aura: [
+        `Aura Parfum às ${time}. Você falou que ia construir isso. Abre agora.`,
+        `${n} min de atraso na Aura Parfum. Você disse que era prioridade. Vai continuar enrolando?`,
+        `${n} min e a Aura Parfum segue parada. Ninguém vai construir isso por você. Começa agora.`,
+      ],
+      estudo: [
+        `Estudo às ${time}. Você marcou, então começa agora.`,
+        `${n} min de atraso no estudo. Vai continuar adiando o que você mesmo decidiu fazer?`,
+        `${n} min e o estudo segue parado. Para de negociar com você mesmo e abre o material.`,
+      ],
+    },
+    D = [
+      `${name} às ${time}. Você combinou isso consigo mesmo. Começa agora.`,
+      `${n} min de atraso em ${name}. Vai continuar prometendo e não cumprindo?`,
+      `${n} min e ${name} segue parado. Para de negociar e faz.`,
+    ];
+  return (T[kind] || D)[i];
+}
+function asNag(b, auraGap, tough = false) {
   if (!b) return "";
   if (b.status === "running") return "Em andamento. Mantenha o foco.";
+  if (tough && (b.status === "due" || b.status === "missed"))
+    return asTough(b.kind, b.name, b.time, b.status === "missed" ? Math.max(b.lateMin, 45) : b.lateMin);
   if (b.status === "due") {
     if (b.kind === "aura")
       return b.lateMin > 10
@@ -601,7 +636,7 @@ function asRenderCore() {
     return;
   }
   const label = AS_KINDS.find((k) => k[0] === pick.kind)?.[1] || "Bloco",
-    nag = asNag(pick, aura.gap),
+    nag = asNag(pick, aura.gap, a.tough !== false),
     task = pick.kind === "aura" ? asNextTask(a.aura.tasks) : null,
     until = pick.status === "upcoming" ? pick.startMin - asNowMin() : 0,
     when =
@@ -839,7 +874,7 @@ function asTick() {
     const k = "asNag-" + today() + "-" + due.id;
     if (!sessionStorage.getItem(k)) {
       sessionStorage.setItem(k, "1");
-      toast(asNag(due, 0), "ok");
+      toast(asNag(due, 0, asState().tough !== false), "ok");
     }
   }
 }
@@ -873,6 +908,7 @@ function asSettingsRender() {
       )
       .join("") +
     `<div class="as-edit-row"><button type="button" id="asAdd" class="small">+ Novo bloco</button></div>` +
+    `<label class="as-check"><input type="checkbox" id="asTough"${a.tough !== false ? " checked" : ""}> Cobrança dura: avisos diretos que ficam mais pesados a cada atraso</label>` +
     `<label class="as-check"><input type="checkbox" id="asPush"${a.push !== false ? " checked" : ""}> Avisar por push no horário dos blocos (e 15 min depois, se eu não começar)</label>` +
     `<label class="meta" for="asAuraTasks">Aura Parfum — tarefas, uma por linha. Prazo opcional depois de “|” (ex.: Fechar frascos | 28/12). Marque entregues com [x] no início. A primeira pendente vira o alvo do bloco</label>` +
     `<textarea id="asAuraTasks" rows="5" placeholder="Ex.: Fechar fornecedor de frascos">${esc(a.aura.tasks.map(asTaskLine).join("\n"))}</textarea>` +
@@ -922,6 +958,7 @@ document.addEventListener("click", (e) => {
       return status("A playlist precisa ser um link https://");
     a.blocks = clean;
     a.push = document.getElementById("asPush").checked;
+    a.tough = document.getElementById("asTough").checked;
     a.aura.tasks = asCleanTasks(document.getElementById("asAuraTasks").value, a.aura.tasks, today());
     a.aura.weekTarget = Math.min(
       14,
