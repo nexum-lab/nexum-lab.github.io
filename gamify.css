@@ -487,3 +487,6 @@ select {
 .as-react b{font-size:.95rem}
 .as-react span{font-size:.82rem;opacity:.8}
 .as-react .as-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+
+.as-say{display:flex;gap:8px;margin:8px 0}
+.as-say input{flex:1;min-width:0}

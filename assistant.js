@@ -648,10 +648,58 @@ function asRender() {
     (speech
       ? `<button type="button" class="as-voice" id="asVoiceBtn" data-on-click="asVoice()">🎤 Falar com o assistente</button>`
       : "") +
+      (asSayOpen
+        ? `<form class="as-say" data-on-submit="asSay(event)"><input id="asSayInput" name="said" maxlength="300" autocomplete="off" placeholder="Ex.: iniciar estudo · bebi 500 ml · terminei" value="${esc(asSayText)}"><button type="submit" class="primary small">Enviar</button></form>`
+        : `<button type="button" class="as-voice" data-on-click="asOpenSay()">⌨ Digitar um comando</button>`) +
       `<button type="button" class="as-invert${on ? " on" : ""}" data-on-click="asToggleInvert()" aria-pressed="${on}">${on ? "☀ Voltar ao dia normal" : "🌙 Inverter o dia (turno da noite)"}</button>`,
   );
 }
+function asRunSaid(said) {
+  const a = asState(),
+    cur = asCurrent(),
+    cmd = asParseVoice(said, {
+      blocks: a.blocks,
+      habits: data.habits,
+      currentId: cur.pick ? cur.pick.id : "",
+    });
+  if (cmd.type === "agua") {
+    addWater(cmd.ml);
+    toast(`Entendi: “${said}” → +${cmd.ml} ml de água.`, "ok");
+  } else if (cmd.type === "iniciar_bloco") {
+    toast(`Entendi: iniciar ${cmd.name}.`, "ok");
+    asStart(cmd.id);
+  } else if (cmd.type === "concluir_bloco") {
+    toast(`Entendi: concluir ${cmd.name}.`, "ok");
+    asFinish(cmd.id);
+  } else if (cmd.type === "marcar_habito") {
+    toast(`Entendi: marcar ${cmd.name}.`, "ok");
+    toggleHabit(cmd.id, true);
+  } else if (cmd.type === "mentor") {
+    showPage("mentor");
+    document.getElementById("mentorInput").value = cmd.text;
+    document.getElementById("mentorForm").requestSubmit();
+  } else
+    toast(`Não entendi “${said}”. Tente: “iniciar estudo”, “terminei”, “marcar remédio” ou “bebi 500 ml de água”.`);
+}
 let asListening = null;
+let asSayOpen = false,
+  asSayText = "";
+function asOpenSay() {
+  asSayOpen = true;
+  asRender();
+  const i = document.getElementById("asSayInput");
+  if (i) i.focus();
+}
+window.asOpenSay = asOpenSay;
+window.asSay = (ev) => {
+  ev.preventDefault();
+  const v = String(new FormData(ev.target).get("said") || "").trim();
+  if (!v) return;
+  asSayText = "";
+  asSayOpen = false;
+  asRender();
+  asRunSaid(v);
+};
 window.asVoice = () => {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition,
     btn = document.getElementById("asVoiceBtn");
@@ -666,42 +714,16 @@ window.asVoice = () => {
   rec.maxAlternatives = 1;
   asListening = rec;
   if (btn) btn.textContent = "🎙 Ouvindo… toque para parar";
-  rec.onresult = (e) => {
-    const said = e.results[0][0].transcript,
-      a = asState(),
-      cur = asCurrent(),
-      cmd = asParseVoice(said, {
-        blocks: a.blocks,
-        habits: data.habits,
-        currentId: cur.pick ? cur.pick.id : "",
-      });
-    if (cmd.type === "agua") {
-      addWater(cmd.ml);
-      toast(`Entendi: “${said}” → +${cmd.ml} ml de água.`, "ok");
-    } else if (cmd.type === "iniciar_bloco") {
-      toast(`Entendi: iniciar ${cmd.name}.`, "ok");
-      asStart(cmd.id);
-    } else if (cmd.type === "concluir_bloco") {
-      toast(`Entendi: concluir ${cmd.name}.`, "ok");
-      asFinish(cmd.id);
-    } else if (cmd.type === "marcar_habito") {
-      toast(`Entendi: marcar ${cmd.name}.`, "ok");
-      toggleHabit(cmd.id, true);
-    } else if (cmd.type === "mentor") {
-      showPage("mentor");
-      document.getElementById("mentorInput").value = cmd.text;
-      document.getElementById("mentorForm").requestSubmit();
-    } else
-      toast(`Não entendi “${said}”. Tente: “iniciar estudo”, “terminei”, “marcar remédio” ou “bebi 500 ml de água”.`);
-  };
+  rec.onresult = (e) => asRunSaid(e.results[0][0].transcript);
   rec.onerror = (e) => {
     const denied = e.error === "not-allowed" || e.error === "service-not-allowed";
+    if (e.error !== "no-speech") asOpenSay();
     toast(
       denied
         ? "O microfone foi bloqueado. No iPhone, o ditado costuma funcionar só abrindo o app pelo Safari (não pelo ícone da tela de início) e permitindo o microfone."
         : e.error === "no-speech"
           ? "Não ouvi nada. Toque e fale logo em seguida."
-          : "Não foi possível ouvir agora (" + e.error + ").",
+          : "A voz falhou neste aparelho (" + e.error + "). Digite ou use o microfone do teclado.",
     );
   };
   rec.onend = () => {
@@ -828,6 +850,8 @@ setInterval(() => {
   const m = asNowMin();
   if (m !== asLastMin) {
     asLastMin = m;
+    const inp = document.getElementById("asSayInput");
+    if (inp && document.activeElement === inp) return;
     asRender();
   }
 }, 1000);
