@@ -39,6 +39,14 @@ function stCourseProgress(lessons, courseId, totalLessons) {
     total = Math.max(Number(totalLessons) || 0, mine.length);
   return { done, total, pct: total ? Math.round((done / total) * 100) : 0 };
 }
+// Ritmo até o prazo do curso: aulas restantes por dia (inclui hoje). dateKey = AAAA-MM-DD.
+function stPace(progress, deadline, todayKey) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(deadline || ""))) return null;
+  const daysLeft = Math.round((new Date(deadline + "T12:00:00") - new Date(todayKey + "T12:00:00")) / 86400000) + 1,
+    remaining = Math.max(0, (progress.total || 0) - (progress.done || 0));
+  if (daysLeft < 1) return { daysLeft: 0, remaining, perDay: remaining, late: remaining > 0 };
+  return { daysLeft, remaining, perDay: Math.round((remaining / daysLeft) * 10) / 10, late: false };
+}
 function stFileKind(name, type) {
   const t = String(type || "").toLowerCase(),
     n = String(name || "").toLowerCase();
@@ -62,6 +70,10 @@ function stNormalize(raw) {
   s.lessons = list(s.lessons);
   s.sessions = list(s.sessions);
   s.lessons.forEach((l) => (l.maps = list(l.maps)));
+  s.courses.forEach((c) => {
+    c.deadline = /^\d{4}-\d{2}-\d{2}$/.test(String(c.deadline || "")) ? c.deadline : "";
+    c.impact = String(c.impact || "").slice(0, 30);
+  });
   if (typeof s.shortcut !== "string") s.shortcut = "Foco Estudo";
   if (typeof s.selected !== "string") s.selected = "";
   return s;
@@ -152,11 +164,24 @@ function stRender() {
   const courseCards = s.courses
     .map((c) => {
       const p = stCourseProgress(s.lessons, c.id, c.totalLessons),
-        mins = stCourseMinutes(s.sessions, c.id);
+        mins = stCourseMinutes(s.sessions, c.id),
+        pace = stPace(p, c.deadline, today()),
+        paceTxt = pace
+          ? !p.total
+            ? "Cadastre as aulas para calcular o ritmo."
+            : pace.late
+              ? `Prazo vencido com ${pace.remaining} aula(s) pendente(s).`
+              : pace.remaining
+                ? `Faltam ${pace.daysLeft} dia(s) · ritmo: ${pace.perDay} aula(s)/dia para fechar em ${c.deadline.slice(8, 10)}/${c.deadline.slice(5, 7)}.`
+                : "Curso concluído. 🏁"
+          : "";
       return (
         `<div class="st-course${c.id === s.selected ? " on" : ""}"><div class="st-course-top"><button type="button" class="st-pick" data-on-click="stSelectCourse('${c.id}')"><b>${esc(c.name)}</b></button>` +
         (c.link ? `<a href="${esc(c.link)}" target="_blank" rel="noopener">abrir ↗</a>` : "") +
         `</div><div class="day-progress"><i style="width:${p.pct}%"></i></div><small class="meta">${p.done}/${p.total || "?"} aulas · ${stFmtMin(mins)} estudados</small>` +
+        (paceTxt ? `<div class="st-pace${pace && pace.late ? " late" : ""}">${esc(paceTxt)}</div>` : "") +
+        (c.impact ? `<small class="meta">Impacta: ${esc(c.impact)}</small>` : "") +
+        `<div class="formgrid"><div><label>Prazo</label><input type="date" value="${esc(c.deadline || "")}" data-on-change="stSetDeadline('${c.id}',this.value)"></div><div><label>Impacta</label><select data-on-change="stSetImpact('${c.id}',this.value)">${["", "Aura Parfum", "Saúde", "Estudo/Carreira"].map((o) => `<option value="${o}"${o === (c.impact || "") ? " selected" : ""}>${o || "—"}</option>`).join("")}</select></div></div>` +
         `<div class="actions"><button type="button" class="small danger" data-on-click="stDeleteCourse('${c.id}')">Excluir curso</button></div></div>`
       );
     })
@@ -168,6 +193,7 @@ function stRender() {
     `<div class="card"><h3>Meus cursos</h3>${courseCards || '<p class="meta">Nenhum curso ainda.</p>'}` +
     `<form class="st-form" data-on-submit="stAddCourse(event)"><label>Novo curso</label><input name="name" required maxlength="80" placeholder="Nome do curso">` +
     `<div class="formgrid"><div><input name="link" maxlength="300" placeholder="Link (opcional, https://…)"></div><div><input name="total" type="number" min="1" max="999" placeholder="Total de aulas (opcional)"></div></div>` +
+    `<div class="formgrid"><div><label>Prazo para terminar</label><input name="deadline" type="date"></div><div><label>Impacta</label><select name="impact"><option value="">—</option><option>Aura Parfum</option><option>Saúde</option><option>Estudo/Carreira</option></select></div></div>` +
     `<button class="primary small" type="submit">+ Adicionar curso</button></form></div>` +
     (course
       ? `<div class="card"><h3>${esc(course.name)} · aulas</h3>` +
@@ -210,10 +236,26 @@ window.stAddCourse = (ev) => {
       link: stUrl(f.get("link")),
       totalLessons: Math.max(0, Math.min(999, Number(f.get("total")) || 0)),
       notes: "",
+      deadline: /^\d{4}-\d{2}-\d{2}$/.test(String(f.get("deadline") || "")) ? String(f.get("deadline")) : "",
+      impact: String(f.get("impact") || "").slice(0, 30),
       createdAt: today(),
     };
   s.courses.push(c);
   s.selected = c.id;
+  save();
+  stRender();
+};
+window.stSetDeadline = (id, v) => {
+  const c = stState().courses.find((x) => x.id === id);
+  if (!c) return;
+  c.deadline = /^\d{4}-\d{2}-\d{2}$/.test(String(v || "")) ? v : "";
+  save();
+  stRender();
+};
+window.stSetImpact = (id, v) => {
+  const c = stState().courses.find((x) => x.id === id);
+  if (!c) return;
+  c.impact = String(v || "").slice(0, 30);
   save();
   stRender();
 };
