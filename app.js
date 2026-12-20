@@ -452,18 +452,36 @@ function showAuth(mode = "login") {
   $("authScreen").style.display = "grid";
   $("appShell").style.display = "none";
   $("authTitle").textContent =
-    mode === "signup" ? "CRIAR ACESSO." : mode === "reset" ? "RECUPERAR ACESSO." : "ENTRE NA SUA DIMENSÃO.";
+    mode === "signup"
+      ? "CRIAR ACESSO."
+      : mode === "reset"
+        ? "RECUPERAR ACESSO."
+        : mode === "newpass"
+          ? "NOVA SENHA."
+          : "ENTRE NA SUA DIMENSÃO.";
   $("authSubtitle").textContent =
     mode === "signup"
       ? "Crie sua conta para guardar sua evolução."
       : mode === "reset"
         ? "Enviaremos um link para redefinir sua senha."
-        : "Um espaço paralelo para experimentar, construir e evoluir.";
+        : mode === "newpass"
+          ? "Escolha uma nova senha (mínimo de 6 caracteres)."
+          : "Um espaço paralelo para experimentar, construir e evoluir.";
   $("authPassword").classList.toggle("hidden", mode === "reset");
   $("authPassword").required = mode !== "reset";
-  $("authSubmit").textContent = mode === "signup" ? "Criar conta" : mode === "reset" ? "Enviar link" : "Entrar";
-  $("authSignup").classList.toggle("hidden", mode === "signup");
-  $("authReset").classList.toggle("hidden", mode === "reset");
+  $("authPassword").autocomplete = mode === "newpass" || mode === "signup" ? "new-password" : "current-password";
+  $("authEmail").classList.toggle("hidden", mode === "newpass");
+  $("authEmail").required = mode !== "newpass";
+  $("authSubmit").textContent =
+    mode === "signup"
+      ? "Criar conta"
+      : mode === "reset"
+        ? "Enviar link"
+        : mode === "newpass"
+          ? "Salvar nova senha"
+          : "Entrar";
+  $("authSignup").classList.toggle("hidden", mode === "signup" || mode === "newpass");
+  $("authReset").classList.toggle("hidden", mode === "reset" || mode === "newpass");
   $("authForm").dataset.mode = mode;
   authMsg("");
 }
@@ -640,6 +658,8 @@ async function bootAuth() {
     $("authReset").disabled = true;
     return;
   }
+  // Link de recuperação de senha: o Supabase abre a página com #...type=recovery e já cria uma sessão temporária.
+  const recovering = /type=recovery/.test(location.hash);
   showAuth();
   let session = null;
   try {
@@ -649,7 +669,9 @@ async function bootAuth() {
     console.warn("Sessão indisponível", e);
   }
   const offlineUser = !session ? cachedAuthUser() : null;
-  if (!session && !navigator.onLine && offlineUser && readLocalData()) {
+  if (recovering && session?.user) {
+    showAuth("newpass");
+  } else if (!session && !navigator.onLine && offlineUser && readLocalData()) {
     bootOffline(offlineUser);
   } else if (session?.user) {
     try {
@@ -665,6 +687,7 @@ async function bootAuth() {
     }
   }
   sb.auth.onAuthStateChange((event) => {
+    if (event === "PASSWORD_RECOVERY") showAuth("newpass");
     if (event === "SIGNED_OUT") {
       clearTimeout(syncRetryTimer);
       const pending = localStorage.getItem(SYNC.dirty) === "1";
@@ -701,8 +724,16 @@ $("authForm").onsubmit = async (e) => {
         showAuth("login");
         authMsg("Conta criada. Confira seu e-mail para confirmar o cadastro e depois entre.");
       }
+    } else if (mode === "newpass") {
+      if (password.length < 6) throw new Error("A senha precisa ter pelo menos 6 caracteres.");
+      const { data, error } = await sb.auth.updateUser({ password });
+      if (error) throw error;
+      history.replaceState(null, "", location.pathname + location.search);
+      await loadUserData(data.user);
+      showApp(data.user);
+      toast("Senha atualizada.", "ok");
     } else if (mode === "reset") {
-      let { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.href });
+      let { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
       if (error) throw error;
       authMsg("Se esse e-mail estiver cadastrado, você receberá um link para redefinir a senha.");
     } else {
