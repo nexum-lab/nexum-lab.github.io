@@ -251,7 +251,13 @@ function renderFocusCard() {
 
 function renderTodayHead() {
   const g = document.getElementById("todayGreeting");
-  if (g) g.textContent = fcGreeting(new Date().getHours());
+  const nm = typeof data !== "undefined" && data.panel && data.panel.name ? data.panel.name : "";
+  if (g)
+    g.textContent = nm
+      ? fcGreeting(new Date().getHours()).replace(/\.$/, ", " + nm + ".")
+      : fcGreeting(new Date().getHours());
+  const eb = document.querySelector(".today-head .dashboard-eyebrow");
+  if (eb) eb.lastChild.textContent = nm ? " BEM-VINDO, " + nm.toUpperCase() : " NEXUM LAB · HOJE";
   const q = document.getElementById("todayQuote");
   if (q) q.textContent = fcQuote(today());
 }
