@@ -573,3 +573,5 @@ select {
 .st-rev-row{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0}
 .st-script textarea{width:100%}
 .st-viewer audio{width:min(92vw,420px)}
+.st-picks{display:grid;gap:4px;max-height:220px;overflow:auto;padding:6px;border-radius:10px;background:rgba(255,255,255,.04)}
+.st-uprow{display:flex;gap:8px;flex-wrap:wrap}

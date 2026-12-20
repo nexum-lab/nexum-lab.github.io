@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { loadFunctions } from './load-functions.mjs';
 
 const s = loadFunctions(
-  ['stUrl', 'stAddDays', 'stFmtMin', 'stWeekStats', 'stCourseMinutes', 'stCourseProgress', 'stWeekRange', 'stWeekReport', 'stFileKind', 'stPace', 'ST_REVIEW_GAPS', 'stReviewPlan', 'stReviewsDue', 'stCanComplete', 'stAudioExt', 'stMapPath', 'stNormalize'],
+  ['stUrl', 'stAddDays', 'stFmtMin', 'stWeekStats', 'stCourseMinutes', 'stCourseProgress', 'stWeekRange', 'stWeekReport', 'stParseEdital', 'stEditalProgress', 'stSplitTopics', 'stExamInstruction', 'stFileKind', 'stPace', 'ST_REVIEW_GAPS', 'stReviewPlan', 'stReviewsDue', 'stCanComplete', 'stAudioExt', 'stMapPath', 'stNormalize'],
   { URL },
   'study.js',
 );
@@ -121,4 +121,54 @@ test('stWeekReport: só a semana atual, com anotações e aulas trabalhadas', ()
   assert.equal(r.roteiros_praticados.length, 1);
   assert.match(r.instrucao_para_ia, /questionário/);
   assert.equal(J(s.stWeekReport(null, '2026-12-27')).resumo.sessoes, 0);
+});
+
+test('edital: parse, progresso e preservação do estudado', () => {
+  const a = J(s.stParseEdital('1. Crase\n- Concordância verbal\n• crase\n\n  Pontuação  '));
+  assert.deepEqual(a.map((e) => e.text), ['Crase', 'Concordância verbal', 'Pontuação']);
+  a[0].done = true;
+  const b = J(s.stParseEdital('Crase\nPontuação\nSintaxe', a));
+  assert.equal(b[0].done, true);
+  assert.equal(b[0].id, a[0].id);
+  assert.equal(b[1].done, false);
+  assert.deepEqual(J(s.stEditalProgress(b)), { total: 3, done: 1, pct: 33 });
+  assert.deepEqual(J(s.stEditalProgress(null)), { total: 0, done: 0, pct: 0 });
+});
+
+test('stSplitTopics: separa, limpa e não repete', () => {
+  assert.deepEqual(J(s.stSplitTopics('crase, Concordância verbal;\ncrase\n , ')), ['crase', 'Concordância verbal']);
+});
+
+test('instrução de prova usa banca, cargo e número de questões', () => {
+  const t = s.stExamInstruction({ banca: 'FCC', cargo: 'Analista' }, 'Português', 20);
+  assert.match(t, /20 questões no estilo da banca FCC para o cargo de Analista/);
+  assert.match(t, /Português/);
+  assert.match(s.stExamInstruction(null, '', 1), /5 questões no estilo de provas de concurso/);
+});
+
+test('relatório por matéria: só a matéria, com tópicos, resumos e edital', () => {
+  const study = {
+    exam: { name: 'TRT 2', banca: 'FCC', cargo: 'Analista', date: '2027-03-01' },
+    courses: [
+      { id: 'p', name: 'Português', kind: 'materia', edital: [{ text: 'Crase', done: true }, { text: 'Pontuação', done: false }] },
+      { id: 'm', name: 'Matemática', kind: 'materia', edital: [] },
+    ],
+    lessons: [{ id: 'l1', courseId: 'p', title: 'Português · 22/12', maps: [{}], audios: [] }],
+    sessions: [
+      { date: '2026-12-22', courseId: 'p', lessonId: 'l1', minutes: 50, notes: 'n', topics: ['Crase'], summary: 'Crase antes de feminino' },
+      { date: '2026-12-22', courseId: 'm', minutes: 30, topics: ['Porcentagem'], summary: 'x' },
+    ],
+  };
+  const r = J(s.stWeekReport(study, '2026-12-27', 'p', 20));
+  assert.equal(r.materia, 'Português');
+  assert.equal(r.concurso.banca, 'FCC');
+  assert.equal(r.resumo.minutos_estudados, 50);
+  assert.deepEqual(r.topicos_estudados_na_semana, ['Crase']);
+  assert.equal(r.resumos_das_sessoes[0].resumo, 'Crase antes de feminino');
+  assert.deepEqual(r.edital, { total: 2, estudados: 1, pendentes: ['Pontuação'] });
+  assert.match(r.instrucao_para_ia, /20 questões no estilo da banca FCC/);
+  assert.equal(r.aulas_trabalhadas.length, 1);
+  const all = J(s.stWeekReport(study, '2026-12-27'));
+  assert.equal(all.resumo.sessoes, 2);
+  assert.equal(all.materia, undefined);
 });
