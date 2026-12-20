@@ -518,6 +518,7 @@ function freshData() {
     study: {},
     exec: {},
     panel: { name: "", cards: null },
+    dreams: {},
   };
 }
 function migrateWorkoutPrograms(list) {
@@ -582,6 +583,7 @@ function normalizeDataRaw(d) {
     study: plainObject(d?.study),
     exec: plainObject(d?.exec),
     panel: plainObject(d?.panel),
+    dreams: plainObject(d?.dreams),
   };
 }
 async function loadUserData(user) {
@@ -1520,6 +1522,7 @@ function renderToday() {
   if (typeof exTodayRender === "function") exTodayRender();
   if (typeof stTodayRender === "function") stTodayRender();
   if (typeof dpRender === "function") dpRender();
+  if (typeof drTodayRender === "function") drTodayRender();
 }
 window.toggleHabit = async (id, v) => {
   const key = checkKey(id);
@@ -4331,6 +4334,8 @@ function renderAll() {
   if (pageVisible("books")) renderBooks();
   if (pageVisible("study") && typeof stRender === "function" && !document.activeElement?.closest?.("#page-study"))
     stRender();
+  if (pageVisible("dream") && typeof drRender === "function" && !document.activeElement?.closest?.("#page-dream"))
+    drRender();
   if (pageVisible("exec") && typeof exRender === "function" && !document.activeElement?.closest?.("#page-exec"))
     exRender();
   if (pageVisible("review") && typeof exReviewRender === "function") exReviewRender();
@@ -4407,7 +4412,7 @@ renderAll();
   const sheet = $("moreSheet"),
     btn = $("moreBtn");
   if (!sheet || !btn) return;
-  const hiddenPages = ["books", "gratitude", "goals", "review", "failures", "settings", "admin"];
+  const hiddenPages = ["dream", "books", "gratitude", "goals", "review", "failures", "settings", "admin"];
   let lastFocus = null;
   const items = () => [...sheet.querySelectorAll(".more-item:not([hidden]),.more-logout")];
   function openMore() {

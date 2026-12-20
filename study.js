@@ -882,7 +882,10 @@ window.stAddLesson = (ev) => {
 };
 // Aulas e livros (Biblioteca) compartilham insights e mapas mentais: ambos têm id, insights e maps.
 const stLesson = (id) => {
-  const o = stState().lessons.find((l) => l.id === id) || (data.books || []).find((b) => b.id === id);
+  const o =
+    stState().lessons.find((l) => l.id === id) ||
+    (data.books || []).find((b) => b.id === id) ||
+    ((data.dreams && data.dreams.list) || []).find((x) => x.id === id);
   if (o && !Array.isArray(o.maps)) o.maps = [];
   return o;
 };
@@ -1432,6 +1435,7 @@ window.stUpload = async (input, lessonId) => {
   save();
   stRender();
   bkNotesRender();
+  if (typeof drRender === "function") drRender();
   toast("Mapa mental enviado.", "ok");
 };
 window.stViewMap = async (lessonId, i) => {
@@ -1471,6 +1475,7 @@ window.stDeleteMap = async (lessonId, i) => {
   save();
   stRender();
   bkNotesRender();
+  if (typeof drRender === "function") drRender();
 };
 
 /* Insights e mapas mentais dos livros (Biblioteca) */

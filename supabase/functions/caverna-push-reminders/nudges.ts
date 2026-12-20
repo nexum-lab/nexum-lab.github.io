@@ -118,6 +118,7 @@ export function dueNudges(now: Now, payload: any, prefs: NudgePrefs, alreadySent
   out.push(...ruleNudges(now, payload, alreadySent));
   out.push(...reviewNudges(now, payload, alreadySent));
   out.push(...weeklyStudyNudges(now, payload, alreadySent));
+  out.push(...dreamNudges(now, payload, alreadySent));
   return out;
 }
 
@@ -240,6 +241,34 @@ export function weeklyStudyNudges(now: Now, payload: any, alreadySent: Set<strin
     title: "NEXUM LAB — Resumo da semana",
     body: `Você estudou ${mins} min em ${week.length} sessão(ões) esta semana. Abra Estudo, exporte o JSON e peça o questionário para fixar o conteúdo.`,
   }];
+}
+
+// Lembrete de visualização do sonho do dia (o mesmo escolhido pelo app) e do próximo compromisso. Dois horários por dia.
+export function dreamNudges(now: Now, payload: any, alreadySent: Set<string>): Nudge[] {
+  const dr = payload?.dreams;
+  const cur = minutes(now.time);
+  if (cur === null || !dr || typeof dr !== "object" || dr.remind?.on === false || payload?.assistant?.push === false) return [];
+  const active = (Array.isArray(dr.list) ? dr.list : []).filter((d: any) => d && !d.done && String(d.title || "").trim());
+  if (!active.length) return [];
+  const n = String(now.date).split("").reduce((a, c) => a + c.charCodeAt(0), 0);
+  const d = active[n % active.length];
+  const seen = Array.isArray(dr.log?.[now.date]) && dr.log[now.date].includes(d.id);
+  if (seen) return [];
+  const next = (Array.isArray(d.steps) ? d.steps : []).find((x: any) => x && !x.done && String(x.text || "").trim());
+  const promise = next ? ` Meu compromisso: ${clip(next.text, 90)}.` : "";
+  const title = clip(d.title, 60);
+  const slots: [string, string, string, string][] = [
+    ["a", String(dr.remind?.t1 || "07:30"), `NEXUM LAB — Seu sonho`, `Visualize «${title}» por 2 minutos. Veja a cena, sinta como se já fosse real.${promise}`],
+    ["b", String(dr.remind?.t2 || "21:30"), `NEXUM LAB — Seu sonho`, `Antes de dormir, veja «${title}» com todos os detalhes e agradeça como se já tivesse conquistado.${promise}`],
+  ];
+  const out: Nudge[] = [];
+  for (const [id, time, title2, body] of slots) {
+    const t = minutes(time);
+    const kind = `as_sonho_${id}_s`;
+    if (t === null || cur < t || cur >= t + WINDOW_MIN || alreadySent.has(kind)) continue;
+    out.push({ kind, title: title2, body });
+  }
+  return out;
 }
 
 export function assistantNudges(now: Now, payload: any, alreadySent: Set<string>): Nudge[] {
