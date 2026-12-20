@@ -502,7 +502,7 @@ select {
 .rc-bars i.on{background:#fff}
 .rc-card{position:relative;overflow:hidden;flex:1;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:26px;border-radius:26px;background:var(--rc-bg);color:var(--rc-ink)}
 .rc-card::before{content:"";position:absolute;right:-90px;top:-90px;width:260px;height:260px;border-radius:50%;background:var(--rc-shape)}
-.rc-card::after{content:"";position:absolute;left:-80px;bottom:-80px;width:200px;height:200px;border-radius:50%;background:var(--rc-shape);opacity:.55}
+.rc-card::after{content:"";position:absolute;left:-80px;bottom:-80px;width:200px;height:200px;border-radius:50%;background:var(--rc-shape);opacity:.85}
 .rc-card>*{position:relative;z-index:1}
 .rc-eyebrow{font-size:.8rem;letter-spacing:.14em;font-weight:800}
 .rc-big{font-size:clamp(3.4rem,22vw,6.5rem);line-height:1;font-weight:900}
@@ -521,3 +521,4 @@ select {
 .rc-handle{width:100%}
 .rc-nav{display:flex;gap:8px}
 .rc-nav button{flex:1}
+.rc-top select{flex:1;min-width:0;text-align:center;font-weight:800}

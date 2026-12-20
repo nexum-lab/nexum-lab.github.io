@@ -95,6 +95,22 @@ function rcTier(pct) {
   if (pct >= 50) return { name: "Mês de construção", emoji: "🧱" };
   return { name: "Mês de recomeço", emoji: "🌅" };
 }
+// Meses com algum registro (hábito marcado, treino, medida, bloco do assistente), do mais antigo ao atual.
+function rcMonthsAvailable(d, todayKey) {
+  const cur = todayKey.slice(0, 7),
+    seen = new Set([cur]),
+    add = (k) => {
+      if (typeof k === "string" && /^\d{4}-\d{2}/.test(k) && k.slice(0, 7) <= cur) seen.add(k.slice(0, 7));
+    };
+  for (const k of Object.keys((d && d.checks) || {})) if (d.checks[k]) add(k);
+  for (const x of (d && d.workoutSessions) || []) add(x && x.date);
+  for (const x of (d && d.body) || []) add(x && x.date);
+  for (const k of Object.keys((d && d.assistant && d.assistant.log) || {})) add(k);
+  const all = [...seen].sort(),
+    out = [];
+  for (let m = all[0]; m <= cur; m = rcAddMonth(m, 1)) out.push(m);
+  return out.reverse(); // mais recente primeiro
+}
 function rcBuild(d, ym, todayKey) {
   const days = rcDays(ym).filter((k) => k <= todayKey),
     habits = (d && d.habits) || [],
@@ -332,7 +348,15 @@ function rcRender() {
   box.style.setProperty("--rc-shape", p.shape);
   box.style.setProperty("--rc-ink", p.ink);
   box.innerHTML =
-    `<div class="rc-top"><button type="button" class="small" data-on-click="rcMonth(-1)" aria-label="Mês anterior">‹</button><b>${esc(rcMonthLabel(rcYm).replace(/^./, (c) => c.toUpperCase()))}</b>` +
+    `<div class="rc-top"><button type="button" class="small" data-on-click="rcMonth(-1)" aria-label="Mês anterior">‹</button><select id="rcMonthSel" aria-label="Escolher o mês" data-on-change="rcPick(this.value)">${rcMonthsAvailable(
+      data,
+      today(),
+    )
+      .map(
+        (m) =>
+          `<option value="${m}"${m === rcYm ? " selected" : ""}>${esc(rcMonthLabel(m).replace(/^./, (c) => c.toUpperCase()))}</option>`,
+      )
+      .join("")}</select>` +
     `<button type="button" class="small" data-on-click="rcMonth(1)" aria-label="Próximo mês">›</button>` +
     `<button type="button" class="small rc-close" data-on-click="rcClose()" aria-label="Fechar">✕</button></div>` +
     `<div class="rc-bars">${slides.map((_, i) => `<i class="${i <= rcIdx ? "on" : ""}"></i>`).join("")}</div>` +
@@ -361,6 +385,12 @@ window.rcOpen = () => {
 window.rcClose = () => document.getElementById("rcOverlay").classList.add("hidden");
 window.rcStep = (n) => {
   rcIdx += n;
+  rcRender();
+};
+window.rcPick = (ym) => {
+  if (!/^\d{4}-\d{2}$/.test(ym) || ym > today().slice(0, 7)) return;
+  rcYm = ym;
+  rcIdx = 0;
   rcRender();
 };
 window.rcMonth = (n) => {
@@ -406,7 +436,7 @@ function rcDraw(slide, idx, total) {
   ctx.beginPath();
   ctx.arc(960, 220, 420, 0, Math.PI * 2);
   ctx.fill();
-  ctx.globalAlpha = 0.55;
+  ctx.globalAlpha = 0.85;
   ctx.beginPath();
   ctx.arc(60, 1560, 330, 0, Math.PI * 2);
   ctx.fill();
