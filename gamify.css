@@ -575,3 +575,4 @@ select {
 .st-viewer audio{width:min(92vw,420px)}
 .st-picks{display:grid;gap:4px;max-height:220px;overflow:auto;padding:6px;border-radius:10px;background:rgba(255,255,255,.04)}
 .st-uprow{display:flex;gap:8px;flex-wrap:wrap}
+.st-mod{margin:14px 0 4px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--c2)}
