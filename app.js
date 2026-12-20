@@ -4011,7 +4011,7 @@ function renderMentorMessages(messages) {
         .map((m) =>
           m.role === "user"
             ? `<div class="mentor-msg-row user"><div class="mentor-msg user"><span class="meta">VOCÊ · ${m.created_at ? esc(new Date(m.created_at).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })) : "agora"}</span>${esc(m.content || "")}</div></div>`
-            : `<div class="mentor-msg-row assistant"><div class="mentor-mini-avatar" aria-hidden="true">☠</div><div class="mentor-msg assistant"><span class="meta">A MORTE · ${m.created_at ? esc(new Date(m.created_at).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })) : "agora"}</span>${esc(m.content || "")}</div></div>`,
+            : `<div class="mentor-msg-row assistant"><div class="mentor-mini-avatar" aria-hidden="true">☠</div><div class="mentor-msg assistant"><span class="meta">A MORTE · ${m.created_at ? esc(new Date(m.created_at).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })) : "agora"}</span>${typeof asMentorHtml === "function" ? asMentorHtml(m.content || "") : esc(m.content || "")}</div></div>`,
         )
         .join("")
     : '<div class="mentor-welcome"><strong>Você não tem tempo infinito.</strong>Eu não estou aqui para assustar você. Estou aqui para lembrar que cada dia é uma escolha. O que precisa enfrentar hoje?</div>';

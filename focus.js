@@ -99,6 +99,8 @@ function fcMentorPrompt(kind, ctx) {
     return `Estou procrastinando e não consigo começar. ${base} Me diga qual é o primeiro passo de 2 minutos que devo dar agora.`;
   if (kind === "plan")
     return `Monte meu plano para o resto do dia. ${base} Priorize no máximo 3 coisas e diga em que ordem fazer.`;
+  if (kind === "now")
+    return `O que eu faço agora? ${base} Olhe meus blocos do dia, a Aura Parfum e meus hábitos pendentes e me diga a única coisa que devo começar agora.`;
   if (kind === "why")
     return `Por que eu começo hábitos e não mantenho? ${base} Seja direto e me dê uma estratégia concreta.`;
   return base;
@@ -313,6 +315,7 @@ function fcMentorChips() {
   if (!box || box.dataset.ready) return;
   box.dataset.ready = "1";
   const items = [
+    ["now", "O que eu faço agora?"],
     ["start", "Estou procrastinando"],
     ["plan", "Monte meu plano de hoje"],
     ["why", "Por que não mantenho hábitos?"],
