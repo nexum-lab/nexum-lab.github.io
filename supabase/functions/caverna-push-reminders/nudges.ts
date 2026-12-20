@@ -116,6 +116,7 @@ export function dueNudges(now: Now, payload: any, prefs: NudgePrefs, alreadySent
   }
   out.push(...assistantNudges(now, payload, alreadySent));
   out.push(...ruleNudges(now, payload, alreadySent));
+  out.push(...reviewNudges(now, payload, alreadySent));
   return out;
 }
 
@@ -200,6 +201,25 @@ export function ruleNudges(now: Now, payload: any, alreadySent: Set<string>): Nu
     out.push({ kind, title: "NEXUM LAB — Se → então", body: `Se ${clip(r.when, 60)}, então ${clip(r.then, 80)}. Faça agora.` });
   }
   return out;
+}
+
+// Revisão espaçada das aulas (payload.study): um aviso por dia, no horário de study.reviewTime (padrão 18:00).
+export function reviewNudges(now: Now, payload: any, alreadySent: Set<string>): Nudge[] {
+  const cur = minutes(now.time);
+  const st = payload?.study;
+  if (cur === null || !st || !Array.isArray(st.lessons) || payload?.assistant?.push === false) return [];
+  const t = minutes(st.reviewTime) ?? minutes("18:00")!;
+  const kind = "as_revisao_s";
+  if (cur < t || cur >= t + WINDOW_MIN || alreadySent.has(kind)) return [];
+  const due = st.lessons.filter(
+    (l: any) => l?.done && Array.isArray(l.rev) && l.rev.some((r: any) => r && !r.done && typeof r.on === "string" && r.on <= now.date),
+  );
+  if (!due.length) return [];
+  return [{
+    kind,
+    title: "NEXUM LAB — Revisão de estudo",
+    body: `${due.length} aula(s) para revisar hoje. 5 min cada, sem olhar: o que você lembra? Comece por «${clip(due[0].title, 40)}».`,
+  }];
 }
 
 export function assistantNudges(now: Now, payload: any, alreadySent: Set<string>): Nudge[] {

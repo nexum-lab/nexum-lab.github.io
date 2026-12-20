@@ -1531,6 +1531,7 @@ function renderToday() {
   if (typeof gmRender === "function") gmRender();
   if (typeof asRender === "function") asRender();
   if (typeof exTodayRender === "function") exTodayRender();
+  if (typeof stTodayRender === "function") stTodayRender();
 }
 window.toggleHabit = async (id, v) => {
   const key = checkKey(id);

@@ -568,3 +568,8 @@ select {
 .ex-fail{padding:8px 10px;border-radius:10px;background:rgba(255,100,100,.15);font-size:14px}
 .ex-next{display:flex;gap:6px}.ex-next input{flex:1}
 .ex-rules{display:grid;gap:6px}.ex-rule{font-size:14px}
+.st-step{display:grid;gap:6px;margin:10px 0;padding:10px;border-radius:12px;background:rgba(255,255,255,.04)}
+.st-review{border:1px solid var(--c1,#7c5cff)}
+.st-rev-row{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0}
+.st-script textarea{width:100%}
+.st-viewer audio{width:min(92vw,420px)}
