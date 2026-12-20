@@ -15,6 +15,7 @@
 <script src="./theme.js"></script>
 </head>
 <body>
+<div id="helpOverlay" class="hp-overlay hidden" role="dialog" aria-modal="true" aria-label="Como usar o app"></div>
 <section id="authScreen" class="auth-wrap"><div class="portal-scene" aria-hidden="true"><div class="portal-rings"><div class="portal-core"></div></div><div class="portal-particles"></div></div><div class="auth-card">
 <div class="brand" style="margin-bottom:24px"><div class="mark">⌁</div><div><h1>NEXUM LAB</h1><p>DIMENSÃO DE DESENVOLVIMENTO</p></div></div>
 <h2 id="authTitle">ENTRE NA SUA DIMENSÃO.</h2><p class="sub" id="authSubtitle">Um espaço paralelo para experimentar, construir e evoluir.</p>
@@ -23,6 +24,7 @@
 <div class="auth-actions"><button class="primary" id="authSubmit" type="submit">Entrar</button><button id="authSignup" type="button">Criar conta</button></div>
 <div class="auth-actions"><button id="authReset" type="button">Recuperar senha</button></div></form>
 <p id="authMessage" role="status"></p><p class="auth-note">Entre ou crie sua conta para acessar seus registros.</p>
+<button type="button" class="hp-link" data-on-click="helpOpen()">📖 Como funciona o app? Veja o guia</button>
 </div></section>
 <div id="appShell"><div class="shell">
 <header class="top">
@@ -59,6 +61,7 @@
    <button type="button" class="more-item" data-more-page="gratitude"><span class="mi" aria-hidden="true">♡</span><span>Gratidão</span></button>
    <button type="button" class="more-item violet" data-more-page="review"><span class="mi" aria-hidden="true">◎</span><span>Revisão semanal</span></button>
    <button type="button" class="more-item" data-more-page="failures"><span class="mi" aria-hidden="true">↗</span><span>Falhas</span></button>
+   <button type="button" class="more-item" data-more-close data-on-click="helpOpen()"><span class="mi" aria-hidden="true">?</span><span>Como usar</span></button>
    <button type="button" class="more-item" data-more-page="settings"><span class="mi" aria-hidden="true">⚙</span><span>Configurações</span></button>
    <button type="button" class="more-item" data-more-page="admin" hidden><span class="mi" aria-hidden="true">♙</span><span>Administração</span></button>
   </div>
@@ -73,6 +76,7 @@
   <span class="streak-chip zero" id="streakChip"></span>
 </header>
 <div id="gmHero" class="gm-hero"></div>
+<button type="button" class="rc-entry hp-entry" data-on-click="helpOpen()">📖 Como usar o app · guia de cada função</button>
 <button type="button" class="rc-entry" data-on-click="rcOpen()">📊 Recap do mês · treino, corpo e hábitos</button>
 <div id="todayAssistant"></div>
 <div id="todayExec"></div>
@@ -333,6 +337,7 @@
 <script src="./gamify.js"></script>
 <script src="./assistant.js"></script>
 <script src="./recap.js"></script>
+<script src="./help.js"></script>
 <script src="./study.js"></script>
 <script src="./exec.js"></script>
 </body></html>
