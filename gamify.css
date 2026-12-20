@@ -145,8 +145,7 @@ select {
   height: 100%;
   min-width: 14px;
   border-radius: 99px;
-  background:
-    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.18) 0 8px, transparent 8px 16px), var(--gm-grad);
+  background: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.18) 0 8px, transparent 8px 16px), var(--gm-grad);
   transition: width 0.5s cubic-bezier(0.3, 1.3, 0.5, 1);
 }
 .gm-quests {
@@ -217,8 +216,7 @@ select {
 }
 .day-progress i {
   border-radius: 99px;
-  background:
-    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.18) 0 8px, transparent 8px 16px), var(--gm-grad);
+  background: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.18) 0 8px, transparent 8px 16px), var(--gm-grad);
 }
 .habit {
   border-radius: 16px;
@@ -297,4 +295,112 @@ select {
   .gm-bar i {
     transition: none;
   }
+}
+
+/* ---------- Assistente ---------- */
+.as-card {
+  margin: 0 0 16px;
+  padding: 16px;
+  border-radius: 24px;
+  border: 1.5px solid color-mix(in srgb, var(--c1) 40%, var(--line));
+  background: color-mix(in srgb, var(--c0), var(--ink) 6%);
+  box-shadow: 0 6px 0 color-mix(in srgb, var(--c0) 70%, #000);
+  display: grid;
+  gap: 6px;
+}
+.as-card.due,
+.as-card.missed {
+  border-color: #ff8a4c;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, #ff8a4c 22%, var(--c0)),
+    color-mix(in srgb, var(--c0), var(--ink) 6%)
+  );
+}
+.as-card.running {
+  border-color: var(--gm-ok);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--gm-ok) 16%, var(--c0)),
+    color-mix(in srgb, var(--c0), var(--ink) 6%)
+  );
+}
+.as-card.done {
+  border-color: color-mix(in srgb, var(--gm-ok) 60%, transparent);
+}
+.as-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.as-eyebrow {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--c1-text);
+}
+.as-title {
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+.as-when {
+  color: var(--muted);
+  font-weight: 600;
+}
+.as-clock {
+  font-variant-numeric: tabular-nums;
+  font-size: 26px;
+  font-weight: 900;
+  color: var(--gm-ok);
+}
+.as-task {
+  font-size: 14px;
+}
+.as-nag {
+  margin: 2px 0;
+  font-weight: 700;
+}
+.as-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+}
+.as-warn {
+  margin-top: 6px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  background: color-mix(in srgb, #ff8a4c 18%, var(--c0));
+  border: 1.5px solid #ff8a4c;
+}
+.as-edit {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  margin-bottom: 10px;
+  border-radius: 16px;
+  border: 1.5px solid var(--line);
+}
+.as-edit-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.as-edit-row > input,
+.as-edit-row > select {
+  flex: 1 1 110px;
+  min-width: 0;
+}
+.as-check {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex: 1;
+}
+.as-check input {
+  width: auto;
 }

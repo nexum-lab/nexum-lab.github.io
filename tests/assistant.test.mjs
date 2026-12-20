@@ -1,0 +1,75 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { loadFunctions } from './load-functions.mjs';
+
+const a = loadFunctions(
+  ['AS_KINDS', 'AS_DAYS', 'asTimeMin', 'asDaysList', 'asSafeUrl', 'asShortcutUrl', 'asCleanBlocks', 'asBlocksOn', 'asPlan', 'asPick', 'asAddDays', 'asAuraGap', 'asDoneCount', 'asNextTask', 'asCleanTasks', 'asNag'],
+  { URL, encodeURIComponent },
+  'assistant.js',
+);
+
+const blocks = [
+  { id: 'e', kind: 'estudo', name: 'Estudo', time: '09:00', minutes: 60, days: 'week', active: true },
+  { id: 'au', kind: 'aura', name: 'Aura', time: '14:00', minutes: 90, days: 'all', active: true },
+  { id: 'off', kind: 'outro', name: 'Off', time: '10:00', minutes: 30, days: 'all', active: false },
+];
+
+test('asSafeUrl: só https', () => {
+  assert.equal(a.asSafeUrl('javascript:alert(1)'), '');
+  assert.equal(a.asSafeUrl('http://x.com'), '');
+  assert.equal(a.asSafeUrl(' https://music.youtube.com/playlist?list=1 '), 'https://music.youtube.com/playlist?list=1');
+  assert.equal(a.asSafeUrl(''), '');
+});
+
+test('asShortcutUrl: codifica nome e volta para o app', () => {
+  assert.equal(a.asShortcutUrl('', 'https://x'), '');
+  assert.equal(a.asShortcutUrl('Foco Leitura', 'https://x/a'), 'shortcuts://x-callback-url/run-shortcut?name=Foco%20Leitura&x-success=https%3A%2F%2Fx%2Fa');
+});
+
+test('asCleanBlocks: descarta sem hora, limita minutos, higieniza id e playlist', () => {
+  const out = a.asCleanBlocks([{ id: 'a b!', name: 'X', time: '9:05', minutes: 9999, playlist: 'ftp://x' }, { name: 'sem hora', time: '' }, null, { id: 'ok', time: '07:30', minutes: 1, kind: 'zzz', days: 'nope' }]);
+  assert.equal(out.length, 2);
+  assert.equal(out[0].id, 'ab');
+  assert.equal(out[0].time, '09:05');
+  assert.equal(out[0].minutes, 480);
+  assert.equal(out[0].playlist, '');
+  assert.deepEqual([out[1].minutes, out[1].kind, out[1].days], [5, 'outro', 'all']);
+});
+
+test('asPlan/asPick: dia útil, atraso e bloco a mostrar', () => {
+  const dow = 1; // segunda
+  assert.equal(a.asBlocksOn(blocks, 0).length, 1); // domingo: só a Aura (Estudo é seg-sex; Off inativo)
+  const early = a.asPlan(blocks, {}, dow, 8 * 60, null);
+  assert.equal(a.asPick(early).id, 'e');
+  assert.equal(early[0].status, 'upcoming');
+  const late = a.asPlan(blocks, {}, dow, 9 * 60 + 20, null);
+  assert.deepEqual([late[0].status, late[0].lateMin], ['due', 20]);
+  const missed = a.asPlan(blocks, {}, dow, 10 * 60 + 1, null);
+  assert.equal(missed[0].status, 'missed');
+  const done = a.asPlan(blocks, { e: { doneAt: 1 } }, dow, 9 * 60 + 20, null);
+  assert.equal(done[0].status, 'done');
+  assert.equal(a.asPick(done).id, 'au');
+  const running = a.asPlan(blocks, { e: { startedAt: 1 } }, dow, 9 * 60 + 20, 'e');
+  assert.equal(running[0].status, 'running');
+});
+
+test('asAuraGap: conta dias sem concluir a Aura', () => {
+  const log = { '2026-12-17': { au: { doneAt: 1 } } };
+  assert.deepEqual({ ...a.asAuraGap(blocks, log, '2026-12-20') }, { gap: 2, doneToday: false });
+  assert.deepEqual({ ...a.asAuraGap(blocks, { '2026-12-20': { au: { doneAt: 1 } } }, '2026-12-20') }, { gap: 0, doneToday: true });
+  assert.equal(a.asAuraGap([], {}, '2026-12-20').gap, 0);
+});
+
+test('asCleanTasks/asNextTask: mantém o feito e acha a próxima pendente', () => {
+  const t = a.asCleanTasks('A\n\n B \nC', [{ id: 'k', text: 'A', done: true }]);
+  assert.deepEqual([...t.map((x) => x.text)], ['A', 'B', 'C']);
+  assert.equal(t[0].done, true);
+  assert.equal(a.asNextTask(t).text, 'B');
+  assert.equal(a.asNextTask([]), null);
+});
+
+test('asNag e asDoneCount', () => {
+  assert.match(a.asNag({ status: 'due', kind: 'aura', lateMin: 30 }, 0), /Aura Parfum está esperando há 30 min/);
+  assert.equal(a.asNag(null, 0), '');
+  assert.equal(a.asDoneCount({ d1: { x: { doneAt: 1 }, y: { startedAt: 2 } }, d2: { z: { doneAt: 3 } } }), 2);
+});

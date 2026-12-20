@@ -496,6 +496,7 @@ function freshData() {
     closings: {},
     minDone: {},
     nudgePrefs: {},
+    assistant: {},
   };
 }
 function migrateWorkoutPrograms(list) {
@@ -556,6 +557,7 @@ function normalizeDataRaw(d) {
     closings: plainObject(d?.closings),
     minDone: plainObject(d?.minDone),
     nudgePrefs: plainObject(d?.nudgePrefs),
+    assistant: plainObject(d?.assistant),
   };
 }
 async function loadUserData(user) {
@@ -1477,6 +1479,7 @@ function renderToday() {
   renderWaterCard();
   renderConstancy();
   if (typeof gmRender === "function") gmRender();
+  if (typeof asRender === "function") asRender();
 }
 window.toggleHabit = async (id, v) => {
   const key = checkKey(id);
@@ -4281,6 +4284,8 @@ function renderAll() {
   if (pageVisible("training")) renderTraining();
   if (pageVisible("independencia")) renderIndependencia();
   if (pageVisible("nutrition")) renderNutrition();
+  if (pageVisible("settings") && typeof asSettingsRender === "function" && !document.activeElement?.closest?.("#asSettings"))
+    asSettingsRender();
 }
 $("exportBtn").onclick = () => {
   let blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),

@@ -3,7 +3,7 @@
    Carrega depois de app.js. */
 
 /* ---------- Parte 1: funções puras (testadas em tests/gamify.test.mjs) ---------- */
-const GM_XP = { habit: 10, perfectDay: 25, workout: 40, water: 10 };
+const GM_XP = { habit: 10, perfectDay: 25, workout: 40, water: 10, block: 20 };
 const GM_TITLES = ["Iniciante", "Aprendiz", "Explorador", "Guerreiro", "Veterano", "Mestre", "Lenda"];
 
 // XP acumulado necessário para ENTRAR no nível n (nível 1 = 0 XP).
@@ -54,6 +54,8 @@ function gmTotalXp(d) {
     if (sched.length && sched.every((h) => perDay[date].has(String(h.id)))) xp += GM_XP.perfectDay;
   }
   xp += ((d && d.workoutSessions) || []).length * GM_XP.workout;
+  for (const day of Object.values((d && d.assistant && d.assistant.log) || {}))
+    for (const e of Object.values(day || {})) if (e && e.doneAt) xp += GM_XP.block;
   const goal = Number(d && d.water && d.water.goalMl) || 0,
     daily = (d && d.water && d.water.daily) || {};
   if (goal > 0) for (const date of Object.keys(daily)) if (Number(daily[date]) >= goal) xp += GM_XP.water;
@@ -67,9 +69,23 @@ function gmQuests(d, dateKey) {
     goal = Number(d && d.water && d.water.goalMl) || 0,
     ml = Number(d && d.water && d.water.daily && d.water.daily[dateKey]) || 0;
   return [
-    { id: "habits", icon: "✓", label: "Hábitos", progress: done + "/" + habits.length, done: habits.length > 0 && done === habits.length, xp: GM_XP.habit },
+    {
+      id: "habits",
+      icon: "✓",
+      label: "Hábitos",
+      progress: done + "/" + habits.length,
+      done: habits.length > 0 && done === habits.length,
+      xp: GM_XP.habit,
+    },
     { id: "workout", icon: "🏋", label: "Treino", progress: trained ? "feito" : "—", done: trained, xp: GM_XP.workout },
-    { id: "water", icon: "💧", label: "Água", progress: goal ? Math.min(100, Math.round((ml / goal) * 100)) + "%" : "—", done: goal > 0 && ml >= goal, xp: GM_XP.water },
+    {
+      id: "water",
+      icon: "💧",
+      label: "Água",
+      progress: goal ? Math.min(100, Math.round((ml / goal) * 100)) + "%" : "—",
+      done: goal > 0 && ml >= goal,
+      xp: GM_XP.water,
+    },
   ];
 }
 
@@ -92,7 +108,8 @@ function gmRender() {
   // Aviso de subida de nível (só depois da primeira leitura neste aparelho).
   try {
     const seen = Number(localStorage.getItem("gmLevelSeen"));
-    if (seen && info.level > seen && typeof toast === "function") toast(`Subiu para o nível ${info.level} — ${info.title}!`, "ok");
+    if (seen && info.level > seen && typeof toast === "function")
+      toast(`Subiu para o nível ${info.level} — ${info.title}!`, "ok");
     if (info.xp > 0 && info.level !== seen) localStorage.setItem("gmLevelSeen", String(info.level));
   } catch (e) {}
 }
