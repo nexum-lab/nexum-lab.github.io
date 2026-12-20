@@ -139,10 +139,11 @@ export function assistantNudges(now: Now, payload: any, alreadySent: Set<string>
   for (const b of a.blocks) {
     if (!b || b.active === false || !/^[\w-]{1,40}$/.test(String(b.id ?? ""))) continue;
     if (!(AS_DAYS[b.days] ?? AS_DAYS.all).includes(now.weekday)) continue;
-    const start = minutes(b.time);
-    if (start === null) continue;
     const e = dayLog[b.id];
-    if (e?.startedAt || e?.doneAt) continue;
+    // Bloco remarcado hoje usa o novo horário; pulado, iniciado ou concluído não recebe aviso.
+    const start = minutes(e?.movedTo) ?? minutes(b.time);
+    if (start === null) continue;
+    if (e?.startedAt || e?.doneAt || e?.skippedAt) continue;
     const name = clip(b.name, 40) || "Bloco";
     const target = b.kind === "aura" && auraTask ? ` Alvo: ${auraTask}.` : "";
     const slots: [string, number, string, string][] = [

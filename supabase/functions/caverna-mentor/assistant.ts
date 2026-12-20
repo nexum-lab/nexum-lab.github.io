@@ -33,11 +33,12 @@ export function summarizeAssistant(payload: any, today: string, nowTime: string,
     .filter((b) => b && b.active !== false && idOk(b.id) && mins(b.time) !== null && (DAYS[b.days] ?? DAYS.all).includes(weekday))
     .sort((x, y) => mins(x.time)! - mins(y.time)!)
     .map((b) => {
-      const start = mins(b.time)!;
+      const e0 = dayLog[b.id] || {};
+      const start = mins(e0.movedTo) ?? mins(b.time)!;
       const minutes = Math.min(480, Math.max(5, Number(b.minutes) || 30));
       const e = dayLog[b.id] || {};
-      const status = e.doneAt ? "done" : e.startedAt ? "started" : cur >= start + minutes ? "missed" : cur >= start ? "due_now" : "upcoming";
-      return { id: String(b.id), name: clip(b.name, 40), kind: clip(b.kind, 12), time: String(b.time), minutes, status };
+      const status = e.doneAt ? "done" : e.skippedAt ? "skipped" : e.startedAt ? "started" : cur >= start + minutes ? "missed" : cur >= start ? "due_now" : "upcoming";
+      return { id: String(b.id), name: clip(b.name, 40), kind: clip(b.kind, 12), time: e.movedTo && mins(e.movedTo) !== null ? String(e.movedTo) : String(b.time), minutes, status };
     });
 
   const auraIds = blocks.filter((b) => b?.kind === "aura" && idOk(b.id)).map((b) => String(b.id));
@@ -64,8 +65,15 @@ export function summarizeAssistant(payload: any, today: string, nowTime: string,
   let doneLast7 = 0;
   for (let i = 0; i < 7; i++) for (const e of Object.values(log[addDays(today, -i)] ?? {}) as any[]) if (e?.doneAt) doneLast7++;
 
+  // Motivos que o usuário deu nos últimos 14 dias quando um bloco travou.
+  const reasons = Object.entries(a?.reasons && typeof a.reasons === "object" ? a.reasons : {})
+    .map(([id, r]: [string, any]) => ({ id, r }))
+    .filter(({ id, r }) => idOk(id) && typeof r?.date === "string" && r.date >= addDays(today, -14) && typeof r?.reason === "string")
+    .map(({ id, r }) => ({ block: clip(blocks.find((b) => b?.id === id)?.name ?? id, 40), reason: clip(r.reason, 20), date: r.date }));
+
   return {
     hasData: true,
+    stuckReasons: reasons,
     nowTime,
     blocksToday,
     aura: auraIds.length ? {

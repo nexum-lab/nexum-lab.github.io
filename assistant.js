@@ -131,15 +131,74 @@ function asBlocksOn(blocks, dow) {
 function asPlan(blocks, dayLog, dow, nowMin, runningId) {
   return asBlocksOn(blocks, dow).map((b) => {
     const e = (dayLog && dayLog[b.id]) || {},
-      start = asTimeMin(b.time),
+      moved = e.movedTo && asTimeMin(e.movedTo) !== null ? e.movedTo : null,
+      start = asTimeMin(moved || b.time),
       end = start + b.minutes;
     let status = "upcoming";
     if (e.doneAt) status = "done";
+    else if (e.skippedAt) status = "skipped";
     else if (runningId === b.id || e.startedAt) status = "running";
     else if (nowMin >= end) status = "missed";
     else if (nowMin >= start) status = "due";
-    return { ...b, status, startMin: start, endMin: end, lateMin: Math.max(0, nowMin - start) };
+    return {
+      ...b,
+      time: moved || b.time,
+      moved: !!moved,
+      status,
+      startMin: start,
+      endMin: end,
+      lateMin: Math.max(0, nowMin - start),
+    };
   });
+}
+// Próximo horário livre hoje (de 5 em 5 min, a partir de daqui a ~5 min) para remarcar um bloco; null se não couber no dia.
+function asNextSlot(plan, nowMin, minutes) {
+  let at = Math.ceil((nowMin + 5) / 5) * 5;
+  for (let guard = 0; guard < 50; guard++) {
+    const clash = plan.find(
+      (b) =>
+        (b.status === "upcoming" || b.status === "due" || b.status === "running") &&
+        b.startMin < at + minutes &&
+        b.endMin > at,
+    );
+    if (!clash) break;
+    at = Math.ceil(clash.endMin / 5) * 5;
+  }
+  if (at + minutes > 23 * 60 + 55) return null;
+  return String(Math.floor(at / 60)).padStart(2, "0") + ":" + String(at % 60).padStart(2, "0");
+}
+// Dias seguidos (antes de hoje, só os dias em que o bloco estava programado) sem concluir o bloco.
+function asMissStreak(block, log, todayKey, limit = 14) {
+  if (!block) return 0;
+  const days = asDaysList(block.days);
+  let n = 0;
+  for (let i = 1; i <= limit; i++) {
+    const k = asAddDays(todayKey, -i);
+    if (!days.includes(new Date(k + "T12:00:00").getDay())) continue;
+    const e = log && log[k] && log[k][block.id];
+    if (e && e.doneAt) break;
+    n++;
+  }
+  return n;
+}
+const AS_STUCK_DAYS = 3;
+const AS_REASONS = [
+  ["tempo", "Sem tempo", "Encurte o bloco para 15 minutos: melhor pouco do que nada."],
+  ["cansaco", "Cansaço", "Se é cansaço, mude o bloco para um horário em que você tem mais energia."],
+  ["vontade", "Sem vontade", "Comece só 2 minutos. O resto vem depois de começar."],
+  ["imprevisto", "Imprevistos", "Imprevisto acontece: remarque o bloco em vez de pular."],
+  ["horario", "Horário ruim", "Ajuste o horário do bloco em Configurações → Assistente."],
+];
+// Primeiro bloco de hoje que já travou (≥3 dias seguidos sem fazer) e sobre o qual ainda não perguntei hoje.
+function asStuckBlock(a, plan, todayKey) {
+  for (const b of plan) {
+    if (b.status === "done" || b.status === "running") continue;
+    const r = a.reasons && a.reasons[b.id];
+    if (r && r.date === todayKey) continue;
+    const days = asMissStreak(b, a.log, todayKey);
+    if (days >= AS_STUCK_DAYS) return { block: b, days };
+  }
+  return null;
 }
 // Qual bloco mostrar agora: o que está rodando, senão o que já devia ter começado, senão o próximo.
 function asPick(plan) {
@@ -452,6 +511,45 @@ window.asFinish = async (id) => {
   toast(`${b.name} concluído. +${GM_XP.block} XP`, "ok");
   asRender();
 };
+window.asMove = (id) => {
+  const { a, plan } = asCurrent(),
+    b = plan.find((x) => x.id === id);
+  if (!b) return;
+  const slot = asNextSlot(
+    plan.filter((x) => x.id !== id),
+    asNowMin(),
+    b.minutes,
+  );
+  if (!slot) return toast("Não cabe mais hoje. Pule o bloco e recomece amanhã.");
+  const key = today();
+  a.log[key] = a.log[key] || {};
+  a.log[key][id] = { ...(a.log[key][id] || {}), movedTo: slot };
+  save();
+  asRender();
+  toast(`${b.name} remarcado para ${slot}.`, "ok");
+};
+window.asSkip = (id) => {
+  const a = asState(),
+    b = a.blocks.find((x) => x.id === id),
+    key = today();
+  if (!b) return;
+  a.log[key] = a.log[key] || {};
+  a.log[key][id] = { ...(a.log[key][id] || {}), skippedAt: Date.now() };
+  asWriteTimer(null);
+  save();
+  asRender();
+  toast(`${b.name} pulado hoje. Sem culpa, mas amanhã conta.`);
+};
+window.asWhy = (id, code) => {
+  const a = asState(),
+    r = AS_REASONS.find((x) => x[0] === code);
+  if (!r || !a.blocks.some((b) => b.id === id)) return;
+  a.reasons = a.reasons && typeof a.reasons === "object" ? a.reasons : {};
+  a.reasons[id] = { date: today(), reason: code };
+  save();
+  asRender();
+  toast(r[2], "ok");
+};
 window.asCancel = (id) => {
   const a = asState(),
     key = today();
@@ -460,6 +558,34 @@ window.asCancel = (id) => {
   save();
   asRender();
 };
+
+// Reações ao que o usuário faz: bloco perdido hoje (remarcar/pular) e bloco que travou há vários dias (perguntar o motivo).
+function asReactHtml(a, plan) {
+  let html = "";
+  const missed = plan.find((b) => b.status === "missed");
+  if (missed) {
+    const slot = asNextSlot(
+      plan.filter((x) => x.id !== missed.id),
+      asNowMin(),
+      missed.minutes,
+    );
+    html +=
+      `<div class="as-react"><b>Você não começou «${esc(missed.name)}» (${esc(missed.time)}).</b><span>O que fazemos?</span><div class="as-actions">` +
+      (slot
+        ? `<button class="primary small" data-on-click="asMove('${missed.id}')">Remarcar às ${slot}</button>`
+        : "") +
+      `<button class="small" data-on-click="asSkip('${missed.id}')">Pular hoje</button></div></div>`;
+  }
+  const stuck = asStuckBlock(a, plan, today());
+  if (stuck)
+    html +=
+      `<div class="as-react"><b>«${esc(stuck.block.name)}» travou: ${stuck.days} dias sem fazer.</b><span>O que está atrapalhando?</span><div class="as-actions as-chips">` +
+      AS_REASONS.map(
+        (r) => `<button class="small" data-on-click="asWhy('${stuck.block.id}','${r[0]}')">${esc(r[1])}</button>`,
+      ).join("") +
+      "</div></div>";
+  return html;
+}
 
 function asRenderCore() {
   const box = document.getElementById("todayAssistant");
@@ -471,7 +597,7 @@ function asRenderCore() {
     box.innerHTML = plan.length
       ? '<div class="as-card done"><span class="as-eyebrow">ASSISTENTE</span><strong>Blocos de hoje concluídos ✔</strong></div>'
       : '<div class="as-card"><span class="as-eyebrow">ASSISTENTE</span><strong>Nenhum bloco programado hoje.</strong><small>Configure sua rotina em Configurações → Assistente.</small></div>';
-    box.innerHTML += asAgendaHtml(a, plan);
+    box.innerHTML += asReactHtml(a, plan) + asAgendaHtml(a, plan);
     return;
   }
   const label = AS_KINDS.find((k) => k[0] === pick.kind)?.[1] || "Bloco",
@@ -508,6 +634,7 @@ function asRenderCore() {
       : "") +
     (nag ? `<p class="as-nag">${esc(nag)}</p>` : "") +
     `<div class="as-actions">${buttons}</div>${warn}</div>` +
+    asReactHtml(a, plan) +
     asAgendaHtml(a, plan);
 }
 function asRender() {
@@ -611,7 +738,7 @@ window.asToggleInvert = async () => {
 // Briefing do dia (lista dos blocos com situação) e, à noite ou com tudo feito, a prévia de amanhã.
 function asAgendaHtml(a, plan) {
   if (!plan.length) return "";
-  const icon = { done: "✔", running: "▶", due: "●", missed: "✕", upcoming: "○" },
+  const icon = { done: "✔", running: "▶", due: "●", missed: "✕", skipped: "–", upcoming: "○" },
     rows = plan
       .map(
         (b) =>
