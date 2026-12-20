@@ -148,6 +148,16 @@ export function toughMessage(kind: string, name: string, time: string, late: num
       `${n} min de atraso na Aura Parfum. Você disse que era prioridade. Vai continuar enrolando?`,
       `${n} min e a Aura Parfum segue parada. Ninguém vai construir isso por você. Começa agora.`,
     ],
+    projeto: [
+      `Projeto principal às ${time}. É o único que importa agora. Abre e trabalha.`,
+      `${n} min de atraso no projeto principal. Você escolheu terminar este. Vai abandonar de novo por outra ideia?`,
+      `${n} min e o projeto principal segue parado. Ideia nova não é desculpa: volta pra ele agora.`,
+    ],
+    sono: [
+      `Hora de dormir (${time}). Guarda o celular e deita agora. Dormir bem sustenta todo o resto.`,
+      `${n} min depois da hora de dormir. Cada minuto acordado agora custa o treino de amanhã. Deita.`,
+      `${n} min de atraso para dormir. Para de negociar com o sono e vai agora.`,
+    ],
     estudo: [
       `Estudo às ${time}. Você marcou, então começa agora.`,
       `${n} min de atraso no estudo. Vai continuar adiando o que você mesmo decidiu fazer?`,
