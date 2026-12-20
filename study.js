@@ -36,14 +36,69 @@ function stWeekRange(todayKey) {
     start = stAddDays(todayKey, -dow);
   return { start, end: stAddDays(start, 6) };
 }
+// Edital: uma linha por tópico (aceita "1.", "-", "•" no começo). Mantém o "estudado" de tópicos que já existiam.
+function stParseEdital(text, existing) {
+  const old = Array.isArray(existing) ? existing : [],
+    seen = new Set(),
+    out = [];
+  for (const raw of String(text || "").split("\n")) {
+    const t = raw
+      .replace(/^\s*(?:[-–•*]|\d+[.)])\s*/, "")
+      .trim()
+      .slice(0, 120);
+    if (!t || seen.has(t.toLowerCase()) || out.length >= 300) continue;
+    seen.add(t.toLowerCase());
+    const prev = old.find((o) => o && o.text === t);
+    out.push({
+      id: prev ? prev.id : "e" + out.length + Math.random().toString(36).slice(2, 6),
+      text: t,
+      done: !!(prev && prev.done),
+      at: prev ? prev.at || "" : "",
+    });
+  }
+  return out;
+}
+function stEditalProgress(edital) {
+  const list = Array.isArray(edital) ? edital : [],
+    done = list.filter((e) => e && e.done).length;
+  return { total: list.length, done, pct: list.length ? Math.round((done / list.length) * 100) : 0 };
+}
+// Tópicos digitados (vírgula, ponto e vírgula ou linha), sem repetir.
+function stSplitTopics(text) {
+  const seen = new Set(),
+    out = [];
+  for (const raw of String(text || "").split(/[\n;,]+/)) {
+    const t = raw.trim().slice(0, 80);
+    if (t && !seen.has(t.toLowerCase()) && out.length < 30) {
+      seen.add(t.toLowerCase());
+      out.push(t);
+    }
+  }
+  return out;
+}
+// Instrução para a IA montar a prova de uma matéria no estilo da banca.
+function stExamInstruction(exam, subject, n) {
+  const e = exam || {},
+    qn = Math.min(60, Math.max(5, Math.round(Number(n)) || 10)),
+    banca = e.banca ? `no estilo da banca ${e.banca}` : "no estilo de provas de concurso",
+    cargo = e.cargo ? ` para o cargo de ${e.cargo}` : "";
+  return (
+    `Com base neste JSON do que estudei de ${subject || "esta matéria"} na semana, monte uma prova de ${qn} questões ${banca}${cargo}. ` +
+    `Use só os tópicos estudados (e os resumos e anotações como referência). Misture dificuldade e use alternativas plausíveis. ` +
+    `Aplique uma questão por vez, espere minha resposta e só então diga se acertei. No final, dê o gabarito, a nota, o comentário de cada erro ` +
+    `e a lista dos tópicos que preciso revisar. Se faltar conteúdo no JSON para alguma questão, avise em vez de inventar.`
+  );
+}
 // Relatório da semana (para o resumo e para o JSON que vai ao chat): sessões, aulas trabalhadas e anotações.
-function stWeekReport(study, todayKey) {
+function stWeekReport(study, todayKey, courseId, nQuestions) {
   const s = study || {},
     { start, end } = stWeekRange(todayKey),
     courses = Array.isArray(s.courses) ? s.courses : [],
-    lessons = Array.isArray(s.lessons) ? s.lessons : [],
+    lessons = (Array.isArray(s.lessons) ? s.lessons : []).filter((l) => !courseId || (l && l.courseId === courseId)),
     inWeek = (d) => typeof d === "string" && d >= start && d <= end,
-    sessions = (Array.isArray(s.sessions) ? s.sessions : []).filter((x) => x && inWeek(x.date)),
+    sessions = (Array.isArray(s.sessions) ? s.sessions : []).filter(
+      (x) => x && inWeek(x.date) && (!courseId || x.courseId === courseId),
+    ),
     cname = (id) => (courses.find((c) => c.id === id) || {}).name || "",
     ltitle = (id) => (lessons.find((l) => l.id === id) || {}).title || "";
   const touched = new Set(sessions.map((x) => x.lessonId).filter(Boolean));
@@ -53,8 +108,31 @@ function stWeekReport(study, todayKey) {
     (n, l) => n + (Array.isArray(l.rev) ? l.rev.filter((r) => r && r.done && inWeek(r.on)).length : 0),
     0,
   );
+  const course = courseId ? courses.find((c) => c.id === courseId) : null,
+    exam = s.exam && s.exam.name ? s.exam : null,
+    studiedTopics = [...new Set(sessions.flatMap((x) => (Array.isArray(x.topics) ? x.topics : [])))],
+    edital = course && Array.isArray(course.edital) && course.edital.length ? course.edital : null;
+  const extra = {};
+  if (exam)
+    extra.concurso = { nome: exam.name, banca: exam.banca || "", cargo: exam.cargo || "", data_prova: exam.date || "" };
+  if (course) {
+    extra.materia = course.name;
+    extra.topicos_estudados_na_semana = studiedTopics;
+    extra.resumos_das_sessoes = sessions
+      .filter((x) => x.summary)
+      .map((x) => ({ data: x.date, topicos: x.topics || [], resumo: x.summary }));
+    if (edital) {
+      const p = stEditalProgress(edital);
+      extra.edital = {
+        total: p.total,
+        estudados: p.done,
+        pendentes: edital.filter((e) => !e.done).map((e) => e.text),
+      };
+    }
+  }
   return {
     semana: { inicio: start, fim: end },
+    ...extra,
     resumo: {
       minutos_estudados: sessions.reduce((a, x) => a + (Number(x.minutes) || 0), 0),
       sessoes: sessions.length,
@@ -68,6 +146,8 @@ function stWeekReport(study, todayKey) {
       aula: ltitle(x.lessonId),
       minutos: Number(x.minutes) || 0,
       anotacoes: String(x.notes || ""),
+      ...(Array.isArray(x.topics) && x.topics.length ? { topicos: x.topics } : {}),
+      ...(x.summary ? { resumo: x.summary } : {}),
     })),
     aulas_trabalhadas: worked.map((l) => ({
       curso: cname(l.courseId),
@@ -82,11 +162,14 @@ function stWeekReport(study, todayKey) {
       mapas_mentais: (l.maps || []).length,
       audios: (l.audios || []).length,
     })),
-    roteiros_praticados: (Array.isArray(s.scripts) ? s.scripts : [])
-      .filter((x) => x && x.practiced)
-      .map((x) => ({ titulo: x.title, tipo: x.kind, vezes: x.practiced })),
-    instrucao_para_ia:
-      "Com base neste JSON do meu estudo da semana, faça um questionário de 10 perguntas (misture múltipla escolha, resposta curta e um caso prático de venda). Faça uma pergunta por vez, espere minha resposta, corrija e explique. No final, dê uma nota e diga o que devo revisar.",
+    roteiros_praticados: courseId
+      ? []
+      : (Array.isArray(s.scripts) ? s.scripts : [])
+          .filter((x) => x && x.practiced)
+          .map((x) => ({ titulo: x.title, tipo: x.kind, vezes: x.practiced })),
+    instrucao_para_ia: course
+      ? stExamInstruction(exam, course.name, nQuestions)
+      : "Com base neste JSON do meu estudo da semana, faça um questionário de 10 perguntas (misture múltipla escolha, resposta curta e um caso prático de venda). Faça uma pergunta por vez, espere minha resposta, corrija e explique. No final, dê uma nota e diga o que devo revisar.",
   };
 }
 function stCourseMinutes(sessions, courseId) {
@@ -167,6 +250,10 @@ function stNormalize(raw) {
   s.courses = list(s.courses);
   s.lessons = list(s.lessons);
   s.sessions = list(s.sessions);
+  s.sessions.forEach((x) => {
+    x.topics = Array.isArray(x.topics) ? x.topics.map((t) => String(t).slice(0, 80)).slice(0, 30) : [];
+    x.summary = String(x.summary || "").slice(0, 4000);
+  });
   s.lessons.forEach((l) => {
     l.maps = list(l.maps);
     l.audios = list(l.audios);
@@ -175,7 +262,22 @@ function stNormalize(raw) {
   });
   s.scripts = list(s.scripts);
   if (!/^\d{2}:\d{2}$/.test(String(s.reviewTime || ""))) s.reviewTime = "18:00";
+  const ex = s.exam && typeof s.exam === "object" && !Array.isArray(s.exam) ? s.exam : {};
+  s.exam = {
+    name: String(ex.name || "").slice(0, 80),
+    banca: String(ex.banca || "").slice(0, 40),
+    cargo: String(ex.cargo || "").slice(0, 60),
+    date: /^\d{4}-\d{2}-\d{2}$/.test(String(ex.date || "")) ? ex.date : "",
+  };
+  s.examQ = [10, 20, 30, 40].includes(s.examQ) ? s.examQ : 10;
   s.courses.forEach((c) => {
+    c.kind = c.kind === "materia" ? "materia" : "curso";
+    c.edital = list(c.edital).map((e) => ({
+      id: String(e.id || "").slice(0, 20),
+      text: String(e.text || "").slice(0, 120),
+      done: !!e.done,
+      at: String(e.at || "").slice(0, 10),
+    }));
     c.deadline = /^\d{4}-\d{2}-\d{2}$/.test(String(c.deadline || "")) ? c.deadline : "";
     c.impact = String(c.impact || "").slice(0, 30);
   });
@@ -277,6 +379,32 @@ function stReviewHtml(s) {
     `</div>`
   );
 }
+function stExamHtml(s) {
+  const e = s.exam,
+    left = e.date ? Math.round((new Date(e.date + "T12:00:00") - new Date(today() + "T12:00:00")) / 86400000) : null;
+  return (
+    `<div class="card"><h3>🎯 Meu concurso</h3>` +
+    (left !== null
+      ? `<p class="st-pace${left < 0 ? " late" : ""}">${left < 0 ? "Prova já passou." : left === 0 ? "A prova é hoje!" : `Faltam ${left} dia(s) para a prova.`}</p>`
+      : "") +
+    `<label>Concurso</label><input maxlength="80" value="${esc(e.name)}" placeholder="Ex.: TRT 2ª Região" data-on-change="stSetExam('name',this.value)">` +
+    `<div class="formgrid"><div><label>Banca</label><input maxlength="40" value="${esc(e.banca)}" placeholder="Ex.: FCC" data-on-change="stSetExam('banca',this.value)"></div><div><label>Cargo</label><input maxlength="60" value="${esc(e.cargo)}" placeholder="Ex.: Analista" data-on-change="stSetExam('cargo',this.value)"></div></div>` +
+    `<label>Data da prova</label><input type="date" value="${esc(e.date)}" data-on-change="stSetExam('date',this.value)"></div>`
+  );
+}
+function stEditalHtml(course) {
+  if (!course || course.kind !== "materia") return "";
+  const list = course.edital || [],
+    p = stEditalProgress(list);
+  return (
+    `<div class="card"><h3>📋 Edital · ${esc(course.name)}</h3>` +
+    (p.total
+      ? `<div class="day-progress"><i style="width:${p.pct}%"></i></div><small class="meta">${p.done}/${p.total} tópicos estudados (${p.pct}%)</small>` +
+        `<div class="st-picks">${list.map((e) => `<label class="as-check"><input type="checkbox" ${e.done ? "checked" : ""} data-on-change="stToggleEdital('${e.id}',this.checked)"> ${e.done ? "<s>" + esc(e.text) + "</s>" : esc(e.text)}</label>`).join("")}</div>`
+      : '<p class="meta">Cole abaixo os tópicos do edital desta matéria, um por linha.</p>') +
+    `<details${p.total ? "" : " open"}><summary>${p.total ? "Editar a lista" : "Colar o edital"}</summary><textarea id="stEditalText" rows="8" maxlength="20000" placeholder="1. Compreensão de textos&#10;2. Ortografia oficial&#10;3. Crase…">${esc(list.map((e) => e.text).join("\n"))}</textarea><button type="button" class="small primary" data-on-click="stSaveEdital()">Salvar lista</button></details></div>`
+  );
+}
 function stScriptsHtml(s) {
   return (
     `<div class="card"><h3>Roteiros e objeções</h3><p class="meta">Guarde scripts de venda e respostas a objeções. Pratique em voz alta e conte as repetições.</p>` +
@@ -312,8 +440,21 @@ function stRender() {
       `<strong class="as-clock" id="stClock">${asClock(timer.endAt - Date.now())}</strong>` +
       `<label>Aula desta sessão</label><select data-on-change="stTimerLesson(this.value)"><option value="">— escolha a aula —</option>${myLessons.map((l) => `<option value="${l.id}"${l.id === timer.lessonId ? " selected" : ""}>${esc(l.title)}</option>`).join("")}</select>` +
       `<form class="row" data-on-submit="stQuickLesson(event)"><input name="title" maxlength="120" placeholder="ou crie a aula agora (ex.: Aula 3 · Funil)"><button class="small" type="submit">+ Aula</button></form>` +
+      (c && c.edital && c.edital.some((e) => !e.done)
+        ? `<label>Tópicos do edital que estudei hoje</label><div class="st-picks">${c.edital
+            .filter((e) => !e.done)
+            .slice(0, 80)
+            .map(
+              (e) =>
+                `<label class="as-check"><input type="checkbox" class="st-edital-pick" value="${e.id}"${(timer.picks || []).includes(e.id) ? " checked" : ""} data-on-change="stTimerNotes()"> ${esc(e.text)}</label>`,
+            )
+            .join("")}</div>`
+        : "") +
+      `<label>Outros tópicos estudados (separe por vírgula)</label><input id="stTopics" maxlength="300" placeholder="Ex.: crase, concordância verbal" value="${esc(timer.topics || "")}" data-on-change="stTimerNotes()">` +
+      `<label>Resumo do que estudei</label><textarea id="stSummary" rows="5" maxlength="4000" placeholder="Em poucas linhas, com as suas palavras: regras, exceções, exemplos…" data-on-change="stTimerNotes()">${esc(timer.summary || "")}</textarea>` +
       `<label>Anotações da sessão</label><textarea id="stNotes" rows="9" maxlength="4000" placeholder="Anote aqui enquanto assiste, com as suas palavras…" data-on-change="stTimerNotes(this.value)">${esc(timer.notes || "")}</textarea>` +
-      `<label class="st-upload">⬆ Subir imagem do mapa mental (ou PDF)<input type="file" accept="image/*,application/pdf" data-on-change="stUploadSession(this)"></label>` +
+      `<div class="st-uprow"><label class="st-upload">📷 Fotografar o mapa<input type="file" accept="image/*" capture="environment" data-on-change="stUploadSession(this)"></label>` +
+      `<label class="st-upload">⬆ Subir imagem ou PDF<input type="file" accept="image/*,application/pdf" data-on-change="stUploadSession(this)"></label></div>` +
       (cur && cur.maps.length ? `<small class="meta">${cur.maps.length} mapa(s) nesta aula.</small>` : "") +
       `<div class="as-actions"><button class="primary" data-on-click="stFinish()">Concluir sessão</button><button data-on-click="stCancel()">Cancelar</button></div></div>`;
   } else if (!s.courses.length) {
@@ -347,9 +488,9 @@ function stRender() {
                 : "Curso concluído. 🏁"
           : "";
       return (
-        `<div class="st-course${c.id === s.selected ? " on" : ""}"><div class="st-course-top"><button type="button" class="st-pick" data-on-click="stSelectCourse('${c.id}')"><b>${esc(c.name)}</b></button>` +
+        `<div class="st-course${c.id === s.selected ? " on" : ""}"><div class="st-course-top"><button type="button" class="st-pick" data-on-click="stSelectCourse('${c.id}')"><b>${esc(c.name)}</b>${c.kind === "materia" ? ' <small class="meta">· matéria</small>' : ""}</button>` +
         (c.link ? `<a href="${esc(c.link)}" target="_blank" rel="noopener">abrir ↗</a>` : "") +
-        `</div><div class="day-progress"><i style="width:${p.pct}%"></i></div><small class="meta">${p.done}/${p.total || "?"} aulas · ${stFmtMin(mins)} estudados</small>` +
+        `</div><div class="day-progress"><i style="width:${p.pct}%"></i></div><small class="meta">${p.done}/${p.total || "?"} aulas · ${stFmtMin(mins)} estudados${c.edital && c.edital.length ? ` · edital ${stEditalProgress(c.edital).pct}%` : ""}</small>` +
         (paceTxt ? `<div class="st-pace${pace && pace.late ? " late" : ""}">${esc(paceTxt)}</div>` : "") +
         (c.impact ? `<small class="meta">Impacta: ${esc(c.impact)}</small>` : "") +
         `<div class="formgrid"><div><label>Prazo</label><input type="date" value="${esc(c.deadline || "")}" data-on-change="stSetDeadline('${c.id}',this.value)"></div><div><label>Impacta</label><select data-on-change="stSetImpact('${c.id}',this.value)">${["", "Aura Parfum", "Saúde", "Estudo/Carreira"].map((o) => `<option value="${o}"${o === (c.impact || "") ? " selected" : ""}>${o || "—"}</option>`).join("")}</select></div></div>` +
@@ -363,8 +504,10 @@ function stRender() {
     stReviewHtml(s) +
     timerHtml +
     stWeekSummaryHtml(s) +
-    `<div class="card"><h3>Meus cursos</h3>${courseCards || '<p class="meta">Nenhum curso ainda.</p>'}` +
+    stExamHtml(s) +
+    `<div class="card"><h3>Meus cursos / matérias</h3>${courseCards || '<p class="meta">Nenhum curso ainda.</p>'}` +
     `<form class="st-form" data-on-submit="stAddCourse(event)"><label>Novo curso</label><input name="name" required maxlength="80" placeholder="Nome do curso">` +
+    `<label>Tipo</label><select name="kind"><option value="curso">Curso</option><option value="materia">Matéria de concurso</option></select>` +
     `<div class="formgrid"><div><input name="link" maxlength="300" placeholder="Link (opcional, https://…)"></div><div><input name="total" type="number" min="1" max="999" placeholder="Total de aulas (opcional)"></div></div>` +
     `<div class="formgrid"><div><label>Prazo para terminar</label><input name="deadline" type="date"></div><div><label>Impacta</label><select name="impact"><option value="">—</option><option>Aura Parfum</option><option>Saúde</option><option>Estudo/Carreira</option></select></div></div>` +
     `<button class="primary small" type="submit">+ Adicionar curso</button></form></div>` +
@@ -374,6 +517,7 @@ function stRender() {
         `${lessons.map(stLessonHtml).join("") || '<p class="meta">Nenhuma aula cadastrada.</p>'}` +
         `<form class="st-form" data-on-submit="stAddLesson(event)"><div class="row"><input name="title" required maxlength="120" placeholder="Nova aula (ex.: Aula 3 · Funil de vendas)"><button class="primary small" type="submit">+ Aula</button></div></form></div>`
       : "") +
+    stEditalHtml(course) +
     stScriptsHtml(s) +
     `<div class="card"><h3>Revisão espaçada</h3><label>Horário do aviso de revisão (push)</label><input type="time" value="${esc(s.reviewTime)}" data-on-change="stSetReviewTime(this.value)"><small class="meta">Ao concluir uma aula, o app agenda revisões para 1, 3 e 7 dias depois.</small></div>` +
     `<div class="card"><h3>Modo Foco do iPhone</h3><label>Nome do atalho</label><input value="${esc(s.shortcut)}" maxlength="60" data-on-change="stSetShortcut(this.value)"><small class="meta">Crie no app Atalhos uma ação «Definir Foco» com esse nome exato.</small></div>`;
@@ -411,6 +555,8 @@ window.stAddCourse = (ev) => {
       link: stUrl(f.get("link")),
       totalLessons: Math.max(0, Math.min(999, Number(f.get("total")) || 0)),
       notes: "",
+      kind: f.get("kind") === "materia" ? "materia" : "curso",
+      edital: [],
       deadline: /^\d{4}-\d{2}-\d{2}$/.test(String(f.get("deadline") || "")) ? String(f.get("deadline")) : "",
       impact: String(f.get("impact") || "").slice(0, 30),
       createdAt: today(),
@@ -542,6 +688,46 @@ window.stSetReviewTime = (v) => {
     stState().reviewTime = v;
     save();
   }
+};
+
+window.stSetExam = (f, v) => {
+  const e = stState().exam;
+  if (!["name", "banca", "cargo", "date"].includes(f)) return;
+  e[f] =
+    f === "date"
+      ? /^\d{4}-\d{2}-\d{2}$/.test(String(v || ""))
+        ? v
+        : ""
+      : String(v || "")
+          .trim()
+          .slice(0, f === "name" ? 80 : 60);
+  save();
+  stRender();
+};
+window.stSaveEdital = () => {
+  const s = stState(),
+    c = s.courses.find((x) => x.id === s.selected),
+    el = document.getElementById("stEditalText");
+  if (!c || !el) return;
+  c.edital = stParseEdital(el.value, c.edital);
+  save();
+  stRender();
+  toast(`Edital salvo: ${c.edital.length} tópico(s).`, "ok");
+};
+window.stToggleEdital = (id, v) => {
+  const s = stState(),
+    c = s.courses.find((x) => x.id === s.selected),
+    e = c && (c.edital || []).find((x) => x.id === id);
+  if (!e) return;
+  e.done = !!v;
+  e.at = v ? today() : "";
+  save();
+  stRender();
+};
+window.stSetExamQ = (v) => {
+  const n = Number(v);
+  stState().examQ = [10, 20, 30, 40].includes(n) ? n : 10;
+  save();
 };
 
 /* Banco de roteiros e objeções */
@@ -736,7 +922,21 @@ window.stFinish = () => {
   const notes = String((stReadTimer() || t).notes || "")
       .trim()
       .slice(0, 4000),
-    lesson = stState().lessons.find((l) => l.id === t.lessonId);
+    fin0 = stReadTimer() || t;
+  let lesson = stState().lessons.find((l) => l.id === t.lessonId);
+  const fin = fin0,
+    course = s.courses.find((c) => c.id === t.courseId),
+    picked = (course && course.edital ? course.edital : []).filter((e) => (fin.picks || []).includes(e.id)),
+    topics = [...new Set([...picked.map((e) => e.text), ...stSplitTopics(fin.topics)])].slice(0, 30),
+    summary = String(fin.summary || "")
+      .trim()
+      .slice(0, 4000);
+  picked.forEach((e) => {
+    e.done = true;
+    e.at = today();
+  });
+  // Sem aula escolhida mas com conteúdo: guarda tudo na aula do dia ("Português · 21/12").
+  if (!lesson && (notes || summary || topics.length)) lesson = stDailyLesson(t.courseId);
   s.sessions.push({
     id: uid(),
     courseId: t.courseId,
@@ -744,12 +944,17 @@ window.stFinish = () => {
     date: t.date || today(),
     minutes,
     notes,
+    topics,
+    summary,
     at: Date.now(),
   });
-  // As anotações da sessão entram também nos insights da aula, com a data.
-  if (lesson && notes)
+  // Resumo e anotações da sessão entram também nos insights da aula, com a data.
+  const block = [topics.length ? "Tópicos: " + topics.join(", ") : "", summary ? "Resumo: " + summary : "", notes]
+    .filter(Boolean)
+    .join("\n");
+  if (lesson && block)
     lesson.insights = (
-      (lesson.insights ? lesson.insights + "\n\n" : "") + `[${today().slice(8, 10)}/${today().slice(5, 7)}] ${notes}`
+      (lesson.insights ? lesson.insights + "\n\n" : "") + `[${today().slice(8, 10)}/${today().slice(5, 7)}] ${block}`
     ).slice(0, 4000);
   stWriteTimer(null);
   // Se há um bloco de Estudo do assistente hoje e ele ainda não foi concluído, conta como feito.
@@ -772,7 +977,19 @@ window.stFinish = () => {
 function stSyncNotes() {
   const el = document.getElementById("stNotes"),
     t = stReadTimer();
-  if (el && t) stWriteTimer({ ...t, notes: el.value.slice(0, 4000) });
+  if (!el || !t) return;
+  const val = (id) => {
+      const x = document.getElementById(id);
+      return x ? x.value : null;
+    },
+    picks = [...document.querySelectorAll(".st-edital-pick")];
+  stWriteTimer({
+    ...t,
+    notes: el.value.slice(0, 4000),
+    topics: val("stTopics") ?? t.topics ?? "",
+    summary: (val("stSummary") ?? t.summary ?? "").slice(0, 4000),
+    picks: picks.length ? picks.filter((x) => x.checked).map((x) => x.value) : t.picks || [],
+  });
 }
 window.stTimerNotes = () => stSyncNotes();
 window.stTimerLesson = (id) => {
@@ -795,11 +1012,27 @@ window.stQuickLesson = (ev) => {
   save();
   stRender();
 };
+function stDailyLesson(courseId) {
+  const s = stState(),
+    c = s.courses.find((x) => x.id === courseId),
+    title = `${c ? c.name : "Estudo"} · ${today().slice(8, 10)}/${today().slice(5, 7)}`;
+  let l = s.lessons.find((x) => x.courseId === courseId && x.title === title);
+  if (!l) {
+    l = { id: uid(), courseId, title, done: false, insights: "", maps: [], createdAt: today() };
+    s.lessons.push(l);
+  }
+  return l;
+}
 window.stUploadSession = (input) => {
-  const t = stReadTimer();
-  if (!t || !t.lessonId) {
-    input.value = "";
-    return toast("Escolha (ou crie) a aula da sessão antes de subir o mapa.");
+  stSyncNotes();
+  let t = stReadTimer();
+  if (!t) return;
+  if (!t.lessonId) {
+    // Sem aula escolhida: cria (ou reaproveita) a aula do dia, ex.: "Português · 21/12".
+    const l = stDailyLesson(t.courseId);
+    stWriteTimer({ ...t, lessonId: l.id });
+    save();
+    t = stReadTimer();
   }
   return stUpload(input, t.lessonId);
 };
@@ -807,28 +1040,44 @@ window.stUploadSession = (input) => {
 /* Resumo da semana + JSON para o questionário */
 function stWeekSummaryHtml(s) {
   const r = stWeekReport(s, today()),
-    sun = new Date().getDay() === 0 && new Date().getHours() >= 18;
+    sun = new Date().getDay() === 0 && new Date().getHours() >= 18,
+    byCourse = s.courses
+      .map((c) => ({ c, m: r.sessoes.filter((x) => x.curso === c.name).reduce((a, x) => a + x.minutos, 0) }))
+      .filter((x) => x.m);
   return (
     `<div class="card${sun ? " st-review" : ""}"><h3>📅 Resumo da semana</h3>` +
     `<div class="ex-score"><div><strong>${stFmtMin(r.resumo.minutos_estudados)}</strong><small>estudados</small></div><div><strong>${r.resumo.dias_com_estudo}</strong><small>dias</small></div><div><strong>${r.resumo.aulas_concluidas}</strong><small>aulas concluídas</small></div><div><strong>${r.resumo.revisoes_feitas}</strong><small>revisões</small></div></div>` +
-    (r.sessoes.length
-      ? r.sessoes
-          .map(
-            (x) =>
-              `<div class="meta">${x.data.slice(8, 10)}/${x.data.slice(5, 7)} · ${esc(x.curso)}${x.aula ? " · " + esc(x.aula) : ""} · ${x.minutos} min</div>`,
-          )
-          .join("")
+    (byCourse.length
+      ? `<div class="meta">${byCourse.map((x) => `${esc(x.c.name)}: ${stFmtMin(x.m)}`).join(" · ")}</div>`
       : '<p class="meta">Nenhuma sessão registrada nesta semana.</p>') +
-    `<p class="meta">${sun ? "Domingo à noite: hora de fechar a semana. " : ""}Exporte o JSON e cole no chat para eu montar o seu questionário.</p>` +
+    `<p class="meta">${sun ? "Domingo à noite: hora de fechar a semana. " : ""}Escolha a matéria, exporte o JSON e cole numa IA para ela montar a prova.</p>` +
+    `<label>Matéria / curso</label><select id="stExpCourse"><option value="">Todos juntos</option>${s.courses.map((c) => `<option value="${c.id}"${c.id === s.selected ? " selected" : ""}>${esc(c.name)}</option>`).join("")}</select>` +
+    `<label>Questões da prova</label><select data-on-change="stSetExamQ(this.value)">${[10, 20, 30, 40].map((n) => `<option value="${n}"${n === s.examQ ? " selected" : ""}>${n}</option>`).join("")}</select>` +
     `<div class="actions"><button type="button" class="small primary" data-on-click="stExportWeek()">⬇ Exportar JSON</button><button type="button" class="small" data-on-click="stCopyWeek()">📋 Copiar para o chat</button></div></div>`
   );
 }
 function stWeekJson() {
-  return JSON.stringify(stWeekReport(stState(), today()), null, 2);
+  const sel = document.getElementById("stExpCourse"),
+    cid = sel ? sel.value : "",
+    s = stState();
+  return JSON.stringify(stWeekReport(s, today(), cid, s.examQ), null, 2);
+}
+function stExportName() {
+  const sel = document.getElementById("stExpCourse"),
+    c = sel && stState().courses.find((x) => x.id === sel.value),
+    slug = c
+      ? "-" +
+        c.name
+          .normalize("NFD")
+          .replace(/[^\w]+/g, "-")
+          .toLowerCase()
+          .slice(0, 24)
+      : "";
+  return `estudo-semana${slug}-${stWeekRange(today()).start}.json`;
 }
 window.stExportWeek = async () => {
   const text = stWeekJson(),
-    name = `estudo-semana-${stWeekRange(today()).start}.json`,
+    name = stExportName(),
     file = new File([text], name, { type: "application/json" });
   try {
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -846,14 +1095,13 @@ window.stExportWeek = async () => {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
-  toast("JSON da semana baixado.", "ok");
+  toast("JSON baixado.", "ok");
 };
 window.stCopyWeek = async () => {
-  const text =
-    "Segue o JSON do meu estudo da semana. Monte o questionário conforme a instrução dentro dele.\n\n" + stWeekJson();
+  const text = "Segue o JSON do meu estudo da semana. Siga a instrução que está dentro dele.\n\n" + stWeekJson();
   try {
     await navigator.clipboard.writeText(text);
-    toast("Copiado. Cole no chat.", "ok");
+    toast("Copiado. Cole na IA.", "ok");
   } catch {
     toast("Não consegui copiar. Use Exportar JSON.");
   }
