@@ -8,12 +8,13 @@ const HELP_SECTIONS = [
     what: "O Nexum Lab é o seu painel pessoal de rotina: hábitos, treino, alimentação, estudo, leitura, metas e revisão. Tudo fica salvo na sua conta e sincroniza entre aparelhos.",
     steps: [
       "Crie a conta com e-mail e senha (ou entre, se já tiver). Esqueceu a senha? Use «Recuperar senha».",
-      "No iPhone: abra o endereço no Safari, toque em Compartilhar → «Adicionar à Tela de Início». No Android: menu do navegador → «Instalar app». Assim ele abre como um aplicativo.",
+      "Instalar no iPhone: abra o endereço no Safari, toque em Compartilhar → «Adicionar à Tela de Início» → «Adicionar».",
+      "Instalar no Android: abra o endereço no Chrome, toque nos três pontinhos (⋮) → «Instalar app» (ou «Adicionar à tela inicial») → «Instalar». Assim ele abre como um aplicativo, sem barra do navegador.",
       "Vá em Mais → Configurações e toque em «Ativar lembretes push» para receber avisos no celular.",
       "Em Hábitos, crie de 3 a 5 hábitos simples. É melhor começar pequeno e manter do que começar grande e desistir.",
       "Volte para Hoje todos os dias: é a tela principal, onde você marca o que fez.",
     ],
-    tip: "Os botões da barra inferior levam às áreas principais. O botão «Mais» abre as demais telas.",
+    tip: "Os botões da barra inferior levam às áreas principais. O botão «Mais» abre as demais telas. Tudo funciona igual no iPhone e no Android; a única diferença é o Modo Foco (veja a seção Assistente).",
   },
   {
     id: "hoje",
@@ -131,11 +132,12 @@ const HELP_SECTIONS = [
     what: "Blocos de tempo do dia (estudo, leitura, treino, projeto, sono). Ao iniciar um bloco, o app abre um atalho do iPhone que liga o Modo Foco.",
     steps: [
       "Em Configurações → Assistente, ajuste seus blocos e horários e toque em «Salvar assistente».",
-      "No iPhone, abra o app Atalhos → «+» → ação «Definir Foco» (escolha o Foco e «Ativar»). Dê ao atalho o mesmo nome do campo no app (ex.: Foco Estudo).",
+      "iPhone: abra o app Atalhos → «+» → ação «Definir Foco» (escolha o Foco e «Ativar»). Dê ao atalho o mesmo nome do campo no app (ex.: Foco Estudo).",
+      "Android: o app não liga o Não Perturbe sozinho. Ative o modo manualmente (Configurações → Bem-estar digital / Modos e rotinas → Não perturbe ou Modo de foco), ou crie uma rotina no app «Modos e Rotinas» (Samsung) ou «Bixby Routines» que ligue o modo no horário do bloco. Os avisos do app continuam funcionando.",
       "Ative os lembretes push para o assistente avisar na hora de cada bloco e cobrar quando você deixar passar.",
       "O botão «Inverter o dia» ajusta a rotina para quem trabalha à noite.",
     ],
-    tip: "Um site não consegue ligar o Modo Foco sozinho. Por isso o atalho do iPhone é necessário.",
+    tip: "Um site não consegue ligar o Modo Foco do celular sozinho. No iPhone o atalho resolve; no Android use o Não perturbe ou uma rotina do aparelho.",
   },
   {
     id: "mentor",
@@ -195,7 +197,7 @@ const HELP_SECTIONS = [
     where: "Mais → Configurações",
     what: "Lembretes, avisos do dia, cores do app e backup dos seus dados.",
     steps: [
-      "Lembretes: toque em «Permitir notificações» e depois em «Ativar lembretes push» (uma vez em cada aparelho).",
+      "Lembretes: toque em «Permitir notificações» e depois em «Ativar lembretes push» (uma vez em cada aparelho). No iPhone, as notificações só funcionam com o app instalado na Tela de Início (iOS 16.4 ou mais novo). No Android funcionam também no Chrome, mas instalar o app é mais confiável.",
       "Avisos do dia: escolha quais mensagens quer receber e em que horário (horário de Brasília).",
       "Cores do app: monte seu tema e toque em «Aplicar».",
       "Dados: «Exportar dados» baixa um backup .json; «Importar dados» restaura um backup.",
