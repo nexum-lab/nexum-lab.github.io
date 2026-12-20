@@ -4,7 +4,7 @@
 export type NudgeKind = "plan" | "idle" | "close";
 export type NudgePrefs = Record<NudgeKind, { on: boolean; time: string }>;
 export type Now = { date: string; time: string; weekday: number };
-export type Nudge = { kind: NudgeKind; title: string; body: string };
+export type Nudge = { kind: string; title: string; body: string };
 
 export const DEFAULT_PREFS: NudgePrefs = {
   plan: { on: true, time: "08:00" },
@@ -110,6 +110,51 @@ export function dueNudges(now: Now, payload: any, prefs: NudgePrefs, alreadySent
         title: "NEXUM LAB — Feche o dia",
         body: "1 minuto: o que foi bom hoje e qual é a primeira coisa de amanhã? Deixe decidido agora.",
       });
+    }
+  }
+  out.push(...assistantNudges(now, payload, alreadySent));
+  return out;
+}
+
+// ---- Assistente: avisos dos blocos do dia (payload.assistant) ----
+// Para cada bloco programado hoje e ainda não iniciado: um aviso na hora (kind as_<id>_s) e outro 15 min depois
+// (as_<id>_l). Desliga tudo com payload.assistant.push === false.
+export const ASSISTANT_LATE_MIN = 15;
+const AS_DAYS: Record<string, number[]> = {
+  all: [0, 1, 2, 3, 4, 5, 6],
+  week: [1, 2, 3, 4, 5],
+  mwf: [1, 3, 5],
+  weekend: [0, 6],
+};
+
+export function assistantNudges(now: Now, payload: any, alreadySent: Set<string>): Nudge[] {
+  const a = payload?.assistant;
+  const cur = minutes(now.time);
+  if (cur === null || !a || typeof a !== "object" || a.push === false || !Array.isArray(a.blocks)) return [];
+  const dayLog = a.log?.[now.date] && typeof a.log[now.date] === "object" ? a.log[now.date] : {};
+  const auraTask = Array.isArray(a.aura?.tasks) ? a.aura.tasks.find((t: any) => t && !t.done) : null;
+  const out: Nudge[] = [];
+  for (const b of a.blocks) {
+    if (!b || b.active === false || !/^[\w-]{1,40}$/.test(String(b.id ?? ""))) continue;
+    if (!(AS_DAYS[b.days] ?? AS_DAYS.all).includes(now.weekday)) continue;
+    const start = minutes(b.time);
+    if (start === null) continue;
+    const e = dayLog[b.id];
+    if (e?.startedAt || e?.doneAt) continue;
+    const name = clip(b.name, 40) || "Bloco";
+    const target = b.kind === "aura" && auraTask ? ` Alvo: ${clip(auraTask.text, 60)}.` : "";
+    const slots: [string, number, string, string][] = [
+      ["s", start, `NEXUM LAB — ${name} agora`, `Está na hora: ${name}.${target} Comece agora, mesmo que seja pelo mínimo.`],
+      [
+        "l",
+        start + ASSISTANT_LATE_MIN,
+        `NEXUM LAB — ${name} atrasado`,
+        `${ASSISTANT_LATE_MIN} min de atraso em ${name}.${target} Não deixe pra depois: comece agora.`,
+      ],
+    ];
+    for (const [suffix, at, title, body] of slots) {
+      const kind = `as_${b.id}_${suffix}`;
+      if (cur >= at && cur < at + WINDOW_MIN && !alreadySent.has(kind)) out.push({ kind, title, body });
     }
   }
   return out;

@@ -401,6 +401,7 @@ function asSettingsRender() {
       )
       .join("") +
     `<div class="as-edit-row"><button type="button" id="asAdd" class="small">+ Novo bloco</button></div>` +
+    `<label class="as-check"><input type="checkbox" id="asPush"${a.push !== false ? " checked" : ""}> Avisar por push no horário dos blocos (e 15 min depois, se eu não começar)</label>` +
     `<label class="meta" for="asAuraTasks">Aura Parfum — tarefas, uma por linha (a primeira pendente vira o alvo do bloco)</label>` +
     `<textarea id="asAuraTasks" rows="5" placeholder="Ex.: Fechar fornecedor de frascos">${esc(a.aura.tasks.map((t) => t.text).join("\n"))}</textarea>` +
     `<div class="as-edit-row"><button type="button" class="primary" id="asSave">Salvar assistente</button><button type="button" id="asHealth">Criar lembretes de saúde</button></div><p class="meta" id="asStatus" role="status"></p>`;
@@ -447,6 +448,7 @@ document.addEventListener("click", (e) => {
     if (raw.some((r) => r.playlist.trim() && !asSafeUrl(r.playlist)))
       return status("A playlist precisa ser um link https://");
     a.blocks = clean;
+    a.push = document.getElementById("asPush").checked;
     a.aura.tasks = asCleanTasks(document.getElementById("asAuraTasks").value, a.aura.tasks);
     save();
     status("Assistente salvo.");
