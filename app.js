@@ -803,6 +803,7 @@ function esc(s) {
   );
 }
 function showPage(p) {
+  if (p === "mentor" && typeof adminAuthorized !== "undefined" && !adminAuthorized) p = "today";
   document.querySelectorAll('main > section[id^="page-"]').forEach((s) => s.classList.add("hidden"));
   const page = $("page-" + p);
   if (!page) {
@@ -2667,13 +2668,18 @@ let adminAuthorized = false,
   adminUsersCache = [];
 async function checkAdminAccess(user) {
   adminAuthorized = false;
+  document.body.classList.add("no-mentor");
   $("adminNavBtn").classList.add("hidden");
   try {
     const { data, error } = await sb.from("caverna_admins").select("user_id").eq("user_id", user.id).maybeSingle();
     if (error) throw error;
     adminAuthorized = !!data;
     $("adminNavBtn").classList.toggle("hidden", !adminAuthorized);
+    // O Mentor é exclusivo da conta administradora (o backend também recusa as demais).
+    document.body.classList.toggle("no-mentor", !adminAuthorized);
     if (!adminAuthorized && !$("page-admin").classList.contains("hidden")) showPage("today");
+    if (!adminAuthorized && !$("page-mentor").classList.contains("hidden")) showPage("today");
+    if (typeof dpRender === "function") dpRender();
   } catch (e) {
     console.warn("Falha ao verificar admin", e);
   }

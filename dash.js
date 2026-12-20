@@ -48,9 +48,13 @@ function dpNormalize(raw) {
     cards,
   };
 }
+// O Mentor só existe para a conta administradora.
+function dpAllowed(id) {
+  return id !== "mentor" || (typeof adminAuthorized !== "undefined" && adminAuthorized === true);
+}
 function dpIds(panel) {
   const p = dpNormalize(panel);
-  return p.cards === null ? dpDefault() : p.cards;
+  return (p.cards === null ? dpDefault() : p.cards).filter(dpAllowed);
 }
 // Move um card uma posição (-1 sobe, +1 desce); devolve a nova lista.
 function dpMove(ids, id, dir) {
@@ -170,7 +174,7 @@ function dpCardHtml(id, ctx) {
   );
 }
 function dpEditHtml(ids) {
-  const rest = DP_CATALOG.filter((c) => !ids.includes(c.id)),
+  const rest = DP_CATALOG.filter((c) => !ids.includes(c.id) && dpAllowed(c.id)),
     by = (id) => DP_CATALOG.find((c) => c.id === id);
   return (
     `<div class="dp-edit"><label>Como devo te chamar?</label><input maxlength="30" value="${esc(dpState().name)}" placeholder="Seu nome" data-on-change="dpSetName(this.value)">` +

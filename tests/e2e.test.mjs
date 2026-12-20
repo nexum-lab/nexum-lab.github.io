@@ -232,10 +232,11 @@ test('Finanças: dívida com juros/parcela e meta com prazo aparecem nas listas 
     return ind?.debts?.[0]?.rate === 12.5 && ind?.debts?.[0]?.minPayment === 400 && ind?.goals?.[0]?.deadline === '2027-12-15';
   });
 
-  // botão do Mentor: leva ao Mentor com a instrução pronta (os dados são lidos no servidor)
-  await page.evaluate(() => { document.getElementById('indMentorBtn').click(); });
-  await page.waitForSelector('#page-mentor', { state: 'visible' });
-  assert.match(await page.inputValue('#mentorInput'), /plano com números/);
+  // O Mentor é exclusivo da conta administradora: esta conta de teste não é, então ele fica invisível e inacessível
+  assert.equal(await page.locator('.fin-mentor').first().isVisible(), false);
+  assert.equal(await page.locator('#nexumAreas [data-area="mentor"]').isVisible(), false);
+  await page.evaluate(() => { showPage('mentor'); });
+  assert.equal(await page.locator('#page-mentor').isVisible(), false);
   assert.deepEqual(problems, []);
   await ctx.close();
 });
