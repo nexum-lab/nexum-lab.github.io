@@ -30,6 +30,65 @@ function stWeekStats(sessions, todayKey) {
     week = (sessions || []).filter((s) => s && s.date >= monday && s.date <= todayKey);
   return { minutes: week.reduce((a, s) => a + (Number(s.minutes) || 0), 0), sessions: week.length };
 }
+// Semana de segunda a domingo que contém a data.
+function stWeekRange(todayKey) {
+  const dow = (new Date(todayKey + "T12:00:00").getDay() + 6) % 7,
+    start = stAddDays(todayKey, -dow);
+  return { start, end: stAddDays(start, 6) };
+}
+// Relatório da semana (para o resumo e para o JSON que vai ao chat): sessões, aulas trabalhadas e anotações.
+function stWeekReport(study, todayKey) {
+  const s = study || {},
+    { start, end } = stWeekRange(todayKey),
+    courses = Array.isArray(s.courses) ? s.courses : [],
+    lessons = Array.isArray(s.lessons) ? s.lessons : [],
+    inWeek = (d) => typeof d === "string" && d >= start && d <= end,
+    sessions = (Array.isArray(s.sessions) ? s.sessions : []).filter((x) => x && inWeek(x.date)),
+    cname = (id) => (courses.find((c) => c.id === id) || {}).name || "",
+    ltitle = (id) => (lessons.find((l) => l.id === id) || {}).title || "";
+  const touched = new Set(sessions.map((x) => x.lessonId).filter(Boolean));
+  for (const l of lessons) if (l && inWeek(l.doneAt)) touched.add(l.id);
+  const worked = lessons.filter((l) => l && touched.has(l.id));
+  const reviewsDone = lessons.reduce(
+    (n, l) => n + (Array.isArray(l.rev) ? l.rev.filter((r) => r && r.done && inWeek(r.on)).length : 0),
+    0,
+  );
+  return {
+    semana: { inicio: start, fim: end },
+    resumo: {
+      minutos_estudados: sessions.reduce((a, x) => a + (Number(x.minutes) || 0), 0),
+      sessoes: sessions.length,
+      dias_com_estudo: new Set(sessions.map((x) => x.date)).size,
+      aulas_concluidas: lessons.filter((l) => l && l.done && inWeek(l.doneAt)).length,
+      revisoes_feitas: reviewsDone,
+    },
+    sessoes: sessions.map((x) => ({
+      data: x.date,
+      curso: cname(x.courseId),
+      aula: ltitle(x.lessonId),
+      minutos: Number(x.minutes) || 0,
+      anotacoes: String(x.notes || ""),
+    })),
+    aulas_trabalhadas: worked.map((l) => ({
+      curso: cname(l.courseId),
+      titulo: l.title,
+      concluida: !!l.done,
+      o_que_esperava: l.expect || "",
+      ideia_principal: l.key || "",
+      insights: l.insights || "",
+      recordacao_sem_olhar: l.recall || "",
+      acao_para_aplicar: l.action || "",
+      resultado: l.result || "",
+      mapas_mentais: (l.maps || []).length,
+      audios: (l.audios || []).length,
+    })),
+    roteiros_praticados: (Array.isArray(s.scripts) ? s.scripts : [])
+      .filter((x) => x && x.practiced)
+      .map((x) => ({ titulo: x.title, tipo: x.kind, vezes: x.practiced })),
+    instrucao_para_ia:
+      "Com base neste JSON do meu estudo da semana, faça um questionário de 10 perguntas (misture múltipla escolha, resposta curta e um caso prático de venda). Faça uma pergunta por vez, espere minha resposta, corrija e explique. No final, dê uma nota e diga o que devo revisar.",
+  };
+}
 function stCourseMinutes(sessions, courseId) {
   return (sessions || []).filter((s) => s && s.courseId === courseId).reduce((a, s) => a + (Number(s.minutes) || 0), 0);
 }
@@ -246,9 +305,16 @@ function stRender() {
   let timerHtml;
   if (timer) {
     const c = s.courses.find((x) => x.id === timer.courseId);
+    const myLessons = s.lessons.filter((l) => l.courseId === timer.courseId),
+      cur = myLessons.find((l) => l.id === timer.lessonId);
     timerHtml =
       `<div class="card st-timer running"><span class="as-eyebrow">ESTUDANDO · ${esc(c ? c.name : "")}</span>` +
       `<strong class="as-clock" id="stClock">${asClock(timer.endAt - Date.now())}</strong>` +
+      `<label>Aula desta sessão</label><select data-on-change="stTimerLesson(this.value)"><option value="">— escolha a aula —</option>${myLessons.map((l) => `<option value="${l.id}"${l.id === timer.lessonId ? " selected" : ""}>${esc(l.title)}</option>`).join("")}</select>` +
+      `<form class="row" data-on-submit="stQuickLesson(event)"><input name="title" maxlength="120" placeholder="ou crie a aula agora (ex.: Aula 3 · Funil)"><button class="small" type="submit">+ Aula</button></form>` +
+      `<label>Anotações da sessão</label><textarea id="stNotes" rows="9" maxlength="4000" placeholder="Anote aqui enquanto assiste, com as suas palavras…" data-on-change="stTimerNotes(this.value)">${esc(timer.notes || "")}</textarea>` +
+      `<label class="st-upload">⬆ Subir imagem do mapa mental (ou PDF)<input type="file" accept="image/*,application/pdf" data-on-change="stUploadSession(this)"></label>` +
+      (cur && cur.maps.length ? `<small class="meta">${cur.maps.length} mapa(s) nesta aula.</small>` : "") +
       `<div class="as-actions"><button class="primary" data-on-click="stFinish()">Concluir sessão</button><button data-on-click="stCancel()">Cancelar</button></div></div>`;
   } else if (!s.courses.length) {
     timerHtml = `<div class="card"><h3>Sessão de estudo</h3><p class="meta">Cadastre um curso abaixo para iniciar uma sessão com Modo Foco.</p></div>`;
@@ -296,6 +362,7 @@ function stRender() {
     `<div class="st-week"><b>${stFmtMin(week.minutes)}</b> estudados nesta semana · ${week.sessions} sessão(ões)</div>` +
     stReviewHtml(s) +
     timerHtml +
+    stWeekSummaryHtml(s) +
     `<div class="card"><h3>Meus cursos</h3>${courseCards || '<p class="meta">Nenhum curso ainda.</p>'}` +
     `<form class="st-form" data-on-submit="stAddCourse(event)"><label>Novo curso</label><input name="name" required maxlength="80" placeholder="Nome do curso">` +
     `<div class="formgrid"><div><input name="link" maxlength="300" placeholder="Link (opcional, https://…)"></div><div><input name="total" type="number" min="1" max="999" placeholder="Total de aulas (opcional)"></div></div>` +
@@ -602,10 +669,14 @@ window.stDeleteAudio = async (lessonId, i) => {
 function stTodayRender() {
   const box = document.getElementById("todayStudy");
   if (!box || typeof data === "undefined") return;
-  const due = stReviewsDue(stState().lessons, today());
-  box.innerHTML = due.length
-    ? `<div class="ex-card"><span class="as-eyebrow">ESTUDO · REVISÃO</span><strong>${due.length} aula(s) para revisar hoje</strong><small class="meta">5 min cada, sem olhar. Comece por «${esc(due[0].title)}».</small><button type="button" class="small primary" data-on-click="showPage('study')">Revisar agora</button></div>`
-    : "";
+  const due = stReviewsDue(stState().lessons, today()),
+    sunday =
+      new Date().getDay() === 0 && new Date().getHours() >= 18 && stWeekReport(stState(), today()).resumo.sessoes > 0;
+  box.innerHTML = sunday
+    ? `<div class="ex-card"><span class="as-eyebrow">ESTUDO · SEMANA</span><strong>Resumo da semana pronto</strong><small class="meta">Exporte o JSON e peça o questionário.</small><button type="button" class="small primary" data-on-click="showPage('study')">Abrir resumo</button></div>`
+    : due.length
+      ? `<div class="ex-card"><span class="as-eyebrow">ESTUDO · REVISÃO</span><strong>${due.length} aula(s) para revisar hoje</strong><small class="meta">5 min cada, sem olhar. Comece por «${esc(due[0].title)}».</small><button type="button" class="small primary" data-on-click="showPage('study')">Revisar agora</button></div>`
+      : "";
 }
 window.stSaveInsights = (id, v) => {
   const l = stLesson(id);
@@ -661,7 +732,25 @@ window.stFinish = () => {
   if (!t) return;
   const s = stState(),
     minutes = Math.max(1, Math.min(t.minutes, Math.round((Date.now() - t.startedAt) / 60000)));
-  s.sessions.push({ id: uid(), courseId: t.courseId, date: t.date || today(), minutes, at: Date.now() });
+  stSyncNotes();
+  const notes = String((stReadTimer() || t).notes || "")
+      .trim()
+      .slice(0, 4000),
+    lesson = stState().lessons.find((l) => l.id === t.lessonId);
+  s.sessions.push({
+    id: uid(),
+    courseId: t.courseId,
+    lessonId: lesson ? lesson.id : "",
+    date: t.date || today(),
+    minutes,
+    notes,
+    at: Date.now(),
+  });
+  // As anotações da sessão entram também nos insights da aula, com a data.
+  if (lesson && notes)
+    lesson.insights = (
+      (lesson.insights ? lesson.insights + "\n\n" : "") + `[${today().slice(8, 10)}/${today().slice(5, 7)}] ${notes}`
+    ).slice(0, 4000);
   stWriteTimer(null);
   // Se há um bloco de Estudo do assistente hoje e ele ainda não foi concluído, conta como feito.
   try {
@@ -677,6 +766,97 @@ window.stFinish = () => {
   toast(`Sessão registrada: ${stFmtMin(minutes)} de estudo.`, "ok");
   stRender();
   if (typeof asRender === "function") asRender();
+};
+
+/* Modo de estudo: anotações, aula e mapa mental dentro da sessão */
+function stSyncNotes() {
+  const el = document.getElementById("stNotes"),
+    t = stReadTimer();
+  if (el && t) stWriteTimer({ ...t, notes: el.value.slice(0, 4000) });
+}
+window.stTimerNotes = () => stSyncNotes();
+window.stTimerLesson = (id) => {
+  stSyncNotes();
+  const t = stReadTimer();
+  if (t) stWriteTimer({ ...t, lessonId: id });
+  stRender();
+};
+window.stQuickLesson = (ev) => {
+  ev.preventDefault();
+  const title = String(new FormData(ev.target).get("title") || "")
+      .trim()
+      .slice(0, 120),
+    t = stReadTimer();
+  if (!title || !t) return;
+  stSyncNotes();
+  const l = { id: uid(), courseId: t.courseId, title, done: false, insights: "", maps: [], createdAt: today() };
+  stState().lessons.push(l);
+  stWriteTimer({ ...stReadTimer(), lessonId: l.id });
+  save();
+  stRender();
+};
+window.stUploadSession = (input) => {
+  const t = stReadTimer();
+  if (!t || !t.lessonId) {
+    input.value = "";
+    return toast("Escolha (ou crie) a aula da sessão antes de subir o mapa.");
+  }
+  return stUpload(input, t.lessonId);
+};
+
+/* Resumo da semana + JSON para o questionário */
+function stWeekSummaryHtml(s) {
+  const r = stWeekReport(s, today()),
+    sun = new Date().getDay() === 0 && new Date().getHours() >= 18;
+  return (
+    `<div class="card${sun ? " st-review" : ""}"><h3>📅 Resumo da semana</h3>` +
+    `<div class="ex-score"><div><strong>${stFmtMin(r.resumo.minutos_estudados)}</strong><small>estudados</small></div><div><strong>${r.resumo.dias_com_estudo}</strong><small>dias</small></div><div><strong>${r.resumo.aulas_concluidas}</strong><small>aulas concluídas</small></div><div><strong>${r.resumo.revisoes_feitas}</strong><small>revisões</small></div></div>` +
+    (r.sessoes.length
+      ? r.sessoes
+          .map(
+            (x) =>
+              `<div class="meta">${x.data.slice(8, 10)}/${x.data.slice(5, 7)} · ${esc(x.curso)}${x.aula ? " · " + esc(x.aula) : ""} · ${x.minutos} min</div>`,
+          )
+          .join("")
+      : '<p class="meta">Nenhuma sessão registrada nesta semana.</p>') +
+    `<p class="meta">${sun ? "Domingo à noite: hora de fechar a semana. " : ""}Exporte o JSON e cole no chat para eu montar o seu questionário.</p>` +
+    `<div class="actions"><button type="button" class="small primary" data-on-click="stExportWeek()">⬇ Exportar JSON</button><button type="button" class="small" data-on-click="stCopyWeek()">📋 Copiar para o chat</button></div></div>`
+  );
+}
+function stWeekJson() {
+  return JSON.stringify(stWeekReport(stState(), today()), null, 2);
+}
+window.stExportWeek = async () => {
+  const text = stWeekJson(),
+    name = `estudo-semana-${stWeekRange(today()).start}.json`,
+    file = new File([text], name, { type: "application/json" });
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: "Estudo da semana" });
+      return;
+    }
+  } catch (e) {
+    if (e && e.name === "AbortError") return;
+  }
+  const url = URL.createObjectURL(file),
+    a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  toast("JSON da semana baixado.", "ok");
+};
+window.stCopyWeek = async () => {
+  const text =
+    "Segue o JSON do meu estudo da semana. Monte o questionário conforme a instrução dentro dele.\n\n" + stWeekJson();
+  try {
+    await navigator.clipboard.writeText(text);
+    toast("Copiado. Cole no chat.", "ok");
+  } catch {
+    toast("Não consegui copiar. Use Exportar JSON.");
+  }
 };
 
 /* Mapas mentais (Storage) */
@@ -706,6 +886,7 @@ async function stPrepareImage(file) {
   }
 }
 window.stUpload = async (input, lessonId) => {
+  stSyncNotes();
   const file = input.files && input.files[0],
     l = stLesson(lessonId);
   input.value = "";
