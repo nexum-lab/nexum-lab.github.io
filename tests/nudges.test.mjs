@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ruleNudges, firstStep, dueNudges, nudgePrefs, missedYesterday, minutes, addDays, DEFAULT_PREFS } from '../supabase/functions/caverna-push-reminders/nudges.ts';
+import { reviewNudges, ruleNudges, firstStep, dueNudges, nudgePrefs, missedYesterday, minutes, addDays, DEFAULT_PREFS } from '../supabase/functions/caverna-push-reminders/nudges.ts';
 
 // 2026-12-01 é terça (2)
 const at = (time, date = '2026-12-01', weekday = 2) => ({ date, time, weekday });
@@ -182,4 +182,16 @@ test('fechamento avisa quando o dia não fechou e briefing traz a ação mínima
   assert.match(assistantWrapUp(at('21:00'), { assistant: { blocks: b } }), /não pode falhar de novo/);
   const pay = { assistant: { blocks: b }, exec: { next: { for: '2026-12-01', text: 'abrir a aula 1' } } };
   assert.match(assistantBriefing(at('08:00'), pay), /Ação mínima de hoje: abrir a aula 1/);
+});
+
+test('reviewNudges: avisa das revisões vencidas no horário e só uma vez', () => {
+  const pay = { study: { reviewTime: '18:00', lessons: [{ title: 'Aula 1', done: true, rev: [{ on: '2026-12-01', done: false }] }, { title: 'X', done: true, rev: [{ on: '2026-12-09', done: false }] }] } };
+  assert.equal(reviewNudges(at('17:59'), pay, none).length, 0);
+  const n = reviewNudges(at('18:00'), pay, none);
+  assert.equal(n.length, 1);
+  assert.equal(n[0].kind, 'as_revisao_s');
+  assert.match(n[0].body, /1 aula\(s\) para revisar hoje.*«Aula 1»/);
+  assert.equal(reviewNudges(at('18:10'), pay, new Set(['as_revisao_s'])).length, 0);
+  assert.equal(reviewNudges(at('18:00'), { study: { lessons: [{ done: true, rev: [{ on: '2026-12-02', done: true }] }] } }, none).length, 0);
+  assert.equal(reviewNudges(at('18:00'), { ...pay, assistant: { push: false } }, none).length, 0);
 });

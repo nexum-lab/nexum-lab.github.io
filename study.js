@@ -47,6 +47,37 @@ function stPace(progress, deadline, todayKey) {
   if (daysLeft < 1) return { daysLeft: 0, remaining, perDay: remaining, late: remaining > 0 };
   return { daysLeft, remaining, perDay: Math.round((remaining / daysLeft) * 10) / 10, late: false };
 }
+// Revisão espaçada: 1, 3 e 7 dias depois de concluir a aula.
+const ST_REVIEW_GAPS = [1, 3, 7];
+function stReviewPlan(doneDate) {
+  return ST_REVIEW_GAPS.map((n) => ({ on: stAddDays(doneDate, n), done: false }));
+}
+// Revisões pendentes até hoje (aulas concluídas), da mais atrasada para a mais nova.
+function stReviewsDue(lessons, todayKey) {
+  const out = [];
+  for (const l of lessons || []) {
+    if (!l || !l.done) continue;
+    (Array.isArray(l.rev) ? l.rev : []).forEach((r, i) => {
+      if (r && !r.done && r.on <= todayKey)
+        out.push({ lessonId: l.id, title: l.title, courseId: l.courseId, on: r.on, idx: i });
+    });
+  }
+  return out.sort((a, b) => a.on.localeCompare(b.on));
+}
+// A aula só conta como concluída com a recordação (sem olhar) e a ação para aplicar preenchidas.
+function stCanComplete(l) {
+  return !!(l && String(l.recall || "").trim() && String(l.action || "").trim());
+}
+function stAudioExt(mime) {
+  const m = String(mime || "").toLowerCase();
+  return m.includes("mp4") || m.includes("aac")
+    ? "m4a"
+    : m.includes("ogg")
+      ? "ogg"
+      : m.includes("mpeg")
+        ? "mp3"
+        : "webm";
+}
 function stFileKind(name, type) {
   const t = String(type || "").toLowerCase(),
     n = String(name || "").toLowerCase();
@@ -55,12 +86,20 @@ function stFileKind(name, type) {
   return "";
 }
 // Caminho no Storage: <id do usuário>/<aula>-<hora>.<ext> (a política do bucket exige a pasta do usuário).
-function stMapPath(userId, lessonId, kind, ts) {
+function stMapPath(userId, lessonId, kind, ts, ext) {
   const safe = (s) =>
-    String(s || "")
-      .replace(/[^\w-]/g, "")
-      .slice(0, 40);
-  return safe(userId) + "/" + safe(lessonId) + "-" + Number(ts) + (kind === "pdf" ? ".pdf" : ".jpg");
+      String(s || "")
+        .replace(/[^\w-]/g, "")
+        .slice(0, 40),
+    safeExt = (e) => (["m4a", "webm", "ogg", "mp3"].includes(e) ? e : "webm");
+  return (
+    safe(userId) +
+    "/" +
+    safe(lessonId) +
+    "-" +
+    Number(ts) +
+    (kind === "audio" ? "." + safeExt(ext) : kind === "pdf" ? ".pdf" : ".jpg")
+  );
 }
 // Garante a forma de data.study (listas e textos), sem apagar nada que já exista.
 function stNormalize(raw) {
@@ -69,7 +108,14 @@ function stNormalize(raw) {
   s.courses = list(s.courses);
   s.lessons = list(s.lessons);
   s.sessions = list(s.sessions);
-  s.lessons.forEach((l) => (l.maps = list(l.maps)));
+  s.lessons.forEach((l) => {
+    l.maps = list(l.maps);
+    l.audios = list(l.audios);
+    l.rev = list(l.rev).filter((r) => /^\d{4}-\d{2}-\d{2}$/.test(String(r.on || "")));
+    for (const f of ["expect", "key", "recall", "action", "result"]) l[f] = String(l[f] || "").slice(0, 2000);
+  });
+  s.scripts = list(s.scripts);
+  if (!/^\d{2}:\d{2}$/.test(String(s.reviewTime || ""))) s.reviewTime = "18:00";
   s.courses.forEach((c) => {
     c.deadline = /^\d{4}-\d{2}-\d{2}$/.test(String(c.deadline || "")) ? c.deadline : "";
     c.impact = String(c.impact || "").slice(0, 30);
@@ -112,23 +158,82 @@ document.addEventListener(
   true,
 );
 
+const ST_SCRIPT_KINDS = ["Abordagem", "Objeção", "Fechamento", "Pós-venda", "Outro"];
+let stRec = null; // gravação em andamento: { lessonId, recorder, startedAt, timer }
+function stField(l, f, label, rows, ph) {
+  return `<label>${label}</label><textarea rows="${rows}" maxlength="2000" placeholder="${esc(ph)}" data-on-change="stSaveField('${l.id}','${f}',this.value)">${esc(l[f] || "")}</textarea>`;
+}
 function stLessonHtml(l) {
   const maps = l.maps
-    .map(
-      (m, i) =>
-        `<span class="st-map"><button type="button" class="small" data-on-click="stViewMap('${l.id}',${i})">${m.kind === "pdf" ? "📄" : "🗺"} ${esc(m.name || "Mapa " + (i + 1))}</button><button type="button" class="small danger" data-on-click="stDeleteMap('${l.id}',${i})" aria-label="Excluir mapa">✕</button></span>`,
-    )
-    .join("");
+      .map(
+        (m, i) =>
+          `<span class="st-map"><button type="button" class="small" data-on-click="stViewMap('${l.id}',${i})">${m.kind === "pdf" ? "📄" : "🗺"} ${esc(m.name || "Mapa " + (i + 1))}</button><button type="button" class="small danger" data-on-click="stDeleteMap('${l.id}',${i})" aria-label="Excluir mapa">✕</button></span>`,
+      )
+      .join(""),
+    audios = (l.audios || [])
+      .map(
+        (m, i) =>
+          `<span class="st-map"><button type="button" class="small" data-on-click="stPlayAudio('${l.id}',${i})">▶ ${esc(m.name || "Áudio " + (i + 1))}${m.secs ? " · " + Math.floor(m.secs / 60) + ":" + String(m.secs % 60).padStart(2, "0") : ""}</button><button type="button" class="small danger" data-on-click="stDeleteAudio('${l.id}',${i})" aria-label="Excluir áudio">✕</button></span>`,
+      )
+      .join(""),
+    recording = stRec && stRec.lessonId === l.id,
+    revs = (l.rev || [])
+      .map((r) => (r.done ? "✔" : r.on <= today() ? "●" : "○") + " " + r.on.slice(8, 10) + "/" + r.on.slice(5, 7))
+      .join(" · ");
   return (
     `<details class="st-lesson${l.done ? " done" : ""}" data-lesson="${l.id}"${stOpen.has(l.id) ? " open" : ""}><summary><label class="st-check"><input type="checkbox" ${l.done ? "checked" : ""} data-on-change="stToggleLesson('${l.id}',this.checked)"></label>` +
     `<b>${esc(l.title)}</b><small>${l.maps.length ? " · " + l.maps.length + " mapa(s)" : ""}${l.insights ? " · com insights" : ""}</small></summary>` +
-    `<label>Insights da aula</label><textarea rows="4" maxlength="4000" placeholder="O que você entendeu, o que vai aplicar, dúvidas…" data-on-change="stSaveInsights('${l.id}',this.value)">${esc(l.insights || "")}</textarea>` +
+    `<div class="st-step"><b>1 · Antes de assistir</b>${stField(l, "expect", "O que espero aprender? Como isso ajuda a Aura Parfum?", 2, "Em 1 ou 2 linhas…")}</div>` +
+    `<div class="st-step"><b>2 · Durante</b>${stField(l, "key", "Ideia principal (nas suas palavras)", 2, "Pause a cada 10 min e escreva sem copiar")}` +
+    `<label>Insights da aula</label><textarea rows="4" maxlength="4000" placeholder="O que você entendeu, o que vai aplicar, dúvidas…" data-on-change="stSaveInsights('${l.id}',this.value)">${esc(l.insights || "")}</textarea></div>` +
+    `<div class="st-step"><b>3 · Recordar sem olhar</b>${stField(l, "recall", "Feche o vídeo e escreva tudo o que lembra *", 4, "O que você não lembrar é o que precisa rever")}</div>` +
+    `<div class="st-step"><b>4 · Explicar e treinar</b><small class="meta">Grave 1 a 2 minutos explicando a aula como se ensinasse alguém. Depois faça um role-play de venda em voz alta.</small>` +
+    `<div class="st-maps">${audios || '<small class="meta">Nenhum áudio ainda.</small>'}</div>` +
+    `<button type="button" class="small ${recording ? "danger" : "primary"}" data-on-click="stRecToggle('${l.id}')">${recording ? '⏹ Parar <span id="stRecClock">0:00</span>' : "🎙 Gravar explicação"}</button></div>` +
+    `<div class="st-step"><b>5 · Aplicar</b>${stField(l, "action", "Ação para fazer no mundo real hoje *", 2, "Ex.: mandar a abordagem nova para 3 clientes")}` +
+    (l.action && !l.auraTaskAt
+      ? `<button type="button" class="small" data-on-click="stSendAura('${l.id}')">➕ Enviar para as tarefas da Aura</button>`
+      : l.auraTaskAt
+        ? `<small class="meta">Enviada à Aura em ${esc(l.auraTaskAt)}.</small>`
+        : "") +
+    stField(l, "result", "Resultado (depois de aplicar)", 2, "O que aconteceu?") +
+    `</div>` +
     `<label>Mapa mental</label><div class="st-maps">${maps || '<small class="meta">Nenhum mapa ainda.</small>'}</div>` +
     `<label class="st-upload">⬆ Enviar mapa mental (imagem ou PDF)<input type="file" accept="image/*,application/pdf" data-on-change="stUpload(this,'${l.id}')"></label>` +
+    (revs ? `<small class="meta">Revisões: ${revs}</small>` : "") +
     `<div class="actions"><button type="button" class="small danger" data-on-click="stDeleteLesson('${l.id}')">Excluir aula</button></div></details>`
   );
 }
+function stReviewHtml(s) {
+  const due = stReviewsDue(s.lessons, today());
+  if (!due.length) return "";
+  return (
+    `<div class="card st-review"><h3>🔁 Revisar hoje · ${due.length}</h3><p class="meta">Sem olhar: o que você lembra de cada aula? Depois confira e marque.</p>` +
+    due
+      .map(
+        (r) =>
+          `<div class="st-rev-row"><span><b>${esc(r.title)}</b><small class="meta"> · ${r.on.slice(8, 10)}/${r.on.slice(5, 7)}</small></span><span><button type="button" class="small" data-on-click="stOpenLesson('${r.lessonId}')">Abrir</button><button type="button" class="small primary" data-on-click="stReviewDone('${r.lessonId}',${r.idx})">Revisei ✔</button></span></div>`,
+      )
+      .join("") +
+    `</div>`
+  );
+}
+function stScriptsHtml(s) {
+  return (
+    `<div class="card"><h3>Roteiros e objeções</h3><p class="meta">Guarde scripts de venda e respostas a objeções. Pratique em voz alta e conte as repetições.</p>` +
+    s.scripts
+      .map(
+        (x) =>
+          `<details class="st-script"><summary><b>${esc(x.title)}</b><small class="meta"> · ${esc(x.kind)} · praticado ${x.practiced || 0}×</small></summary>` +
+          `<textarea rows="5" maxlength="2000" data-on-change="stSaveScript('${x.id}',this.value)">${esc(x.text || "")}</textarea>` +
+          `<div class="actions"><button type="button" class="small primary" data-on-click="stScriptPracticed('${x.id}')">Pratiquei +1</button><button type="button" class="small danger" data-on-click="stDeleteScript('${x.id}')">Excluir</button></div></details>`,
+      )
+      .join("") +
+    `<form class="st-form" data-on-submit="stAddScript(event)"><div class="formgrid"><div><input name="title" required maxlength="80" placeholder="Título (ex.: «Está caro»)"></div><div><select name="kind">${ST_SCRIPT_KINDS.map((k) => `<option>${k}</option>`).join("")}</select></div></div><textarea name="text" rows="3" maxlength="2000" placeholder="Roteiro ou resposta"></textarea><button class="primary small" type="submit">+ Salvar roteiro</button></form></div>`
+  );
+}
 function stRender() {
+  stTodayRender();
   const box = document.getElementById("studyRoot");
   if (!box || typeof data === "undefined") return;
   const s = stState(),
@@ -189,6 +294,7 @@ function stRender() {
   const lessons = course ? s.lessons.filter((l) => l.courseId === course.id) : [];
   box.innerHTML =
     `<div class="st-week"><b>${stFmtMin(week.minutes)}</b> estudados nesta semana · ${week.sessions} sessão(ões)</div>` +
+    stReviewHtml(s) +
     timerHtml +
     `<div class="card"><h3>Meus cursos</h3>${courseCards || '<p class="meta">Nenhum curso ainda.</p>'}` +
     `<form class="st-form" data-on-submit="stAddCourse(event)"><label>Novo curso</label><input name="name" required maxlength="80" placeholder="Nome do curso">` +
@@ -201,6 +307,8 @@ function stRender() {
         `${lessons.map(stLessonHtml).join("") || '<p class="meta">Nenhuma aula cadastrada.</p>'}` +
         `<form class="st-form" data-on-submit="stAddLesson(event)"><div class="row"><input name="title" required maxlength="120" placeholder="Nova aula (ex.: Aula 3 · Funil de vendas)"><button class="primary small" type="submit">+ Aula</button></div></form></div>`
       : "") +
+    stScriptsHtml(s) +
+    `<div class="card"><h3>Revisão espaçada</h3><label>Horário do aviso de revisão (push)</label><input type="time" value="${esc(s.reviewTime)}" data-on-change="stSetReviewTime(this.value)"><small class="meta">Ao concluir uma aula, o app agenda revisões para 1, 3 e 7 dias depois.</small></div>` +
     `<div class="card"><h3>Modo Foco do iPhone</h3><label>Nome do atalho</label><input value="${esc(s.shortcut)}" maxlength="60" data-on-change="stSetShortcut(this.value)"><small class="meta">Crie no app Atalhos uma ação «Definir Foco» com esse nome exato.</small></div>`;
 }
 
@@ -271,7 +379,9 @@ window.stDeleteCourse = async (id) => {
     }))
   )
     return;
-  const paths = s.lessons.filter((l) => l.courseId === id).flatMap((l) => l.maps.map((m) => m.path));
+  const paths = s.lessons
+    .filter((l) => l.courseId === id)
+    .flatMap((l) => l.maps.concat(l.audios || []).map((m) => m.path));
   stRemoveFiles(paths);
   s.courses = s.courses.filter((x) => x.id !== id);
   s.lessons = s.lessons.filter((l) => l.courseId !== id);
@@ -296,13 +406,207 @@ const stLesson = (id) => {
   if (o && !Array.isArray(o.maps)) o.maps = [];
   return o;
 };
+function stAuraTask(l) {
+  if (!l.action || l.auraTaskAt) return false;
+  const a = asState();
+  a.aura.tasks.push({
+    id: "t" + uid().slice(0, 6),
+    text: ("Aplicar: " + l.action).slice(0, 100),
+    done: false,
+    due: stAddDays(today(), 1),
+  });
+  l.auraTaskAt = today();
+  return true;
+}
 window.stToggleLesson = (id, v) => {
   const l = stLesson(id);
   if (!l) return;
+  if (v && !stCanComplete(l)) {
+    stOpen.add(id);
+    stRender();
+    return toast("Antes de concluir: escreva o que lembra sem olhar (passo 3) e a ação para aplicar (passo 5).");
+  }
   l.done = !!v;
+  if (v) {
+    l.doneAt = today();
+    l.rev = stReviewPlan(l.doneAt);
+    const course = stState().courses.find((c) => c.id === l.courseId);
+    if (course && course.impact === "Aura Parfum" && stAuraTask(l))
+      toast("Ação enviada às tarefas da Aura Parfum.", "ok");
+    else toast("Aula concluída. Revisões agendadas para 1, 3 e 7 dias.", "ok");
+  } else l.rev = [];
   save();
   stRender();
 };
+window.stSaveField = (id, f, v) => {
+  const l = stLesson(id);
+  if (!l || !["expect", "key", "recall", "action", "result"].includes(f)) return;
+  l[f] = String(v || "").slice(0, 2000);
+  save();
+  if (f === "action") stRender();
+};
+window.stSendAura = (id) => {
+  const l = stLesson(id);
+  if (l && stAuraTask(l)) {
+    save();
+    stRender();
+    toast("Ação enviada às tarefas da Aura Parfum.", "ok");
+  }
+};
+window.stReviewDone = (id, idx) => {
+  const l = stLesson(id);
+  if (!l || !l.rev || !l.rev[idx]) return;
+  l.rev[idx].done = true;
+  save();
+  stRender();
+  toast("Revisão feita. 🔁", "ok");
+};
+window.stOpenLesson = (id) => {
+  const l = stLesson(id);
+  if (!l) return;
+  stOpen.add(id);
+  stState().selected = l.courseId;
+  stRender();
+  const el = document.querySelector(`[data-lesson="${id}"]`);
+  if (el) el.scrollIntoView({ block: "start" });
+};
+window.stSetReviewTime = (v) => {
+  if (/^\d{2}:\d{2}$/.test(String(v || ""))) {
+    stState().reviewTime = v;
+    save();
+  }
+};
+
+/* Banco de roteiros e objeções */
+window.stAddScript = (ev) => {
+  ev.preventDefault();
+  const f = new FormData(ev.target),
+    title = String(f.get("title") || "")
+      .trim()
+      .slice(0, 80);
+  if (!title) return;
+  const kind = ST_SCRIPT_KINDS.includes(f.get("kind")) ? f.get("kind") : "Outro";
+  stState().scripts.push({
+    id: uid(),
+    title,
+    kind,
+    text: String(f.get("text") || "").slice(0, 2000),
+    practiced: 0,
+    at: today(),
+  });
+  save();
+  stRender();
+};
+const stScript = (id) => stState().scripts.find((x) => x.id === id);
+window.stSaveScript = (id, v) => {
+  const x = stScript(id);
+  if (x) x.text = String(v || "").slice(0, 2000);
+  save();
+};
+window.stScriptPracticed = (id) => {
+  const x = stScript(id);
+  if (!x) return;
+  x.practiced = (x.practiced || 0) + 1;
+  save();
+  stRender();
+  toast(`Praticado ${x.practiced}×. Repetição constrói a fala.`, "ok");
+};
+window.stDeleteScript = async (id) => {
+  const x = stScript(id);
+  if (!x || !(await askConfirm(`Excluir «${x.title}»?`, { ok: "Excluir", cancel: "Voltar", danger: true }))) return;
+  stState().scripts = stState().scripts.filter((y) => y.id !== id);
+  save();
+  stRender();
+};
+
+/* Treino falado: gravação de áudio guardada na aula (mesmo bucket dos mapas) */
+window.stRecToggle = async (lessonId) => {
+  if (stRec) {
+    stRec.recorder.stop();
+    return;
+  }
+  if (!navigator.mediaDevices || !window.MediaRecorder) return toast("Este navegador não grava áudio.");
+  if (!sb || !currentUser) return toast("Entre na sua conta para gravar.");
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch {
+    return toast("Permita o uso do microfone para gravar.");
+  }
+  const rec = new MediaRecorder(stream),
+    chunks = [];
+  rec.ondataavailable = (e) => e.data && e.data.size && chunks.push(e.data);
+  rec.onstop = async () => {
+    stream.getTracks().forEach((t) => t.stop());
+    const info = stRec;
+    clearTimeout(info.timer);
+    stRec = null;
+    const secs = Math.round((Date.now() - info.startedAt) / 1000),
+      mime = rec.mimeType || "audio/mp4",
+      blob = new Blob(chunks, { type: mime });
+    stRender();
+    await stUploadAudio(lessonId, blob, mime, secs);
+  };
+  rec.start();
+  stRec = {
+    lessonId,
+    recorder: rec,
+    startedAt: Date.now(),
+    timer: setTimeout(() => rec.state === "recording" && rec.stop(), 180000),
+  };
+  stOpen.add(lessonId);
+  stRender();
+};
+async function stUploadAudio(lessonId, blob, mime, secs) {
+  const l = stLesson(lessonId);
+  if (!l || !blob.size) return;
+  if (blob.size > ST_MAX_BYTES) return toast("O áudio passou de 10 MB. Grave um trecho menor.");
+  const ext = stAudioExt(mime),
+    path = stMapPath(currentUser.id, lessonId, "audio", Date.now(), ext);
+  toast("Salvando áudio…");
+  const { error } = await sb.storage
+    .from(ST_BUCKET)
+    .upload(path, blob, { contentType: mime.split(";")[0] || "audio/mp4" });
+  if (error) {
+    console.error(error);
+    return toast("Não foi possível salvar o áudio agora (" + (error.message || "erro") + ").");
+  }
+  l.audios = l.audios || [];
+  l.audios.push({ path, kind: "audio", name: "Explicação " + (l.audios.length + 1), at: Date.now(), secs, ext });
+  save();
+  stRender();
+  toast("Áudio salvo. Agora faça o role-play de venda em voz alta.", "ok");
+}
+window.stPlayAudio = async (lessonId, i) => {
+  const m = ((stLesson(lessonId) || {}).audios || [])[i];
+  if (!m || !sb) return;
+  const { data: blob, error } = await sb.storage.from(ST_BUCKET).download(m.path);
+  if (error || !blob) return toast("Não foi possível abrir o áudio agora.");
+  const url = URL.createObjectURL(blob),
+    v = document.getElementById("stViewer");
+  v.innerHTML = `<button type="button" class="small st-viewer-close" data-on-click="stCloseViewer()">✕ Fechar</button><audio controls autoplay src="${url}"></audio>`;
+  v.dataset.url = url;
+  v.classList.remove("hidden");
+};
+window.stDeleteAudio = async (lessonId, i) => {
+  const l = stLesson(lessonId),
+    m = l && (l.audios || [])[i];
+  if (!m || !(await askConfirm("Excluir este áudio?", { ok: "Excluir", cancel: "Voltar", danger: true }))) return;
+  stRemoveFiles([m.path]);
+  l.audios.splice(i, 1);
+  save();
+  stRender();
+};
+
+// Cartão na tela Hoje: revisões de aulas pendentes.
+function stTodayRender() {
+  const box = document.getElementById("todayStudy");
+  if (!box || typeof data === "undefined") return;
+  const due = stReviewsDue(stState().lessons, today());
+  box.innerHTML = due.length
+    ? `<div class="ex-card"><span class="as-eyebrow">ESTUDO · REVISÃO</span><strong>${due.length} aula(s) para revisar hoje</strong><small class="meta">5 min cada, sem olhar. Comece por «${esc(due[0].title)}».</small><button type="button" class="small primary" data-on-click="showPage('study')">Revisar agora</button></div>`
+    : "";
+}
 window.stSaveInsights = (id, v) => {
   const l = stLesson(id);
   if (!l) return;
@@ -323,7 +627,7 @@ window.stDeleteLesson = async (id) => {
     !(await askConfirm(`Excluir a aula «${l.title}» e seus mapas?`, { ok: "Excluir", cancel: "Voltar", danger: true }))
   )
     return;
-  stRemoveFiles(l.maps.map((m) => m.path));
+  stRemoveFiles(l.maps.concat(l.audios || []).map((m) => m.path));
   const s = stState();
   s.lessons = s.lessons.filter((x) => x.id !== id);
   save();
@@ -510,6 +814,11 @@ window.bkCloseNotes = () => {
 // Relógio da sessão: atualiza a cada segundo e avisa quando o tempo acaba.
 setInterval(() => {
   if (typeof data === "undefined") return;
+  const rc = document.getElementById("stRecClock");
+  if (rc && stRec) {
+    const sec = Math.floor((Date.now() - stRec.startedAt) / 1000);
+    rc.textContent = Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
+  }
   const t = stReadTimer(),
     el = document.getElementById("stClock");
   if (!t || !el) return;

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { loadFunctions } from './load-functions.mjs';
 
 const s = loadFunctions(
-  ['stUrl', 'stAddDays', 'stFmtMin', 'stWeekStats', 'stCourseMinutes', 'stCourseProgress', 'stFileKind', 'stPace', 'stMapPath', 'stNormalize'],
+  ['stUrl', 'stAddDays', 'stFmtMin', 'stWeekStats', 'stCourseMinutes', 'stCourseProgress', 'stFileKind', 'stPace', 'ST_REVIEW_GAPS', 'stReviewPlan', 'stReviewsDue', 'stCanComplete', 'stAudioExt', 'stMapPath', 'stNormalize'],
   { URL },
   'study.js',
 );
@@ -58,4 +58,33 @@ test('stPace: ritmo até o prazo', () => {
   assert.equal(s.stPace(p, '', '2026-12-21'), null);
   assert.equal(J(s.stPace(p, '2026-12-20', '2026-12-21')).late, true);
   assert.equal(J(s.stPace({ done: 18, total: 18 }, '2026-12-20', '2026-12-21')).late, false);
+});
+
+test('revisão espaçada: 1, 3 e 7 dias; só as vencidas aparecem', () => {
+  assert.deepEqual(J(s.stReviewPlan('2026-12-28')), [
+    { on: '2026-12-29', done: false },
+    { on: '2026-12-31', done: false },
+    { on: '2027-01-04', done: false },
+  ]);
+  const lessons = [
+    { id: 'a', title: 'A1', courseId: 'c', done: true, rev: [{ on: '2026-12-29', done: true }, { on: '2026-12-31', done: false }, { on: '2027-01-04', done: false }] },
+    { id: 'b', title: 'B1', courseId: 'c', done: false, rev: [{ on: '2026-12-01', done: false }] },
+  ];
+  const due = J(s.stReviewsDue(lessons, '2026-12-31'));
+  assert.equal(due.length, 1);
+  assert.equal(due[0].idx, 1);
+  assert.equal(due[0].lessonId, 'a');
+  assert.equal(s.stReviewsDue(lessons, '2026-12-30').length, 0);
+});
+
+test('conclusão exige recordação e ação; extensão do áudio; caminho do áudio', () => {
+  assert.equal(s.stCanComplete({ recall: 'x', action: 'y' }), true);
+  assert.equal(s.stCanComplete({ recall: 'x', action: '  ' }), false);
+  assert.equal(s.stCanComplete(null), false);
+  assert.equal(s.stAudioExt('audio/mp4;codecs=mp4a.40.2'), 'm4a');
+  assert.equal(s.stAudioExt('audio/webm;codecs=opus'), 'webm');
+  assert.equal(s.stAudioExt(''), 'webm');
+  assert.equal(s.stMapPath('u1', 'l1', 'audio', 5, 'm4a'), 'u1/l1-5.m4a');
+  assert.equal(s.stMapPath('u1', 'l1', 'audio', 5, '../x'), 'u1/l1-5.webm');
+  assert.equal(s.stMapPath('u1', 'l1', 'pdf', 5), 'u1/l1-5.pdf');
 });
