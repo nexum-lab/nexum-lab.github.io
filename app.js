@@ -4284,7 +4284,11 @@ function renderAll() {
   if (pageVisible("training")) renderTraining();
   if (pageVisible("independencia")) renderIndependencia();
   if (pageVisible("nutrition")) renderNutrition();
-  if (pageVisible("settings") && typeof asSettingsRender === "function" && !document.activeElement?.closest?.("#asSettings"))
+  if (
+    pageVisible("settings") &&
+    typeof asSettingsRender === "function" &&
+    !document.activeElement?.closest?.("#asSettings")
+  )
     asSettingsRender();
 }
 $("exportBtn").onclick = () => {
