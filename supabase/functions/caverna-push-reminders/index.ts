@@ -1,6 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import webpush from "https://esm.sh/web-push@3.6.7";
 import { dueNudges, nudgePrefs } from "./nudges.ts";
+import { adminAlerts, daysInactive, dueBlocks, pendingWarnPush } from "./inactivity.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -84,6 +85,40 @@ async function sendToUser(sb: any, userId: string, subscriptions: any[], title: 
     }
   }
   return delivered;
+}
+
+async function pushTo(sb: any, userId: string, title: string, body: string) {
+  const { data: subs } = await sb.from("caverna_push_subscriptions").select("id, subscription").eq("user_id", userId);
+  if (!subs?.length) return 0;
+  return await sendToUser(sb, userId, subs, title, body);
+}
+
+async function inactivityRoutine(sb: any) {
+  const { data: rows, error } = await sb.from("caverna_access").select("*");
+  if (error) {
+    if (/column|does not exist/i.test(String(error.message))) return; // migração ainda não aplicada
+    throw error;
+  }
+  const { data: admins } = await sb.from("caverna_admins").select("user_id");
+  const adminIds: string[] = (admins ?? []).map((a: any) => String(a.user_id));
+  const nowMs = Date.now();
+  const nowIso = new Date(nowMs).toISOString();
+  const label = (r: any) => r.email || "uma conta";
+
+  for (const r of dueBlocks(rows ?? [], nowMs, adminIds)) {
+    await sb.from("caverna_access").update({ status: "blocked", blocked_at: nowIso }).eq("user_id", r.user_id).eq("status", "approved");
+    for (const id of adminIds) await pushTo(sb, id, "Conta bloqueada", `${label(r)} foi bloqueada por inatividade (o prazo do aviso venceu).`);
+  }
+  for (const r of pendingWarnPush(rows ?? [], adminIds)) {
+    await pushTo(sb, r.user_id, "Nexum Lab", String(r.warn_message || "Sua conta está inativa. Abra o app e toque em «Continuar usando»."));
+    await sb.from("caverna_access").update({ warn_pushed_at: nowIso }).eq("user_id", r.user_id);
+  }
+  for (const r of adminAlerts(rows ?? [], nowMs, adminIds)) {
+    for (const id of adminIds) {
+      await pushTo(sb, id, "Conta inativa", `${label(r)} está sem entrar há ${daysInactive(r, nowMs)} dias. Abra Admin para manter, avisar ou bloquear.`);
+    }
+    await sb.from("caverna_access").update({ admin_notified_at: nowIso }).eq("user_id", r.user_id);
+  }
 }
 
 Deno.serve(async (req) => {
@@ -324,6 +359,14 @@ Deno.serve(async (req) => {
             .eq("user_id", user.user_id).eq("summary_date", now.date);
         }
       }
+    }
+
+    // Contas inativas: aviso a você, push do aviso à pessoa e bloqueio automático após o prazo.
+    // Isolado: uma falha aqui nunca derruba os lembretes acima. Tudo é idempotente (colunas de controle).
+    try {
+      await inactivityRoutine(sb);
+    } catch (e) {
+      console.error("Erro na rotina de inatividade:", e); failed++;
     }
 
     return new Response(JSON.stringify({ ok: true, sent, skipped, failed }), {

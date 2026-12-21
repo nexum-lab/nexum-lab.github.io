@@ -676,3 +676,5 @@ body.no-mentor [data-area="mentor"],body.no-mentor [data-page="mentor"],body.no-
 .cl-form>.card{grid-column:auto;padding:12px}
 .cl-f label{display:block;margin-bottom:6px}
 .cl-f input,.cl-f select{width:100%}
+.ac-warn{border-color:rgba(251,146,60,.6)}
+.ac-warn-form{margin-top:8px}.ac-warn-form textarea{width:100%}

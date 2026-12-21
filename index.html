@@ -102,6 +102,7 @@
   </div>
   <div id="todayClosing"></div>
   <div id="acBanner"></div>
+  <div id="acWarn"></div>
   <div id="todayCheckin"></div>
   <div id="todayReviewNudge"></div>
   <div class="grid">
@@ -302,7 +303,7 @@
 </section>
 <section id="page-admin" class="hidden">
 <h2>Administração de contas</h2><p class="sub">Gerencie contas de acesso. Esta área não exibe hábitos nem registros pessoais.</p>
-<div class="grid"><div class="card span12" id="acAdminCard"><h3>Cadastros novos</h3><p class="meta">Contas criadas agora só entram no app depois da sua aprovação.</p><div id="acList"><p class="meta">Carregando…</p></div></div><div class="card span12">
+<div class="grid"><div class="card span12" id="acAdminCard"><h3>Cadastros novos</h3><p class="meta">Contas criadas agora só entram no app depois da sua aprovação.</p><div id="acList"><p class="meta">Carregando…</p></div></div><div class="card span12" id="acAccountsCard"><h3>Contas e inatividade</h3><p class="meta">Contas sem uso há 10+ dias aparecem primeiro. «Avisar» dá 3 dias de prazo e, se a pessoa não confirmar, a conta é bloqueada (nada é apagado).</p><div id="acAccounts"><p class="meta">Carregando…</p></div></div><div class="card span12">
 <div class="row" style="flex-wrap:wrap"><div style="flex:1;min-width:220px"><label for="adminSearch">Pesquisar por e-mail</label><input id="adminSearch" type="search" placeholder="Digite um e-mail..."></div><button id="adminRefresh" class="small" type="button" style="align-self:end">Atualizar lista</button></div>
 <p id="adminStatus" class="meta" role="status"></p><div id="adminUsers"></div>
 </div></div></section>

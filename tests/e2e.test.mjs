@@ -39,6 +39,7 @@ window.supabase = { createClient() {
       signOut: async () => ({ error: null }),
     },
     from: q,
+    rpc: async (n) => (n === 'caverna_touch' ? { data: window.__touch || null, error: null } : (window.__rpcs = (window.__rpcs || []).concat(n), { data: null, error: null })),
     functions: { invoke: async () => ({ data: null, error: null }) },
   };
 } };`;
@@ -623,6 +624,19 @@ test('Story do treino: foto escolhida da galeria entra na imagem', async () => {
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAAECAIAAAArjXluAAAAEElEQVR4nGP4z8AARAzYKAB3pAf53le34gAAAABJRU5ErkJggg==', 'base64');
   await page.locator('#wkStory input[type=file]').nth(1).setInputFiles({ name: 'foto.png', mimeType: 'image/png', buffer: png });
   await page.waitForFunction(() => !!wkPhoto);
+  assert.deepEqual(problems.filter(p => !/Failed to load resource/.test(p)), []);
+  await ctx.close();
+});
+
+test('Conta avisada vê o banner e «Continuar usando» confirma', async () => {
+  const { ctx, page, problems } = await openApp(true);
+  await page.waitForSelector('#appShell', { state: 'visible' });
+  assert.equal(await page.locator('#acWarn .ac-warn').count(), 0);
+  await page.evaluate(() => { window.__touch = { warn_deadline: new Date(Date.now() + 3 * 86400000).toISOString(), warn_message: 'Conta inativa, confirme.' }; return acTouch(); });
+  assert.match(await page.locator('#acWarn').innerText(), /Conta inativa, confirme\./);
+  await page.click('#acWarn [data-on-click="acConfirmActive()"]');
+  await page.waitForFunction(() => document.querySelectorAll('#acWarn .ac-warn').length === 0);
+  assert.deepEqual(await page.evaluate(() => window.__rpcs), ['caverna_confirm_active']);
   assert.deepEqual(problems.filter(p => !/Failed to load resource/.test(p)), []);
   await ctx.close();
 });
