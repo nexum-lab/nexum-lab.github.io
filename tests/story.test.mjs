@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadFunctions } from './load-functions.mjs';
 
-const s = loadFunctions(['BK_STORY_STYLES', 'bkRatingLabel', 'bkWrapText', 'bkFitReview', 'bkStoryClean'], {}, 'story.js');
+const s = loadFunctions(['BK_STORY_STYLES', 'bkRatingLabel', 'bkWrapText', 'bkFitReview', 'bkStoryClean', 'bkCaption'], {}, 'story.js');
 const J = (x) => JSON.parse(JSON.stringify(x));
 const measure = (t) => String(t).length * 10;
 
@@ -43,4 +43,13 @@ test('bkStoryClean: nota válida, resenha limitada e estilo padrão', () => {
   assert.equal(J(s.bkStoryClean({ rating: 11 })).rating, null);
   assert.equal(J(s.bkStoryClean({})).rating, null);
   assert.equal(J(s.bkStoryClean({ storyStyle: 'noite' })).style, 'noite');
+});
+
+test('bkCaption: título, autor, nota e resenha', () => {
+  const t = s.bkCaption({ title: 'Hábitos Atômicos', author: 'James Clear', rating: 9.5, review: 'Muito bom.' });
+  assert.match(t, /“Hábitos Atômicos”, de James Clear/);
+  assert.match(t, /Nota: 9,5\/10/);
+  assert.match(t, /Muito bom\./);
+  assert.match(t, /#NexumLab/);
+  assert.doesNotMatch(s.bkCaption({ title: 'X' }), /Nota/);
 });
