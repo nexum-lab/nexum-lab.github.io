@@ -1,13 +1,28 @@
 /* Perfil: @usuário, nome, frase, foto (ou avatar com emoji) e o que o usuário aceita compartilhar com amigos.
    Tabela caverna_profiles e bucket privado caverna-avatars (docs/supabase/2026-12-22-perfil.sql). */
+// on = valor padrão para perfis NOVOS. mod = módulo onde o controle aparece (habits, training, study, books).
 const PF_SHARE = [
-  { k: "streak", label: "Minha sequência de dias" },
-  { k: "workouts", label: "Meus treinos da semana" },
-  { k: "study", label: "Meu tempo de estudo" },
-  { k: "habits", label: "Meu % de hábitos cumpridos" },
-  { k: "books", label: "Meus livros (lendo agora e já lidos, sem insights)" },
-  { k: "bookpct", label: "Mostrar também a % lida dos livros que estou lendo" },
+  { k: "streak", mod: "habits", on: false, label: "Minha sequência de dias de hábitos" },
+  { k: "habits", mod: "habits", on: true, label: "Meu % de hábitos cumpridos" },
+  { k: "trainstreak", mod: "training", on: true, label: "Minha sequência de dias treinados" },
+  { k: "workouts", mod: "training", on: false, label: "Meus treinos da semana" },
+  { k: "study", mod: "study", on: false, label: "Meu tempo de estudo da semana" },
+  { k: "books", mod: "books", on: true, label: "Livros que estou lendo (título, autor e capa)" },
+  { k: "booksdone", mod: "books", on: false, label: "Livros que já li" },
+  { k: "bookpct", mod: "books", on: false, label: "% lida dos livros que estou lendo" },
 ];
+const PF_MODULES = {
+  habits: ["Hábitos", "habits"],
+  training: ["Treino", "training"],
+  study: ["Estudo", "study"],
+  books: ["Biblioteca", "books"],
+};
+// Padrão de compartilhamento de um perfil novo (só amigos aceitos veem). Perfis antigos não mudam.
+function pfDefaultShare() {
+  const o = {};
+  for (const x of PF_SHARE) o[x.k] = x.on === true;
+  return o;
+}
 const pfEmojis = () => ["🦁", "🐺", "🦅", "🐯", "🔥", "⚡", "🚀", "🌟", "🧠", "💪", "📚", "🎯"];
 function pfColors() {
   return ["#7c3aed", "#059669", "#dc2626", "#2563eb", "#d97706", "#db2777"];
@@ -85,6 +100,7 @@ async function pfLoad() {
   }
   if (pfStatus === "ready" && pfProfile && pfProfile.avatar_path) await pfFetchPhoto(pfProfile.avatar_path);
   pfRender();
+  pfShareCardsRender();
   if (typeof amRender === "function" && !document.getElementById("page-friends")?.classList.contains("hidden"))
     amRender();
 }
@@ -139,7 +155,7 @@ function pfSyncDraft() {
   pfDraft.username = pfCleanUsername(g("pfUser").value);
   pfDraft.display_name = g("pfName").value.slice(0, 40);
   pfDraft.bio = g("pfBio").value.slice(0, 120);
-  for (const x of PF_SHARE) pfDraft.share[x.k] = !!g("pfSh_" + x.k)?.checked;
+  for (const x of PF_SHARE) if (g("pfSh_" + x.k)) pfDraft.share[x.k] = g("pfSh_" + x.k).checked;
   pfDraft.visible = !g("pfHide")?.checked;
 }
 function pfRender() {
@@ -158,7 +174,10 @@ function pfRender() {
     box.innerHTML = `<p class="meta">${pfStatus === "missing" ? "O perfil ainda não está disponível nesta versão do servidor." : "Não consegui carregar o perfil agora. Tente de novo mais tarde."}</p>`;
     return;
   }
-  if (!pfDraft) pfDraft = pfNormalize(pfProfile || { display_name: (data.panel && data.panel.name) || "" });
+  if (!pfDraft)
+    pfDraft = pfNormalize(
+      pfProfile || { display_name: (data.panel && data.panel.name) || "", share: pfDefaultShare() },
+    );
   const d = pfDraft;
   box.innerHTML =
     `<div class="pf-head">${pfAvatarHtml(d, 96)}<div class="pf-actions">` +
@@ -182,14 +201,95 @@ function pfRender() {
     `<label for="pfUser">@usuário</label><input id="pfUser" maxlength="20" autocomplete="off" autocapitalize="none" placeholder="seunome" value="${esc(d.username)}"><small class="meta">Seus amigos vão te encontrar por esse @. Letras minúsculas, números e _ (3 a 20).</small>` +
     `<label for="pfName">Nome de exibição</label><input id="pfName" maxlength="40" placeholder="Como você quer aparecer" value="${esc(d.display_name)}">` +
     `<label for="pfBio">Frase (opcional)</label><input id="pfBio" maxlength="120" placeholder="Uma frase curta sobre você" value="${esc(d.bio)}">` +
-    `<h4 style="margin-top:14px">O que meus amigos poderão ver</h4><p class="meta">Tudo começa desligado. Ao ligar, só o número da semana (dias de sequência, qtde de treinos, minutos de estudo ou % de hábitos) vai para o placar dos seus amigos aceitos, e «livros» envia só título, autor e capa (nunca insights ou anotações). Desligou, o número some do servidor. Finanças, sonhos, anotações, cargas, peso, humor e o Mentor nunca são compartilhados.</p>` +
-    PF_SHARE.map(
-      (x) =>
-        `<label class="as-check"><input type="checkbox" id="pfSh_${x.k}" ${d.share[x.k] ? "checked" : ""}> ${esc(x.label)}</label>`,
-    ).join("") +
+    `<h4 style="margin-top:14px">O que meus amigos poderão ver</h4>` +
+    (pfProfile ? pfShareSummaryHtml() : pfShareCreateHtml(d)) +
     `<label class="as-check"><input type="checkbox" id="pfHide" ${d.visible ? "" : "checked"}> Modo invisível (pausa tudo, sem desfazer nada)</label>` +
     `<div class="actions" style="margin-top:12px"><button type="button" class="primary" data-on-click="pfSave()">${pfProfile ? "Salvar perfil" : "Criar perfil"}</button>${pfProfile ? '<button type="button" class="small danger" data-on-click="pfDelete()">Excluir perfil</button>' : ""}</div>` +
     `<small class="meta">${pfProfile ? "Perfil criado. As amizades chegam na próxima etapa." : "Seu perfil só fica visível para você por enquanto."}</small>`;
+}
+// Na criação do perfil: lista com o padrão já marcado, para a pessoa ver e desligar na hora.
+function pfShareCreateHtml(d) {
+  return (
+    `<p class="meta">Só seus amigos aceitos veem, e só o número ou título. Já vem ligado: livros que estou lendo, % de hábitos e dias treinados. Desligue o que quiser agora; depois cada controle fica no módulo correspondente. Finanças, sonhos, anotações, cargas, peso, humor e Mentor nunca são compartilhados.</p>` +
+    PF_SHARE.map(
+      (x) =>
+        `<label class="as-check"><input type="checkbox" id="pfSh_${x.k}" ${d.share[x.k] ? "checked" : ""}> ${esc(x.label)}</label>`,
+    ).join("")
+  );
+}
+// Depois de criado: só um resumo. Os controles ficam em cada módulo.
+function pfShareSummaryHtml() {
+  const on = PF_SHARE.filter((x) => pfProfile.share[x.k]);
+  return (
+    `<p class="meta">${on.length ? "Compartilhando com amigos aceitos:" : "Você não está compartilhando nada."}</p>` +
+    (on.length
+      ? `<ul class="pf-sum">${on.map((x) => `<li>${esc(x.label)} <span class="meta">(${esc(PF_MODULES[x.mod][0])})</span></li>`).join("")}</ul>`
+      : "") +
+    `<p class="meta">Para mudar, abra o módulo (Hábitos, Treino, Estudo ou Biblioteca) e use o cartão «Mostrar para amigos».</p>` +
+    `<div class="st-chips">${Object.entries(PF_MODULES)
+      .map(([, [n, pg]]) => `<button type="button" class="small" data-on-click="showPage('${pg}')">${n}</button>`)
+      .join(
+        "",
+      )}${on.length ? '<button type="button" class="small danger" data-on-click="pfStopAll()">Parar de compartilhar tudo</button>' : ""}</div>`
+  );
+}
+// Grava um novo conjunto de compartilhamento e avisa placar e estantes (que apagam o que foi desligado).
+async function pfApplyShare(share) {
+  if (!sb || !currentUser || !pfProfile) return false;
+  const { error } = await sb
+    .from("caverna_profiles")
+    .update({ share, updated_at: new Date().toISOString() })
+    .eq("user_id", currentUser.id);
+  if (error) {
+    toast("Não consegui salvar agora. Tente de novo.");
+    return false;
+  }
+  pfProfile = { ...pfProfile, share };
+  if (pfDraft) pfDraft.share = { ...share };
+  if (typeof plAfterProfileSave === "function") plAfterProfileSave();
+  if (typeof shAfterProfileSave === "function") shAfterProfileSave();
+  pfShareCardsRender();
+  pfRender();
+  return true;
+}
+window.pfSetShare = async (k, on) => {
+  if (!PF_SHARE.some((x) => x.k === k)) return;
+  if (await pfApplyShare({ ...pfProfile.share, [k]: on === true }))
+    toast(on === true ? "Compartilhando." : "Parei de compartilhar.", "ok");
+};
+window.pfStopAll = async () => {
+  if (!pfProfile) return;
+  const off = {};
+  for (const x of PF_SHARE) off[x.k] = false;
+  if (await pfApplyShare(off)) toast("Você não compartilha mais nada.", "ok");
+};
+// Cartão «Mostrar para amigos» dentro de cada módulo (elementos com data-share-card="habits|training|study|books").
+function pfShareCardsRender() {
+  if (sb && currentUser && pfStatus === "idle") pfLoad();
+  for (const el of document.querySelectorAll("[data-share-card]")) {
+    const mod = el.dataset.shareCard,
+      items = PF_SHARE.filter((x) => x.mod === mod);
+    let html = "";
+    if (!sb || !currentUser) html = "";
+    else if (pfStatus === "idle" || pfStatus === "loading") html = "";
+    else if (pfStatus !== "ready") html = "";
+    else if (!pfProfile)
+      html = `<h3>👥 Mostrar para amigos</h3><p class="meta">Crie seu perfil para escolher o que seus amigos veem.</p><button type="button" class="small" data-on-click="showPage('settings')">Criar perfil</button>`;
+    else
+      html =
+        `<h3>👥 Mostrar para amigos</h3><p class="meta">Só amigos aceitos veem. Desligou, some na hora.</p>` +
+        items
+          .map(
+            (x) =>
+              `<label class="as-check"><input type="checkbox" ${pfProfile.share[x.k] ? "checked" : ""} data-on-change="pfSetShare('${x.k}', this.checked)"> ${esc(x.label)}</label>`,
+          )
+          .join("");
+    if (el.dataset.rendered !== html) {
+      el.dataset.rendered = html;
+      el.innerHTML = html;
+      el.classList.toggle("hidden", !html);
+    }
+  }
 }
 window.pfPickEmoji = (e) => {
   pfSyncDraft();

@@ -201,7 +201,7 @@ function obRender() {
             `<button type="button" class="small${!ob.photoPath && ob.emoji === e ? " primary" : ""}" data-on-click="obEmoji('${e}')">${e}</button>`,
         )
         .join("")}</div>` +
-      `<label for="obUser">@usuário</label><input id="obUser" maxlength="20" autocomplete="off" autocapitalize="none" placeholder="seunome" value="${esc(ob.username)}">`;
+      `<label for="obUser">@usuário</label><input id="obUser" maxlength="20" autocomplete="off" autocapitalize="none" placeholder="seunome" value="${esc(ob.username)}"><small class="meta">Seus amigos aceitos já poderão ver os livros que você está lendo, seu % de hábitos e sua sequência de dias treinados (só esses números). Você desliga quando quiser em cada módulo, e finanças, sonhos, anotações, cargas, peso, humor e Mentor nunca são compartilhados.</small>`;
   else
     body =
       `<div class="ob-emoji">🚀</div><h2>O que você encontra no app</h2>` +
@@ -329,6 +329,7 @@ window.obFinish = async () => {
         avatar_path: ob.photoPath,
         avatar_emoji: ob.photoPath ? "" : ob.emoji,
         avatar_color: ob.color,
+        share: pfDefaultShare(),
       });
       await pfSave();
       if (!pfProfile) msg = "Tudo pronto! O perfil não foi salvo (talvez o @ já exista): ajuste em Configurações.";

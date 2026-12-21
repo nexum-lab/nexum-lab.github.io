@@ -16,10 +16,11 @@ const books = [
 test('shPayload: sem permissão nada sai; sem % não envia progresso; fila e campos extras ficam de fora', () => {
   assert.deepEqual(J(s.shPayload(books, {})), []);
   assert.deepEqual(J(s.shPayload(books, { books: 'true' })), []);
-  const r = J(s.shPayload(books, { books: true }));
+  const r = J(s.shPayload(books, { books: true, booksdone: true }));
   assert.deepEqual(r, [{ t: 'A', a: 'X', s: 'r', c: 'https://covers.openlibrary.org/b/id/1-M.jpg' }, { t: 'B', a: '', s: 'f' }]);
+  assert.deepEqual(J(s.shPayload(books, { books: true })).map((b) => b.s), ['r']);
   assert.equal(JSON.stringify(r).includes('segredo'), false);
-  assert.equal(J(s.shPayload(books, { books: true, bookpct: true }))[0].p, 25);
+  assert.equal(J(s.shPayload(books, { books: true, booksdone: true, bookpct: true }))[0].p, 25);
 });
 
 test('shSafeBooks: ignora lixo e capa de endereço desconhecido', () => {
