@@ -909,6 +909,7 @@ function renderNutrition() {
       : `<div class="empty">Sua rotina alimentar ainda não foi planejada.</div>`;
   }
   nutritionRenderDiary();
+  if (typeof clRender === "function" && !document.activeElement?.closest?.("#clCard")) clRender();
 }
 
 function toggleMealDone(id) {
@@ -4363,7 +4364,10 @@ const pageVisible = (p) => {
   return !!e && !e.classList.contains("hidden");
 };
 function renderAll() {
-  if (pageVisible("today")) renderToday();
+  if (pageVisible("today")) {
+    renderToday();
+    if (typeof clTodayRender === "function") clTodayRender();
+  }
   if (pageVisible("habits")) renderHabits();
   if (pageVisible("physical")) renderPhysical();
   if (pageVisible("books")) renderBooks();

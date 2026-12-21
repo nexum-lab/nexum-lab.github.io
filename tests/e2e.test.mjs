@@ -545,6 +545,13 @@ test('Boas-vindas: conta nova cria 3 hábitos, meta de água e treino; conta com
   await page.click('#obOverlay [data-on-click="obNext()"]');
   await page.locator('#obOverlay [data-on-click="obTpw(4)"]').click();
   await page.click('#obOverlay [data-on-click="obNext()"]');
+  await page.selectOption('#obClSex', 'm');
+  await page.fill('#obClAge', '30');
+  await page.fill('#obClHeight', '180');
+  await page.fill('#obClWeight', '80');
+  await page.selectOption('#obClActivity', 'moderado');
+  await page.selectOption('#obClGoal', 'ganhar');
+  await page.click('#obOverlay [data-on-click="obNext()"]');
   await page.click('#obOverlay [data-on-click="obNext(true)"]');
   await page.waitForSelector('#obOverlay [data-on-click="obFinish()"]');
   await page.click('#obOverlay [data-on-click="obFinish()"]');
@@ -555,6 +562,7 @@ test('Boas-vindas: conta nova cria 3 hábitos, meta de água e treino; conta com
   assert.equal(r.tpw, 4);
   assert.equal(r.done, true);
   assert.equal(r.name, 'Ana');
+  assert.deepEqual(await page.evaluate(() => data.nutritionGoals), { kcal: 3030, protein: 160, carbs: 436, fat: 72 });
   assert.deepEqual(r.train.days, [1, 2, 4, 5]);
   assert.deepEqual(problems.filter(p => !/Failed to load resource/.test(p)), []);
   await ctx.close();
@@ -586,5 +594,24 @@ test('Aparelho com cópia antiga sem dono também não vaza para conta nova', as
   await page.waitForSelector('#appShell', { state: 'visible' });
   await page.waitForFunction(() => window.__store.upserts > 0);
   assert.equal(await page.evaluate(() => data.habits.length), 0);
+  await ctx.close();
+});
+
+test('Alimentação: calcula calorias automáticas e mostra a meta', async () => {
+  const { ctx, page, problems } = await openApp(true);
+  await page.evaluate(() => { data.body = [{ date: '2026-01-01', bodyWeight: '82' }]; showPage('nutrition'); });
+  await page.waitForSelector('#clCard');
+  assert.equal(await page.inputValue('#clWeight'), '82');
+  await page.selectOption('#clSex', 'f');
+  await page.fill('#clAge', '25');
+  await page.fill('#clHeight', '165');
+  await page.fill('#clWeight', '60');
+  await page.selectOption('#clActivity', 'leve');
+  await page.selectOption('#clGoal', 'perder');
+  await page.click('#clCard [data-on-click="clSave()"]');
+  await page.waitForSelector('#clCard .cl-macros');
+  assert.match(await page.locator('#clCard h3').innerText(), /1570 kcal/);
+  assert.equal(await page.evaluate(() => data.nutritionGoals.kcal), 1570);
+  assert.deepEqual(problems.filter(p => !/Failed to load resource/.test(p)), []);
   await ctx.close();
 });
