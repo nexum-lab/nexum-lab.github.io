@@ -864,3 +864,21 @@ test('Filmes e séries: busca preenche título, ano e pôster', async () => {
   assert.deepEqual(problems.filter(p => !/Failed to load resource/.test(p)), []);
   await ctx.close();
 });
+
+test('Celular: campos de texto têm 16px ou mais (evita o zoom do iPhone que corta o menu inferior)', async () => {
+  const ctx = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  await page.addInitScript(() => { localStorage.setItem('cavernaData', JSON.stringify({ onboarding: { done: true } })); localStorage.setItem('cavernaOwner', 'user-1'); });
+  await page.route('**/vendor/supabase-*.js', r => r.fulfill({ contentType: 'text/javascript', body: FAKE_SUPABASE }));
+  await page.goto(base);
+  await page.waitForSelector('#appShell', { state: 'visible' });
+  const small = [];
+  for (const pg of ['today', 'settings', 'friends', 'screens', 'books', 'study', 'habits', 'nutrition', 'goals', 'failures']) {
+    await page.evaluate((p) => showPage(p), pg);
+    await page.waitForTimeout(120);
+    small.push(...await page.evaluate((p) => [...document.querySelectorAll('main input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]):not([type=hidden]), main textarea, main select')]
+      .filter(e => e.offsetParent && parseFloat(getComputedStyle(e).fontSize) < 16).map(e => p + ':' + e.tagName + '#' + e.id), pg));
+  }
+  assert.deepEqual(small, []);
+  await ctx.close();
+});
