@@ -12,6 +12,22 @@ const GM_STATUS = [
   ["dropped", "Abandonei"],
 ];
 const GM_PLATFORMS = ["PC", "PS5", "PS4", "Xbox Series", "Xbox One", "Switch", "Celular", "Retrô", "Outra"];
+const GM_GENRES = [
+  "Ação",
+  "Aventura",
+  "RPG",
+  "Tiro",
+  "Estratégia",
+  "Quebra-cabeça",
+  "Plataforma",
+  "Corrida",
+  "Esportes",
+  "Simulação",
+  "Luta",
+  "Arcade",
+  "Indie",
+  "Casual",
+];
 const GM_MAX_SHARED = 60;
 function gmCoverOk(u) {
   return typeof u === "string" && u.length <= 240 && GM_COVER_RE.test(u);
@@ -35,6 +51,9 @@ function gmNormalizeItem(raw) {
     rating: Math.max(0, Math.min(10, Math.round(Number(x.rating) || 0))),
     review: String(x.review || "").slice(0, 280),
     date: /^\d{4}-\d{2}-\d{2}$/.test(String(x.date || "")) ? String(x.date) : "",
+    genres: (Array.isArray(x.genres) ? x.genres : [])
+      .filter((g, k, a) => GM_GENRES.includes(g) && a.indexOf(g) === k)
+      .slice(0, 3),
     replay: x.replay === true,
     lists: Array.isArray(x.lists) ? x.lists.filter((l) => typeof l === "string").slice(0, 20) : [],
   };
@@ -158,6 +177,7 @@ function gmFormHtml() {
     `<label for="gmTitle">Título</label><input id="gmTitle" maxlength="120" value="${esc(d.title)}">` +
     `<div class="formgrid"><div><label for="gmYear">Ano</label><input id="gmYear" type="number" min="1950" max="2100" value="${d.year || ""}"></div>` +
     `<div><label for="gmPlatform">Plataforma</label><select id="gmPlatform"><option value="">—</option>${plats.map((p) => `<option${d.platform === p ? " selected" : ""}>${esc(p)}</option>`).join("")}</select></div></div>` +
+    `<label for="gmGenre">Gênero principal <small class="meta">(usado só no seu recap)</small></label><select id="gmGenre"><option value="">—</option>${GM_GENRES.map((x) => `<option${(d.genres || [])[0] === x ? " selected" : ""}>${esc(x)}</option>`).join("")}</select>` +
     `<label for="gmStatus">Situação</label><select id="gmStatus">${GM_STATUS.map(([v, l]) => `<option value="${v}"${d.status === v ? " selected" : ""}>${l}</option>`).join("")}</select>` +
     `<div class="formgrid"><div><label for="gmHours">Horas jogadas</label><input id="gmHours" type="number" min="0" max="99999" value="${d.hours || ""}"></div>` +
     `<div><label for="gmDate">Quando zerou / jogou por último</label><input id="gmDate" type="date" value="${esc(d.date)}"></div></div>` +
@@ -259,6 +279,8 @@ function gmReadForm() {
   gmDraft.date = g("gmDate").value;
   gmDraft.rating = Number(g("gmRating").value) || 0;
   gmDraft.review = g("gmReview").value;
+  const gv = g("gmGenre").value;
+  if (gv !== ((gmDraft.genres || [])[0] || "")) gmDraft.genres = gv ? [gv] : [];
   gmDraft.replay = g("gmReplay").checked;
   gmDraft.lists = [...document.querySelectorAll("[data-gmlist]")].filter((c) => c.checked).map((c) => c.dataset.gmlist);
 }
@@ -285,6 +307,7 @@ window.gmSearch = async () => {
           year: Number(x.year) || null,
           cover: gmCoverOk(x.cover) ? x.cover : "",
           platform: String(x.platform || "").slice(0, 30),
+          genres: Array.isArray(x.genres) ? x.genres.filter((n) => GM_GENRES.includes(n)).slice(0, 3) : [],
         }));
       msg = gmSearchRes.length ? "" : "Nada encontrado. Digite o título à mão.";
     }
@@ -301,6 +324,7 @@ window.gmPick = (k) => {
   gmDraft.title = r.title;
   gmDraft.year = r.year;
   gmDraft.cover = r.cover;
+  gmDraft.genres = r.genres || [];
   if (r.platform && !gmDraft.platform) gmDraft.platform = GM_PLATFORMS.includes(r.platform) ? r.platform : "";
   gmSearchRes = null;
   gmSearchMsg = "";

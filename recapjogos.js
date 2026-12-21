@@ -51,9 +51,14 @@ function rjStats(items, period) {
     rated = list.filter((i) => i.rating),
     withHours = list.filter((i) => i.hours),
     years = list.filter((i) => i.year).map((i) => i.year),
-    plats = {};
-  for (const i of list) if (i.platform) plats[i.platform] = (plats[i.platform] || 0) + 1;
-  const favPlat = Object.entries(plats).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0] || null,
+    plats = {},
+    gens = {};
+  for (const i of list) {
+    if (i.platform) plats[i.platform] = (plats[i.platform] || 0) + 1;
+    for (const g of i.genres) gens[g] = (gens[g] || 0) + 1;
+  }
+  const topGen = Object.entries(gens).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0] || null,
+    favPlat = Object.entries(plats).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0] || null,
     top = [...rated].sort((a, b) => b.rating - a.rating || b.hours - a.hours)[0] || null,
     longest = [...withHours].sort((a, b) => b.hours - a.hours)[0] || null;
   return {
@@ -68,6 +73,9 @@ function rjStats(items, period) {
     avgStars: rated.length ? Math.round((rated.reduce((n, i) => n + i.rating, 0) / rated.length / 2) * 10) / 10 : 0,
     avgYear: years.length ? Math.round(years.reduce((n, y) => n + y, 0) / years.length) : 0,
     platforms: Object.keys(plats).length,
+    genresKnown: list.filter((i) => i.genres.length).length,
+    genreCount: Object.keys(gens).length,
+    topGenre: topGen ? { name: topGen[0], n: topGen[1] } : null,
     favPlat: favPlat ? { name: favPlat[0], n: favPlat[1] } : null,
     top,
     longest,
@@ -81,6 +89,25 @@ function rjStar(n) {
   return String(n).replace(".", ",");
 }
 // Perfil gamer: pontua cada traço, fica com o mais forte e, se houver, cita o segundo.
+function rjGenreTitle(g) {
+  const t = {
+    Ação: ["🥊", "Herói de Ação"],
+    Aventura: ["🗺️", "Desbravador"],
+    RPG: ["🎲", "Mestre de RPG"],
+    Tiro: ["🎯", "Atirador de Elite"],
+    Estratégia: ["♟️", "Estrategista de Plantão"],
+    "Quebra-cabeça": ["🧩", "Mente Brilhante"],
+    Plataforma: ["🦘", "Pulador Profissional"],
+    Corrida: ["🏎️", "Piloto de Fuga"],
+    Esportes: ["⚽", "Craque do Controle"],
+    Simulação: ["🏗️", "Arquiteto de Mundos"],
+    Luta: ["🥋", "Lutador de Arcade"],
+    Arcade: ["👾", "Rei do Fliperama"],
+    Indie: ["💎", "Garimpeiro de Indies"],
+    Casual: ["☕", "Jogador de Pausa"],
+  };
+  return t[g] || ["🎮", "Fiel ao " + g];
+}
 function rjArchetype(st, refYear) {
   const diff = st.avgYear ? refYear - st.avgYear : 0,
     traits = [];
@@ -112,6 +139,15 @@ function rjArchetype(st, refYear) {
       title: "Viajante do Tempo",
       line: `Seus jogos têm em média ${st.avgYear}. Clássico é clássico.`,
     });
+  if (st.topGenre && st.topGenre.n >= 2 && st.topGenre.n / Math.max(1, st.genresKnown) >= 0.5) {
+    const gt = rjGenreTitle(st.topGenre.name);
+    traits.push({
+      score: 0.55 + st.topGenre.n / Math.max(1, st.genresKnown) / 2,
+      emoji: gt[0],
+      title: gt[1],
+      line: `${st.topGenre.n} jogos de ${st.topGenre.name}. Você sabe do que gosta.`,
+    });
+  }
   if (st.platforms >= 3)
     traits.push({
       score: 0.7,
@@ -201,6 +237,14 @@ function rjSlides(st, full, refYear) {
       big: st.favPlat.name,
       sub: `${st.favPlat.n} ${st.favPlat.n === 1 ? "jogo zerado" : "jogos zerados"} nela`,
       note: st.platforms > 1 ? `${st.platforms} plataformas ${scope}` : "",
+    });
+  if (st.topGenre)
+    out.push({
+      kind: "big",
+      label: "GÊNERO FAVORITO",
+      big: st.topGenre.name,
+      sub: `${st.topGenre.n} ${st.topGenre.n === 1 ? "jogo zerado" : "jogos zerados"} desse gênero`,
+      note: st.genreCount > 1 ? `${st.genreCount} gêneros ${scope}` : "",
     });
   out.push({
     kind: "text",

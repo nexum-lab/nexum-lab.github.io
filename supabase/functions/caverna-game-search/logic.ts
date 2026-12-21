@@ -4,6 +4,7 @@ export interface GameResult {
   year: number | null;
   cover: string;
   platform: string;
+  genres: string[];
 }
 export function cleanQuery(q: unknown): string {
   return String(q ?? "")
@@ -24,6 +25,31 @@ export function coverUrl(u: unknown): string {
   if (typeof u !== "string") return "";
   const m = /^https:\/\/media\.rawg\.io\/media\/(games\/[A-Za-z0-9_/.-]+\.(?:jpg|jpeg|png|webp))$/.exec(u);
   return m ? "https://media.rawg.io/media/crop/600/400/" + m[1] : "";
+}
+const GENRE: Record<string, string> = {
+  action: "Ação",
+  adventure: "Aventura",
+  "role-playing-games-rpg": "RPG",
+  shooter: "Tiro",
+  strategy: "Estratégia",
+  puzzle: "Quebra-cabeça",
+  platformer: "Plataforma",
+  racing: "Corrida",
+  sports: "Esportes",
+  simulation: "Simulação",
+  fighting: "Luta",
+  arcade: "Arcade",
+  indie: "Indie",
+  casual: "Casual",
+};
+export function shapeGenres(raw: unknown): string[] {
+  const list = Array.isArray(raw) ? (raw as { slug?: string }[]) : [];
+  const out: string[] = [];
+  for (const g of list) {
+    const n = GENRE[String(g?.slug ?? "")];
+    if (n && !out.includes(n)) out.push(n);
+  }
+  return out.slice(0, 3);
 }
 const PLAT: Record<string, string> = {
   pc: "PC",
@@ -48,6 +74,7 @@ export function shapeResults(raw: unknown): GameResult[] {
         year: y >= 1950 && y <= 2100 ? y : null,
         cover: coverUrl(r.background_image),
         platform: first,
+        genres: shapeGenres(r.genres),
       };
     })
     .filter((r) => r.title)

@@ -4,9 +4,9 @@ import { loadFunctions } from './load-functions.mjs';
 
 const GM_COVER_RE = /^https:\/\/media\.rawg\.io\/media\/(crop\/\d+\/\d+\/)?games\/[A-Za-z0-9_/.-]+\.(jpg|jpeg|png|webp)$/;
 const GM_STATUS = [['playing'], ['done'], ['platinum'], ['queue'], ['paused'], ['dropped']];
-const g = loadFunctions(['gmCoverOk', 'gmNormalizeItem'], { GM_COVER_RE, GM_STATUS }, 'jogos.js');
+const g = loadFunctions(['gmCoverOk', 'gmNormalizeItem'], { GM_COVER_RE, GM_STATUS, GM_GENRES: ['Ação', 'RPG', 'Indie', 'Tiro'] }, 'jogos.js');
 const s = loadFunctions(
-  ['rjMonthName', 'rjPeriods', 'rjStats', 'rjStar', 'rjArchetype', 'rjDaysLabel', 'rjSlides', 'rjCaptionText'],
+  ['rjMonthName', 'rjPeriods', 'rjStats', 'rjStar', 'rjArchetype', 'rjGenreTitle', 'rjDaysLabel', 'rjSlides', 'rjCaptionText'],
   { gmNormalizeItem: g.gmNormalizeItem },
   'recapjogos.js',
 );
@@ -47,7 +47,7 @@ test('rjStats: totais do mês, melhor nota, maratona e plataforma favorita', () 
 });
 
 test('rjArchetype: escolhe o traço mais forte e cita o segundo', () => {
-  const base = { finished: 3, platinum: 0, hoursGames: 3, avgHours: 30, ratedCount: 0, avgStars: 0, avgYear: 0, platforms: 1 };
+  const base = { finished: 3, platinum: 0, hoursGames: 3, avgHours: 30, ratedCount: 0, avgStars: 0, avgYear: 0, platforms: 1, genresKnown: 0, genreCount: 0, topGenre: null };
   assert.equal(s.rjArchetype({ ...base, platinum: 3 }, 2026).title, 'Caçador de Platinas');
   assert.equal(s.rjArchetype({ ...base, avgHours: 90 }, 2026).title, 'Maratonista de Sofá');
   assert.equal(s.rjArchetype({ ...base, avgHours: 8 }, 2026).title, 'Velocista de Finais');
@@ -78,4 +78,20 @@ test('rjSlides: sem jogos não há cartas; com jogos vêm abertura, perfil e res
   assert.match(s.rjDaysLabel(48), /2 dias inteiros/);
   assert.equal(s.rjDaysLabel(10), '');
   assert.match(s.rjCaptionText(st, 'dezembro de 2026'), /2 zerados · 80 h/);
+});
+
+test('gêneros: estatística, perfil por gênero e carta do gênero favorito', () => {
+  const items = [
+    item({ title: 'A', genres: ['RPG', 'Ação'], hours: 30 }), item({ title: 'B', genres: ['RPG'], hours: 30 }),
+    item({ title: 'C', genres: ['Indie', 'xx'], hours: 30 }), item({ title: 'D', hours: 30 }),
+  ];
+  const st = J(s.rjStats(items, 'm:2026-12'));
+  assert.deepEqual(st.topGenre, { name: 'RPG', n: 2 });
+  assert.equal(st.genresKnown, 3);
+  assert.equal(st.genreCount, 3);
+  assert.equal(s.rjArchetype(st, 2026).title, 'Mestre de RPG');
+  const sl = J(s.rjSlides(st, 'dezembro de 2026', 2026));
+  assert.ok(sl.some((x) => x.label === 'GÊNERO FAVORITO' && x.big === 'RPG'));
+  const none = J(s.rjSlides(s.rjStats([item({ title: 'Z' })], 'm:2026-12'), 'x', 2026));
+  assert.ok(!none.some((x) => x.label === 'GÊNERO FAVORITO'));
 });
