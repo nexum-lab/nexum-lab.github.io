@@ -714,3 +714,13 @@ body.no-mentor [data-area="mentor"],body.no-mentor [data-page="mentor"],body.no-
 .tv-poster img + .tv-ph { display: none; }
 .tv-rev { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .tv-form { margin: 12px 0; }
+
+/* iPhone: campo com fonte menor que 16px faz o Safari dar zoom ao tocar e o zoom não volta (o menu inferior fica cortado
+   e a tela mais larga que o celular). Em telas de toque todo campo de texto usa 16px. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="hidden"]),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
