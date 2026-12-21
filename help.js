@@ -212,6 +212,21 @@ const HELP_SECTIONS = [
     tip: "Comece com um único projeto financeiro claro, como reserva de emergência.",
   },
   {
+    id: "jogos",
+    icon: "🎮",
+    title: "Stash de jogos",
+    page: "games",
+    where: "Mais → Stash de jogos",
+    what: "Sua coleção de jogos: plataforma, horas, nota de 0,5 a 5 estrelas, resenha curta, fila e listas, com um resumo do ano.",
+    steps: [
+      "Toque em «＋ Adicionar», use «Buscar pelo título» para trazer capa e ano (ou digite à mão) e escolha a situação: jogando, zerado, 100%, fila, pausado ou abandonei.",
+      "As abas separam Jogando, Zerados, Fila, Todos e Listas. Toque numa capa para editar, excluir ou criar um Story.",
+      "«📸 Story» gera uma imagem 9:16 «ZEREI UM JOGO» com capa, horas, nota e resenha para o Instagram (o app não posta sozinho).",
+      "O cartão «Mostrar para amigos» começa desligado: amigos só veem jogando, zerados e 100%, com nota, horas e capa. As resenhas têm um interruptor separado. Fila, pausados e abandonados nunca são compartilhados.",
+    ],
+    tip: "As listas ficam só no seu aparelho e na sua conta.",
+  },
+  {
     id: "telas",
     icon: "🎬",
     title: "Filmes e séries",

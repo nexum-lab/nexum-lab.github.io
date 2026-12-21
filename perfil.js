@@ -12,6 +12,8 @@ const PF_SHARE = [
   { k: "bookpct", mod: "books", on: false, label: "% lida dos livros que estou lendo" },
   { k: "screens", mod: "screens", on: false, label: "Filmes e séries que já vi (título, nota e pôster)" },
   { k: "screenreviews", mod: "screens", on: false, label: "Minhas resenhas de filmes e séries" },
+  { k: "games", mod: "games", on: false, label: "Jogos que joguei ou zerei (título, nota, horas e capa)" },
+  { k: "gamereviews", mod: "games", on: false, label: "Minhas resenhas de jogos" },
 ];
 const PF_MODULES = {
   habits: ["Hábitos", "habits"],
@@ -19,6 +21,7 @@ const PF_MODULES = {
   study: ["Estudo", "study"],
   books: ["Biblioteca", "books"],
   screens: ["Filmes e séries", "screens"],
+  games: ["Stash de jogos", "games"],
 };
 // Padrão de compartilhamento de um perfil novo (só amigos aceitos veem). Perfis antigos não mudam.
 function pfDefaultShare() {
@@ -253,6 +256,7 @@ async function pfApplyShare(share) {
   if (typeof shAfterProfileSave === "function") shAfterProfileSave();
   if (typeof fpAfterProfileSave === "function") fpAfterProfileSave();
   if (typeof tvAfterProfileSave === "function") tvAfterProfileSave();
+  if (typeof gmAfterProfileSave === "function") gmAfterProfileSave();
   pfShareCardsRender();
   pfRender();
   return true;
@@ -363,6 +367,7 @@ window.pfSave = async () => {
   if (typeof shAfterProfileSave === "function") shAfterProfileSave();
   if (typeof fpAfterProfileSave === "function") fpAfterProfileSave();
   if (typeof tvAfterProfileSave === "function") tvAfterProfileSave();
+  if (typeof gmAfterProfileSave === "function") gmAfterProfileSave();
 };
 window.pfDelete = async () => {
   if (!pfProfile || !sb || !currentUser) return;
