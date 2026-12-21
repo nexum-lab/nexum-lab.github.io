@@ -153,7 +153,7 @@ function bkDrawStory(book, cover) {
   // A faixa de cima e a de baixo ficam livres: o Instagram cobre esses trechos com a interface.
   ctx.fillStyle = st.accent;
   ctx.font = "800 40px " + F;
-  ctx.fillText("LI UM LIVRO", W / 2, 270);
+  ctx.fillText(book.storyLabel || "LI UM LIVRO", W / 2, 270);
   // capa
   const cw = 360,
     ch = 540,
@@ -207,13 +207,13 @@ function bkDrawStory(book, cover) {
     ctx.fillStyle = st.accent;
     ctx.font = "900 150px " + F;
     ctx.textAlign = "right";
-    const label = bkRatingLabel(o.rating);
+    const label = bkRatingLabel(book.storyMax === 5 ? o.rating / 2 : o.rating);
     ctx.fillText(label, W / 2 + 40, y + 80);
     ctx.textAlign = "left";
     ctx.fillStyle = st.ink;
     ctx.globalAlpha = 0.75;
     ctx.font = "700 56px " + F;
-    ctx.fillText("/10", W / 2 + 56, y + 80);
+    ctx.fillText(book.storyMax === 5 ? "/5" : "/10", W / 2 + 56, y + 80);
     ctx.globalAlpha = 1;
     ctx.textAlign = "center";
     y += 120;
