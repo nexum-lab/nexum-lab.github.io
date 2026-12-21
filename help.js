@@ -8,13 +8,15 @@ const HELP_SECTIONS = [
     what: "O Nexum Lab é o seu painel pessoal de rotina: hábitos, treino, alimentação, estudo, leitura, metas e revisão. Tudo fica salvo na sua conta e sincroniza entre aparelhos.",
     steps: [
       "Crie a conta com e-mail e senha (ou entre, se já tiver). Esqueceu a senha? Use «Recuperar senha».",
+      "Conta nova espera a aprovação do administrador: aparece «Aguardando aprovação» até ela ser liberada. Depois, toque em «Verificar de novo».",
+      "Na primeira vez, as boas-vindas perguntam seu nome, 3 hábitos, meta de água, treinos por semana, hora de dormir, dados para calcular suas calorias e o perfil. Dá para pular qualquer etapa e refazer depois em Configurações.",
       "Instalar no iPhone: abra o endereço no Safari, toque em Compartilhar → «Adicionar à Tela de Início» → «Adicionar».",
       "Instalar no Android: abra o endereço no Chrome, toque nos três pontinhos (⋮) → «Instalar app» (ou «Adicionar à tela inicial») → «Instalar». Assim ele abre como um aplicativo, sem barra do navegador.",
       "Vá em Mais → Configurações e toque em «Ativar lembretes push» para receber avisos no celular.",
       "Em Hábitos, crie de 3 a 5 hábitos simples. É melhor começar pequeno e manter do que começar grande e desistir.",
       "Volte para Hoje todos os dias: é a tela principal, onde você marca o que fez.",
     ],
-    tip: "Os botões da barra inferior levam às áreas principais. O botão «Mais» abre as demais telas. Tudo funciona igual no iPhone e no Android; a única diferença é o Modo Foco (veja a seção Assistente).",
+    tip: "Conta sem uso por mais de 10 dias pode receber um aviso do administrador. Toque em «Continuar usando» no banner da tela Hoje para manter a conta; sem resposta em 3 dias, ela é bloqueada (nada é apagado, e o administrador pode reativar). Os botões da barra inferior levam às áreas principais. O botão «Mais» abre as demais telas. Tudo funciona igual no iPhone e no Android; a única diferença é o Modo Foco (veja a seção Assistente).",
   },
   {
     id: "hoje",
@@ -28,7 +30,8 @@ const HELP_SECTIONS = [
       "A sequência (chama no topo) conta os dias seguidos em que você cumpriu o essencial.",
       "Água: use +250 ml, +500 ml ou +1 litro. Ao bater a meta diária (3 L por padrão), o hábito de beber água é marcado sozinho. Dá para mudar a meta em «Alterar minha meta diária».",
       "O botão «Recap do mês» mostra um resumo do mês em histórias (treino, corpo e hábitos). Dá para escolher meses anteriores.",
-      "Blocos do assistente, Execução e Estudo aparecem aqui quando estiverem ativos.",
+      "Com a meta de calorias calculada, a linha «Calorias de hoje» mostra quanto você já registrou no diário alimentar.",
+      "Blocos do assistente, Execução e Estudo aparecem aqui quando estiverem ativos. Conta nova começa sem blocos: crie os seus em Configurações → Assistente.",
     ],
     tip: "Abrir o app todo dia e marcar o que fez, mesmo que seja pouco, vale mais do que um dia perfeito isolado.",
   },
@@ -71,10 +74,12 @@ const HELP_SECTIONS = [
     steps: [
       "Treino: crie uma ficha em «Criar uma ficha» (dias, exercícios, séries, repetições, carga e descanso). Em «Treino», toque em «Iniciar este treino»; o cronômetro de descanso corre sozinho entre as séries. Ao finalizar, o treino vai para o Histórico e a Progressão.",
       "Treino avulso: registre uma sessão sem ficha, ou carregue os exercícios de uma ficha existente.",
-      "Alimentação: escolha o dia, toque em «Adicionar alimento», busque na base TACO ou leia o código de barras. Defina suas metas de calorias e macros em «Metas».",
+      "Alimentação: escolha o dia, toque em «Adicionar alimento», busque na base TACO ou leia o código de barras.",
+      "Calorias automáticas: no topo de Alimentação, informe sexo, idade, altura, peso (já vem do último registro em Evolução física), nível de atividade e objetivo (perder peso, manter ou ganhar massa). O app calcula sua taxa metabólica basal, o gasto diário, a meta de calorias e os macros, e usa isso nas barras do diário. Toque em «Refazer cálculo» quando mudar de objetivo. Você ainda pode ajustar os números à mão em «Metas».",
+      "Esforço e Story do treino: ao finalizar, escolha o nível de esforço (1 a 10). Em «Story de treino», monte uma imagem com duração, volume, séries e esforço (veja a seção Stories).",
       "Evolução física: em «Nova avaliação», só a data é obrigatória. Registre peso, gordura e medidas quando quiser e veja o gráfico no tempo.",
     ],
-    tip: "Você pode importar fichas de treino em JSON no botão «Importar JSON» da tela de fichas.",
+    tip: "As calorias são uma estimativa educativa (fórmula de Mifflin-St Jeor); nutricionista ou médico ajustam melhor para o seu caso. Você pode importar fichas de treino em JSON no botão «Importar JSON».",
   },
   {
     id: "execucao",
@@ -148,7 +153,7 @@ const HELP_SECTIONS = [
     where: "Mais → Configurações → Assistente",
     what: "Blocos de tempo do dia (estudo, leitura, treino, projeto, sono). Ao iniciar um bloco, o app abre um atalho do iPhone que liga o Modo Foco.",
     steps: [
-      "Em Configurações → Assistente, ajuste seus blocos e horários e toque em «Salvar assistente».",
+      "Em Configurações → Assistente, toque em «+ Novo bloco», defina nome, horário e dias, e toque em «Salvar assistente». Conta nova começa sem blocos.",
       "iPhone: abra o app Atalhos → «+» → ação «Definir Foco» (escolha o Foco e «Ativar»). Dê ao atalho o mesmo nome do campo no app (ex.: Foco Estudo).",
       "Android: o app não liga o Não Perturbe sozinho. Ative o modo manualmente (Configurações → Bem-estar digital / Modos e rotinas → Não perturbe ou Modo de foco), ou crie uma rotina no app «Modos e Rotinas» (Samsung) ou «Bixby Routines» que ligue o modo no horário do bloco. Os avisos do app continuam funcionando.",
       "Ative os lembretes push para o assistente avisar na hora de cada bloco e cobrar quando você deixar passar.",
@@ -207,6 +212,36 @@ const HELP_SECTIONS = [
     tip: "Comece com um único projeto financeiro claro, como reserva de emergência.",
   },
   {
+    id: "stories",
+    icon: "📸",
+    title: "Stories e legendas",
+    where: "Biblioteca, Treino, Constância, Estudo e Sonhos",
+    what: "Imagens prontas para postar nos Stories do Instagram, com a marca Nexum Lab. Nada é publicado sozinho: você escolhe, vê a prévia e compartilha.",
+    steps: [
+      "Livro: em Biblioteca, toque em «Story» no livro. Treino: em Treino → «Story de treino», escolha uma sessão (pode ser antiga) ou aceite a sugestão ao finalizar o treino.",
+      "Sequência: em Hoje → Constância, «Story da sequência». Semana: em Revisão, «Story da semana». Recorde: ao bater uma carga recorde, «Story do recorde». Estudo: ao concluir uma sessão de 15 minutos ou mais, ou pelo botão ao lado do estudo da semana. Sonho: no detalhe do sonho.",
+      "Para pôr uma foto da galeria ou da câmera, use «Escolher da galeria» ou «Tirar foto». A foto só entra na imagem e não é guardada no app.",
+      "Escolha a moldura (roxo, verde ou fogo) e toque em «Compartilhar no Story», ou «Salvar imagem». Na tela de compartilhar, escolha Instagram (Stories).",
+      "«Copiar legenda» deixa um texto pronto para colar no post.",
+    ],
+    tip: "Finanças, dados pessoais e o Mentor nunca aparecem nos Stories.",
+  },
+  {
+    id: "admin",
+    icon: "🛡️",
+    title: "Administração: contas",
+    page: "admin",
+    where: "Mais → Administração",
+    what: "Só a administradora vê esta área. Aprova cadastros novos e cuida das contas que ficaram sem uso.",
+    steps: [
+      "Cadastros novos: cada conta criada espera sua decisão. Toque em «Aprovar» ou «Recusar»; um aviso aparece na tela Hoje quando houver pedidos.",
+      "Contas e inatividade: a lista mostra o último acesso de cada conta, as mais paradas primeiro. Com 10 dias ou mais sem uso você recebe um push e um aviso na tela Hoje.",
+      "«Manter» recomeça a contagem. «Avisar» envia a sua mensagem (push e banner) com 3 dias de prazo: se a pessoa tocar em «Continuar usando», o aviso some; se não, a conta é bloqueada automaticamente.",
+      "«Bloquear» tira o acesso na hora, e «Reativar» devolve. Bloquear não apaga nada. Excluir uma conta de vez é só pelo painel de contas, com confirmação dupla.",
+    ],
+    tip: "Sua conta de administradora não entra nessas regras, e o Mentor continua exclusivo dela.",
+  },
+  {
     id: "config",
     icon: "⚙️",
     title: "Configurações e dados",
@@ -216,6 +251,9 @@ const HELP_SECTIONS = [
     steps: [
       "Lembretes: toque em «Permitir notificações» e depois em «Ativar lembretes push» (uma vez em cada aparelho). No iPhone, as notificações só funcionam com o app instalado na Tela de Início (iOS 16.4 ou mais novo). No Android funcionam também no Chrome, mas instalar o app é mais confiável.",
       "Avisos do dia: escolha quais mensagens quer receber e em que horário (horário de Brasília).",
+      "Hora de dormir: informe em «Avisos do dia». O resumo do dia chega 30 minutos antes de dormir e o «Feche o dia», 1 hora antes (quem trabalha à noite pode usar um horário de manhã). Sem horário, o resumo sai às 23:30.",
+      "Meu perfil: escolha seu @, nome, bio e foto (ou um avatar). O que você aceita mostrar aos amigos começa desligado, e finanças, sonhos, anotações, cargas, peso, humor e Mentor nunca são compartilhados.",
+      "«Refazer a configuração inicial» abre de novo as boas-vindas.",
       "Cores do app: monte seu tema e toque em «Aplicar».",
       "Dados: «Exportar dados» baixa um backup .json; «Importar dados» restaura um backup.",
     ],
@@ -235,7 +273,8 @@ function helpHtml(openId) {
     logged = !!shell && getComputedStyle(shell).display !== "none",
     list = HELP_SECTIONS.filter(
       (s) =>
-        (s.id !== "mentor" || (typeof adminAuthorized !== "undefined" && adminAuthorized)) && helpMatches(s, helpQuery),
+        (!["mentor", "admin"].includes(s.id) || (typeof adminAuthorized !== "undefined" && adminAuthorized)) &&
+        helpMatches(s, helpQuery),
     );
   return (
     `<div class="hp-head"><div><span class="as-eyebrow">GUIA</span><h2>Como usar o app</h2></div>` +
