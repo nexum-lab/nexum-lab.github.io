@@ -779,3 +779,11 @@ body.no-mentor [data-area="mentor"],body.no-mentor [data-page="mentor"],body.no-
   .ex-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   #nexumAreas .area-plus .ti { margin-top: 0; }
 }
+.nv-chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 10px; margin: 0 0 4px; scrollbar-width: none; }
+.nv-chips::-webkit-scrollbar { display: none; }
+.nv-chip {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 8px 14px; border-radius: 999px;
+  font-size: 13px; font-weight: 700; white-space: nowrap;
+  border: 1.5px solid color-mix(in srgb, var(--c1) 30%, var(--line)); background: color-mix(in srgb, var(--c0), var(--ink) 6%);
+}
+.nv-chip-edit { opacity: 0.8; }

@@ -957,6 +957,15 @@ test('Navegação: barra de 5 abas, Explorar com busca e fixados, Você e regist
   await page.waitForSelector('#appShell', { state: 'visible' });
   assert.deepEqual(await page.locator('#nexumAreas [data-area]').evaluateAll((l) => l.map((b) => b.dataset.area)), ['today', 'explore', 'quick', 'friends', 'you']);
   assert.equal(await page.locator('#moreSheet, #moreBtn').count(), 0);
+  await page.waitForSelector('#todayShortcuts .nv-chip');
+  assert.match(await page.locator('#todayShortcuts').innerText(), /Finanças[\s\S]*Metas[\s\S]*Estudo[\s\S]*Filmes e séries/);
+  await page.click('#todayShortcuts [data-on-click="showPage(\'goals\')"]');
+  await page.waitForSelector('#page-goals:not(.hidden)');
+  await page.click('#nexumAreas [data-area="today"]');
+  await page.click('#todayShortcuts [data-on-click="nvEditPins()"]');
+  await page.waitForSelector('#exRoot .ex-tile.pinned');
+  assert.equal(await page.evaluate(() => nvEdit), true);
+  await page.click('#exRoot [data-on-click="nvEditToggle()"]');
   await page.click('#nexumAreas [data-area="explore"]');
   await page.waitForSelector('#exRoot .ex-tile');
   const all = await page.locator('#exRoot').innerText();
