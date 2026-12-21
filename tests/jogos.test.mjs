@@ -5,7 +5,7 @@ import { loadFunctions } from './load-functions.mjs';
 
 const GM_COVER_RE = /^https:\/\/media\.rawg\.io\/media\/(crop\/\d+\/\d+\/)?games\/[A-Za-z0-9_/.-]+\.(jpg|jpeg|png|webp)$/;
 const GM_STATUS = [['playing'], ['done'], ['platinum'], ['queue'], ['paused'], ['dropped']];
-const s = loadFunctions(['gmCoverOk', 'gmNormalizeItem', 'gmPayload', 'gmSafeShared', 'gmYearSummary', 'gmCaption'], { GM_COVER_RE, GM_STATUS, GM_MAX_SHARED: 60, tvStars: (r) => (r ? '★'.repeat(Math.floor(r / 2)) : '') }, 'jogos.js');
+const s = loadFunctions(['gmCoverOk', 'gmNormalizeItem', 'gmPayload', 'gmSafeShared', 'gmYearSummary', 'gmCaption'], { GM_COVER_RE, GM_STATUS, GM_GENRES: ['Ação', 'RPG', 'Indie', 'Tiro'], GM_MAX_SHARED: 60, tvStars: (r) => (r ? '★'.repeat(Math.floor(r / 2)) : '') }, 'jogos.js');
 const J = (x) => JSON.parse(JSON.stringify(x));
 const C = 'https://media.rawg.io/media/crop/600/400/games/abc/abc123.jpg';
 
@@ -50,4 +50,9 @@ test('SQL dos jogos: RLS, anon sem acesso, capa só do RAWG', () => {
   for (const f of ['caverna_games_put', 'caverna_games_clear', 'caverna_friend_profile', 'caverna_activity_put']) assert.match(sql, new RegExp('revoke all on function public\\.' + f));
   assert.match(sql, /media\\\.rawg\\\.io/);
   assert.doesNotMatch(sql, /create policy|mentor|finance|dream/i);
+});
+
+test('gmNormalizeItem: gêneros só da lista, sem repetir, até 3', () => {
+  assert.deepEqual(J(s.gmNormalizeItem({ title: 'A', genres: ['RPG', 'RPG', 'xx', 'Ação', 'Indie', 'Tiro'] })).genres, ['RPG', 'Ação', 'Indie']);
+  assert.deepEqual(J(s.gmNormalizeItem({ title: 'A' })).genres, []);
 });

@@ -890,7 +890,7 @@ test('Stash de jogos: busca, salva, resumo do ano, Story e envio só com permiss
   await page.route('https://media.rawg.io/**', (r) => r.fulfill({ contentType: 'image/png', body: PNG }));
   await page.waitForSelector('#appShell', { state: 'visible' });
   await page.evaluate(() => {
-    window.__gmedia = { results: [{ title: 'Hades', year: 2020, platform: 'Switch', cover: 'https://media.rawg.io/media/crop/600/400/games/x/y.jpg' }] };
+    window.__gmedia = { results: [{ title: 'Hades', year: 2020, platform: 'Switch', genres: ['Ação'], cover: 'https://media.rawg.io/media/crop/600/400/games/x/y.jpg' }] };
     pfProfile = pfNormalize({ username: 'eu', display_name: 'Eu', visible: true, share: {} });
     pfStatus = 'ready';
     pfUserId = currentUser.id;
@@ -903,6 +903,7 @@ test('Stash de jogos: busca, salva, resumo do ano, Story e envio só com permiss
   await page.click('#gmRoot [data-on-click="gmPick(0)"]');
   assert.equal(await page.inputValue('#gmTitle'), 'Hades');
   assert.equal(await page.inputValue('#gmPlatform'), 'Switch');
+  assert.equal(await page.inputValue('#gmGenre'), 'Ação');
   await page.selectOption('#gmStatus', 'done');
   await page.fill('#gmHours', '30');
   await page.selectOption('#gmRating', '10');
