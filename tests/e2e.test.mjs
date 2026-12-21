@@ -886,6 +886,8 @@ test('Celular: campos de texto têm 16px ou mais (evita o zoom do iPhone que cor
 
 test('Stash de jogos: busca, salva, resumo do ano, Story e envio só com permissão', async () => {
   const { ctx, page, problems } = await openApp(true);
+  const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+  await page.route('https://media.rawg.io/**', (r) => r.fulfill({ contentType: 'image/png', body: PNG }));
   await page.waitForSelector('#appShell', { state: 'visible' });
   await page.evaluate(() => {
     window.__gmedia = { results: [{ title: 'Hades', year: 2020, platform: 'Switch', cover: 'https://media.rawg.io/media/crop/600/400/games/x/y.jpg' }] };
