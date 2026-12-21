@@ -491,6 +491,7 @@ function showApp(user) {
   $("appShell").style.display = "block";
   $("userEmail").textContent = user.email || "Conta conectada";
   checkAdminAccess(user);
+  if (typeof pfLoad === "function") pfLoad();
 }
 function freshData() {
   return {
@@ -4342,6 +4343,8 @@ function renderAll() {
   if (pageVisible("exec") && typeof exRender === "function" && !document.activeElement?.closest?.("#page-exec"))
     exRender();
   if (pageVisible("review") && typeof exReviewRender === "function") exReviewRender();
+  if (pageVisible("settings") && typeof pfRender === "function" && !document.activeElement?.closest?.("#profileCard"))
+    pfRender();
   if (pageVisible("gratitude")) renderGratitude();
   if (pageVisible("failures")) renderFailures();
   if (pageVisible("training")) renderTraining();
