@@ -120,7 +120,7 @@ function amRender() {
         )
       : "") +
     (hasProfile
-      ? `<div class="actions" style="margin-top:10px"><button type="button" class="small" data-on-click="amInvite()">🔗 Convidar por link</button><button type="button" class="small" data-on-click="fpOpen('${esc(currentUser.id)}')">💬 Meu mural e perfil</button></div>`
+      ? `<div class="actions" style="margin-top:10px"><button type="button" class="small" data-on-click="amInvite()">🔗 Convidar por link</button><button type="button" class="small" data-on-click="fpOpen('${esc(currentUser.id)}')">💬 Meu mural e perfil</button><button type="button" class="small" data-on-click="fpOpen('${esc(currentUser.id)}', true)">👀 Como meus amigos me veem</button></div>`
       : "") +
     `</div>`;
   const L = amList || amNormalizeList(null);

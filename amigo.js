@@ -84,6 +84,7 @@ let fpProf = null,
   fpWall = [],
   fpWallStatus = "idle",
   fpWallPushOn = true,
+  fpPreview = false,
   fpLastPush = 0,
   fpLastKey = "",
   fpPushing = false,
@@ -104,9 +105,10 @@ async function fpWallLoad() {
   }
   if (typeof amBannerRender === "function") amBannerRender();
 }
-async function fpOpen(userId) {
+async function fpOpen(userId, preview) {
   if (!sb || !currentUser) return;
   fpUserId = String(userId || "");
+  fpPreview = preview === true && fpUserId === String(currentUser.id);
   fpProf = null;
   fpStatus = "loading";
   showPage("friend");
@@ -251,9 +253,12 @@ function fpRender() {
     shelf = typeof shSafeBooks === "function" ? shSafeBooks(p.shelf) : [],
     acts = Array.isArray(p.activities) ? p.activities : [];
   let html = back + `<div class="card fp-card">${fpHeadHtml(p)}`;
-  html += p.me
-    ? `<p class="meta">É assim que seus amigos aceitos veem você. Para mudar, use o cartão «Mostrar para amigos» de cada módulo.</p>`
-    : `<div class="actions"><button type="button" class="small" data-on-click="amRemove('${esc(p.user_id)}')">Remover amigo</button><button type="button" class="small danger" data-on-click="amBlock('${esc(p.user_id)}')">Bloquear</button></div>`;
+  const prev = p.me && fpPreview;
+  html += prev
+    ? `<p class="meta"><b>👀 Prévia:</b> é assim que seus amigos aceitos veem o seu perfil. Para mudar, use o cartão «Mostrar para amigos» de cada módulo.</p><div class="actions"><button type="button" class="small primary" data-on-click="fpPreviewSet(false)">← Voltar ao meu mural</button></div>`
+    : p.me
+      ? `<p class="meta">Aqui estão o seu mural e o seu perfil.</p><div class="actions"><button type="button" class="small primary" data-on-click="fpPreviewSet(true)">👀 Ver como meus amigos veem</button></div>`
+      : `<div class="actions"><button type="button" class="small" data-on-click="amRemove('${esc(p.user_id)}')">Remover amigo</button><button type="button" class="small danger" data-on-click="amBlock('${esc(p.user_id)}')">Bloquear</button></div>`;
   html += `</div>`;
   if (lines.length)
     html += `<div class="card"><h3>🏆 Semana</h3>${lines.map(([i, t]) => `<div class="listitem"><span class="fp-ico" aria-hidden="true">${i}</span> ${esc(t)}</div>`).join("")}</div>`;
@@ -274,7 +279,13 @@ function fpRender() {
     !(Array.isArray(p.games) && p.games.length)
   )
     html += `<div class="card"><p class="meta">${p.me ? "Você ainda não está compartilhando nada." : "Esta pessoa ainda não liberou nada para amigos."}</p></div>`;
-  html += p.me ? fpWallHtml(p) : fpComposeHtml(p);
+  if (prev && typeof pfProfile !== "undefined" && pfProfile && pfProfile.visible === false)
+    html += `<div class="card"><p class="meta">⚠️ Seu perfil está em modo invisível: seus amigos não conseguem abrir esta página. Para aparecer, desmarque «Modo invisível» no seu perfil.</p></div>`;
+  html += prev
+    ? `<div class="fp-preview-lock" inert>${fpComposeHtml(p)}</div>`
+    : p.me
+      ? fpWallHtml(p)
+      : fpComposeHtml(p);
   box.innerHTML = html;
 }
 async function fpSend(text) {
@@ -321,6 +332,11 @@ window.fpWallDelete = async (id) => {
   if (error) return toast("Não consegui apagar agora.");
   fpWall = fpWall.filter((m) => m.id !== id);
   fpRender();
+};
+window.fpPreviewSet = (on) => {
+  fpPreview = on === true;
+  fpRender();
+  window.scrollTo(0, 0);
 };
 window.fpWallPush = async (on) => {
   const { error } = await sb.rpc("caverna_wall_push_setting", { on_: on === true });
