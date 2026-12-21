@@ -36,6 +36,7 @@ function wkStats(session) {
     sets,
     totalSets: Number(s.totalSets) || sets,
     duration: Math.max(0, Math.round(Number(s.duration) || 0)),
+    effort: Math.min(10, Math.max(0, Math.round(Number(s.effort) || 0))),
     exercises: exercises.filter((e) => e.sets > 0),
   };
 }
@@ -120,18 +121,26 @@ function wkDraw(session, photo, styleId, handle) {
   ctx.textAlign = "left";
   ctx.font = "900 46px " + F;
   ctx.fillText("NEXUM LAB", 182, 326);
-  // título
+  // título: grupos musculares do dia (ex.: Peito, ombro e tríceps), ficha e data
   ctx.fillStyle = "#ffffff";
   ctx.font = "800 40px " + F;
   ctx.fillText("TREINO CONCLUÍDO ✓", 80, 1010);
+  const label = session.dayLabel ? String(session.dayLabel) : "",
+    main = label || session.programName || "Treino",
+    sub = [label ? session.programName : "", session.day ? "Dia " + session.day : "", wkFmtDate(session.date)]
+      .filter(Boolean)
+      .join(" · ");
   ctx.fillStyle = "#fff";
-  ctx.font = "900 70px " + F;
-  const title = [session.programName, session.day ? "Dia " + session.day : ""].filter(Boolean).join(" · ") || "Treino",
-    label = session.dayLabel ? String(session.dayLabel) : "";
-  ctx.fillText(title.length > 24 ? title.slice(0, 23) + "…" : title, 80, 1092);
+  let tf = 76;
+  ctx.font = "900 " + tf + "px " + F;
+  while (ctx.measureText(main).width > W - 160 && tf > 38) {
+    tf -= 4;
+    ctx.font = "900 " + tf + "px " + F;
+  }
+  ctx.fillText(main, 80, 1092);
   ctx.globalAlpha = 0.8;
   ctx.font = "500 38px " + F;
-  ctx.fillText([label, wkFmtDate(session.date)].filter(Boolean).join(" · "), 80, 1148);
+  ctx.fillText(sub.length > 40 ? sub.slice(0, 39) + "…" : sub, 80, 1148);
   ctx.globalAlpha = 1;
   // números
   const tiles = [
@@ -139,8 +148,12 @@ function wkDraw(session, photo, styleId, handle) {
     ["VOLUME TOTAL", wkFmtKg(stats.volume)],
     ["SÉRIES", String(stats.sets)],
   ];
-  const tw = [290, 410, 180],
-    gap = 20;
+  let tw = [290, 410, 180];
+  if (stats.effort) {
+    tiles.push(["ESFORÇO", stats.effort + "/10"]);
+    tw = [230, 270, 150, 190];
+  }
+  const gap = 20;
   let x = 80;
   tiles.forEach(([lab, val], i) => {
     ctx.fillStyle = "rgba(255,255,255,0.12)";
@@ -223,6 +236,7 @@ function wkPreview() {
 function wkRender() {
   const box = document.getElementById("wkStory");
   if (!box) return;
+  if (wkPicking) return wkRenderPick(box);
   const s = wkId && wkSession(wkId);
   if (!s) {
     box.classList.add("hidden");
@@ -233,9 +247,10 @@ function wkRender() {
   box.innerHTML =
     `<div class="bk-notes-card"><div class="pv-card-head"><h3>Story do treino</h3><button type="button" class="small" data-on-click="wkStoryClose()">✕ Fechar</button></div>` +
     `<div id="wkStoryPrev" class="bk-story-prev"></div>` +
-    `<p class="meta">${esc(wkFmtDuration(st.duration))} · ${esc(wkFmtKg(st.volume))} levantados · ${st.sets} séries</p>` +
+    `<p class="meta">${esc(wkFmtDuration(st.duration))} · ${esc(wkFmtKg(st.volume))} levantados · ${st.sets} séries${s.dayLabel ? " · " + esc(s.dayLabel) : ""}${st.effort ? " · esforço " + st.effort + "/10" : ""}</p>` +
     `<div class="st-uprow"><label class="st-upload">📷 Tirar foto<input type="file" accept="image/*" capture="environment" data-on-change="wkStoryPhoto(this)"></label>` +
     `<label class="st-upload">🖼 Escolher da galeria<input type="file" accept="image/*" data-on-change="wkStoryPhoto(this)"></label></div>` +
+    `<label>Nível de esforço</label><div class="st-chips">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => `<button type="button" class="small${n === st.effort ? " primary" : ""}" data-on-click="wkStoryEffort(${n})">${n || "—"}</button>`).join("")}</div>` +
     `<label>Moldura</label><div class="st-chips">${WK_STYLES.map((x) => `<button type="button" class="small${x.id === wkStyle ? " primary" : ""}" data-on-click="wkStoryStyle('${x.id}')">${esc(x.name)}</button>`).join("")}</div>` +
     `<input class="rc-handle" maxlength="30" placeholder="Seu @ ou nome no rodapé (opcional)" value="${esc(wkHandle())}" data-on-change="wkStoryHandle(this.value)">` +
     `<div class="actions"><button type="button" class="primary" data-on-click="wkStoryShare()">📸 Compartilhar no Story</button><button type="button" class="small" data-on-click="wkStorySave()">⬇ Salvar imagem</button></div>` +
@@ -243,13 +258,47 @@ function wkRender() {
   box.classList.remove("hidden");
   wkPreview();
 }
+let wkPicking = false;
+function wkRenderPick(box) {
+  const list = (data.workoutSessions || [])
+    .slice()
+    .sort((a, b) => (b.date || "").localeCompare(a.date || ""))
+    .slice(0, 20);
+  box.innerHTML =
+    `<div class="bk-notes-card"><div class="pv-card-head"><h3>Story de um treino</h3><button type="button" class="small" data-on-click="wkStoryClose()">✕ Fechar</button></div>` +
+    (list.length
+      ? `<p class="meta">Escolha o treino que você quer postar.</p>` +
+        list
+          .map((s) => {
+            const st = wkStats(s);
+            return `<div class="workout-day-session"><div class="row"><strong>${esc(s.dayLabel || s.programName || "Treino")}</strong><span class="meta">${esc(wkFmtDate(s.date))}</span></div><div class="workout-day-session-meta">${esc(wkFmtKg(st.volume))} · ${st.sets} séries · ${esc(wkFmtDuration(st.duration))}${st.effort ? " · esforço " + st.effort + "/10" : ""}</div><div class="actions"><button type="button" class="small primary" data-on-click="wkStoryOpen('${esc(s.id)}')">📸 Montar Story</button></div></div>`;
+          })
+          .join("")
+      : `<div class="empty">Você ainda não finalizou nenhum treino pela ficha.</div>`) +
+    `</div>`;
+  box.classList.remove("hidden");
+}
+window.wkStoryPick = () => {
+  wkId = "";
+  wkPicking = true;
+  wkRender();
+};
+window.wkStoryEffort = (n) => {
+  const s = wkSession(wkId);
+  if (!s) return;
+  s.effort = Math.min(10, Math.max(0, Number(n) || 0));
+  save();
+  wkRender();
+};
 window.wkStoryOpen = (id) => {
   if (!wkSession(id)) return toast("Treino não encontrado.");
+  wkPicking = false;
   wkId = id;
   wkPhoto = null;
   wkRender();
 };
 window.wkStoryClose = () => {
+  wkPicking = false;
   wkId = "";
   wkPhoto = null;
   wkRender();

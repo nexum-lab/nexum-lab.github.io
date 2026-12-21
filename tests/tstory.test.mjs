@@ -22,7 +22,7 @@ test('wkStats: volume só das séries concluídas, com carga e reps reais', () =
 });
 
 test('wkStats: dados faltando não quebram', () => {
-  assert.deepEqual(J(s.wkStats(null)), { volume: 0, sets: 0, totalSets: 0, duration: 0, exercises: [] });
+  assert.deepEqual(J(s.wkStats(null)), { volume: 0, sets: 0, totalSets: 0, duration: 0, effort: 0, exercises: [] });
   assert.equal(J(s.wkStats({ exercises: [{ name: 'X', doneSets: [0], actualLoads: { 0: 'abc' } }] })).volume, 0);
   assert.equal(J(s.wkStats({ exercises: [{ name: 'X', doneSets: [0], actualLoads: { 0: '12,5' }, repsMin: 10 }] })).volume, 125);
 });

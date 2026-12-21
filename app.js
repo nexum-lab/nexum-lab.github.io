@@ -4001,6 +4001,7 @@ $("finishTrainingBtn").onclick = async () => {
     completedSets: done,
     totalSets: total,
     duration: Math.max(1, Math.round((Date.now() - activeTraining.startedAt) / 60000)),
+    effort: Number($("finishEffort")?.value) || 0,
     exercises: activeTraining.exercises.map((x) => ({
       ...x,
       doneSets: [...x.doneSets],
@@ -4041,6 +4042,7 @@ $("finishTrainingBtn").onclick = async () => {
     });
   }
   activeTraining = null;
+  if ($("finishEffort")) $("finishEffort").value = "";
   stopRestTimer();
   restRemaining = 0;
   clearTrainingDraft();
