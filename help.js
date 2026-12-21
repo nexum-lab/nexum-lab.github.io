@@ -220,6 +220,7 @@ const HELP_SECTIONS = [
     what: "Um diário estilo Letterboxd: o que você assistiu, nota de 0,5 a 5 estrelas, resenha curta, séries em andamento, «quero ver» e listas.",
     steps: [
       "Toque em «＋ Adicionar», escolha Filme ou Série, escreva o título, a nota e (se quiser) uma resenha de até 280 caracteres.",
+      "Dentro do formulário, «Buscar pelo título» traz título, ano e pôster automaticamente. Se não achar, é só digitar à mão.",
       "As abas separam Filmes, Séries, «Quero ver» e Listas. Toque num cartão para editar, excluir ou criar um Story.",
       "«📸 Story» gera uma imagem 9:16 com a nota e a resenha para compartilhar no Instagram (o app não posta sozinho).",
       "O cartão «Mostrar para amigos» (no topo) começa desligado: amigos só veem título, nota e pôster do que você liberar. As resenhas têm um interruptor separado. «Quero ver» e abandonados nunca são compartilhados.",

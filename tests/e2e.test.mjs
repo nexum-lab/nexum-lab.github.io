@@ -55,7 +55,7 @@ window.supabase = { createClient() {
       window.__rpcs = (window.__rpcs || []).concat(n + (a && a.target ? ':' + a.target : ''));
       return { data: n === 'caverna_friend_request' ? 'pending_out' : null, error: null };
     },
-    functions: { invoke: async () => ({ data: null, error: null }) },
+    functions: { invoke: async (name, o) => (name === 'caverna-media-search' ? { data: window.__media || { results: [] }, error: null } : { data: null, error: null }) },
   };
 } };`;
 
@@ -839,6 +839,28 @@ test('Filmes e séries: adiciona, avalia, lista, Story e envio só com permissã
   await page.click('#tvRoot [data-on-click^="tvStoryOpen"]');
   await page.waitForSelector('#tvStory .bk-story-cv');
   assert.match(await page.locator('#tvStory').innerText(), /Story · Duna/);
+  assert.deepEqual(problems.filter(p => !/Failed to load resource/.test(p)), []);
+  await ctx.close();
+});
+
+test('Filmes e séries: busca preenche título, ano e pôster', async () => {
+  const { ctx, page, problems } = await openApp(true);
+  await page.waitForSelector('#appShell', { state: 'visible' });
+  await page.evaluate(() => {
+    window.__media = { results: [{ title: 'Duna', year: 2021, poster: 'https://image.tmdb.org/t/p/w342/p.jpg' }, { title: 'Duna: Parte Dois', year: 2024, poster: 'http://evil.com/x.jpg' }] };
+    showPage('screens');
+  });
+  await page.click('#tvRoot [data-on-click="tvNew()"]');
+  await page.fill('#tvSearchQ', 'duna');
+  await page.click('#tvRoot [data-on-click="tvSearch()"]');
+  await page.waitForSelector('#tvRoot [data-on-click="tvPick(1)"]');
+  assert.equal(await page.locator('#tvRoot .tv-form img[src^="http://evil"]').count(), 0);
+  await page.click('#tvRoot [data-on-click="tvPick(0)"]');
+  assert.equal(await page.inputValue('#tvTitle'), 'Duna');
+  assert.equal(await page.inputValue('#tvYear'), '2021');
+  await page.click('#tvRoot [data-on-click="tvSave()"]');
+  await page.waitForSelector('#tvRoot .tv-card img');
+  assert.equal(await page.evaluate(() => data.screens.items[0].poster), 'https://image.tmdb.org/t/p/w342/p.jpg');
   assert.deepEqual(problems.filter(p => !/Failed to load resource/.test(p)), []);
   await ctx.close();
 });

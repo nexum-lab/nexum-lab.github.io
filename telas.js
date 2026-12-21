@@ -91,7 +91,9 @@ function tvCaption(i) {
 }
 
 /* ---------- estado e tela ---------- */
-let tvTab = "m", // m filmes | s séries | q quero ver | l listas
+let tvSearchRes = null, // null | [] | resultados da busca
+  tvSearchMsg = "",
+  tvTab = "m", // m filmes | s séries | q quero ver | l listas
   tvDraft = null, // item em edição (ou novo)
   tvStoryId = "",
   tvStoryStyle = "roxo",
@@ -120,6 +122,20 @@ function tvCardHtml(raw) {
     `<strong>${esc(i.title)}</strong><span class="meta">${i.year || ""}${i.rating ? " · " + tvStars(i.rating) : ""}</span></button>`
   );
 }
+function tvSearchHtml() {
+  return (
+    `<label for="tvSearchQ">Buscar pelo título (com pôster)</label><div class="row" style="flex-wrap:wrap"><input id="tvSearchQ" maxlength="80" placeholder="Ex.: Duna" style="flex:1;min-width:180px"><button type="button" class="small primary" data-on-click="tvSearch()">Buscar</button></div>` +
+    (tvSearchMsg ? `<p class="meta" role="status">${esc(tvSearchMsg)}</p>` : "") +
+    (tvSearchRes && tvSearchRes.length
+      ? `<div class="tv-grid">${tvSearchRes
+          .map(
+            (r, k) =>
+              `<button type="button" class="tv-card" data-on-click="tvPick(${k})">${tvPosterHtml({ title: r.title, poster: r.poster })}<strong>${esc(r.title)}</strong><span class="meta">${r.year || ""}</span></button>`,
+          )
+          .join("")}</div>`
+      : "")
+  );
+}
 function tvFormHtml() {
   const d = tvDraft,
     lists = tvData().lists;
@@ -129,6 +145,7 @@ function tvFormHtml() {
   return (
     `<div class="card tv-form"><h3>${d.id ? "Editar" : "Adicionar"}</h3>` +
     `<label for="tvType">Tipo</label><select id="tvType" data-on-change="tvTypeChange(this.value)"><option value="m"${d.type === "m" ? " selected" : ""}>Filme</option><option value="s"${d.type === "s" ? " selected" : ""}>Série</option></select>` +
+    tvSearchHtml() +
     `<label for="tvTitle">Título</label><input id="tvTitle" maxlength="120" value="${esc(d.title)}">` +
     `<div class="formgrid"><div><label for="tvYear">Ano</label><input id="tvYear" type="number" min="1880" max="2100" value="${d.year || ""}"></div>` +
     `<div><label for="tvDate">Quando viu</label><input id="tvDate" type="date" value="${esc(d.date)}"></div></div>` +
@@ -146,14 +163,14 @@ function tvFormHtml() {
     (d.id
       ? `<button type="button" class="small" data-on-click="tvStoryOpen('${esc(d.id)}')">📸 Story</button><button type="button" class="small danger" data-on-click="tvDelete('${esc(d.id)}')">Excluir</button>`
       : "") +
-    `</div><small class="meta">Pôster automático chega na próxima etapa (busca). Por enquanto o cartão usa a inicial do título.</small></div>`
+    `</div><small class="meta">Se não achar na busca, digite o título à mão: o cartão usa a inicial.</small></div>`
   );
 }
-function tvRender() {
+function tvRender(force) {
   const box = document.getElementById("tvRoot");
   if (!box) return;
   const a = document.activeElement;
-  if (a && box.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+  if (!force && a && box.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
   const S = tvData(),
     items = S.items.map(tvNormalizeItem).filter((i) => i.title);
   const tabs = [
@@ -193,6 +210,50 @@ function tvRender() {
   box.innerHTML = html;
   tvStoryRender();
 }
+window.tvSearch = async () => {
+  const q = String(document.getElementById("tvSearchQ")?.value || "").trim();
+  if (q.length < 2) return toast("Digite pelo menos 2 letras do título.");
+  tvReadForm();
+  tvSearchRes = null;
+  tvSearchMsg = "Buscando…";
+  tvRender(true);
+  let msg = "";
+  try {
+    const { data: r, error } = await sb.functions.invoke("caverna-media-search", {
+      body: { q, type: tvDraft ? tvDraft.type : "m" },
+    });
+    if (error || !r || !Array.isArray(r.results)) {
+      msg =
+        r && r.error === "not_configured"
+          ? "A busca ainda não está ativada. Digite o título à mão."
+          : "Não consegui buscar agora. Digite o título à mão ou tente de novo.";
+    } else {
+      tvSearchRes = r.results
+        .filter((x) => x && x.title)
+        .map((x) => ({
+          title: String(x.title).slice(0, 120),
+          year: Number(x.year) || null,
+          poster: tvPosterOk(x.poster) ? x.poster : "",
+        }));
+      msg = tvSearchRes.length ? "" : "Nada encontrado. Digite o título à mão.";
+    }
+  } catch {
+    msg = "Sem conexão para buscar. Digite o título à mão.";
+  }
+  tvSearchMsg = msg;
+  tvRender(true);
+};
+window.tvPick = (k) => {
+  const r = tvSearchRes && tvSearchRes[Number(k)];
+  if (!r || !tvDraft) return;
+  tvReadForm();
+  tvDraft.title = r.title;
+  tvDraft.year = r.year;
+  tvDraft.poster = r.poster;
+  tvSearchRes = null;
+  tvSearchMsg = "";
+  tvRender(true);
+};
 window.tvTabSet = (k) => {
   if (["m", "s", "q", "l"].includes(k)) tvTab = k;
   tvRender();
@@ -210,6 +271,8 @@ window.tvEdit = (id) => {
 };
 window.tvCancel = () => {
   tvDraft = null;
+  tvSearchRes = null;
+  tvSearchMsg = "";
   tvRender();
 };
 window.tvTypeChange = (v) => {
@@ -242,6 +305,8 @@ window.tvSave = () => {
   if (k >= 0) S.items[k] = out;
   else S.items.push(out);
   tvDraft = null;
+  tvSearchRes = null;
+  tvSearchMsg = "";
   save();
   tvRender();
   toast("Salvo.", "ok");
