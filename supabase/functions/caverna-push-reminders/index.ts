@@ -2,6 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import webpush from "https://esm.sh/web-push@3.6.7";
 import { dueNudges, nudgePrefs } from "./nudges.ts";
 import { summaryTime } from "./sleep.ts";
+import { wallPushDecision, wallPushText } from "./wall.ts";
 import { adminAlerts, daysInactive, dueBlocks, pendingWarnPush } from "./inactivity.ts";
 
 const corsHeaders = {
@@ -138,6 +139,35 @@ Deno.serve(async (req) => {
 
     let body: any = {};
     try { body = await req.json(); } catch { body = {}; }
+
+    // Recado no mural: o app avisa depois de enviar. Conferimos no banco que o recado existe, é recente,
+    // veio de quem chamou e ainda não gerou aviso. O texto do recado nunca vai na notificação.
+    if (body?.action === "wall_message") {
+      const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), {
+        status, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+      const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+      if (!token) return json({ error: "Autenticação necessária." }, 401);
+      const { data: authData, error: authError } = await sb.auth.getUser(token);
+      if (authError || !authData?.user) return json({ error: "Sessão inválida." }, 401);
+      const from = authData.user.id;
+      const to = String(body.to ?? "");
+      if (!/^[0-9a-f-]{36}$/i.test(to) || to === from) return json({ error: "Dados inválidos." }, 400);
+      const { data: msg } = await sb.from("caverna_wall").select("id, created_at, pushed_at")
+        .eq("from_user", from).eq("to_user", to).order("created_at", { ascending: false }).limit(1).maybeSingle();
+      const { data: prof } = await sb.from("caverna_profiles").select("wall_push").eq("user_id", to).maybeSingle();
+      const { data: last } = await sb.from("caverna_wall").select("pushed_at").eq("to_user", to)
+        .not("pushed_at", "is", null).order("pushed_at", { ascending: false }).limit(1).maybeSingle();
+      const decision = wallPushDecision(msg, prof?.wall_push, last?.pushed_at, Date.now());
+      if (decision !== "send") return json({ ok: true, skipped: decision });
+      const { data: claimed } = await sb.from("caverna_wall").update({ pushed_at: new Date().toISOString() })
+        .eq("id", msg!.id).is("pushed_at", null).select("id");
+      if (!claimed?.length) return json({ ok: true, skipped: "already" });
+      const { data: me } = await sb.from("caverna_profiles").select("display_name, username").eq("user_id", from).maybeSingle();
+      const delivered = await pushTo(sb, to, "Nexum Lab", wallPushText(me?.display_name || (me?.username ? "@" + me.username : "")));
+      if (!delivered) await sb.from("caverna_wall").update({ pushed_at: null }).eq("id", msg!.id);
+      return json({ ok: true, delivered });
+    }
 
     // A conclusão é solicitada pelo app autenticado. Validamos o JWT e
     // confirmamos no banco que o hábito realmente foi marcado como concluído.

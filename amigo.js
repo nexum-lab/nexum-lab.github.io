@@ -83,6 +83,7 @@ let fpProf = null,
   fpStatus = "idle", // idle | loading | ready | error
   fpWall = [],
   fpWallStatus = "idle",
+  fpWallPushOn = true,
   fpLastPush = 0,
   fpLastKey = "",
   fpPushing = false,
@@ -119,6 +120,15 @@ async function fpOpen(userId) {
       if (r.avatar_path && typeof pfFetchPhoto === "function") await pfFetchPhoto(r.avatar_path);
       if (r.me) {
         await fpWallLoad();
+        sb.rpc("caverna_wall_push_get").then(
+          ({ data: v }) => {
+            if (typeof v === "boolean") {
+              fpWallPushOn = v;
+              if (typeof fpRender === "function") fpRender();
+            }
+          },
+          () => {},
+        );
         sb.rpc("caverna_wall_read").then(
           () => {
             fpWall = fpWall.map((m) => ({ ...m, read: true }));
@@ -217,7 +227,8 @@ function fpWallHtml(p) {
           )
           .join("")
       : '<p class="meta">Ainda não há mensagens. Quando um amigo deixar uma, ela aparece aqui.</p>') +
-    `<label class="as-check"><input type="checkbox" ${p.wall_off ? "checked" : ""} data-on-change="fpWallOff(this.checked)"> Não receber mensagens</label></div>`
+    `<label class="as-check"><input type="checkbox" ${p.wall_off ? "checked" : ""} data-on-change="fpWallOff(this.checked)"> Não receber mensagens</label>` +
+    `<label class="as-check"><input type="checkbox" ${fpWallPushOn ? "checked" : ""} data-on-change="fpWallPush(this.checked)"> Avisar por notificação quando chegar um recado</label></div>`
   );
 }
 function fpRender() {
@@ -275,6 +286,10 @@ async function fpSend(text) {
   if (r === "ok") {
     fpMsgDraft = "";
     toast("Mensagem enviada! 💬", "ok");
+    // Aviso por notificação para quem recebe; se falhar, o recado já foi enviado e nada muda para você.
+    sb.functions
+      .invoke("caverna-push-reminders", { body: { action: "wall_message", to: fpProf.user_id } })
+      .catch(() => {});
     const el = document.getElementById("fpMsg");
     if (el) el.value = "";
   } else toast(String(r || "Não foi possível enviar."));
@@ -306,6 +321,12 @@ window.fpWallDelete = async (id) => {
   if (error) return toast("Não consegui apagar agora.");
   fpWall = fpWall.filter((m) => m.id !== id);
   fpRender();
+};
+window.fpWallPush = async (on) => {
+  const { error } = await sb.rpc("caverna_wall_push_setting", { on_: on === true });
+  if (error) return toast("Não consegui salvar agora.");
+  fpWallPushOn = on === true;
+  toast(on === true ? "Você será avisado dos recados." : "Avisos de recado desligados.", "ok");
 };
 window.fpWallOff = async (off) => {
   const { error } = await sb.rpc("caverna_wall_setting", { off: off === true });
