@@ -180,7 +180,7 @@ function pfRender() {
     `<label for="pfUser">@usuário</label><input id="pfUser" maxlength="20" autocomplete="off" autocapitalize="none" placeholder="seunome" value="${esc(d.username)}"><small class="meta">Seus amigos vão te encontrar por esse @. Letras minúsculas, números e _ (3 a 20).</small>` +
     `<label for="pfName">Nome de exibição</label><input id="pfName" maxlength="40" placeholder="Como você quer aparecer" value="${esc(d.display_name)}">` +
     `<label for="pfBio">Frase (opcional)</label><input id="pfBio" maxlength="120" placeholder="Uma frase curta sobre você" value="${esc(d.bio)}">` +
-    `<h4 style="margin-top:14px">O que meus amigos poderão ver</h4><p class="meta">Tudo começa desligado. Finanças, sonhos, anotações, cargas, peso, humor e o Mentor nunca são compartilhados.</p>` +
+    `<h4 style="margin-top:14px">O que meus amigos poderão ver</h4><p class="meta">Tudo começa desligado. Ao ligar, só o número da semana (dias de sequência, qtde de treinos, minutos de estudo ou % de hábitos) vai para o placar dos seus amigos aceitos. Desligou, o número some do servidor. Finanças, sonhos, anotações, cargas, peso, humor e o Mentor nunca são compartilhados.</p>` +
     PF_SHARE.map(
       (x) =>
         `<label class="as-check"><input type="checkbox" id="pfSh_${x.k}" ${d.share[x.k] ? "checked" : ""}> ${esc(x.label)}</label>`,
@@ -252,6 +252,7 @@ window.pfSave = async () => {
       .catch(() => {});
   toast("Perfil salvo.", "ok");
   pfRender();
+  if (typeof plAfterProfileSave === "function") plAfterProfileSave();
 };
 window.pfDelete = async () => {
   if (!pfProfile || !sb || !currentUser) return;
@@ -272,6 +273,11 @@ window.pfDelete = async () => {
       .catch(() => {});
   pfProfile = null;
   pfDraft = null;
+  if (sb)
+    sb.rpc("caverna_stats_clear").then(
+      () => {},
+      () => {},
+    );
   toast("Perfil excluído.", "ok");
   pfRender();
 };

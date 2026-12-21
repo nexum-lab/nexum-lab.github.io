@@ -42,6 +42,8 @@ window.supabase = { createClient() {
     rpc: async (n, a) => {
       if (n === 'caverna_touch') return { data: window.__touch || null, error: null };
       if (n === 'caverna_friends_list') return { data: window.__friends || null, error: null };
+      if (n === 'caverna_board') return { data: window.__board || [], error: null };
+      if (n === 'caverna_stats_put') { window.__puts = (window.__puts || []).concat([a]); return { data: true, error: null }; }
       if (n === 'caverna_find_profile') return { data: window.__found || null, error: null };
       window.__rpcs = (window.__rpcs || []).concat(n + (a && a.target ? ':' + a.target : ''));
       return { data: n === 'caverna_friend_request' ? 'pending_out' : null, error: null };
@@ -685,5 +687,36 @@ test('Amigos: link de convite abre a aba e busca o @', async () => {
   await page.waitForSelector('#amRoot [data-on-click="amSend(\'u7\')"]');
   assert.equal(await page.evaluate(() => location.search), '');
   assert.equal(await page.inputValue('#amHandle'), '@caio');
+  await ctx.close();
+});
+
+test('Placar: mostra ranking das abas, avisa quem não liberou e só envia o liberado', async () => {
+  const { ctx, page, problems } = await openApp(true);
+  await page.waitForSelector('#appShell', { state: 'visible' });
+  await page.evaluate(() => {
+    window.__friends = { friends: [{ id: 'f1', user_id: 'u9', username: 'ana', display_name: 'Ana', avatar_emoji: '🦁', avatar_color: '#7c3aed' }], incoming: [], outgoing: [], blocked: [] };
+    window.__board = [{ user_id: 'u9', streak: 5, workouts: 4, study_min: null, habit_pct: null }, { user_id: 'user-1', streak: 2, workouts: null, study_min: null, habit_pct: null }];
+    pfProfile = pfNormalize({ username: 'eu', display_name: 'Eu', visible: true, share: { streak: true } });
+    pfStatus = 'ready';
+    pfUserId = currentUser.id;
+    plStatus = 'idle';
+    return amLoad(true);
+  });
+  await page.evaluate(() => showPage('friends'));
+  await page.waitForSelector('#amRoot .pl-row');
+  let txt = await page.locator('#amRoot .pl-card').innerText();
+  assert.match(txt, /Ana[\s\S]*5 dias seguidos/);
+  assert.match(txt, /Você[\s\S]*2 dias seguidos/);
+  await page.click('#amRoot [data-on-click="plPick(\'workouts\')"]');
+  txt = await page.locator('#amRoot .pl-card').innerText();
+  assert.match(txt, /4 treinos/);
+  assert.match(txt, /Você ainda não está neste placar/);
+  await page.evaluate(() => plPush(true));
+  const put = await page.evaluate(() => window.__puts.at(-1));
+  assert.equal(put.workouts, null);
+  assert.equal(put.study_min, null);
+  assert.equal(put.habit_pct, null);
+  assert.equal(typeof put.streak, 'number');
+  assert.deepEqual(problems.filter(p => !/Failed to load resource/.test(p)), []);
   await ctx.close();
 });

@@ -679,3 +679,9 @@ body.no-mentor [data-area="mentor"],body.no-mentor [data-page="mentor"],body.no-
 .ac-warn{border-color:rgba(251,146,60,.6)}
 .ac-warn-form{margin-top:8px}.ac-warn-form textarea{width:100%}
 .am-row{margin:8px 0}.am-row .pf-av{flex:none}
+
+/* Placar semanal dos amigos */
+.pl-card .st-chips { margin: 8px 0; }
+.pl-row.me { outline: 2px solid var(--accent, #7c3aed); border-radius: 12px; }
+.pl-pos { min-width: 34px; text-align: center; font-weight: 700; }
+.pl-val { font-weight: 600; white-space: nowrap; }
