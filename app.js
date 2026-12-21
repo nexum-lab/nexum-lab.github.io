@@ -492,6 +492,7 @@ function showApp(user) {
   $("userEmail").textContent = user.email || "Conta conectada";
   checkAdminAccess(user);
   if (typeof pfLoad === "function") pfLoad();
+  if (typeof obMaybeStart === "function") obMaybeStart();
 }
 function freshData() {
   return {
@@ -585,6 +586,7 @@ function normalizeDataRaw(d) {
     exec: plainObject(d?.exec),
     panel: plainObject(d?.panel),
     dreams: plainObject(d?.dreams),
+    onboarding: plainObject(d?.onboarding),
   };
 }
 async function loadUserData(user) {

@@ -59,12 +59,13 @@ before(async () => {
 });
 after(async () => { await browser?.close(); server?.close(); });
 
-async function openApp(stubSupabase = true, fakeSrc = FAKE_SUPABASE) {
+async function openApp(stubSupabase = true, fakeSrc = FAKE_SUPABASE, welcome = false) {
   const ctx = await browser.newContext({ serviceWorkers: 'block' });
   const page = await ctx.newPage();
   const problems = [];
   page.on('pageerror', e => problems.push('pageerror: ' + e.message));
   page.on('console', m => { if (m.type() === 'error') problems.push('console: ' + m.text()); });
+  if (!welcome) await page.addInitScript(() => { if (!localStorage.getItem('cavernaData')) localStorage.setItem('cavernaData', JSON.stringify({ onboarding: { done: true } })); });
   await page.addInitScript(() => {
     document.addEventListener('securitypolicyviolation', e => (window.__csp = (window.__csp || []).concat(e.violatedDirective + ' ' + e.blockedURI)));
   });
@@ -526,5 +527,43 @@ test('Conta recusada vê a mensagem de cadastro não aprovado', async () => {
   const { ctx, page } = await openApp(true, FAKE_SUPABASE.replace("status: 'approved'", "status: 'rejected'"));
   await page.waitForSelector('#acGate', { state: 'visible' });
   assert.match(await page.locator('#acGate h2').innerText(), /não aprovado/);
+  await ctx.close();
+});
+
+test('Boas-vindas: conta nova cria 3 hábitos, meta de água e treino; conta com histórico não vê o assistente', async () => {
+  const { ctx, page, problems } = await openApp(true, FAKE_SUPABASE, true);
+  await page.waitForSelector('#obOverlay', { state: 'visible' });
+  await page.fill('#obName', 'Ana');
+  await page.click('#obOverlay [data-on-click="obNext()"]');
+  await page.fill('#obH0', 'Ler 10 páginas');
+  await page.fill('#obH1', 'Meditar');
+  await page.locator('#obOverlay [data-on-click="obSuggest(\'Dormir cedo\')"]').click();
+  assert.equal(await page.inputValue('#obH2'), 'Dormir cedo');
+  await page.click('#obOverlay [data-on-click="obNext()"]');
+  await page.locator('#obOverlay [data-on-click="obWater(2.5)"]').click();
+  await page.click('#obOverlay [data-on-click="obNext()"]');
+  await page.locator('#obOverlay [data-on-click="obTpw(4)"]').click();
+  await page.click('#obOverlay [data-on-click="obNext()"]');
+  await page.click('#obOverlay [data-on-click="obNext(true)"]');
+  await page.waitForSelector('#obOverlay [data-on-click="obFinish()"]');
+  await page.click('#obOverlay [data-on-click="obFinish()"]');
+  await page.waitForSelector('#obOverlay', { state: 'hidden' });
+  const r = await page.evaluate(() => ({ habits: data.habits.map((h) => h.name), water: data.water.goalMl, tpw: data.profile.trainingPerWeek, done: data.onboarding.done, name: data.panel.name, train: data.habits.find((h) => h.name === 'Treinar') }));
+  assert.deepEqual(r.habits, ['Ler 10 páginas', 'Meditar', 'Dormir cedo', 'Treinar', 'Beber a meta de água']);
+  assert.equal(r.water, 2500);
+  assert.equal(r.tpw, 4);
+  assert.equal(r.done, true);
+  assert.equal(r.name, 'Ana');
+  assert.deepEqual(r.train.days, [1, 2, 4, 5]);
+  assert.deepEqual(problems.filter(p => !/Failed to load resource/.test(p)), []);
+  await ctx.close();
+});
+
+test('Boas-vindas: não aparece para quem já tem hábitos', async () => {
+  const { ctx, page } = await openApp();
+  await page.waitForSelector('#appShell', { state: 'visible' });
+  await page.evaluate(() => { data.onboarding = {}; data.habits = [{ id: 'h', name: 'X', active: true, frequency: 'daily', days: [], category: 'Rotina' }]; });
+  assert.equal(await page.evaluate(() => obIsPristine(data)), false);
+  assert.equal(await page.locator('#obOverlay').isVisible(), false);
   await ctx.close();
 });
