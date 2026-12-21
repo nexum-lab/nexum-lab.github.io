@@ -505,6 +505,7 @@ function showApp(user) {
   checkAdminAccess(user);
   if (typeof pfLoad === "function") pfLoad();
   if (typeof obMaybeStart === "function") obMaybeStart();
+  if (typeof acTouch === "function") acTouch();
 }
 function freshData() {
   return {
