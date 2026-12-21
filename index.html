@@ -73,6 +73,7 @@
 <div id="bkStory" class="bk-notes hidden" role="dialog" aria-modal="true" aria-label="Resenha para o Story"></div>
 <div id="bkNotes" class="bk-notes hidden" role="dialog" aria-modal="true" aria-label="Insights do livro"></div>
 <div id="stViewer" class="st-viewer hidden" role="dialog" aria-modal="true" aria-label="Mapa mental"></div>
+<div id="soStory" class="bk-notes hidden" role="dialog" aria-modal="true" aria-label="Story social"></div>
 <div id="rcOverlay" class="rc-overlay hidden" role="dialog" aria-modal="true" aria-label="Recap do mês"></div>
 <main>
 <section id="page-today">
@@ -104,6 +105,7 @@
   <div class="card span4 water-card"><div class="water-card-heading"><div><span class="water-eyebrow">HIDRATAÇÃO</span><h3>Água de hoje</h3></div><span class="water-glass" aria-hidden="true">💧</span></div><div class="water-total"><strong id="waterConsumed">0 ml</strong><span id="waterGoalLabel">de 3.000 ml</span></div><div class="water-track"><i id="waterProgressBar"></i></div><div class="water-progress-meta"><span id="waterPercent">0% da meta</span><span id="waterRemaining">Faltam 3.000 ml</span></div><div class="water-quick-add"><button type="button" data-on-click="addWater(250)">+250 ml</button><button type="button" data-on-click="addWater(500)">+500 ml</button><button type="button" data-on-click="addWater(1000)">+1 litro</button></div><form id="waterCustomForm" class="water-custom-form"><input id="waterCustomAmount" type="number" min="1" max="5000" step="1" inputmode="numeric" placeholder="Outra quantidade (ml)"><button type="submit" class="primary">Adicionar</button></form><details class="water-goal-settings"><summary>Alterar minha meta diária</summary><form id="waterGoalForm"><label for="waterGoalInput">Meta diária (litros)</label><div class="water-goal-edit"><input id="waterGoalInput" type="number" min="0.25" max="10" step="0.25" value="3"><button type="submit">Salvar meta</button></div></form></details><p class="meta" id="waterStatus" aria-live="polite">Cada copo conta. Bora hidratar!</p></div>
   <div class="card span8 constancy-card" id="constancyCard"><div class="row"><h3>Constância</h3><span class="meta">últimos 30 dias</span></div>
    <div class="cn-stats"><div class="cn-stat"><strong id="cnStreak">0</strong><span>dias seguidos</span></div><div class="cn-stat"><strong id="cnBest">0</strong><span>melhor sequência</span></div><div class="cn-stat"><strong id="cnRate">0%</strong><span>hábitos cumpridos</span></div></div>
+   <div class="actions" style="margin-bottom:8px"><button type="button" class="small" data-on-click="soStoryOpen('streak')">📸 Story da sequência</button></div>
    <div class="cn-grid" id="constancyGrid" role="list" aria-label="Mapa dos últimos 30 dias"></div>
    <div class="cn-foot"><span class="meta" id="constancyDetail" role="status" aria-live="polite">Toque em um dia para ver o detalhe.</span><span class="cn-legend" aria-hidden="true"><i class="cd l1"></i><i class="cd l2"></i><i class="cd l3"></i><i class="cd l4"></i></span></div>
   </div>
@@ -272,6 +274,7 @@
  </div>
  <div class="rv-weeknav"><button type="button" data-on-click="rvShiftWeek(-1)" aria-label="Semana anterior">‹</button><div><strong id="rvTitle">Esta semana</strong><span id="rvRange" class="meta"></span></div><button type="button" id="rvNext" data-on-click="rvShiftWeek(1)" aria-label="Próxima semana">›</button></div>
  <p id="rvHeadline" class="rv-headline"></p>
+ <div class="actions" style="margin-bottom:8px"><button type="button" class="small" data-on-click="soStoryOpen('week')">📸 Story da semana</button></div>
  <div id="rvStats" class="rv-stats"></div>
  <div class="card"><div class="pv-card-head"><h3>Hábitos por dia</h3></div><div id="rvHabitBars" class="rv-bars"></div><div id="rvHabitNotes" class="rv-notes"></div></div>
  <div id="rvAutopsy"></div>
@@ -351,6 +354,7 @@
 <script src="./study.js"></script>
 <script src="./story.js"></script>
 <script src="./tstory.js"></script>
+<script src="./social.js"></script>
 <script src="./dream.js"></script>
 <script src="./exec.js"></script>
 </body></html>

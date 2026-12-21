@@ -456,3 +456,27 @@ test('Story de treino: escolhe um treino antigo, define esforço e desenha a mol
   assert.deepEqual(problems.filter(p => !/Failed to load resource/.test(p)), []);
   await ctx.close();
 });
+
+test('Stories sociais: sequência, recorde e semana abrem e desenham', async () => {
+  const { ctx, page, problems } = await openApp();
+  await page.waitForSelector('#appShell', { state: 'visible' });
+  await page.evaluate(() => {
+    const mk = (id, date, load) => ({ id, programName: 'F', day: 'A', dayLabel: 'Peito', date, duration: 50, exercises: [{ name: 'Supino', doneSets: [0], actualLoads: { 0: load }, actualReps: { 0: 10 } }] });
+    data.workoutSessions = [mk('p1', '2026-12-01', 80), mk('p2', '2026-12-20', 85)];
+    data.habits = [{ id: 'h1', name: 'Ler', active: true, frequency: 'daily', createdAt: '2026-12-01' }];
+    data.checks = { [today() + '_h1']: true };
+    save();
+    renderToday();
+  });
+  await page.locator('[data-on-click="soStoryOpen(\'streak\')"]').first().click();
+  await page.waitForSelector('#soStory', { state: 'visible' });
+  await page.waitForSelector('#soStoryPrev canvas', { state: 'attached' });
+  await page.click('#soStory [data-on-click="soStoryClose()"]');
+  await page.evaluate(() => soStoryOpen('pr', 'p2'));
+  await page.waitForSelector('#soStoryPrev canvas', { state: 'attached' });
+  await page.click('#soStory [data-on-click="soStoryClose()"]');
+  await page.evaluate(() => soStoryOpen('week'));
+  await page.waitForSelector('#soStoryPrev canvas', { state: 'attached' });
+  assert.deepEqual(problems.filter(p => !/Failed to load resource/.test(p)), []);
+  await ctx.close();
+});
