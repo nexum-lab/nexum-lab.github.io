@@ -21,7 +21,7 @@ const PF_MODULES = {
   study: ["Estudo", "study"],
   books: ["Biblioteca", "books"],
   screens: ["Filmes e séries", "screens"],
-  games: ["Stash de jogos", "games"],
+  games: ["Games", "games"],
 };
 // Padrão de compartilhamento de um perfil novo (só amigos aceitos veem). Perfis antigos não mudam.
 function pfDefaultShare() {
@@ -258,6 +258,7 @@ async function pfApplyShare(share) {
   if (typeof fpAfterProfileSave === "function") fpAfterProfileSave();
   if (typeof tvAfterProfileSave === "function") tvAfterProfileSave();
   if (typeof gmAfterProfileSave === "function") gmAfterProfileSave();
+  if (typeof lsAfterProfileSave === "function") lsAfterProfileSave();
   pfShareCardsRender();
   pfRender();
   return true;
@@ -369,6 +370,7 @@ window.pfSave = async () => {
   if (typeof fpAfterProfileSave === "function") fpAfterProfileSave();
   if (typeof tvAfterProfileSave === "function") tvAfterProfileSave();
   if (typeof gmAfterProfileSave === "function") gmAfterProfileSave();
+  if (typeof lsAfterProfileSave === "function") lsAfterProfileSave();
 };
 window.pfDelete = async () => {
   if (!pfProfile || !sb || !currentUser) return;
@@ -394,6 +396,7 @@ window.pfDelete = async () => {
       () => {},
       () => {},
     );
+  if (typeof lsClearAll === "function") lsClearAll();
   toast("Perfil excluído.", "ok");
   pfRender();
 };

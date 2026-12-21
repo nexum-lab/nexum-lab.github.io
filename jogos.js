@@ -1,4 +1,4 @@
-/* Stash de jogos: diário de jogos com plataforma, horas, nota em meias estrelas, resenha, listas e Story.
+/* Games: diário de jogos com plataforma, horas, nota em meias estrelas, resenha, listas e Story.
    Dados em data.games = { items, lists }. Para amigos só vão os itens liberados em «Mostrar para amigos».
    Fila, pausados e abandonados nunca saem do aparelho. Servidor: docs/supabase/2026-12-30-jogos.sql. */
 const GM_COVER_RE =
@@ -221,10 +221,10 @@ function gmRender(force) {
         ? S.lists
             .map((l) => {
               const its = items.filter((i) => i.lists.includes(l.id));
-              return `<div class="listitem"><div class="row" style="justify-content:space-between;align-items:center"><strong>${esc(l.name)}</strong><button type="button" class="small danger" data-on-click="gmListDelete('${esc(l.id)}')">Apagar lista</button></div>${its.length ? `<div class="tv-grid">${its.map(gmCardHtml).join("")}</div>` : '<p class="meta">Lista vazia. Abra um jogo e marque esta lista.</p>'}</div>`;
+              return `<div class="listitem"><div class="row" style="justify-content:space-between;align-items:center"><strong>${esc(l.name)}</strong><button type="button" class="small danger" data-on-click="gmListDelete('${esc(l.id)}')">Apagar lista</button></div>${lsToggleHtml("games", l)}${its.length ? `<div class="tv-grid">${its.map(gmCardHtml).join("")}</div>` : '<p class="meta">Lista vazia. Abra um jogo e marque esta lista.</p>'}</div>`;
             })
             .join("")
-        : '<p class="meta">Crie listas como «Para zerar em 2027». As listas ficam só no seu aparelho e na sua conta.</p>') +
+        : '<p class="meta">Crie listas como «Para zerar em 2027». Cada lista só aparece para amigos se você ligar «Mostrar para amigos».</p>') +
       `</div>`;
   } else {
     const shown = items.filter((i) =>
@@ -241,7 +241,7 @@ function gmRender(force) {
           .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")))
           .map(gmCardHtml)
           .join("")}</div>`
-      : `<div class="card"><h3>${gmTab === "q" ? "Fila vazia" : gmTab === "z" ? "Nenhum jogo zerado ainda" : "Seu Stash de jogos"}</h3><p class="meta">${gmTab === "q" ? "Guarde aqui o que você quer jogar depois." : "Registre o que você joga: plataforma, horas, nota de 0,5 a 5 estrelas e uma resenha curta."}</p><button type="button" class="primary small" data-on-click="gmNew()">＋ Adicionar o primeiro</button></div>`;
+      : `<div class="card"><h3>${gmTab === "q" ? "Fila vazia" : gmTab === "z" ? "Nenhum jogo zerado ainda" : "Seus games"}</h3><p class="meta">${gmTab === "q" ? "Guarde aqui o que você quer jogar depois." : "Registre o que você joga: plataforma, horas, nota de 0,5 a 5 estrelas e uma resenha curta."}</p><button type="button" class="primary small" data-on-click="gmNew()">＋ Adicionar o primeiro</button></div>`;
   }
   html += `<p class="meta gm-credit">Dados de jogos: <a href="https://rawg.io" target="_blank" rel="noopener noreferrer">RAWG</a></p>`;
   box.innerHTML = html;
@@ -349,7 +349,7 @@ window.gmSave = () => {
   gmPush(true);
 };
 window.gmDelete = async (id) => {
-  if (!(await askConfirm("Excluir este jogo do seu Stash?", { ok: "Excluir", danger: true }))) return;
+  if (!(await askConfirm("Excluir este jogo dos seus games?", { ok: "Excluir", danger: true }))) return;
   const S = gmData();
   S.items = S.items.filter((x) => x.id !== id);
   gmDraft = null;
@@ -370,13 +370,14 @@ window.gmListAdd = () => {
   gmRender(true);
 };
 window.gmListDelete = async (id) => {
-  if (!(await askConfirm("Apagar esta lista? Os jogos continuam no Stash.", { ok: "Apagar", danger: true }))) return;
+  if (!(await askConfirm("Apagar esta lista? Os jogos continuam nos games.", { ok: "Apagar", danger: true }))) return;
   const S = gmData();
   S.lists = S.lists.filter((l) => l.id !== id);
   S.items.forEach((i) => {
     if (Array.isArray(i.lists)) i.lists = i.lists.filter((x) => x !== id);
   });
   save();
+  if (typeof lsPush === "function") lsPush(true);
   gmRender(true);
 };
 
