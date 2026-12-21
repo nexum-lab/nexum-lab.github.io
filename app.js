@@ -3178,7 +3178,7 @@ function renderWorkoutDayDetails(records) {
               })
               .join("")
           : '<div class="meta">Este registro não contém detalhes dos exercícios.</div>';
-        return `<div class="workout-day-session"><div class="row"><strong>${esc(x.name || x.programName || "Treino")}</strong>${x.duration ? `<span class="meta">${esc(x.duration)} min</span>` : ""}</div>${x.programName && x.programDay ? `<div class="workout-day-session-meta">Ficha: ${esc(x.programName)} · Dia ${esc(x.programDay)}${x.programDayLabel ? " — " + esc(x.programDayLabel) : ""}</div>` : ""}${x.completedSets != null ? `<div class="workout-day-session-meta">${esc(x.completedSets)}/${esc(x.totalSets || 0)} séries concluídas</div>` : ""}${exerciseMarkup}</div>`;
+        return `<div class="workout-day-session"><div class="row"><strong>${esc(x.name || x.programName || "Treino")}</strong>${x.duration ? `<span class="meta">${esc(x.duration)} min</span>` : ""}</div>${(data.workoutSessions || []).some((s) => s.id === (x.sessionId || x.id)) ? `<div class="actions"><button type="button" class="small" data-on-click="wkStoryOpen('${esc(x.sessionId || x.id)}')">📸 Story do treino</button></div>` : ""}${x.programName && x.programDay ? `<div class="workout-day-session-meta">Ficha: ${esc(x.programName)} · Dia ${esc(x.programDay)}${x.programDayLabel ? " — " + esc(x.programDayLabel) : ""}</div>` : ""}${x.completedSets != null ? `<div class="workout-day-session-meta">${esc(x.completedSets)}/${esc(x.totalSets || 0)} séries concluídas</div>` : ""}${exerciseMarkup}</div>`;
       })
       .join("");
 }
@@ -4047,6 +4047,7 @@ $("finishTrainingBtn").onclick = async () => {
   save();
   renderActiveTraining();
   toast(`Treino registrado no histórico do dia ${session.date}: ${done} de ${total} séries concluídas.`, "ok");
+  if (done > 0 && typeof wkStoryAsk === "function") wkStoryAsk(session.id);
 };
 trainingDayKeys.forEach(ensureDraftDay);
 renderDayTabs();
