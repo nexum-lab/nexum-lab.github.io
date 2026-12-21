@@ -615,3 +615,14 @@ test('Alimentação: calcula calorias automáticas e mostra a meta', async () =>
   assert.deepEqual(problems.filter(p => !/Failed to load resource/.test(p)), []);
   await ctx.close();
 });
+
+test('Story do treino: foto escolhida da galeria entra na imagem', async () => {
+  const { ctx, page, problems } = await openApp(true);
+  await page.evaluate(() => { data.workoutSessions = [{ id: 's1', date: '2026-12-20', dayLabel: 'Peito', durationSec: 3600, exercises: [{ name: 'Supino', sets: [{ reps: 10, load: 50, done: true }] }] }]; wkStoryOpen('s1'); });
+  await page.waitForSelector('#wkStoryPrev canvas');
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAAECAIAAAArjXluAAAAEElEQVR4nGP4z8AARAzYKAB3pAf53le34gAAAABJRU5ErkJggg==', 'base64');
+  await page.locator('#wkStory input[type=file]').nth(1).setInputFiles({ name: 'foto.png', mimeType: 'image/png', buffer: png });
+  await page.waitForFunction(() => !!wkPhoto);
+  assert.deepEqual(problems.filter(p => !/Failed to load resource/.test(p)), []);
+  await ctx.close();
+});
