@@ -135,6 +135,10 @@ function amRender() {
         )
         .join("") +
       `</div>`;
+  if (typeof plCardHtml === "function") {
+    if (plStatus === "idle") plLoad();
+    html += plCardHtml();
+  }
   html +=
     `<div class="card"><h3>Meus amigos <span class="pill">${L.friends.length}</span></h3>` +
     (L.friends.length
@@ -172,7 +176,7 @@ function amRender() {
         )
         .join("") +
       `</div>`;
-  html += `<p class="meta">Amigos veem só o seu perfil (foto, nome, @ e bio). Finanças, sonhos, anotações, cargas, peso, humor e Mentor nunca são compartilhados.</p>`;
+  html += `<p class="meta">Amigos veem seu perfil e só os números da semana que você liberar. Finanças, sonhos, anotações, cargas, peso, humor e Mentor nunca são compartilhados.</p>`;
   box.innerHTML = html;
 }
 function amBannerRender() {
