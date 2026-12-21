@@ -47,7 +47,52 @@ function soRecords(session, sessions) {
     .sort((a, b) => b.load - b.prev - (a.load - a.prev))
     .slice(0, 3);
 }
+function soFmtMin(min) {
+  const m = Math.max(0, Math.round(Number(min) || 0));
+  return m >= 60 ? Math.floor(m / 60) + "h" + (m % 60 ? String(m % 60).padStart(2, "0") : "") : m + " min";
+}
+// Sessão de estudo escolhida (ou a mais recente) com os totais do dia e da semana.
+function soStudyPayload(study, id, todayKey) {
+  const sessions = (Array.isArray(study?.sessions) ? study.sessions : []).filter((x) => x && x.date),
+    ses =
+      sessions.find((x) => x.id === id) ||
+      sessions
+        .slice()
+        .sort((a, b) => (a.at || 0) - (b.at || 0))
+        .pop();
+  if (!ses) return null;
+  const sum = (arr) => arr.reduce((n, x) => n + (Number(x.minutes) || 0), 0),
+    dow = (new Date(ses.date + "T12:00:00").getDay() + 6) % 7,
+    mon = new Date(new Date(ses.date + "T12:00:00").getTime() - dow * 86400000).toISOString().slice(0, 10),
+    week = sessions.filter((x) => x.date >= mon && x.date <= ses.date),
+    course = (Array.isArray(study?.courses) ? study.courses : []).find((c) => c && c.id === ses.courseId);
+  return {
+    id: ses.id,
+    course: String(course?.name || "Estudo"),
+    date: ses.date,
+    minutes: Number(ses.minutes) || 0,
+    dayMin: sum(sessions.filter((x) => x.date === ses.date)),
+    weekMin: sum(week),
+    weekSessions: week.length,
+    topics: (Array.isArray(ses.topics) ? ses.topics : []).slice(0, 4).map(String),
+    todayKey,
+  };
+}
 function soCaption(kind, p) {
+  if (kind === "study")
+    return (
+      `📖 Estudei ${p.course}: ${soFmtMin(p.minutes)} de foco.` +
+      `\n⏱ Hoje ${soFmtMin(p.dayMin)} · semana ${soFmtMin(p.weekMin)}` +
+      (p.topics.length ? `\n📝 ${p.topics.join(" · ")}` : "") +
+      `\n\n#NexumLab #estudos #foco #disciplina`
+    );
+  if (kind === "dream")
+    return (
+      `✨ Meu sonho: ${p.title}.` +
+      (p.next ? `\n🎯 Meu compromisso: ${p.next}` : "") +
+      (p.total ? `\n✅ ${p.doneSteps}/${p.total} compromissos cumpridos` : "") +
+      `\n\nO que eu visualizo, eu construo.\n\n#NexumLab #sonhos #visualização #metas`
+    );
   const tag = "\n\n#NexumLab #constância #disciplina";
   if (kind === "streak")
     return `🔥 ${p.streak} ${p.streak === 1 ? "dia seguido" : "dias seguidos"} cumprindo meus hábitos. Melhor sequência: ${p.best}. Um dia de cada vez.${tag}`;
@@ -139,9 +184,104 @@ function soDraw(kind, p, styleId) {
   ctx.textAlign = "center";
   ctx.fillStyle = st.a;
   ctx.font = "800 44px " + soFont;
-  const label = kind === "streak" ? "SEQUÊNCIA" : kind === "pr" ? "NOVO RECORDE" : "MINHA SEMANA";
+  const label =
+    kind === "streak"
+      ? "SEQUÊNCIA"
+      : kind === "pr"
+        ? "NOVO RECORDE"
+        : kind === "study"
+          ? "SESSÃO DE ESTUDO"
+          : kind === "dream"
+            ? "MEU SONHO"
+            : "MINHA SEMANA";
   ctx.fillText(label, W / 2, 290);
-  if (kind === "streak") {
+  if (kind === "study") {
+    ctx.font = "200px " + soFont;
+    ctx.fillText("📖", W / 2, 560);
+    ctx.fillStyle = "#fff";
+    soFit(ctx, p.course, 900, 84);
+    ctx.fillText(p.course, W / 2, 700);
+    ctx.fillStyle = st.a;
+    soFit(ctx, soFmtMin(p.minutes), 900, 260);
+    ctx.fillText(soFmtMin(p.minutes), W / 2, 960);
+    ctx.fillStyle = "#fff";
+    ctx.font = "800 56px " + soFont;
+    ctx.fillText("de foco profundo", W / 2, 1040);
+    soTile(ctx, st, 80, 1130, 440, 190, "HOJE", soFmtMin(p.dayMin));
+    soTile(ctx, st, 560, 1130, 440, 190, "NA SEMANA", soFmtMin(p.weekMin));
+    ctx.fillStyle = "rgba(255,255,255,0.85)";
+    ctx.font = "600 40px " + soFont;
+    ctx.textAlign = "center";
+    p.topics.slice(0, 3).forEach((t, i) => {
+      const line = "• " + (t.length > 34 ? t.slice(0, 33) + "…" : t);
+      ctx.fillText(line, W / 2, 1430 + i * 62);
+    });
+  } else if (kind === "dream") {
+    const ph = 1000;
+    ctx.save();
+    soRound(ctx, 60, 60, W - 120, ph, 44);
+    ctx.clip();
+    if (p.img) {
+      const k = Math.max((W - 120) / p.img.width, ph / p.img.height),
+        dw = p.img.width * k,
+        dh = p.img.height * k;
+      ctx.drawImage(p.img, 60 + (W - 120 - dw) / 2, 60 + (ph - dh) / 2, dw, dh);
+    } else {
+      ctx.fillStyle = "rgba(255,255,255,0.1)";
+      ctx.fillRect(60, 60, W - 120, ph);
+      ctx.font = "320px " + soFont;
+      ctx.fillStyle = "#fff";
+      ctx.fillText(p.icon || "✨", W / 2, 640);
+    }
+    const sh = ctx.createLinearGradient(0, 60, 0, 60 + 360);
+    sh.addColorStop(0, "rgba(0,0,0,0.7)");
+    sh.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = sh;
+    ctx.fillRect(60, 60, W - 120, 360);
+    ctx.restore();
+    ctx.fillStyle = "#fff";
+    ctx.font = "800 44px " + soFont;
+    ctx.fillText("MEU SONHO", W / 2, 150);
+    ctx.fillStyle = "#fff";
+    soFit(ctx, p.title, 920, 92);
+    ctx.fillText(p.title, W / 2, 1190);
+    if (p.next) {
+      ctx.fillStyle = "rgba(255,255,255,0.12)";
+      soRound(ctx, 80, 1250, 920, 230, 34);
+      ctx.fill();
+      ctx.textAlign = "left";
+      ctx.fillStyle = st.a;
+      ctx.font = "800 28px " + soFont;
+      ctx.fillText("MEU COMPROMISSO", 120, 1305);
+      ctx.fillStyle = "#fff";
+      const words = p.next.split(" ");
+      let line = "",
+        ly = 1366;
+      ctx.font = "700 44px " + soFont;
+      for (const w of words) {
+        const t = line ? line + " " + w : w;
+        if (ctx.measureText(t).width > 840 && line) {
+          ctx.fillText(line, 120, ly);
+          line = w;
+          ly += 56;
+          if (ly > 1450) break;
+        } else line = t;
+      }
+      if (ly <= 1450) ctx.fillText(line, 120, ly);
+      ctx.textAlign = "center";
+    }
+    if (p.total) {
+      ctx.fillStyle = "rgba(255,255,255,0.15)";
+      soRound(ctx, 80, 1540, 920, 26, 13);
+      ctx.fill();
+      ctx.fillStyle = st.a;
+      soRound(ctx, 80, 1540, Math.max(26, (920 * p.doneSteps) / p.total), 26, 13);
+      ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,0.8)";
+      ctx.font = "600 34px " + soFont;
+      ctx.fillText(`${p.doneSteps}/${p.total} compromissos cumpridos`, W / 2, 1620);
+    }
+  } else if (kind === "streak") {
     ctx.font = "240px " + soFont;
     ctx.fillText("🔥", W / 2, 620);
     ctx.fillStyle = "#fff";
@@ -198,12 +338,28 @@ function soDraw(kind, p, styleId) {
     ];
     t.forEach(([l, v], i) => soTile(ctx, st, 80 + (i % 2) * 480, 540 + Math.floor(i / 2) * 270, 440, 240, l, v));
   }
-  soBrand(ctx, W, 1760, st);
+  soBrand(ctx, W, kind === "dream" ? 1810 : 1760, st);
   return cv;
 }
 
 /* ---------- dados ---------- */
+let soDreamImg = null;
 function soPayload(kind, id) {
+  if (kind === "study") return soStudyPayload(typeof stState === "function" ? stState() : data.study, id, today());
+  if (kind === "dream") {
+    const d = (data.dreams?.list || []).find((x) => x.id === id);
+    if (!d) return null;
+    const steps = Array.isArray(d.steps) ? d.steps : [],
+      next = steps.find((x) => !x.done);
+    return {
+      title: d.title || "Meu sonho",
+      icon: ((typeof DR_CATS !== "undefined" && DR_CATS.find((c) => c.id === d.cat)) || {}).icon,
+      next: next ? next.text : "",
+      total: steps.length,
+      doneSteps: steps.filter((x) => x.done).length,
+      img: soDreamImg,
+    };
+  }
   if (kind === "streak") {
     const c = constancyStats();
     return { streak: c.streak, best: c.best, rate: c.rate, days: c.days };
@@ -257,7 +413,10 @@ function soRender() {
     box.innerHTML = "";
     return;
   }
-  const title = soKind === "streak" ? "Story da sequência" : soKind === "pr" ? "Story do recorde" : "Story da semana";
+  const title =
+    { streak: "Story da sequência", pr: "Story do recorde", study: "Story do estudo", dream: "Story do sonho" }[
+      soKind
+    ] || "Story da semana";
   box.innerHTML =
     `<div class="bk-notes-card"><div class="pv-card-head"><h3>${title}</h3><button type="button" class="small" data-on-click="soStoryClose()">✕ Fechar</button></div>` +
     `<div id="soStoryPrev" class="bk-story-prev"></div>` +
@@ -267,9 +426,38 @@ function soRender() {
   box.classList.remove("hidden");
   soPreview();
 }
-window.soStoryOpen = (kind, id = "") => {
+// Baixa a última imagem do sonho (bucket privado) para desenhar no Story; sem imagem, usa o ícone da categoria.
+async function soDreamImage(id) {
+  try {
+    const d = (data.dreams?.list || []).find((x) => x.id === id),
+      m = d && (d.maps || []).filter((x) => x.kind !== "pdf").slice(-1)[0];
+    if (!m) return null;
+    let url = typeof drUrls !== "undefined" ? drUrls.get(m.path) : "";
+    let blob = null;
+    if (!url) {
+      const r = await sb.storage.from(ST_BUCKET).download(m.path);
+      blob = r && r.data;
+      if (!blob) return null;
+    }
+    if (blob && typeof createImageBitmap === "function") return await createImageBitmap(blob);
+    return await new Promise((resolve) => {
+      const im = new Image();
+      im.onload = () => resolve(im);
+      im.onerror = () => resolve(null);
+      im.src = url || URL.createObjectURL(blob);
+    });
+  } catch {
+    return null;
+  }
+}
+window.soStoryOpen = async (kind, id = "") => {
+  if (kind === "dream") {
+    soDreamImg = null;
+    soDreamImg = await soDreamImage(id);
+  }
   const p = soPayload(kind, id);
-  if (!p) return toast("Treino não encontrado.");
+  if (!p) return toast(kind === "study" ? "Nenhuma sessão de estudo registrada ainda." : "Item não encontrado.");
+  if (kind === "study" && !p) return toast("Nenhuma sessão de estudo registrada ainda.");
   if (kind === "pr" && !p.records.length) return toast("Esse treino não tem recorde de carga.");
   if (kind === "streak" && !p.streak) return toast("Você ainda não tem uma sequência. Cumpra seus hábitos de hoje!");
   soKind = kind;
@@ -345,4 +533,11 @@ window.soPrAsk = async (id) => {
   )
     window.soStoryOpen("pr", id);
   return true;
+};
+// Depois de uma sessão de estudo longa, oferece o Story.
+window.soStudyAsk = async (id) => {
+  if (
+    await askConfirm("Sessão de estudo salva! Quer montar o Story dela?", { ok: "Montar Story", cancel: "Agora não" })
+  )
+    window.soStoryOpen("study", id);
 };

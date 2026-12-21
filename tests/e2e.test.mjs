@@ -480,3 +480,20 @@ test('Stories sociais: sequência, recorde e semana abrem e desenham', async () 
   assert.deepEqual(problems.filter(p => !/Failed to load resource/.test(p)), []);
   await ctx.close();
 });
+
+test('Stories de estudo e sonho abrem e desenham', async () => {
+  const { ctx, page, problems } = await openApp();
+  await page.waitForSelector('#appShell', { state: 'visible' });
+  await page.evaluate(() => {
+    data.study = { courses: [{ id: 'c1', name: 'Português' }], lessons: [], sessions: [{ id: 's1', courseId: 'c1', date: today(), minutes: 45, at: Date.now(), topics: ['Crase'] }] };
+    data.dreams = { list: [{ id: 'd1', title: 'Minha casa', cat: 'casa', a: {}, steps: [{ id: 'x', text: 'Guardar R$ 500', done: false }], maps: [] }], remind: { on: true, t1: '07:30', t2: '21:30' }, log: {} };
+    save();
+  });
+  await page.evaluate(() => soStoryOpen('study'));
+  await page.waitForSelector('#soStoryPrev canvas', { state: 'attached' });
+  await page.click('#soStory [data-on-click="soStoryClose()"]');
+  await page.evaluate(() => soStoryOpen('dream', 'd1'));
+  await page.waitForSelector('#soStoryPrev canvas', { state: 'attached' });
+  assert.deepEqual(problems.filter(p => !/Failed to load resource/.test(p)), []);
+  await ctx.close();
+});

@@ -634,7 +634,7 @@ function stRender() {
     return;
   }
   box.innerHTML =
-    `<div class="st-week"><b>${stFmtMin(week.minutes)}</b> estudados nesta semana · ${week.sessions} sessão(ões)</div>` +
+    `<div class="st-week"><b>${stFmtMin(week.minutes)}</b> estudados nesta semana · ${week.sessions} sessão(ões)${week.sessions ? ` <button type="button" class="small" data-on-click="soStoryOpen('study')">📸 Story</button>` : ""}</div>` +
     stReviewHtml(s) +
     (timer ? timerHtml : "") +
     `<div class="card"><h3>Meus cursos</h3>${courseCards || '<p class="meta">Nenhum curso ainda. Cadastre o primeiro abaixo.</p>'}` +
@@ -1207,8 +1207,9 @@ window.stFinish = () => {
   });
   // Sem aula escolhida mas com conteúdo: guarda tudo na aula do dia ("Português · 21/12").
   if (!lesson && (notes || summary || topics.length)) lesson = stDailyLesson(t.courseId);
+  const sessionId = uid();
   s.sessions.push({
-    id: uid(),
+    id: sessionId,
     courseId: t.courseId,
     lessonId: lesson ? lesson.id : "",
     date: t.date || today(),
@@ -1241,6 +1242,7 @@ window.stFinish = () => {
   toast(`Sessão registrada: ${stFmtMin(minutes)} de estudo.`, "ok");
   stRender();
   if (typeof asRender === "function") asRender();
+  if (minutes >= 15 && typeof soStudyAsk === "function") soStudyAsk(sessionId);
 };
 
 /* Modo de estudo: anotações, aula e mapa mental dentro da sessão */
