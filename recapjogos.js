@@ -1,6 +1,7 @@
 /* Recap de jogos zerados (estilo "Wrapped"): cartas por mês ou por ano, com um perfil gamer divertido.
    Tudo é calculado no aparelho a partir do Stash (data.games). Nada vai para amigos nem para o servidor;
    só sai o que você escolher postar como imagem de Story. */
+const RJ_PER_PAGE = 8;
 function rjMonthName(ym, short) {
   const m = Number(String(ym).slice(5, 7)),
     names = [
@@ -79,10 +80,11 @@ function rjStats(items, period) {
     favPlat: favPlat ? { name: favPlat[0], n: favPlat[1] } : null,
     top,
     longest,
-    titles: list
-      .sort((a, b) => b.rating - a.rating || b.hours - a.hours)
-      .slice(0, 6)
-      .map((i) => ({ title: i.title, rating: i.rating })),
+    // Todos os jogos do período (maior nota primeiro) para a carta-resumo.
+    all: list
+      .sort((a, b) => b.rating - a.rating || b.hours - a.hours || a.title.localeCompare(b.title))
+      .slice(0, 80)
+      .map((i) => ({ title: i.title, rating: i.rating, hours: i.hours, platinum: i.status === "platinum" })),
   };
 }
 function rjStar(n) {
@@ -254,13 +256,18 @@ function rjSlides(st, full, refYear) {
     sub: arch.line,
     note: arch.extra ? "com um toque de " + arch.extra : "",
   });
-  out.push({
-    kind: "list",
-    label: st.isYear ? "MEU ANO EM JOGOS" : "MEU MÊS EM JOGOS",
-    title: arch.emoji + " " + arch.title,
-    items: st.titles,
-    note: `${st.finished} ${st.finished === 1 ? "zerado" : "zerados"}${st.hours ? " · " + st.hours + " h" : ""}`,
-  });
+  // Resumo com todos os jogos, horas e notas: 8 por carta.
+  const pages = Math.max(1, Math.ceil(st.all.length / RJ_PER_PAGE)),
+    total = `${st.finished} ${st.finished === 1 ? "zerado" : "zerados"}${st.hours ? " · " + st.hours + " h" : ""}${st.avgStars ? " · nota média " + rjStar(st.avgStars) : ""}`;
+  for (let k = 0; k < pages; k++)
+    out.push({
+      kind: "list",
+      label: (st.isYear ? "MEU ANO EM JOGOS" : "MEU MÊS EM JOGOS") + (pages > 1 ? ` ${k + 1}/${pages}` : ""),
+      title: arch.emoji + " " + arch.title,
+      items: st.all.slice(k * RJ_PER_PAGE, (k + 1) * RJ_PER_PAGE),
+      first: k * RJ_PER_PAGE,
+      note: k === pages - 1 ? total : "continua na próxima carta →",
+    });
   return out;
 }
 function rjCaptionText(st, full) {
@@ -404,34 +411,40 @@ async function rjDrawSlide(sl, styleId, topN) {
       ctx.font = "800 64px " + F;
       ctx.fillText(l, W / 2, 380 + i * 76);
     });
-    const top = 520,
-      rowH = 130,
-      rows = sl.items.slice(0, topN || 6);
+    const top = 500,
+      rowH = 134,
+      rows = sl.items;
     rows.forEach((it, i) => {
       const y = top + i * rowH;
       ctx.fillStyle = st.card;
-      bkRoundRect(ctx, 80, y, 920, 108, 28);
+      bkRoundRect(ctx, 70, y, 940, 114, 28);
       ctx.fill();
       ctx.fillStyle = st.accent;
       ctx.textAlign = "left";
-      ctx.font = "900 52px " + F;
-      ctx.fillText(String(i + 1), 112, y + 72);
+      ctx.font = "900 46px " + F;
+      ctx.fillText(String((sl.first || 0) + i + 1), 98, y + 74);
+      const right = [it.hours ? it.hours + " h" : "", it.rating ? "★ " + bkRatingLabel(it.rating / 2) : ""]
+        .filter(Boolean)
+        .join("  ·  ");
+      ctx.font = "800 38px " + F;
+      const rw = right ? ctx.measureText(right).width : 0;
       ctx.fillStyle = st.ink;
-      ctx.font = "700 44px " + F;
-      const tt = bkWrapText(meas(44, 700), it.title, it.rating ? 560 : 700, 1).lines[0] || "";
-      ctx.fillText(tt, 176, y + 70);
-      if (it.rating) {
+      ctx.font = "700 42px " + F;
+      const maxT = 940 - 150 - rw - (right ? 36 : 0),
+        tt = bkWrapText(meas(42, 700), (it.platinum ? "🏆 " : "") + it.title, maxT, 1).lines[0] || "";
+      ctx.fillText(tt, 168, y + 72);
+      if (right) {
         ctx.textAlign = "right";
         ctx.fillStyle = st.accent;
-        ctx.font = "800 44px " + F;
-        ctx.fillText("★ " + bkRatingLabel(it.rating / 2), 968, y + 70);
+        ctx.font = "800 38px " + F;
+        ctx.fillText(right, 984, y + 72);
       }
       ctx.textAlign = "center";
     });
     ctx.fillStyle = st.ink;
     ctx.globalAlpha = 0.85;
     ctx.font = "600 46px " + F;
-    ctx.fillText(sl.note || "", W / 2, Math.min(1640, top + rows.length * rowH + 60));
+    ctx.fillText(sl.note || "", W / 2, Math.min(1650, top + rows.length * rowH + 50));
     ctx.globalAlpha = 1;
   }
   // marca
