@@ -703,3 +703,14 @@ body.no-mentor [data-area="mentor"],body.no-mentor [data-page="mentor"],body.no-
 .fp-react { display: flex; gap: 6px; flex-wrap: wrap; }
 .fp-msg, .fp-act { padding: 8px 0; }
 .pl-link { background: none; border: 0; padding: 0; color: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+
+/* Filmes e séries */
+.tv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 12px; margin: 12px 0; }
+.tv-card { display: flex; flex-direction: column; gap: 4px; text-align: left; background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; font-size: 12px; }
+.tv-card strong { line-height: 1.2; }
+.tv-poster { position: relative; aspect-ratio: 2 / 3; border-radius: 10px; overflow: hidden; background: linear-gradient(160deg, hsl(var(--bh, 260) 55% 32%), hsl(var(--bh, 260) 55% 18%)); }
+.tv-poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.tv-ph { position: absolute; inset: 0; display: grid; place-items: center; font-size: 36px; font-weight: 800; color: rgba(255, 255, 255, 0.85); }
+.tv-poster img + .tv-ph { display: none; }
+.tv-rev { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.tv-form { margin: 12px 0; }

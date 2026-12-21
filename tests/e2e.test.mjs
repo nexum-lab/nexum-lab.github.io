@@ -50,6 +50,7 @@ window.supabase = { createClient() {
       if (n === 'caverna_wall_list') return { data: window.__wall || [], error: null };
       if (n === 'caverna_wall_send') { window.__sent = (window.__sent || []).concat([a.body]); return { data: 'ok', error: null }; }
       if (n === 'caverna_react') { window.__reacts = (window.__reacts || []).concat([a.emoji]); return { data: true, error: null }; }
+      if (n === 'caverna_screens_put') { window.__screensPuts = (window.__screensPuts || []).concat([a]); return { data: true, error: null }; }
       if (n === 'caverna_find_profile') return { data: window.__found || null, error: null };
       window.__rpcs = (window.__rpcs || []).concat(n + (a && a.target ? ':' + a.target : ''));
       return { data: n === 'caverna_friend_request' ? 'pending_out' : null, error: null };
@@ -805,6 +806,39 @@ test('Perfil do amigo: mostra o liberado, reage e envia mensagem pronta', async 
   await page.fill('#fpMsg', 'visite www.exemplo.com');
   await page.click('#fpRoot [data-on-click="fpSendText()"]');
   assert.equal(await page.evaluate(() => window.__sent.length), 1);
+  assert.deepEqual(problems.filter(p => !/Failed to load resource/.test(p)), []);
+  await ctx.close();
+});
+
+test('Filmes e séries: adiciona, avalia, lista, Story e envio só com permissão', async () => {
+  const { ctx, page, problems } = await openApp(true);
+  await page.waitForSelector('#appShell', { state: 'visible' });
+  await page.evaluate(() => {
+    pfProfile = pfNormalize({ username: 'eu', display_name: 'Eu', visible: true, share: {} });
+    pfStatus = 'ready';
+    pfUserId = currentUser.id;
+    showPage('screens');
+  });
+  await page.click('#tvRoot [data-on-click="tvNew()"]');
+  await page.fill('#tvTitle', 'Duna');
+  await page.fill('#tvYear', '2021');
+  await page.selectOption('#tvRating', '9');
+  await page.fill('#tvReview', 'Épico demais');
+  await page.click('#tvRoot [data-on-click="tvSave()"]');
+  await page.waitForSelector('#tvRoot .tv-card');
+  const txt = await page.locator('#tvRoot').innerText();
+  assert.match(txt, /Duna/);
+  assert.match(txt, /★★★★½/);
+  await page.evaluate(() => tvPush(true));
+  assert.equal(await page.evaluate(() => (window.__screensPuts || []).length), 0);
+  await page.evaluate(() => { pfProfile.share.screens = true; return tvPush(true); });
+  const put = await page.evaluate(() => window.__screensPuts.at(-1));
+  assert.deepEqual(put.items.map((x) => [x.t, x.r, x.s]), [['Duna', 9, 's']]);
+  assert.equal(put.items[0].v, undefined);
+  await page.click('#tvRoot .tv-card');
+  await page.click('#tvRoot [data-on-click^="tvStoryOpen"]');
+  await page.waitForSelector('#tvStory .bk-story-cv');
+  assert.match(await page.locator('#tvStory').innerText(), /Story · Duna/);
   assert.deepEqual(problems.filter(p => !/Failed to load resource/.test(p)), []);
   await ctx.close();
 });

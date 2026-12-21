@@ -509,6 +509,7 @@ function showApp(user) {
   if (typeof plPush === "function") plPush(false);
   if (typeof shPush === "function") shPush(false);
   if (typeof fpActPush === "function") fpActPush(false);
+  if (typeof tvPush === "function") tvPush(false);
   if (typeof amLoad === "function") amLoad().then(() => typeof amInviteOpen === "function" && amInviteOpen());
 }
 function freshData() {
@@ -831,6 +832,7 @@ function save() {
   if (typeof plPush === "function" && currentUser) plPush(false);
   if (typeof shPush === "function" && currentUser) shPush(false);
   if (typeof fpActPush === "function" && currentUser) fpActPush(false);
+  if (typeof tvPush === "function" && currentUser) tvPush(false);
   if (currentUser) {
     markDirty();
     clearTimeout(saveTimer);
@@ -4391,6 +4393,7 @@ function renderAll() {
   if (pageVisible("settings") && typeof pfRender === "function" && !document.activeElement?.closest?.("#profileCard"))
     pfRender();
   if (pageVisible("friends") && typeof amRender === "function") amRender();
+  if (pageVisible("screens") && typeof tvRender === "function") tvRender();
   if (pageVisible("friend") && typeof fpRender === "function") fpRender();
   if (pageVisible("gratitude")) renderGratitude();
   if (pageVisible("failures")) renderFailures();
@@ -4465,7 +4468,7 @@ renderAll();
   const sheet = $("moreSheet"),
     btn = $("moreBtn");
   if (!sheet || !btn) return;
-  const hiddenPages = ["dream", "books", "gratitude", "goals", "review", "failures", "settings", "admin"];
+  const hiddenPages = ["dream", "screens", "books", "gratitude", "goals", "review", "failures", "settings", "admin"];
   let lastFocus = null;
   const items = () => [...sheet.querySelectorAll(".more-item:not([hidden]),.more-logout")];
   function openMore() {
