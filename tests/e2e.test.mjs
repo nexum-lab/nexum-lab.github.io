@@ -808,6 +808,16 @@ test('Perfil do amigo: mostra o liberado, reage e envia mensagem pronta', async 
   await page.fill('#fpMsg', 'visite www.exemplo.com');
   await page.click('#fpRoot [data-on-click="fpSendText()"]');
   assert.equal(await page.evaluate(() => window.__sent.length), 1);
+  await page.evaluate(() => {
+    window.__fprof = { ...window.__fprof, me: true, user_id: currentUser.id, display_name: 'Eu' };
+    return fpOpen(currentUser.id, true);
+  });
+  await page.waitForSelector('#fpRoot .fp-preview-lock');
+  assert.match(await page.locator('#fpRoot').innerText(), /Prévia: é assim que seus amigos aceitos veem/);
+  assert.equal(await page.locator('#fpRoot [data-on-click="fpWallDelete"]').count(), 0);
+  await page.click('#fpRoot [data-on-click="fpPreviewSet(false)"]');
+  await page.waitForSelector('#fpRoot [data-on-click="fpPreviewSet(true)"]');
+  assert.equal(await page.locator('#fpRoot .fp-preview-lock').count(), 0);
   assert.deepEqual(problems.filter(p => !/Failed to load resource/.test(p)), []);
   await ctx.close();
 });
