@@ -171,7 +171,7 @@ function plCardHtml() {
     html += ranked
       .map((r) => {
         const w = plWho(r);
-        return `<div class="listitem am-row pl-row${w.me ? " me" : ""}"><div class="row" style="align-items:center">${pfAvatarHtml(w.p, 36)}<span class="pl-pos">${plMedal(r.pos)}</span><div style="flex:1"><strong>${esc(w.name)}</strong></div><span class="pl-val">${esc(plValueText(tab.k, r.value))}</span></div></div>`;
+        return `<div class="listitem am-row pl-row${w.me ? " me" : ""}"><div class="row" style="align-items:center">${pfAvatarHtml(w.p, 36)}<span class="pl-pos">${plMedal(r.pos)}</span><div style="flex:1"><strong>${w.me ? esc(w.name) : `<button type="button" class="pl-link" data-on-click="fpOpen('${esc(r.user_id)}')">${esc(w.name)}</button>`}</strong></div><span class="pl-val">${esc(plValueText(tab.k, r.value))}</span></div></div>`;
       })
       .join("");
   if (!mine)

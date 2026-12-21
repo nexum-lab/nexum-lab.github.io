@@ -1,0 +1,299 @@
+/* Perfil do amigo: o que ele liberou, atividades recentes com reações e o mural de mensagens motivadoras.
+   Servidor: docs/supabase/2026-12-28-perfil-amigo.sql. Atividade guarda só tipo e dia; o texto é montado aqui. */
+const FP_KINDS = {
+  workout: ["💪", "Treinou"],
+  book: ["📖", "Terminou um livro"],
+  study: ["📚", "Estudou"],
+  streak7: ["🔥", "Chegou a 7 dias de sequência"],
+  streak14: ["🔥", "Chegou a 14 dias de sequência"],
+  streak30: ["🔥", "Chegou a 30 dias de sequência"],
+  streak60: ["🔥", "Chegou a 60 dias de sequência"],
+  streak100: ["🔥", "Chegou a 100 dias de sequência"],
+};
+const FP_EMOJIS = ["🔥", "💪", "👏", "❤️"];
+const FP_PRESETS = [
+  "Bora! 💪",
+  "Orgulho da sua sequência 🔥",
+  "Você é uma máquina!",
+  "Continua assim, tá voando 🚀",
+  "Hoje tem, amanhã tem. Conta comigo!",
+];
+function fpDayText(day, todayKey) {
+  const a = new Date(String(day) + "T12:00:00Z"),
+    b = new Date(String(todayKey) + "T12:00:00Z"),
+    n = Math.round((b - a) / 86400000);
+  if (!Number.isFinite(n)) return "";
+  return n <= 0 ? "hoje" : n === 1 ? "ontem" : "há " + n + " dias";
+}
+// Mensagem válida: 1 a 140 caracteres, sem link (o servidor confere de novo).
+function fpMessageError(text) {
+  const t = String(text || "").trim();
+  if (!t) return "Escreva uma mensagem.";
+  if (t.length > 140) return "No máximo 140 caracteres.";
+  if (/(https?:\/\/|www\.|\.com\b|\.br\b)/i.test(t)) return "Links não são permitidos.";
+  return "";
+}
+// Eventos que o app informa (só tipo e dia), dos últimos 14 dias. O servidor só guarda os que o dono liberou.
+function fpBuildActivities(src, todayKey) {
+  const s = src || {},
+    out = [],
+    seen = new Set(),
+    min = new Date(todayKey + "T12:00:00Z");
+  min.setUTCDate(min.getUTCDate() - 14);
+  const from = min.toISOString().slice(0, 10),
+    add = (kind, day) => {
+      if (typeof day !== "string" || day < from || day > todayKey) return;
+      const key = kind + day;
+      if (seen.has(key)) return;
+      seen.add(key);
+      out.push({ kind, day });
+    };
+  for (const w of s.workoutSessions || []) add("workout", w && w.date);
+  for (const x of s.studySessions || []) add("study", x && x.date);
+  const finished = new Set((s.books || []).filter((b) => b && b.status === "finished").map((b) => b.id)),
+    last = {};
+  for (const r of s.readings || [])
+    if (r && finished.has(r.bookId) && (!last[r.bookId] || r.date > last[r.bookId])) last[r.bookId] = r.date;
+  for (const id in last) add("book", last[id]);
+  const m = [100, 60, 30, 14, 7].find((n) => Number(s.streak) >= n);
+  if (m) add("streak" + m, todayKey);
+  return out.sort((a, b) => b.day.localeCompare(a.day)).slice(0, 40);
+}
+// Linhas do placar da semana de um amigo (só o que veio liberado).
+function fpWeekLines(week) {
+  const w = week && typeof week === "object" ? week : {},
+    n = (v) => v !== null && v !== undefined && Number.isFinite(Number(v)),
+    out = [];
+  if (n(w.train_streak)) out.push(["🏋️", Number(w.train_streak) + " dias treinados seguidos"]);
+  if (n(w.streak)) out.push(["🔥", Number(w.streak) + " dias de sequência de hábitos"]);
+  if (n(w.workouts)) out.push(["💪", Number(w.workouts) + " treinos na semana"]);
+  if (n(w.study_min)) out.push(["📚", plValueText("study", w.study_min) + " de estudo na semana"]);
+  if (n(w.habit_pct)) out.push(["✅", Number(w.habit_pct) + "% dos hábitos cumpridos"]);
+  return out;
+}
+
+let fpProf = null,
+  fpUserId = "",
+  fpStatus = "idle", // idle | loading | ready | error
+  fpWall = [],
+  fpWallStatus = "idle",
+  fpLastPush = 0,
+  fpLastKey = "",
+  fpPushing = false,
+  fpMsgDraft = "";
+function fpUnread() {
+  return fpWall.filter((m) => !m.read).length;
+}
+async function fpWallLoad() {
+  if (!sb || !currentUser) return;
+  try {
+    const { data: r, error } = await sb.rpc("caverna_wall_list");
+    if (!error && Array.isArray(r)) {
+      fpWall = r;
+      fpWallStatus = "ready";
+    } else if (error) fpWallStatus = "missing";
+  } catch {
+    fpWallStatus = "error";
+  }
+  if (typeof amBannerRender === "function") amBannerRender();
+}
+async function fpOpen(userId) {
+  if (!sb || !currentUser) return;
+  fpUserId = String(userId || "");
+  fpProf = null;
+  fpStatus = "loading";
+  showPage("friend");
+  fpRender();
+  try {
+    const { data: r, error } = await sb.rpc("caverna_friend_profile", { target: fpUserId });
+    if (error || !r) fpStatus = "error";
+    else {
+      fpProf = r;
+      fpStatus = "ready";
+      if (r.avatar_path && typeof pfFetchPhoto === "function") await pfFetchPhoto(r.avatar_path);
+      if (r.me) {
+        await fpWallLoad();
+        sb.rpc("caverna_wall_read").then(
+          () => {
+            fpWall = fpWall.map((m) => ({ ...m, read: true }));
+            if (typeof amBannerRender === "function") amBannerRender();
+          },
+          () => {},
+        );
+      }
+    }
+  } catch {
+    fpStatus = "error";
+  }
+  fpRender();
+}
+async function fpActPush(force) {
+  if (!sb || !currentUser || fpPushing) return;
+  if (!force && Date.now() - fpLastPush < 3600000) return;
+  fpPushing = true;
+  try {
+    if (pfStatus === "idle") await pfLoad();
+    if (typeof pfProfile === "undefined" || !pfProfile) return;
+    const t = today(),
+      items = fpBuildActivities(
+        {
+          workoutSessions: data.workoutSessions,
+          studySessions: data.study && data.study.sessions,
+          books: data.books,
+          readings: data.readings,
+          streak: constancyStats().streak,
+        },
+        t,
+      ),
+      key = JSON.stringify([items, pfProfile.share, pfProfile.visible]);
+    if (!force && key === fpLastKey) return;
+    const { error } = await sb.rpc("caverna_activity_put", { items });
+    if (!error) {
+      fpLastPush = Date.now();
+      fpLastKey = key;
+    }
+  } catch {
+    /* sem rede: tenta na próxima abertura */
+  } finally {
+    fpPushing = false;
+  }
+}
+function fpAfterProfileSave() {
+  fpLastKey = "";
+  return fpActPush(true);
+}
+function fpHeadHtml(p) {
+  return (
+    `<div class="fp-head">${pfAvatarHtml(p, 84)}<div><h2>${esc(p.display_name || "@" + p.username)}${p.me ? ' <span class="pill">você</span>' : ""}</h2>` +
+    `<div class="meta">@${esc(p.username)}</div>${p.bio ? `<p>${esc(p.bio)}</p>` : ""}</div></div>`
+  );
+}
+function fpActivityHtml(a, canReact) {
+  const k = FP_KINDS[a.kind];
+  if (!k) return "";
+  const counts = a.counts && typeof a.counts === "object" ? a.counts : {};
+  return (
+    `<div class="listitem fp-act"><div class="row" style="align-items:center;flex-wrap:wrap"><span class="fp-ico" aria-hidden="true">${k[0]}</span>` +
+    `<div style="flex:1;min-width:150px"><strong>${esc(k[1])}</strong><div class="meta">${esc(fpDayText(a.day, today()))}</div></div>` +
+    `<div class="fp-react">${FP_EMOJIS.map((e) => {
+      const n = Number(counts[e]) || 0,
+        mine = a.mine === e;
+      return canReact
+        ? `<button type="button" class="small${mine ? " primary" : ""}" aria-label="Reagir com ${e}" data-on-click="fpReact('${esc(a.id)}','${e}')">${e}${n ? " " + n : ""}</button>`
+        : n
+          ? `<span class="pill">${e} ${n}</span>`
+          : "";
+    }).join("")}</div></div></div>`
+  );
+}
+function fpComposeHtml(p) {
+  if (p.wall_off)
+    return `<div class="card"><p class="meta">${esc(p.display_name || "@" + p.username)} não está recebendo mensagens agora.</p></div>`;
+  return (
+    `<div class="card"><h3>💬 Deixar uma mensagem</h3><p class="meta">Só ${esc(p.display_name || "@" + p.username)} lê. Até 140 caracteres, sem links.</p>` +
+    `<div class="st-chips">${FP_PRESETS.map((t, i) => `<button type="button" class="small" data-on-click="fpSendPreset(${i})">${esc(t)}</button>`).join("")}</div>` +
+    `<label for="fpMsg">Ou escreva a sua</label><textarea id="fpMsg" maxlength="140" rows="2" placeholder="Uma mensagem motivadora…">${esc(fpMsgDraft)}</textarea>` +
+    `<div class="actions" style="margin-top:8px"><button type="button" class="primary small" data-on-click="fpSendText()">Enviar</button></div></div>`
+  );
+}
+function fpWallHtml(p) {
+  return (
+    `<div class="card"><h3>💬 Meu mural</h3>` +
+    (fpWall.length
+      ? fpWall
+          .map(
+            (m) =>
+              `<div class="listitem fp-msg"><div class="row" style="align-items:center;flex-wrap:wrap">${pfAvatarHtml({ avatar_emoji: m.avatar_emoji, avatar_color: m.avatar_color, avatar_path: m.avatar_path, username: m.username, display_name: m.display_name }, 36)}` +
+              `<div style="flex:1;min-width:160px"><strong>${esc(m.display_name || "@" + m.username)}</strong><div>${esc(m.body)}</div></div>` +
+              `<button type="button" class="small" data-on-click="fpWallDelete('${esc(m.id)}')">Apagar</button></div></div>`,
+          )
+          .join("")
+      : '<p class="meta">Ainda não há mensagens. Quando um amigo deixar uma, ela aparece aqui.</p>') +
+    `<label class="as-check"><input type="checkbox" ${p.wall_off ? "checked" : ""} data-on-change="fpWallOff(this.checked)"> Não receber mensagens</label></div>`
+  );
+}
+function fpRender() {
+  const box = document.getElementById("fpRoot");
+  if (!box) return;
+  if (document.activeElement && document.activeElement.id === "fpMsg") return;
+  const back = `<button type="button" class="small" data-on-click="showPage('friends')">← Amigos</button>`;
+  if (fpStatus === "loading" || fpStatus === "idle") {
+    box.innerHTML = back + '<p class="meta">Carregando…</p>';
+    return;
+  }
+  if (fpStatus !== "ready" || !fpProf) {
+    box.innerHTML =
+      back +
+      '<div class="card"><p class="meta">Não consegui abrir este perfil agora. Ele pode estar indisponível.</p></div>';
+    return;
+  }
+  const p = fpProf,
+    lines = fpWeekLines(p.week),
+    shelf = typeof shSafeBooks === "function" ? shSafeBooks(p.shelf) : [],
+    acts = Array.isArray(p.activities) ? p.activities : [];
+  let html = back + `<div class="card fp-card">${fpHeadHtml(p)}`;
+  html += p.me
+    ? `<p class="meta">É assim que seus amigos aceitos veem você. Para mudar, use o cartão «Mostrar para amigos» de cada módulo.</p>`
+    : `<div class="actions"><button type="button" class="small" data-on-click="amRemove('${esc(p.user_id)}')">Remover amigo</button><button type="button" class="small danger" data-on-click="amBlock('${esc(p.user_id)}')">Bloquear</button></div>`;
+  html += `</div>`;
+  if (lines.length)
+    html += `<div class="card"><h3>🏆 Semana</h3>${lines.map(([i, t]) => `<div class="listitem"><span class="fp-ico" aria-hidden="true">${i}</span> ${esc(t)}</div>`).join("")}</div>`;
+  if (shelf.length) {
+    const rd = shelf.filter((b) => b.status === "r"),
+      dn = shelf.filter((b) => b.status === "f");
+    html += `<div class="card"><h3>📚 Livros</h3>${rd.length ? `<div class="meta">Lendo agora</div><div class="sh-row">${rd.map(shBookHtml).join("")}</div>` : ""}${dn.length ? `<div class="meta">Já leu</div><div class="sh-row">${dn.map(shBookHtml).join("")}</div>` : ""}</div>`;
+  }
+  if (acts.length)
+    html += `<div class="card"><h3>⚡ Atividades recentes</h3>${acts.map((a) => fpActivityHtml(a, !p.me)).join("")}</div>`;
+  if (!lines.length && !shelf.length && !acts.length)
+    html += `<div class="card"><p class="meta">${p.me ? "Você ainda não está compartilhando nada." : "Esta pessoa ainda não liberou nada para amigos."}</p></div>`;
+  html += p.me ? fpWallHtml(p) : fpComposeHtml(p);
+  box.innerHTML = html;
+}
+async function fpSend(text) {
+  const err = fpMessageError(text);
+  if (err) return toast(err);
+  if (!fpProf || fpProf.me) return;
+  const { data: r, error } = await sb.rpc("caverna_wall_send", { target: fpProf.user_id, body: String(text).trim() });
+  if (error) return toast("Não consegui enviar agora. Tente de novo.");
+  if (r === "ok") {
+    fpMsgDraft = "";
+    toast("Mensagem enviada! 💬", "ok");
+    const el = document.getElementById("fpMsg");
+    if (el) el.value = "";
+  } else toast(String(r || "Não foi possível enviar."));
+}
+window.fpOpen = fpOpen;
+window.fpSendPreset = (i) => FP_PRESETS[Number(i)] && fpSend(FP_PRESETS[Number(i)]);
+window.fpSendText = () => {
+  const el = document.getElementById("fpMsg");
+  fpMsgDraft = el ? el.value : "";
+  return fpSend(fpMsgDraft);
+};
+window.fpReact = async (id, emoji) => {
+  if (!fpProf || !FP_EMOJIS.includes(emoji)) return;
+  const a = (fpProf.activities || []).find((x) => x.id === id);
+  if (!a) return;
+  const next = a.mine === emoji ? "" : emoji,
+    { data: ok, error } = await sb.rpc("caverna_react", { activity: id, emoji: next });
+  if (error || ok === false) return toast("Não consegui reagir agora.");
+  const counts = { ...(a.counts || {}) };
+  if (a.mine) counts[a.mine] = Math.max(0, (Number(counts[a.mine]) || 0) - 1);
+  if (next) counts[next] = (Number(counts[next]) || 0) + 1;
+  a.counts = counts;
+  a.mine = next || null;
+  fpRender();
+};
+window.fpWallDelete = async (id) => {
+  if (!(await askConfirm("Apagar esta mensagem?", { ok: "Apagar", danger: true }))) return;
+  const { error } = await sb.rpc("caverna_wall_delete", { msg: id });
+  if (error) return toast("Não consegui apagar agora.");
+  fpWall = fpWall.filter((m) => m.id !== id);
+  fpRender();
+};
+window.fpWallOff = async (off) => {
+  const { error } = await sb.rpc("caverna_wall_setting", { off: off === true });
+  if (error) return toast("Não consegui salvar agora.");
+  if (fpProf) fpProf.wall_off = off === true;
+  toast(off === true ? "Você não recebe mais mensagens." : "Mensagens ligadas.", "ok");
+};

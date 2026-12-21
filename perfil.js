@@ -248,6 +248,7 @@ async function pfApplyShare(share) {
   if (pfDraft) pfDraft.share = { ...share };
   if (typeof plAfterProfileSave === "function") plAfterProfileSave();
   if (typeof shAfterProfileSave === "function") shAfterProfileSave();
+  if (typeof fpAfterProfileSave === "function") fpAfterProfileSave();
   pfShareCardsRender();
   pfRender();
   return true;
@@ -356,6 +357,7 @@ window.pfSave = async () => {
   pfRender();
   if (typeof plAfterProfileSave === "function") plAfterProfileSave();
   if (typeof shAfterProfileSave === "function") shAfterProfileSave();
+  if (typeof fpAfterProfileSave === "function") fpAfterProfileSave();
 };
 window.pfDelete = async () => {
   if (!pfProfile || !sb || !currentUser) return;
