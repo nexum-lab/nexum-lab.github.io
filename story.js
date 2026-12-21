@@ -112,7 +112,7 @@ function bkRoundRect(ctx, x, y, w, h, r) {
   ctx.arcTo(x, y, x + w, y, r);
   ctx.closePath();
 }
-function bkDrawStory(book, cover, handle) {
+function bkDrawStory(book, cover) {
   const o = bkStoryClean(book),
     st = BK_STORY_STYLES.find((s) => s.id === o.style) || BK_STORY_STYLES[0],
     F = "system-ui, -apple-system, 'Segoe UI', sans-serif",
@@ -223,10 +223,23 @@ function bkDrawStory(book, cover, handle) {
     fit.lines.forEach((l, i) => ctx.fillText(l, 80 + pad, startY + i * fit.lineHeight));
     ctx.textAlign = "center";
   }
-  ctx.fillStyle = st.ink;
-  ctx.globalAlpha = 0.7;
-  ctx.font = "700 34px " + F;
-  ctx.fillText(handle || "NEXUM LAB", W / 2, 1730);
+  // marca: "Nexum Lab" em letras grandes, itálico pesado, com degradê e brilho
+  ctx.save();
+  const mf = "italic 900 100px Impact, 'Arial Black', 'Trebuchet MS', system-ui, sans-serif",
+    mg = ctx.createLinearGradient(W / 2 - 330, 0, W / 2 + 330, 0);
+  mg.addColorStop(0, st.accent);
+  mg.addColorStop(1, st.ink);
+  ctx.font = mf;
+  if ("letterSpacing" in ctx) ctx.letterSpacing = "6px";
+  ctx.shadowColor = st.accent;
+  ctx.shadowBlur = 36;
+  ctx.fillStyle = mg;
+  ctx.fillText("Nexum Lab", W / 2, 1780);
+  ctx.shadowBlur = 0;
+  ctx.globalAlpha = 0.9;
+  ctx.fillStyle = st.accent;
+  ctx.fillRect(W / 2 - 150, 1806, 300, 6);
+  ctx.restore();
   ctx.globalAlpha = 1;
   return cv;
 }
@@ -235,13 +248,12 @@ function bkDrawStory(book, cover, handle) {
 let bkStoryId = "",
   bkStoryCover = null,
   bkStoryCoverFor = "";
-const bkStoryHandle = () => (typeof rcHandle === "function" ? rcHandle() : "");
 async function bkStoryCanvas(b) {
   if (bkStoryCoverFor !== b.id) {
     bkStoryCover = await bkLoadCover(b.cover);
     bkStoryCoverFor = b.id;
   }
-  return bkDrawStory(b, bkStoryCover, bkStoryHandle());
+  return bkDrawStory(b, bkStoryCover);
 }
 async function bkStoryPreview() {
   const b = bkStoryId && (data.books || []).find((x) => x.id === bkStoryId),
@@ -271,7 +283,6 @@ function bkStoryRender() {
     `<label>Resenha <small class="meta">(<span id="bkStoryCount">${o.review.length}</span>/700)</small></label>` +
     `<textarea id="bkStoryReview" rows="6" maxlength="700" placeholder="O que você achou? Quem deve ler? Qual a frase ou ideia que ficou?">${esc(o.review)}</textarea>` +
     `<label>Estilo</label><div class="st-chips">${BK_STORY_STYLES.map((s) => `<button type="button" class="small${s.id === o.style ? " primary" : ""}" data-on-click="bkStoryStyle('${s.id}')">${esc(s.name)}</button>`).join("")}</div>` +
-    `<input class="rc-handle" maxlength="30" placeholder="Seu @ ou nome no rodapé (opcional)" value="${esc(bkStoryHandle())}" data-on-change="rcSetHandle(this.value)">` +
     `<div class="actions"><button type="button" class="primary" data-on-click="bkStoryShare()">📸 Compartilhar no Story</button><button type="button" class="small" data-on-click="bkStorySave()">⬇ Salvar imagem</button></div>` +
     `<small class="meta">No iPhone ou Android, escolha «Instagram» (Stories) na tela de compartilhar. O app não posta sozinho: o Instagram só permite isso por apps autorizados por ele.</small></div>`;
   box.classList.remove("hidden");
