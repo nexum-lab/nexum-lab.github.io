@@ -60,6 +60,19 @@ function wkCoverRect(iw, ih, w, h) {
   return { x: (w - dw) / 2, y: (h - dh) / 2, w: dw, h: dh };
 }
 
+// Legenda pronta para colar no post.
+function wkCaption(session) {
+  const st = wkStats(session),
+    s = session || {},
+    what = s.dayLabel || s.programName || "";
+  return (
+    `💪 Treino concluído${what ? ": " + what : ""}.\n` +
+    `⏱ ${wkFmtDuration(st.duration)} · 🏋️ ${wkFmtKg(st.volume)} · ${st.sets} séries` +
+    (st.effort ? ` · esforço ${st.effort}/10` : "") +
+    `\n\n#NexumLab #treino #constância`
+  );
+}
+
 /* ---------- imagem ---------- */
 function wkRoundRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
@@ -243,7 +256,7 @@ function wkRender() {
       : "") +
     `<label>Nível de esforço</label><div class="st-chips">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => `<button type="button" class="small${n === st.effort ? " primary" : ""}" data-on-click="wkStoryEffort(${n})">${n || "—"}</button>`).join("")}</div>` +
     `<label>Moldura</label><div class="st-chips">${WK_STYLES.map((x) => `<button type="button" class="small${x.id === wkStyle ? " primary" : ""}" data-on-click="wkStoryStyle('${x.id}')">${esc(x.name)}</button>`).join("")}</div>` +
-    `<div class="actions"><button type="button" class="primary" data-on-click="wkStoryShare()">📸 Compartilhar no Story</button><button type="button" class="small" data-on-click="wkStorySave()">⬇ Salvar imagem</button></div>` +
+    `<div class="actions"><button type="button" class="primary" data-on-click="wkStoryShare()">📸 Compartilhar no Story</button><button type="button" class="small" data-on-click="wkStorySave()">⬇ Salvar imagem</button><button type="button" class="small" data-on-click="wkStoryCaption()">📋 Copiar legenda</button></div>` +
     `<small class="meta">A foto não é guardada no app: ela só entra na imagem. Na tela de compartilhar, escolha «Instagram» (Stories).</small></div>`;
   box.classList.remove("hidden");
   wkPreview();
@@ -327,13 +340,24 @@ async function wkBlob() {
   return blob ? { blob, s } : null;
 }
 const wkFileName = (s) => "treino-" + (s.date || today()) + ".png";
+window.wkStoryCaption = async () => {
+  const s = wkSession(wkId);
+  if (!s) return;
+  const text = wkCaption(s);
+  try {
+    await navigator.clipboard.writeText(text);
+    toast("Legenda copiada.", "ok");
+  } catch {
+    window.prompt("Copie a legenda:", text);
+  }
+};
 window.wkStoryShare = async () => {
   const r = await wkBlob();
   if (!r) return toast("Não foi possível gerar a imagem.");
   const file = new File([r.blob], wkFileName(r.s), { type: "image/png" });
   try {
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({ files: [file], title: "Treino concluído" });
+      await navigator.share({ files: [file], title: "Treino concluído", text: wkCaption(r.s) });
       return;
     }
   } catch (e) {

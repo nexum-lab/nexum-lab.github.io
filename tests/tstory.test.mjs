@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadFunctions } from './load-functions.mjs';
 
-const s = loadFunctions(['WK_STYLES', 'wkNum', 'wkStats', 'wkFmtDuration', 'wkFmtKg', 'wkFmtDate', 'wkCoverRect'], {}, 'tstory.js');
+const s = loadFunctions(['WK_STYLES', 'wkNum', 'wkStats', 'wkFmtDuration', 'wkFmtKg', 'wkFmtDate', 'wkCoverRect', 'wkCaption'], {}, 'tstory.js');
 const J = (x) => JSON.parse(JSON.stringify(x));
 
 test('wkStats: volume só das séries concluídas, com carga e reps reais', () => {
@@ -44,4 +44,12 @@ test('wkCoverRect cobre o quadro sem distorcer', () => {
   assert.ok(r.x <= 0);
   const sq = J(s.wkCoverRect(1080, 1920, 1080, 1920));
   assert.deepEqual(sq, { x: 0, y: 0, w: 1080, h: 1920 });
+});
+
+test('wkCaption: grupos, duração, volume, séries e esforço', () => {
+  const t = s.wkCaption({ dayLabel: 'Peito e tríceps', duration: 68, effort: 8, exercises: [{ name: 'Supino', doneSets: [0, 1], actualLoads: { 0: 80, 1: 80 }, actualReps: { 0: 10, 1: 10 } }] });
+  assert.match(t, /Treino concluído: Peito e tríceps/);
+  assert.match(t, /1h08/);
+  assert.match(t, /1\.600 kg|1600 kg/);
+  assert.match(t, /2 séries · esforço 8\/10/);
 });

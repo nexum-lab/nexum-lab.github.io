@@ -84,6 +84,19 @@ function bkStoryClean(b) {
   };
 }
 
+// Legenda pronta para colar no post.
+function bkCaption(b) {
+  const o = bkStoryClean(b),
+    title = String((b && b.title) || "").trim(),
+    author = String((b && b.author) || "").trim();
+  return (
+    `📚 Li ${title ? "“" + title + "”" : "um livro"}${author ? ", de " + author : ""}.` +
+    (o.rating === null ? "" : `\n⭐ Nota: ${bkRatingLabel(o.rating)}/10`) +
+    (o.review ? `\n\n${o.review}` : "") +
+    `\n\n#NexumLab #leitura #livros`
+  );
+}
+
 /* ---------- imagem ---------- */
 function bkLoadCover(url) {
   return new Promise((resolve) => {
@@ -283,7 +296,7 @@ function bkStoryRender() {
     `<label>Resenha <small class="meta">(<span id="bkStoryCount">${o.review.length}</span>/700)</small></label>` +
     `<textarea id="bkStoryReview" rows="6" maxlength="700" placeholder="O que você achou? Quem deve ler? Qual a frase ou ideia que ficou?">${esc(o.review)}</textarea>` +
     `<label>Estilo</label><div class="st-chips">${BK_STORY_STYLES.map((s) => `<button type="button" class="small${s.id === o.style ? " primary" : ""}" data-on-click="bkStoryStyle('${s.id}')">${esc(s.name)}</button>`).join("")}</div>` +
-    `<div class="actions"><button type="button" class="primary" data-on-click="bkStoryShare()">📸 Compartilhar no Story</button><button type="button" class="small" data-on-click="bkStorySave()">⬇ Salvar imagem</button></div>` +
+    `<div class="actions"><button type="button" class="primary" data-on-click="bkStoryShare()">📸 Compartilhar no Story</button><button type="button" class="small" data-on-click="bkStorySave()">⬇ Salvar imagem</button><button type="button" class="small" data-on-click="bkStoryCaption()">📋 Copiar legenda</button></div>` +
     `<small class="meta">No iPhone ou Android, escolha «Instagram» (Stories) na tela de compartilhar. O app não posta sozinho: o Instagram só permite isso por apps autorizados por ele.</small></div>`;
   box.classList.remove("hidden");
   bkStoryPreview();
@@ -338,6 +351,17 @@ async function bkStoryBlob() {
     return null;
   }
 }
+window.bkStoryCaption = async () => {
+  const b = (data.books || []).find((x) => x.id === bkStoryId);
+  if (!b) return;
+  const text = bkCaption(b);
+  try {
+    await navigator.clipboard.writeText(text);
+    toast("Legenda copiada.", "ok");
+  } catch {
+    window.prompt("Copie a legenda:", text);
+  }
+};
 window.bkStoryShare = async () => {
   const r = await bkStoryBlob();
   if (!r) return toast("Não foi possível gerar a imagem.");
@@ -350,7 +374,7 @@ window.bkStoryShare = async () => {
   );
   try {
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({ files: [file], title: "Resenha · " + r.b.title });
+      await navigator.share({ files: [file], title: "Resenha · " + r.b.title, text: bkCaption(r.b) });
       return;
     }
   } catch (e) {
