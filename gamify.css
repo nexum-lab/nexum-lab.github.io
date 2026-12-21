@@ -672,3 +672,7 @@ body.no-mentor [data-area="mentor"],body.no-mentor [data-page="mentor"],body.no-
 .cl-macros{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
 .cl-macros span{background:rgba(168,117,245,.14);border:1px solid rgba(168,117,245,.3);border-radius:14px;padding:8px 12px;font-size:13px}
 .cl-today{margin-bottom:14px}
+.cl-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:12px 0}
+.cl-form>.card{grid-column:auto;padding:12px}
+.cl-f label{display:block;margin-bottom:6px}
+.cl-f input,.cl-f select{width:100%}
