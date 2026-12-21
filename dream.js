@@ -291,7 +291,7 @@ function drRender() {
       `<div class="card"><h3>2 · Gere a imagem</h3><p class="meta">O app monta um JSON com a sua descrição e a instrução. Cole numa IA de imagem (ou de chat) para ela criar a cena do seu sonho.</p>` +
       `<div class="actions"><button type="button" class="small primary" data-on-click="drExportDream('${d.id}')">⬇ Exportar JSON</button><button type="button" class="small" data-on-click="drCopyDream('${d.id}')">📋 Copiar para a IA</button></div></div>` +
       `<div class="card"><h3>3 · Envie a imagem</h3><div class="st-maps">${maps || '<small class="meta">Nenhuma imagem ainda.</small>'}</div>` +
-      `<div class="st-uprow"><label class="st-upload">⬆ Enviar imagem<input type="file" accept="image/*" data-on-change="stUpload(this,'${d.id}')"></label></div><small class="meta">A última imagem enviada aparece no topo e no lembrete diário.</small></div>` +
+      `<div class="st-uprow"><label class="st-upload">⬆ Enviar imagem<input type="file" accept="image/*" data-on-change="stUpload(this,'${d.id}')"></label></div><small class="meta">A última imagem enviada aparece no topo e no lembrete diário.</small><div class="actions" style="margin-top:8px"><button type="button" class="small primary" data-on-click="soStoryOpen('dream','${d.id}')">📸 Story do sonho</button></div></div>` +
       `<div class="card"><h3>4 · O que eu me comprometo a fazer</h3>${drStepsHtml(d)}</div>` +
       `<div class="card"><div class="actions"><button type="button" class="small${d.done ? "" : " primary"}" data-on-click="drToggleDone('${d.id}')">${d.done ? "Reabrir sonho" : "🎉 Conquistei este sonho"}</button><button type="button" class="small danger" data-on-click="drDelete('${d.id}')">Excluir sonho</button></div></div>`;
     drHydrate(box);
