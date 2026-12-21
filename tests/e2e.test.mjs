@@ -574,8 +574,8 @@ test('Dados de outra conta guardados no aparelho NÃO vão para uma conta nova',
   const { ctx, page } = await openApp(true, FAKE_SUPABASE, true, { cavernaData: alheio, cavernaOwner: 'outra-conta' });
   await page.waitForSelector('#appShell', { state: 'visible' });
   await page.waitForFunction(() => window.__store.upserts > 0);
-  const r = await page.evaluate(() => ({ habits: data.habits.length, alheio: ((data.assistant && data.assistant.blocks) || []).some((b) => b.id === 'b'), sent: JSON.stringify(window.__store.row.payload).includes('outra conta') }));
-  assert.deepEqual(r, { habits: 0, alheio: false, sent: false });
+  const r = await page.evaluate(() => ({ habits: data.habits.length, alheio: ((data.assistant && data.assistant.blocks) || []).some((b) => b.id === 'b'), agenda: asState().blocks.length, sent: JSON.stringify(window.__store.row.payload).includes('outra conta') }));
+  assert.deepEqual(r, { habits: 0, alheio: false, agenda: 0, sent: false });
   assert.equal(await page.evaluate(() => localStorage.getItem('cavernaOwner')), 'user-1');
   await ctx.close();
 });
