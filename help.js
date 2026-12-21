@@ -274,7 +274,7 @@ const HELP_SECTIONS = [
       "Só o número da semana é enviado (nunca cargas, exercícios, peso, humor, finanças, sonhos ou anotações). Desligou o item, o número some do servidor na hora.",
       "«Estantes» mostra os livros que seus amigos estão lendo e já leram (título, autor e capa; a % lida só se a pessoa liberar). Os controles ficam no cartão «Mostrar para amigos» da Biblioteca (lendo, já li e % lida). Insights, anotações, sessões de leitura e a fila nunca são compartilhados.",
       "Em «Meus amigos», toque em «Ver perfil» para abrir a página do amigo: o que ele liberou (semana, livros, atividades recentes). Lá você reage com 🔥 💪 👏 ❤️ nas atividades e deixa uma mensagem motivadora (frase pronta ou até 140 caracteres, sem links).",
-      "«👀 Como meus amigos me veem» mostra uma prévia do seu perfil como seus amigos aceitos o enxergam. «Meu mural e perfil» mostra as mensagens que você recebeu, deixa apagar qualquer uma e tem a opção «Não receber mensagens». Remover ou bloquear alguém apaga as mensagens entre vocês.",
+      "«👀 Como meus amigos me veem» mostra uma prévia do seu perfil como seus amigos aceitos o enxergam. «Meu mural e perfil» mostra as mensagens que você recebeu, deixa apagar qualquer uma, deixa reagir com um emoji (só quem escreveu vê a reação) e tem a opção «Não receber mensagens». Remover ou bloquear alguém apaga as mensagens entre vocês.",
       "Em «Meus amigos» dá para «Remover» ou «Bloquear». Quem é bloqueado não te encontra nem consegue pedir amizade, e você pode desbloquear depois.",
     ],
     tip: "Amigos veem foto, nome, @, bio e só os números da semana que você liberar. Finanças, sonhos, anotações, cargas, peso, humor e Mentor nunca são compartilhados. Limites: 50 amigos e 20 pedidos pendentes.",
