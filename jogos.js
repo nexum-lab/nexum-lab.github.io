@@ -190,7 +190,7 @@ function gmRender(force) {
     ],
     sum = gmYearSummary(items, new Date().getFullYear());
   let html =
-    `<div class="card gm-sum"><strong>${new Date().getFullYear()}</strong> · ${sum.finished} ${sum.finished === 1 ? "jogo zerado" : "jogos zerados"} · ${sum.hours} h jogadas${sum.top ? " · melhor nota: " + esc(sum.top) : ""}</div>` +
+    `<div class="card gm-sum"><strong>${new Date().getFullYear()}</strong> · ${sum.finished} ${sum.finished === 1 ? "jogo zerado" : "jogos zerados"} · ${sum.hours} h jogadas${sum.top ? " · melhor nota: " + esc(sum.top) : ""}${sum.finished ? ` <button type="button" class="small primary" data-on-click="rjOpen()">🎁 Meu recap</button>` : ""}</div>` +
     `<div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap"><div class="st-chips">${tabs.map(([k, l]) => `<button type="button" class="small${gmTab === k ? " primary" : ""}" data-on-click="gmTabSet('${k}')">${l}</button>`).join("")}</div>` +
     `<button type="button" class="primary small" data-on-click="gmNew()">＋ Adicionar</button></div>`;
   if (gmDraft) html += gmFormHtml();

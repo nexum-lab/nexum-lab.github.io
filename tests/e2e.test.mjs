@@ -923,6 +923,15 @@ test('Stash de jogos: busca, salva, resumo do ano, Story e envio só com permiss
   await page.click('#gmRoot [data-on-click^="gmStoryOpen"]');
   await page.waitForSelector('#gmStory .bk-story-cv');
   assert.match(await page.locator('#gmStory').innerText(), /Story · Hades/);
+  await page.click('#gmStory [data-on-click="gmStoryClose()"]');
+  await page.click('#gmRoot [data-on-click="rjOpen()"]');
+  await page.waitForSelector('#gmRecap .bk-story-cv');
+  assert.match(await page.locator('#gmRecap').innerText(), /Seu recap de jogos/);
+  await page.click('#gmRecap [data-on-click="rjNext()"]');
+  await page.waitForSelector('#gmRecap .bk-story-cv');
+  assert.equal(await page.evaluate(() => rjIdx), 1);
+  await page.click('#gmRecap [data-on-click="rjClose()"]');
+  assert.equal(await page.locator('#gmRecap').isHidden(), true);
   assert.deepEqual(problems.filter(p => !/Failed to load resource/.test(p)), []);
   await ctx.close();
 });

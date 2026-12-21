@@ -9,11 +9,11 @@ const errors = [];
 const fail = m => errors.push(m);
 
 const html = read('index.html');
-const js = read('app.js') + '\n' + read('review.js') + '\n' + read('focus.js') + '\n' + read('goals.js') + '\n' + read('rituals.js') + '\n' + read('insights.js') + '\n' + read('gamify.js') + '\n' + read('assistant.js') + '\n' + read('recap.js') + '\n' + read('help.js') + '\n' + read('story.js') + '\n' + read('tstory.js') + '\n' + read('social.js') + '\n' + read('perfil.js') + '\n' + read('acesso.js') + '\n' + read('onboarding.js') + '\n' + read('calorias.js') + '\n' + read('amigos.js') + '\n' + read('placar.js') + '\n' + read('estante.js') + '\n' + read('amigo.js') + '\n' + read('telas.js') + '\n' + read('jogos.js') + '\n' + read('dream.js') + '\n' + read('dash.js') + '\n' + read('study.js') + '\n' + read('exec.js');
+const js = read('app.js') + '\n' + read('review.js') + '\n' + read('focus.js') + '\n' + read('goals.js') + '\n' + read('rituals.js') + '\n' + read('insights.js') + '\n' + read('gamify.js') + '\n' + read('assistant.js') + '\n' + read('recap.js') + '\n' + read('help.js') + '\n' + read('story.js') + '\n' + read('tstory.js') + '\n' + read('social.js') + '\n' + read('perfil.js') + '\n' + read('acesso.js') + '\n' + read('onboarding.js') + '\n' + read('calorias.js') + '\n' + read('amigos.js') + '\n' + read('placar.js') + '\n' + read('estante.js') + '\n' + read('amigo.js') + '\n' + read('telas.js') + '\n' + read('jogos.js') + '\n' + read('recapjogos.js') + '\n' + read('dream.js') + '\n' + read('dash.js') + '\n' + read('study.js') + '\n' + read('exec.js');
 const sw = read('service-worker.js');
 
 // 1. Sintaxe
-for (const f of ['app.js', 'review.js', 'focus.js', 'goals.js', 'rituals.js', 'insights.js', 'gamify.js', 'assistant.js', 'recap.js', 'help.js', 'story.js', 'tstory.js', 'social.js', 'perfil.js', 'acesso.js', 'onboarding.js', 'calorias.js', 'amigos.js', 'placar.js', 'estante.js', 'amigo.js', 'telas.js', 'jogos.js', 'dream.js', 'dash.js', 'study.js', 'exec.js', 'service-worker.js']) {
+for (const f of ['app.js', 'review.js', 'focus.js', 'goals.js', 'rituals.js', 'insights.js', 'gamify.js', 'assistant.js', 'recap.js', 'help.js', 'story.js', 'tstory.js', 'social.js', 'perfil.js', 'acesso.js', 'onboarding.js', 'calorias.js', 'amigos.js', 'placar.js', 'estante.js', 'amigo.js', 'telas.js', 'jogos.js', 'recapjogos.js', 'dream.js', 'dash.js', 'study.js', 'exec.js', 'service-worker.js']) {
   try { execFileSync(process.execPath, ['--check', join(ROOT, f)], { stdio: 'pipe' }); }
   catch (e) { fail(`${f}: erro de sintaxe\n${e.stderr}`); }
 }
@@ -53,7 +53,7 @@ for (const name of used) {
 // 6. Arquivos do SHELL existem e o manifest/HTML apontam para arquivos reais
 for (const f of shellFiles(sw)) if (!existsSync(join(ROOT, f))) fail(`SHELL lista arquivo inexistente: ${f}`);
 for (const m of html.matchAll(/(?:src|href)="\.\/([^"#?]+)"/g)) if (!existsSync(join(ROOT, m[1]))) fail(`index.html referencia arquivo inexistente: ${m[1]}`);
-for (const f of ['styles.css', 'app.js', 'review.js', 'focus.js', 'goals.js', 'rituals.js', 'insights.js', 'gamify.js', 'gamify.css', 'assistant.js', 'recap.js', 'help.js', 'story.js', 'tstory.js', 'social.js', 'perfil.js', 'acesso.js', 'onboarding.js', 'calorias.js', 'amigos.js', 'placar.js', 'estante.js', 'amigo.js', 'telas.js', 'jogos.js', 'dream.js', 'dash.js', 'study.js', 'exec.js']) if (!shellFiles(sw).includes(f)) fail(`${f} precisa estar no SHELL do service worker`);
+for (const f of ['styles.css', 'app.js', 'review.js', 'focus.js', 'goals.js', 'rituals.js', 'insights.js', 'gamify.js', 'gamify.css', 'assistant.js', 'recap.js', 'help.js', 'story.js', 'tstory.js', 'social.js', 'perfil.js', 'acesso.js', 'onboarding.js', 'calorias.js', 'amigos.js', 'placar.js', 'estante.js', 'amigo.js', 'telas.js', 'jogos.js', 'recapjogos.js', 'dream.js', 'dash.js', 'study.js', 'exec.js']) if (!shellFiles(sw).includes(f)) fail(`${f} precisa estar no SHELL do service worker`);
 
 if (errors.length) {
   console.error(errors.map(e => '✗ ' + e).join('\n'));

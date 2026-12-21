@@ -222,6 +222,7 @@ const HELP_SECTIONS = [
       "Toque em «＋ Adicionar», use «Buscar pelo título» para trazer capa e ano (ou digite à mão) e escolha a situação: jogando, zerado, 100%, fila, pausado ou abandonei.",
       "As abas separam Jogando, Zerados, Fila, Todos e Listas. Toque numa capa para editar, excluir ou criar um Story.",
       "«📸 Story» gera uma imagem 9:16 «ZEREI UM JOGO» com capa, horas, nota e resenha para o Instagram (o app não posta sozinho).",
+      "«🎁 Meu recap» monta cartas do mês ou do ano com seus jogos zerados (jogo do mês, horas, plataforma favorita) e um perfil gamer divertido. É calculado no aparelho e você pode postar cada carta como Story.",
       "O cartão «Mostrar para amigos» começa desligado: amigos só veem jogando, zerados e 100%, com nota, horas e capa. As resenhas têm um interruptor separado. Fila, pausados e abandonados nunca são compartilhados.",
     ],
     tip: "As listas ficam só no seu aparelho e na sua conta.",
