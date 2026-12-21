@@ -26,3 +26,12 @@ test('guia: busca por palavra', () => {
   assert.equal(s.helpMatches(sec, 'zzzz'), false);
   assert.equal(s.helpMatches(sec, ''), true);
 });
+
+test('guia: cobre stories e administração, e a administração só aparece para a administradora', () => {
+  const ids = J(s.HELP_SECTIONS).map((x) => x.id);
+  assert.ok(ids.includes('stories') && ids.includes('admin'));
+  const src = fs.readFileSync(new URL('../help.js', import.meta.url), 'utf8');
+  assert.match(src, /\["mentor", "admin"\]\.includes\(s\.id\)/);
+  const all = JSON.stringify(J(s.HELP_SECTIONS));
+  for (const t of ['Calorias automáticas', 'Hora de dormir', 'Continuar usando', 'Aguardando aprovação']) assert.ok(all.includes(t), t);
+});
