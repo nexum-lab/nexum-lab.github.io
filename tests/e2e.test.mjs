@@ -405,3 +405,36 @@ test('Biblioteca: buscar por ISBN preenche título, autor, páginas e capa', asy
   assert.deepEqual(problems.filter(p => !/Failed to load resource/.test(p)), []);
   await ctx.close();
 });
+
+test('Biblioteca: botões Insights e Story abrem os painéis por cima da página', async () => {
+  const { ctx, page, problems } = await openApp();
+  await page.waitForSelector('#appShell', { state: 'visible' });
+  await page.evaluate(() => {
+    data.books = [{ id: 'b1', title: 'Livro Teste', author: 'Autor', status: 'finished', total: 100, current: 100 }];
+    save();
+    showPage('books');
+    renderBooks();
+  });
+  await page.locator('[data-on-click="bkOpenNotes(\'b1\')"]').first().click();
+  await page.waitForSelector('#bkNotes', { state: 'visible' });
+  await page.click('#bkNotes [data-on-click="bkCloseNotes()"]');
+  await page.locator('[data-on-click="bkStoryOpen(\'b1\')"]').first().click();
+  await page.waitForSelector('#bkStory', { state: 'visible' });
+  await page.waitForSelector('#bkStoryPrev canvas', { state: 'attached' });
+  assert.deepEqual(problems.filter(p => !/Failed to load resource/.test(p)), []);
+  await ctx.close();
+});
+
+test('Treino: o painel do Story aparece por cima da página de treino', async () => {
+  const { ctx, page, problems } = await openApp();
+  await page.waitForSelector('#appShell', { state: 'visible' });
+  await page.evaluate(() => {
+    data.workoutSessions = [{ id: 's1', programName: 'Ficha', day: 'A', date: '2026-12-21', duration: 50, totalSets: 2, exercises: [{ name: 'Supino', doneSets: [0, 1], actualLoads: { 0: 80, 1: 80 }, actualReps: { 0: 10, 1: 10 } }] }];
+    showPage('training');
+    wkStoryOpen('s1');
+  });
+  await page.waitForSelector('#wkStory', { state: 'visible' });
+  await page.waitForSelector('#wkStoryPrev canvas', { state: 'attached' });
+  assert.deepEqual(problems.filter(p => !/Failed to load resource/.test(p)), []);
+  await ctx.close();
+});
