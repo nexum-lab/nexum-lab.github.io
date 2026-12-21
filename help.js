@@ -212,6 +212,22 @@ const HELP_SECTIONS = [
     tip: "Comece com um único projeto financeiro claro, como reserva de emergência.",
   },
   {
+    id: "amigos",
+    icon: "👥",
+    title: "Amigos",
+    page: "friends",
+    where: "Mais → Amigos",
+    what: "Adicione pessoas pelo @ e veja quem são seus amigos no Nexum Lab. Nesta etapa, amigos veem só o seu perfil.",
+    steps: [
+      "Primeiro crie seu perfil em Configurações (@, nome e foto ou avatar). Sem perfil não dá para adicionar nem ser encontrado.",
+      "Em Mais → Amigos, digite o @ exato da pessoa e toque em «Buscar». Não existe busca por nome: ela só aparece se você souber o @ e se o perfil dela estiver visível.",
+      "Toque em «Enviar pedido». Quem recebe vê um aviso na tela Hoje e escolhe «Aceitar», «Recusar» ou «Bloquear».",
+      "«Convidar por link» copia ou compartilha um convite com o seu @. Quem abrir o link já cai na aba Amigos com você buscado.",
+      "Em «Meus amigos» dá para «Remover» ou «Bloquear». Quem é bloqueado não te encontra nem consegue pedir amizade, e você pode desbloquear depois.",
+    ],
+    tip: "Amigos veem só foto, nome, @ e bio. Finanças, sonhos, anotações, cargas, peso, humor e Mentor nunca são compartilhados. Limites: 50 amigos e 20 pedidos pendentes.",
+  },
+  {
     id: "stories",
     icon: "📸",
     title: "Stories e legendas",

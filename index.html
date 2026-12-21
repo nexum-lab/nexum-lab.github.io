@@ -46,6 +46,7 @@
 
 <button data-page="review">Revisão semanal</button>
 <button data-page="failures">Falhas</button>
+<button data-page="friends">Amigos</button>
 <button data-page="settings">Configurações</button>
 <button data-page="admin" id="adminNavBtn" class="hidden">Administração</button>
 </nav>
@@ -64,6 +65,7 @@
    <button type="button" class="more-item violet" data-more-page="review"><span class="mi" aria-hidden="true">◎</span><span>Revisão semanal</span></button>
    <button type="button" class="more-item" data-more-page="failures"><span class="mi" aria-hidden="true">↗</span><span>Falhas</span></button>
    <button type="button" class="more-item" data-more-close data-on-click="helpOpen()"><span class="mi" aria-hidden="true">?</span><span>Como usar</span></button>
+   <button type="button" class="more-item violet" data-more-page="friends"><span class="mi" aria-hidden="true">☻</span><span>Amigos</span></button>
    <button type="button" class="more-item" data-more-page="settings"><span class="mi" aria-hidden="true">⚙</span><span>Configurações</span></button>
    <button type="button" class="more-item" data-more-page="admin" hidden><span class="mi" aria-hidden="true">♙</span><span>Administração</span></button>
   </div>
@@ -103,6 +105,7 @@
   <div id="todayClosing"></div>
   <div id="acBanner"></div>
   <div id="acWarn"></div>
+  <div id="amBanner"></div>
   <div id="todayCheckin"></div>
   <div id="todayReviewNudge"></div>
   <div class="grid">
@@ -301,6 +304,10 @@
 <h2>Configurações</h2><p class="sub">Ajuste seus lembretes e exporte seus dados para manter uma cópia.</p>
 <div class="grid"><div class="card span12" id="profileCard"><h3>Meu perfil</h3><p class="meta">Seu @, sua foto e o que você aceita mostrar aos amigos. Nada é compartilhado sem você ligar.</p><div id="pfRoot"></div><div class="actions" style="margin-top:10px"><button type="button" class="small" data-on-click="obOpen()">👋 Refazer a configuração inicial</button></div></div><div class="card span12" id="assistantSettings"><h3>Assistente</h3><p class="meta">Seus blocos do dia. Ao iniciar um bloco, o app abre o atalho do iPhone que liga o Modo Foco. <b>Como criar o atalho:</b> app Atalhos → + → ação “Definir Foco” (escolha o Foco e “Ativar”) → dê o nome igual ao campo abaixo (ex.: Foco Leitura). Na ação final, você pode adicionar “Abrir URL” com o endereço do app para voltar sozinho.</p><div id="asSettings"></div></div><div class="card span12" id="themeHub"><h3>Cores do app</h3><p class="meta">Personalize tudo: o fundo, a cor da fonte e 2 cores de destaque — a primária (botões, ícones, bordas) e a secundária (degradês e brilhos). Fica salvo neste aparelho.</p><div id="themePresets" class="theme-presets"></div><p class="meta">Fundo</p><div id="themeBgs" class="theme-presets"></div><p class="meta">Fonte</p><div id="themeFonts" class="theme-presets"></div><div class="theme-pickers"><label for="themeC3">Fonte<input id="themeC3" type="color" value="#f1eef7"></label><label for="themeC0">Fundo<input id="themeC0" type="color" value="#09090d"></label><label for="themeC1">Primária<input id="themeC1" type="color" value="#a875f5"></label><label for="themeC2">Secundária<input id="themeC2" type="color" value="#7c3aed"></label><div class="theme-preview" aria-hidden="true"></div><button type="button" id="themeApply" class="primary" disabled>Aplicar</button><button type="button" id="themeReset" class="small">Restaurar padrão</button></div><p id="themeStatus" class="meta" role="status"></p></div><div class="card span6"><h3>Lembretes</h3><p class="meta">Ative as notificações push para receber lembretes no dispositivo.</p><button id="notifyPermission">Permitir notificações</button> <button id="pushSubscribe" class="primary">Ativar lembretes push</button><p id="notifyStatus" class="meta" role="status"></p></div><div class="card span12" id="nudgeCard"><h3>Avisos do dia</h3><p class="meta">Mensagens no celular para você não deixar o dia passar. Precisam dos lembretes push ativados neste aparelho. Horário de Brasília.</p><div class="nudge-row"><label for="sleepTime"><strong>Hora de dormir</strong><small>O resumo do dia chega 30 min antes; o «Feche o dia», 1 h antes.</small></label><input id="sleepTime" type="time"></div><div id="nudgeRows" class="nudge-rows"></div><p class="meta" id="nudgeNote"></p></div><div class="card span6"><h3>Dados</h3><p class="meta">Seus registros são sincronizados com a sua conta e também ficam salvos neste aparelho. Exporte uma cópia (.json) como backup ou importe um backup para restaurar.</p><div class="data-actions"><button id="exportBtn" class="small">Exportar dados</button><button id="importBtn" class="small">Importar dados</button><input id="importFile" type="file" accept="application/json" class="hidden"></div><button id="clearData" class="danger">Apagar todos os dados</button></div></div>
 </section>
+<section id="page-friends" class="hidden">
+ <h2>Amigos</h2><p class="sub">Adicione pessoas pelo @ e acompanhe quem treina com você.</p>
+ <div id="amRoot"></div>
+</section>
 <section id="page-admin" class="hidden">
 <h2>Administração de contas</h2><p class="sub">Gerencie contas de acesso. Esta área não exibe hábitos nem registros pessoais.</p>
 <div class="grid"><div class="card span12" id="acAdminCard"><h3>Cadastros novos</h3><p class="meta">Contas criadas agora só entram no app depois da sua aprovação.</p><div id="acList"><p class="meta">Carregando…</p></div></div><div class="card span12" id="acAccountsCard"><h3>Contas e inatividade</h3><p class="meta">Contas sem uso há 10+ dias aparecem primeiro. «Avisar» dá 3 dias de prazo e, se a pessoa não confirmar, a conta é bloqueada (nada é apagado).</p><div id="acAccounts"><p class="meta">Carregando…</p></div></div><div class="card span12">
@@ -365,6 +372,7 @@
 <script src="./acesso.js"></script>
 <script src="./onboarding.js"></script>
 <script src="./calorias.js"></script>
+<script src="./amigos.js"></script>
 <script src="./dream.js"></script>
 <script src="./exec.js"></script>
 </body></html>

@@ -678,3 +678,4 @@ body.no-mentor [data-area="mentor"],body.no-mentor [data-page="mentor"],body.no-
 .cl-f input,.cl-f select{width:100%}
 .ac-warn{border-color:rgba(251,146,60,.6)}
 .ac-warn-form{margin-top:8px}.ac-warn-form textarea{width:100%}
+.am-row{margin:8px 0}.am-row .pf-av{flex:none}

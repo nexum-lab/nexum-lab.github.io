@@ -506,6 +506,7 @@ function showApp(user) {
   if (typeof pfLoad === "function") pfLoad();
   if (typeof obMaybeStart === "function") obMaybeStart();
   if (typeof acTouch === "function") acTouch();
+  if (typeof amLoad === "function") amLoad().then(() => typeof amInviteOpen === "function" && amInviteOpen());
 }
 function freshData() {
   return {
@@ -4382,6 +4383,7 @@ function renderAll() {
   if (pageVisible("review") && typeof exReviewRender === "function") exReviewRender();
   if (pageVisible("settings") && typeof pfRender === "function" && !document.activeElement?.closest?.("#profileCard"))
     pfRender();
+  if (pageVisible("friends") && typeof amRender === "function") amRender();
   if (pageVisible("gratitude")) renderGratitude();
   if (pageVisible("failures")) renderFailures();
   if (pageVisible("training")) renderTraining();

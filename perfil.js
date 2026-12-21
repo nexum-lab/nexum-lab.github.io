@@ -83,6 +83,8 @@ async function pfLoad() {
   }
   if (pfStatus === "ready" && pfProfile && pfProfile.avatar_path) await pfFetchPhoto(pfProfile.avatar_path);
   pfRender();
+  if (typeof amRender === "function" && !document.getElementById("page-friends")?.classList.contains("hidden"))
+    amRender();
 }
 async function pfFetchPhoto(path) {
   if (!path || pfUrls.has(path) || !sb) return;

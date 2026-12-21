@@ -39,7 +39,13 @@ window.supabase = { createClient() {
       signOut: async () => ({ error: null }),
     },
     from: q,
-    rpc: async (n) => (n === 'caverna_touch' ? { data: window.__touch || null, error: null } : (window.__rpcs = (window.__rpcs || []).concat(n), { data: null, error: null })),
+    rpc: async (n, a) => {
+      if (n === 'caverna_touch') return { data: window.__touch || null, error: null };
+      if (n === 'caverna_friends_list') return { data: window.__friends || null, error: null };
+      if (n === 'caverna_find_profile') return { data: window.__found || null, error: null };
+      window.__rpcs = (window.__rpcs || []).concat(n + (a && a.target ? ':' + a.target : ''));
+      return { data: n === 'caverna_friend_request' ? 'pending_out' : null, error: null };
+    },
     functions: { invoke: async () => ({ data: null, error: null }) },
   };
 } };`;
@@ -641,5 +647,43 @@ test('Conta avisada vê o banner e «Continuar usando» confirma', async () => {
   await page.waitForFunction(() => document.querySelectorAll('#acWarn .ac-warn').length === 0);
   assert.deepEqual(await page.evaluate(() => window.__rpcs), ['caverna_confirm_active']);
   assert.deepEqual(problems.filter(p => !/Failed to load resource/.test(p)), []);
+  await ctx.close();
+});
+
+test('Amigos: busca por @, envia pedido, mostra pedidos recebidos e aceita', async () => {
+  const { ctx, page, problems } = await openApp(true);
+  await page.waitForSelector('#appShell', { state: 'visible' });
+  await page.evaluate(() => {
+    window.__friends = { friends: [{ id: 'f1', user_id: 'u9', username: 'ana', display_name: 'Ana', bio: 'oi', avatar_emoji: '🦁', avatar_color: '#7c3aed' }], incoming: [{ id: 'r1', user_id: 'u8', username: 'beto', display_name: 'Beto' }], outgoing: [], blocked: [] };
+    window.__found = { user_id: 'u7', username: 'caio', display_name: 'Caio', relation: 'none' };
+    return amLoad(true);
+  });
+  assert.match(await page.locator('#amBanner').innerText(), /1 pedido de amizade/);
+  await page.evaluate(() => showPage('friends'));
+  await page.waitForSelector('#amRoot #amHandle');
+  assert.match(await page.locator('#amRoot').innerText(), /Ana/);
+  assert.match(await page.locator('#amRoot').innerText(), /Pedidos recebidos/);
+  await page.fill('#amHandle', '@Caio');
+  await page.click('#amRoot [data-on-click="amFind()"]');
+  await page.waitForSelector('#amRoot [data-on-click="amSend(\'u7\')"]');
+  await page.click('#amRoot [data-on-click="amSend(\'u7\')"]');
+  await page.waitForFunction(() => (window.__rpcs || []).includes('caverna_friend_request:u7'));
+  assert.match(await page.locator('#amRoot').innerText(), /Pedido enviado/);
+  assert.deepEqual(problems.filter(p => !/Failed to load resource/.test(p)), []);
+  await ctx.close();
+});
+
+test('Amigos: link de convite abre a aba e busca o @', async () => {
+  const { ctx, page } = await (async () => {
+    const ctx = await browser.newContext({ serviceWorkers: 'block' });
+    const page = await ctx.newPage();
+    await page.addInitScript(() => { localStorage.setItem('cavernaData', JSON.stringify({ onboarding: { done: true } })); localStorage.setItem('cavernaOwner', 'user-1'); window.__found = { user_id: 'u7', username: 'caio', display_name: 'Caio', relation: 'none' }; });
+    await page.route('**/vendor/supabase-*.js', r => r.fulfill({ contentType: 'text/javascript', body: FAKE_SUPABASE }));
+    await page.goto(base + '?amigo=@Caio');
+    return { ctx, page };
+  })();
+  await page.waitForSelector('#amRoot [data-on-click="amSend(\'u7\')"]');
+  assert.equal(await page.evaluate(() => location.search), '');
+  assert.equal(await page.inputValue('#amHandle'), '@caio');
   await ctx.close();
 });
