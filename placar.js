@@ -2,6 +2,7 @@
    em Meu perfil. Servidor: docs/supabase/2026-12-25-placar.sql. Sem nota geral e sem ranking de "pior". */
 const PL_TABS = [
   { k: "streak", label: "Sequência", icon: "🔥", field: "streak" },
+  { k: "trainstreak", label: "Dias treinados", icon: "🏋️", field: "train_streak" },
   { k: "workouts", label: "Treinos", icon: "💪", field: "workouts" },
   { k: "study", label: "Estudo", icon: "📚", field: "study_min" },
   { k: "habits", label: "Hábitos", icon: "✅", field: "habit_pct" },
@@ -10,6 +11,7 @@ const PL_TABS = [
 function plValueText(tab, v) {
   const n = Number(v) || 0;
   if (tab === "streak") return n + (n === 1 ? " dia seguido" : " dias seguidos");
+  if (tab === "trainstreak") return n + (n === 1 ? " dia treinado seguido" : " dias treinados seguidos");
   if (tab === "workouts") return n + (n === 1 ? " treino" : " treinos");
   if (tab === "study") return typeof stFmtMin === "function" ? stFmtMin(n) : n + " min";
   return n + "% dos hábitos";
@@ -39,7 +41,24 @@ function plPayload(share, nums) {
     workouts: pick(s.workouts, n.workouts),
     study_min: pick(s.study, n.study_min),
     habit_pct: pick(s.habits, Math.min(100, n.habit_pct)),
+    train_streak: pick(s.trainstreak, n.train_streak),
   };
+}
+// Dias seguidos com treino registrado, até hoje (se hoje ainda não treinou, conta a partir de ontem).
+function plTrainStreak(sessions, todayKey) {
+  const days = new Set((sessions || []).map((x) => x && x.date).filter((d) => typeof d === "string")),
+    step = (iso, n) => {
+      const d = new Date(iso + "T12:00:00Z");
+      d.setUTCDate(d.getUTCDate() + n);
+      return d.toISOString().slice(0, 10);
+    };
+  let cur = days.has(todayKey) ? todayKey : step(todayKey, -1),
+    n = 0;
+  while (days.has(cur) && n < 3650) {
+    n++;
+    cur = step(cur, -1);
+  }
+  return n;
 }
 function plAnyShared(share) {
   return !!share && PL_TABS.some((x) => share[x.k] === true);
@@ -65,6 +84,7 @@ function plLocalNumbers() {
     workouts: sum.workouts,
     study_min: stWeekStats(study, t).minutes,
     habit_pct: sum.habits.pct,
+    train_streak: plTrainStreak(data.workoutSessions, t),
   };
 }
 // Envia só o que está liberado. force ignora o limite de 1 envio por hora.

@@ -27,11 +27,13 @@ function shPayload(books, share) {
       .filter((b) => b.status === "reading")
       .slice(-SH_MAX_READING)
       .map((b) => shape(b, "r")),
-    ...list
-      .filter((b) => b.status === "finished")
-      .slice(-SH_MAX_DONE)
-      .reverse()
-      .map((b) => shape(b, "f")),
+    ...(sh.booksdone === true
+      ? list
+          .filter((b) => b.status === "finished")
+          .slice(-SH_MAX_DONE)
+          .reverse()
+          .map((b) => shape(b, "f"))
+      : []),
   ];
 }
 // Só aceita capa de endereços conhecidos ao mostrar o que veio do servidor.

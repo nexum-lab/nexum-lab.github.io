@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadFunctions } from './load-functions.mjs';
 
-const s = loadFunctions(['PF_SHARE', 'pfColors', 'pfReserved', 'pfCleanUsername', 'pfUsernameError', 'pfInitials', 'pfNormalize'], {}, 'perfil.js');
+const s = loadFunctions(['PF_SHARE', 'pfColors', 'pfReserved', 'pfCleanUsername', 'pfUsernameError', 'pfInitials', 'pfNormalize', 'pfDefaultShare'], {}, 'perfil.js');
 const J = (x) => JSON.parse(JSON.stringify(x));
 
 test('pfCleanUsername: minúsculas, sem @ e sem símbolos', () => {
@@ -28,8 +28,14 @@ test('pfNormalize: compartilhamento começa desligado e valores inválidos são 
   const p = J(s.pfNormalize({ username: '@Teste', display_name: 'x'.repeat(90), share: { streak: true, finance: true, study: 'sim' }, avatar_color: 'vermelho' }));
   assert.equal(p.username, 'teste');
   assert.equal(p.display_name.length, 40);
-  assert.deepEqual(p.share, { streak: true, workouts: false, study: false, habits: false, books: false, bookpct: false });
+  assert.deepEqual(p.share, { streak: true, workouts: false, study: false, habits: false, books: false, bookpct: false, booksdone: false, trainstreak: false });
   assert.equal(p.avatar_color, '#7c3aed');
   assert.equal(p.visible, true);
-  assert.deepEqual(J(s.pfNormalize(null).share), { streak: false, workouts: false, study: false, habits: false, books: false, bookpct: false });
+  assert.deepEqual(J(s.pfNormalize(null).share), { streak: false, workouts: false, study: false, habits: false, books: false, bookpct: false, booksdone: false, trainstreak: false });
+});
+
+test('pfDefaultShare: perfil novo começa com livros lendo, % de hábitos e dias treinados; nunca algo sensível', () => {
+  const d = J(s.pfDefaultShare());
+  assert.deepEqual(Object.keys(d).filter((k) => d[k]).sort(), ['books', 'habits', 'trainstreak']);
+  assert.equal(Object.keys(d).some((k) => /financ|dream|mood|weight|mentor|note/i.test(k)), false);
 });

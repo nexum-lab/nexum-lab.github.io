@@ -692,3 +692,6 @@ body.no-mentor [data-area="mentor"],body.no-mentor [data-page="mentor"],body.no-
 .sh-book { display: flex; flex-direction: column; width: 92px; flex: none; gap: 4px; font-size: 12px; }
 .sh-cover { width: 92px; height: 132px; }
 .sh-meta strong { display: block; line-height: 1.2; }
+
+/* Resumo de compartilhamento no perfil */
+.pf-sum { margin: 4px 0 8px; padding-left: 18px; }

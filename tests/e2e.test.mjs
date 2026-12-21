@@ -20,7 +20,7 @@ window.supabase = { createClient() {
   const q = (table) => {
     const st = { table, op: 'select' };
     const api = {
-      select() { return api; }, eq() { return api; },
+      select() { return api; }, eq() { return api; }, update() { return api; },
       upsert(v) { st.op = 'upsert'; st.v = v; return api; },
       maybeSingle() {
         if (st.table === 'caverna_access') return Promise.resolve({ data: { status: 'approved' }, error: null });
@@ -745,9 +745,33 @@ test('Estantes: mostra livros de amigos sem insights e só envia com permissão'
   assert.match(txt, /ligue «Meus livros»/);
   await page.evaluate(() => shPush(true));
   assert.equal(await page.evaluate(() => (window.__shelfPuts || []).length), 0);
-  await page.evaluate(() => { pfProfile.share.books = true; return shPush(true); });
+  await page.evaluate(() => { pfProfile.share.books = true; pfProfile.share.booksdone = true; return shPush(true); });
   const put = await page.evaluate(() => window.__shelfPuts.at(-1));
   assert.deepEqual(put.books, [{ t: 'Meu Livro', a: 'Eu', s: 'r' }]);
+  assert.deepEqual(problems.filter(p => !/Failed to load resource/.test(p)), []);
+  await ctx.close();
+});
+
+test('Compartilhar por módulo: cartão na Biblioteca liga e desliga, resumo no perfil', async () => {
+  const { ctx, page, problems } = await openApp(true);
+  await page.waitForSelector('#appShell', { state: 'visible' });
+  await page.evaluate(() => {
+    pfProfile = pfNormalize({ username: 'eu', display_name: 'Eu', visible: true, share: pfDefaultShare() });
+    pfStatus = 'ready';
+    pfUserId = currentUser.id;
+    showPage('books');
+    pfShareCardsRender();
+  });
+  const card = page.locator('#page-books [data-share-card="books"]');
+  await card.waitFor({ state: 'visible' });
+  assert.match(await card.innerText(), /Livros que estou lendo/);
+  assert.equal(await card.locator('input').first().isChecked(), true);
+  assert.equal(await card.locator('input').nth(1).isChecked(), false);
+  await card.locator('input').nth(1).check();
+  await page.waitForFunction(() => pfProfile.share.booksdone === true);
+  await page.evaluate(() => pfStopAll());
+  await page.waitForFunction(() => Object.values(pfProfile.share).every((v) => v === false));
+  assert.equal(await card.locator('input').first().isChecked(), false);
   assert.deepEqual(problems.filter(p => !/Failed to load resource/.test(p)), []);
   await ctx.close();
 });

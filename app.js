@@ -4371,6 +4371,7 @@ const pageVisible = (p) => {
   return !!e && !e.classList.contains("hidden");
 };
 function renderAll() {
+  if (typeof pfShareCardsRender === "function") pfShareCardsRender();
   if (pageVisible("today")) {
     renderToday();
     if (typeof clTodayRender === "function") clTodayRender();

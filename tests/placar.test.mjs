@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { loadFunctions } from './load-functions.mjs';
 
-const PL_TABS = [{ k: 'streak' }, { k: 'workouts' }, { k: 'study' }, { k: 'habits' }];
-const s = loadFunctions(['plValueText', 'plRank', 'plPayload', 'plAnyShared', 'plMedal'], { PL_TABS }, 'placar.js');
+const PL_TABS = [{ k: 'streak' }, { k: 'workouts' }, { k: 'study' }, { k: 'habits' }, { k: 'trainstreak' }];
+const s = loadFunctions(['plValueText', 'plRank', 'plPayload', 'plAnyShared', 'plMedal', 'plTrainStreak'], { PL_TABS }, 'placar.js');
 const J = (x) => JSON.parse(JSON.stringify(x));
 
 test('plRank: ordena, ignora quem não compartilhou e empata na mesma posição', () => {
@@ -17,8 +17,8 @@ test('plRank: ordena, ignora quem não compartilhou e empata na mesma posição'
 
 test('plPayload: só envia o que está liberado e limita valores', () => {
   const nums = { streak: 9, workouts: 4, study_min: 120, habit_pct: 150 };
-  assert.deepEqual(J(s.plPayload({}, nums)), { streak: null, workouts: null, study_min: null, habit_pct: null });
-  assert.deepEqual(J(s.plPayload({ streak: true, habits: true }, nums)), { streak: 9, workouts: null, study_min: null, habit_pct: 100 });
+  assert.deepEqual(J(s.plPayload({}, nums)), { streak: null, workouts: null, study_min: null, habit_pct: null, train_streak: null });
+  assert.deepEqual(J(s.plPayload({ streak: true, habits: true }, nums)), { streak: 9, workouts: null, study_min: null, habit_pct: 100, train_streak: null });
   assert.equal(s.plPayload({ streak: 'true' }, nums).streak, null);
   assert.equal(s.plPayload({ streak: true }, { streak: -3 }).streak, 0);
 });
@@ -40,4 +40,14 @@ test('SQL do placar: sem escrita direta, funções revogadas de anon, nada sens�
   assert.doesNotMatch(sql, /for (insert|update|delete|all) to authenticated\s+using \(user_id = auth\.uid\(\)\)/);
   for (const f of ['caverna_stats_put', 'caverna_stats_clear', 'caverna_board']) assert.match(sql, new RegExp('revoke all on function public\\.' + f));
   assert.doesNotMatch(sql, /mentor|finance|dream|weight|mood/i);
+});
+
+test('plTrainStreak: dias seguidos com treino; hoje sem treino não zera', () => {
+  const ss = ['2026-12-18', '2026-12-19', '2026-12-20'].map((date) => ({ date }));
+  assert.equal(s.plTrainStreak(ss, '2026-12-20'), 3);
+  assert.equal(s.plTrainStreak(ss, '2026-12-21'), 3);
+  assert.equal(s.plTrainStreak(ss, '2026-12-22'), 0);
+  assert.equal(s.plTrainStreak([{ date: '2026-12-21' }, { date: '2026-12-19' }], '2026-12-21'), 1);
+  assert.equal(s.plTrainStreak(null, '2026-12-21'), 0);
+  assert.equal(s.plPayload({ trainstreak: true }, { train_streak: 4 }).train_streak, 4);
 });
