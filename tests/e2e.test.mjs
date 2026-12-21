@@ -23,6 +23,7 @@ window.supabase = { createClient() {
       select() { return api; }, eq() { return api; },
       upsert(v) { st.op = 'upsert'; st.v = v; return api; },
       maybeSingle() {
+        if (st.table === 'caverna_access') return Promise.resolve({ data: { status: 'approved' }, error: null });
         if (st.table !== 'caverna_data') return Promise.resolve({ data: null, error: null });
         if (st.op === 'upsert') { window.__store.row = { payload: st.v.payload, updated_at: st.v.updated_at }; window.__store.upserts++; }
         return Promise.resolve({ data: window.__store.row, error: null });
@@ -58,7 +59,7 @@ before(async () => {
 });
 after(async () => { await browser?.close(); server?.close(); });
 
-async function openApp(stubSupabase = true) {
+async function openApp(stubSupabase = true, fakeSrc = FAKE_SUPABASE) {
   const ctx = await browser.newContext({ serviceWorkers: 'block' });
   const page = await ctx.newPage();
   const problems = [];
@@ -67,7 +68,7 @@ async function openApp(stubSupabase = true) {
   await page.addInitScript(() => {
     document.addEventListener('securitypolicyviolation', e => (window.__csp = (window.__csp || []).concat(e.violatedDirective + ' ' + e.blockedURI)));
   });
-  if (stubSupabase) await page.route('**/vendor/supabase-*.js', r => r.fulfill({ contentType: 'text/javascript', body: FAKE_SUPABASE }));
+  if (stubSupabase) await page.route('**/vendor/supabase-*.js', r => r.fulfill({ contentType: 'text/javascript', body: fakeSrc }));
   await page.goto(base);
   return { ctx, page, problems };
 }
@@ -508,5 +509,22 @@ test('Perfil: card em Configurações aparece e o rascunho respeita a privacidad
   await page.locator('[data-on-click="pfPickEmoji(\'🔥\')"]').click();
   assert.equal(await page.inputValue('#pfUser'), 'meu_nome');
   assert.deepEqual(problems.filter(p => !/Failed to load resource/.test(p)), []);
+  await ctx.close();
+});
+
+test('Conta pendente vê a tela de espera e não carrega o app', async () => {
+  const { ctx, page, problems } = await openApp(true, FAKE_SUPABASE.replace("status: 'approved'", "status: 'pending'"));
+  await page.waitForSelector('#acGate', { state: 'visible' });
+  assert.match(await page.locator('#acGate h2').innerText(), /Aguardando aprovação/);
+  assert.equal(await page.locator('#appShell').isVisible(), false);
+  assert.equal(await page.evaluate(() => window.__store.upserts), 0);
+  assert.deepEqual(problems.filter(p => !/Failed to load resource/.test(p)), []);
+  await ctx.close();
+});
+
+test('Conta recusada vê a mensagem de cadastro não aprovado', async () => {
+  const { ctx, page } = await openApp(true, FAKE_SUPABASE.replace("status: 'approved'", "status: 'rejected'"));
+  await page.waitForSelector('#acGate', { state: 'visible' });
+  assert.match(await page.locator('#acGate h2').innerText(), /não aprovado/);
   await ctx.close();
 });

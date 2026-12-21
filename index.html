@@ -26,6 +26,7 @@
 <p id="authMessage" role="status"></p><p class="auth-note">Entre ou crie sua conta para acessar seus registros.</p>
 <button type="button" class="hp-link" data-on-click="helpOpen()">📖 Como funciona o app? Veja o guia</button>
 </div></section>
+<div id="acGate" class="ac-gate hidden" role="dialog" aria-modal="true" aria-label="Acesso"><div class="card"><h2></h2><p class="sub"></p><div class="actions"><button type="button" class="primary" data-on-click="acRecheck()">Verificar de novo</button><button type="button" data-on-click="acLogout()">Sair</button></div></div></div>
 <div id="appShell"><div class="shell">
 <header class="top">
   <div class="brand"><div class="mark">⌁</div><div><h1>NEXUM LAB</h1><p>DIMENSÃO DE DESENVOLVIMENTO</p></div></div>
@@ -98,6 +99,7 @@
   <div class="grid"><div class="card span12 habits-card"><div class="row"><h3>Compromissos de hoje</h3><button class="small" data-on-click="showPage('habits')">Gerenciar hábitos</button></div><div id="todayHabits"></div></div>
   </div>
   <div id="todayClosing"></div>
+  <div id="acBanner"></div>
   <div id="todayCheckin"></div>
   <div id="todayReviewNudge"></div>
   <div class="grid">
@@ -297,7 +299,7 @@
 </section>
 <section id="page-admin" class="hidden">
 <h2>Administração de contas</h2><p class="sub">Gerencie contas de acesso. Esta área não exibe hábitos nem registros pessoais.</p>
-<div class="grid"><div class="card span12">
+<div class="grid"><div class="card span12" id="acAdminCard"><h3>Cadastros novos</h3><p class="meta">Contas criadas agora só entram no app depois da sua aprovação.</p><div id="acList"><p class="meta">Carregando…</p></div></div><div class="card span12">
 <div class="row" style="flex-wrap:wrap"><div style="flex:1;min-width:220px"><label for="adminSearch">Pesquisar por e-mail</label><input id="adminSearch" type="search" placeholder="Digite um e-mail..."></div><button id="adminRefresh" class="small" type="button" style="align-self:end">Atualizar lista</button></div>
 <p id="adminStatus" class="meta" role="status"></p><div id="adminUsers"></div>
 </div></div></section>
@@ -356,6 +358,7 @@
 <script src="./tstory.js"></script>
 <script src="./social.js"></script>
 <script src="./perfil.js"></script>
+<script src="./acesso.js"></script>
 <script src="./dream.js"></script>
 <script src="./exec.js"></script>
 </body></html>
