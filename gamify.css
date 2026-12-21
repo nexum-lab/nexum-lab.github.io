@@ -632,3 +632,5 @@ body.no-mentor [data-area="mentor"],body.no-mentor [data-page="mentor"],body.no-
 .dr-today{display:grid;gap:10px}
 .dr-today .dr-hero{aspect-ratio:16/9}
 .dr-next{margin:6px 0}
+.bk-story-prev{display:grid;place-items:center;margin:8px 0}
+.bk-story-cv{width:min(100%,260px);aspect-ratio:9/16;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.4)}
