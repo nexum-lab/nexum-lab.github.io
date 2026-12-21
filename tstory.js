@@ -70,7 +70,7 @@ function wkRoundRect(ctx, x, y, w, h, r) {
   ctx.arcTo(x, y, x + w, y, r);
   ctx.closePath();
 }
-function wkDraw(session, photo, styleId, handle) {
+function wkDraw(session, photo, styleId) {
   const st = WK_STYLES.find((s) => s.id === styleId) || WK_STYLES[0],
     stats = wkStats(session),
     F = "system-ui, -apple-system, 'Segoe UI', sans-serif",
@@ -195,10 +195,22 @@ function wkDraw(session, photo, styleId, handle) {
     ctx.font = "500 32px " + F;
     ctx.fillText("+ " + (stats.exercises.length - 5) + " exercício(s)", 80, 1450 + 5 * 54);
   }
-  ctx.fillStyle = "rgba(255,255,255,0.75)";
-  ctx.font = "700 32px " + F;
+  // marca: "Nexum Lab" em letras grandes, itálico pesado, com degradê e brilho
+  ctx.save();
   ctx.textAlign = "center";
-  ctx.fillText(handle || "nexum-lab.github.io", W / 2, 1790);
+  const mg = ctx.createLinearGradient(W / 2 - 300, 0, W / 2 + 300, 0);
+  mg.addColorStop(0, st.a);
+  mg.addColorStop(1, "#ffffff");
+  ctx.font = "italic 900 88px Impact, 'Arial Black', 'Trebuchet MS', system-ui, sans-serif";
+  if ("letterSpacing" in ctx) ctx.letterSpacing = "6px";
+  ctx.shadowColor = st.a;
+  ctx.shadowBlur = 36;
+  ctx.fillStyle = mg;
+  ctx.fillText("Nexum Lab", W / 2, 1830);
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = st.a;
+  ctx.fillRect(W / 2 - 130, 1852, 260, 6);
+  ctx.restore();
   return cv;
 }
 
@@ -207,7 +219,6 @@ let wkId = "",
   wkPhoto = null,
   wkStyle = "roxo",
   wkTimer = 0;
-const wkHandle = () => (typeof rcHandle === "function" ? rcHandle() : "");
 const wkSession = (id) => (data.workoutSessions || []).find((s) => s.id === id);
 async function wkLoadPhoto(file) {
   try {
@@ -228,7 +239,7 @@ function wkPreview() {
   const s = wkSession(wkId),
     host = document.getElementById("wkStoryPrev");
   if (!s || !host) return;
-  const cv = wkDraw(s, wkPhoto, wkStyle, wkHandle());
+  const cv = wkDraw(s, wkPhoto, wkStyle);
   cv.className = "bk-story-cv";
   host.innerHTML = "";
   host.appendChild(cv);
@@ -252,7 +263,6 @@ function wkRender() {
     `<label class="st-upload">🖼 Escolher da galeria<input type="file" accept="image/*" data-on-change="wkStoryPhoto(this)"></label></div>` +
     `<label>Nível de esforço</label><div class="st-chips">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => `<button type="button" class="small${n === st.effort ? " primary" : ""}" data-on-click="wkStoryEffort(${n})">${n || "—"}</button>`).join("")}</div>` +
     `<label>Moldura</label><div class="st-chips">${WK_STYLES.map((x) => `<button type="button" class="small${x.id === wkStyle ? " primary" : ""}" data-on-click="wkStoryStyle('${x.id}')">${esc(x.name)}</button>`).join("")}</div>` +
-    `<input class="rc-handle" maxlength="30" placeholder="Seu @ ou nome no rodapé (opcional)" value="${esc(wkHandle())}" data-on-change="wkStoryHandle(this.value)">` +
     `<div class="actions"><button type="button" class="primary" data-on-click="wkStoryShare()">📸 Compartilhar no Story</button><button type="button" class="small" data-on-click="wkStorySave()">⬇ Salvar imagem</button></div>` +
     `<small class="meta">A foto não é guardada no app: ela só entra na imagem. Na tela de compartilhar, escolha «Instagram» (Stories).</small></div>`;
   box.classList.remove("hidden");
@@ -308,10 +318,6 @@ window.wkStoryStyle = (id) => {
   wkStyle = id;
   wkRender();
 };
-window.wkStoryHandle = (v) => {
-  if (typeof rcSetHandle === "function") rcSetHandle(v);
-  wkPreview();
-};
 window.wkStoryPhoto = async (input) => {
   const file = input.files && input.files[0];
   input.value = "";
@@ -335,7 +341,7 @@ window.wkStoryAsk = async (id) => {
 async function wkBlob() {
   const s = wkSession(wkId);
   if (!s) return null;
-  const cv = wkDraw(s, wkPhoto, wkStyle, wkHandle());
+  const cv = wkDraw(s, wkPhoto, wkStyle);
   const blob = await new Promise((r) => cv.toBlob(r, "image/png"));
   return blob ? { blob, s } : null;
 }
