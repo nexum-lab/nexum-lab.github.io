@@ -70,7 +70,7 @@ function obTourItems() {
 }
 
 /* ---------- tela ---------- */
-const OB_STEPS = 6;
+const OB_STEPS = 7;
 let ob = null;
 function obFresh() {
   return {
@@ -85,6 +85,7 @@ function obFresh() {
     emoji: "🔥",
     color: "#7c3aed",
     photoPath: "",
+    cl: { sex: "", age: "", height: "", weight: "", activity: "", goal: "" },
     busy: false,
   };
 }
@@ -102,6 +103,15 @@ function obSync() {
   if (g("obMkTrain")) ob.mkTrain = g("obMkTrain").checked;
   if (g("obMkWater")) ob.mkWater = g("obMkWater").checked;
   if (g("obUser")) ob.username = pfCleanUsername(g("obUser").value);
+  if (g("obClSex"))
+    ob.cl = {
+      sex: g("obClSex").value,
+      age: g("obClAge").value,
+      height: g("obClHeight").value,
+      weight: g("obClWeight").value,
+      activity: g("obClActivity").value,
+      goal: g("obClGoal").value,
+    };
 }
 function obRender() {
   const box = document.getElementById("obOverlay");
@@ -151,7 +161,21 @@ function obRender() {
       (ob.tpw > 0
         ? `<label class="as-check"><input type="checkbox" id="obMkTrain" ${ob.mkTrain ? "checked" : ""}> Criar o hábito «Treinar» nesses dias da semana</label>`
         : "");
-  else if (ob.step === 4)
+  else if (ob.step === 4) {
+    const c = ob.cl,
+      opt = (list, cur) =>
+        `<option value="">Selecione</option>` +
+        list.map((x) => `<option value="${x[0]}"${x[0] === cur ? " selected" : ""}>${esc(x[1])}</option>`).join("");
+    body =
+      `<div class="ob-emoji">🥗</div><h2>Calorias sob medida</h2>` +
+      `<p class="sub">Responda e o app calcula sua meta diária de calorias e macros. Se preferir, pule e faça depois em Alimentação.</p>` +
+      `<label for="obClSex">Sexo</label><select id="obClSex"><option value="">Selecione</option><option value="m"${c.sex === "m" ? " selected" : ""}>Masculino</option><option value="f"${c.sex === "f" ? " selected" : ""}>Feminino</option></select>` +
+      `<label for="obClAge">Idade</label><input id="obClAge" type="number" inputmode="numeric" value="${esc(c.age)}">` +
+      `<label for="obClHeight">Altura (cm)</label><input id="obClHeight" type="number" inputmode="numeric" value="${esc(c.height)}">` +
+      `<label for="obClWeight">Peso (kg)</label><input id="obClWeight" type="number" inputmode="decimal" step="0.1" value="${esc(c.weight)}">` +
+      `<label for="obClActivity">Nível de atividade</label><select id="obClActivity">${opt(clActivities(), c.activity)}</select>` +
+      `<label for="obClGoal">Objetivo</label><select id="obClGoal">${opt(clGoals(), c.goal)}</select>`;
+  } else if (ob.step === 5)
     body =
       `<div class="ob-emoji">🙂</div><h2>Seu perfil</h2>` +
       `<p class="sub">Uma foto e um @ para seus amigos te encontrarem. Você escolhe depois o que compartilhar, e tudo começa desligado.</p>` +
@@ -188,7 +212,12 @@ window.obOpen = () => {
 window.obNext = (skip) => {
   if (!skip) obSync();
   else if (ob.step === 1) ob.habits = ["", "", ""];
-  if (!skip && ob.step === 4 && ob.username && pfUsernameError(ob.username)) return toast(pfUsernameError(ob.username));
+  if (!skip && ob.step === 4) {
+    const c = ob.cl;
+    const filled = c.sex || c.age || c.height || c.weight || c.activity || c.goal;
+    if (filled && clValid(c)) return toast(clValid(c) + " Ou toque em «Pular esta etapa».");
+  }
+  if (!skip && ob.step === 5 && ob.username && pfUsernameError(ob.username)) return toast(pfUsernameError(ob.username));
   if (ob.step < OB_STEPS - 1) ob.step++;
   obRender();
 };
@@ -262,6 +291,10 @@ window.obFinish = async () => {
   data.water.goalMl = Math.round(ob.waterL * 1000);
   data.profile = data.profile || {};
   data.profile.trainingPerWeek = ob.tpw;
+  if (!clValid(ob.cl)) {
+    data.nutritionProfile = { ...ob.cl };
+    clApply(ob.cl);
+  }
   data.onboarding = { done: true, at: today() };
   save();
   // 2) perfil (só se escolheu um @ válido)
