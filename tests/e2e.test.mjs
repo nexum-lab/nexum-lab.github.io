@@ -438,3 +438,21 @@ test('Treino: o painel do Story aparece por cima da página de treino', async ()
   assert.deepEqual(problems.filter(p => !/Failed to load resource/.test(p)), []);
   await ctx.close();
 });
+
+test('Story de treino: escolhe um treino antigo, define esforço e desenha a moldura', async () => {
+  const { ctx, page, problems } = await openApp();
+  await page.waitForSelector('#appShell', { state: 'visible' });
+  await page.evaluate(() => {
+    data.workoutSessions = [{ id: 's9', programName: 'Ficha', day: 'A', dayLabel: 'Peito, ombro e tríceps', date: '2026-12-20', duration: 55, totalSets: 2, exercises: [{ name: 'Supino', doneSets: [0, 1], actualLoads: { 0: 80, 1: 80 }, actualReps: { 0: 10, 1: 10 } }] }];
+    showPage('training');
+  });
+  await page.locator('[data-on-click="wkStoryPick()"]').click();
+  await page.waitForSelector('#wkStory', { state: 'visible' });
+  await page.locator('[data-on-click="wkStoryOpen(\'s9\')"]').click();
+  await page.waitForSelector('#wkStoryPrev canvas', { state: 'attached' });
+  await page.locator('[data-on-click="wkStoryEffort(8)"]').click();
+  await page.waitForSelector('#wkStoryPrev canvas', { state: 'attached' });
+  assert.equal(await page.evaluate(() => data.workoutSessions[0].effort), 8);
+  assert.deepEqual(problems.filter(p => !/Failed to load resource/.test(p)), []);
+  await ctx.close();
+});
