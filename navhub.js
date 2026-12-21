@@ -208,8 +208,27 @@ function nvChromeRender() {
   set("amTabBadge", req + unread);
   set("youTabBadge", unread);
 }
+// Fileira de atalhos fixados na tela Hoje (os mesmos de Explorar).
+function nvShortcutsRender() {
+  const box = document.getElementById("todayShortcuts");
+  if (!box) return;
+  const all = nvAllItems(nvIsAdmin()),
+    items = nvPinsNow()
+      .map((p) => all.find((i) => i.page === p))
+      .filter(Boolean);
+  box.innerHTML =
+    `<div class="nv-chips" role="list" aria-label="Atalhos">` +
+    items
+      .map(
+        (i) =>
+          `<button type="button" role="listitem" class="nv-chip" data-on-click="showPage('${i.page}')"><span aria-hidden="true">${i.icon}</span>${esc(i.label)}</button>`,
+      )
+      .join("") +
+    `<button type="button" role="listitem" class="nv-chip nv-chip-edit" data-on-click="nvEditPins()" aria-label="Editar atalhos">${items.length ? "✎" : "＋ Fixar atalhos"}</button></div>`;
+}
 function nvRender() {
   nvChromeRender();
+  if (pageVisible("today")) nvShortcutsRender();
   if (pageVisible("explore") && !(document.activeElement && document.activeElement.id === "exSearch"))
     nvExploreRender();
   if (pageVisible("you")) nvYouRender();
@@ -217,6 +236,11 @@ function nvRender() {
 window.nvEditToggle = () => {
   nvEdit = !nvEdit;
   nvExploreRender();
+};
+window.nvEditPins = () => {
+  nvEdit = true;
+  nvQuery = "";
+  showPage("explore");
 };
 window.nvPin = (page) => {
   data.navPins = nvTogglePin(data.navPins, String(page), nvIsAdmin());

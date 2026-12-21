@@ -1,6 +1,21 @@
 /* Guia "Como usar o app": tutorial por função, aberto da tela inicial, da aba Você e da tela de login. */
 const HELP_SECTIONS = [
   {
+    id: "navegacao",
+    icon: "🧭",
+    title: "Como navegar",
+    where: "Barra de baixo",
+    what: "A barra tem cinco lugares: Hoje, Explorar, ＋, Amigos e Você. Nada fica escondido: Explorar mostra todas as telas do app.",
+    steps: [
+      "«Hoje» é o seu dia. Na fileira de atalhos no topo estão as telas que você fixou; toque em ✎ para mudar.",
+      "«Explorar» lista tudo, por grupo (Rotina, Corpo, Mente, Lazer, Dinheiro), com busca. Toque em «✎ Editar fixados» e marque ⭐ até 6 telas.",
+      "O botão ＋ registra rápido: alimento, água, treino, hábito, livro, filme, jogo ou gratidão.",
+      "«Amigos» mostra um selo vermelho quando chega um pedido ou recado.",
+      "«Você» é o seu perfil: números, diários, Finanças, Configurações, Como usar e Sair. Sua foto no topo leva para lá também.",
+    ],
+    tip: "Procurando algo? Abra Explorar e digite o nome na busca.",
+  },
+  {
     id: "comecar",
     icon: "🚀",
     title: "Comece por aqui",
