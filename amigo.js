@@ -5,6 +5,7 @@ const FP_KINDS = {
   book: ["📖", "Terminou um livro"],
   study: ["📚", "Estudou"],
   watch: ["🎬", "Assistiu algo"],
+  play: ["🎮", "Zerou um jogo"],
   streak7: ["🔥", "Chegou a 7 dias de sequência"],
   streak14: ["🔥", "Chegou a 14 dias de sequência"],
   streak30: ["🔥", "Chegou a 30 dias de sequência"],
@@ -53,6 +54,8 @@ function fpBuildActivities(src, todayKey) {
   for (const x of s.studySessions || []) add("study", x && x.date);
   for (const i of (s.screens && s.screens.items) || [])
     if (i && (i.status === "seen" || i.status === "watching")) add("watch", i.date);
+  for (const i of (s.games && s.games.items) || [])
+    if (i && (i.status === "done" || i.status === "platinum")) add("play", i.date);
   const finished = new Set((s.books || []).filter((b) => b && b.status === "finished").map((b) => b.id)),
     last = {};
   for (const r of s.readings || [])
@@ -145,6 +148,7 @@ async function fpActPush(force) {
           books: data.books,
           readings: data.readings,
           screens: data.screens,
+          games: data.games,
           streak: constancyStats().streak,
         },
         t,
@@ -248,9 +252,16 @@ function fpRender() {
     html += `<div class="card"><h3>📚 Livros</h3>${rd.length ? `<div class="meta">Lendo agora</div><div class="sh-row">${rd.map(shBookHtml).join("")}</div>` : ""}${dn.length ? `<div class="meta">Já leu</div><div class="sh-row">${dn.map(shBookHtml).join("")}</div>` : ""}</div>`;
   }
   if (typeof tvSharedHtml === "function") html += tvSharedHtml(p.screens);
+  if (typeof gmSharedHtml === "function") html += gmSharedHtml(p.games);
   if (acts.length)
     html += `<div class="card"><h3>⚡ Atividades recentes</h3>${acts.map((a) => fpActivityHtml(a, !p.me)).join("")}</div>`;
-  if (!lines.length && !shelf.length && !acts.length && !(Array.isArray(p.screens) && p.screens.length))
+  if (
+    !lines.length &&
+    !shelf.length &&
+    !acts.length &&
+    !(Array.isArray(p.screens) && p.screens.length) &&
+    !(Array.isArray(p.games) && p.games.length)
+  )
     html += `<div class="card"><p class="meta">${p.me ? "Você ainda não está compartilhando nada." : "Esta pessoa ainda não liberou nada para amigos."}</p></div>`;
   html += p.me ? fpWallHtml(p) : fpComposeHtml(p);
   box.innerHTML = html;

@@ -51,11 +51,12 @@ window.supabase = { createClient() {
       if (n === 'caverna_wall_send') { window.__sent = (window.__sent || []).concat([a.body]); return { data: 'ok', error: null }; }
       if (n === 'caverna_react') { window.__reacts = (window.__reacts || []).concat([a.emoji]); return { data: true, error: null }; }
       if (n === 'caverna_screens_put') { window.__screensPuts = (window.__screensPuts || []).concat([a]); return { data: true, error: null }; }
+      if (n === 'caverna_games_put') { window.__gamePuts = (window.__gamePuts || []).concat([a]); return { data: true, error: null }; }
       if (n === 'caverna_find_profile') return { data: window.__found || null, error: null };
       window.__rpcs = (window.__rpcs || []).concat(n + (a && a.target ? ':' + a.target : ''));
       return { data: n === 'caverna_friend_request' ? 'pending_out' : null, error: null };
     },
-    functions: { invoke: async (name, o) => (name === 'caverna-media-search' ? { data: window.__media || { results: [] }, error: null } : { data: null, error: null }) },
+    functions: { invoke: async (name, o) => (name === 'caverna-game-search' ? { data: window.__gmedia || { results: [] }, error: null } : name === 'caverna-media-search' ? { data: window.__media || { results: [] }, error: null } : { data: null, error: null }) },
   };
 } };`;
 
@@ -880,5 +881,48 @@ test('Celular: campos de texto têm 16px ou mais (evita o zoom do iPhone que cor
       .filter(e => e.offsetParent && parseFloat(getComputedStyle(e).fontSize) < 16).map(e => p + ':' + e.tagName + '#' + e.id), pg));
   }
   assert.deepEqual(small, []);
+  await ctx.close();
+});
+
+test('Stash de jogos: busca, salva, resumo do ano, Story e envio só com permissão', async () => {
+  const { ctx, page, problems } = await openApp(true);
+  const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+  await page.route('https://media.rawg.io/**', (r) => r.fulfill({ contentType: 'image/png', body: PNG }));
+  await page.waitForSelector('#appShell', { state: 'visible' });
+  await page.evaluate(() => {
+    window.__gmedia = { results: [{ title: 'Hades', year: 2020, platform: 'Switch', cover: 'https://media.rawg.io/media/crop/600/400/games/x/y.jpg' }] };
+    pfProfile = pfNormalize({ username: 'eu', display_name: 'Eu', visible: true, share: {} });
+    pfStatus = 'ready';
+    pfUserId = currentUser.id;
+    showPage('games');
+  });
+  await page.click('#gmRoot [data-on-click="gmNew()"]');
+  await page.fill('#gmSearchQ', 'hades');
+  await page.click('#gmRoot [data-on-click="gmSearch()"]');
+  await page.waitForSelector('#gmRoot [data-on-click="gmPick(0)"]');
+  await page.click('#gmRoot [data-on-click="gmPick(0)"]');
+  assert.equal(await page.inputValue('#gmTitle'), 'Hades');
+  assert.equal(await page.inputValue('#gmPlatform'), 'Switch');
+  await page.selectOption('#gmStatus', 'done');
+  await page.fill('#gmHours', '30');
+  await page.selectOption('#gmRating', '10');
+  await page.fill('#gmReview', 'Viciante demais');
+  await page.click('#gmRoot [data-on-click="gmSave()"]');
+  await page.waitForSelector('#gmRoot .gm-sum');
+  assert.match(await page.locator('#gmRoot .gm-sum').innerText(), /1 jogo zerado · 30 h jogadas/);
+  await page.click('#gmRoot [data-on-click="gmTabSet(\'z\')"]');
+  await page.waitForSelector('#gmRoot .tv-card');
+  assert.match(await page.locator('#gmRoot').innerText(), /Hades/);
+  await page.evaluate(() => gmPush(true));
+  assert.equal(await page.evaluate(() => (window.__gamePuts || []).length), 0);
+  await page.evaluate(() => { pfProfile.share.games = true; return gmPush(true); });
+  const put = await page.evaluate(() => window.__gamePuts.at(-1));
+  assert.deepEqual(put.items.map((x) => [x.t, x.s, x.h, x.r, x.l]), [['Hades', 'd', 30, 10, 'Switch']]);
+  assert.equal(put.items[0].v, undefined);
+  await page.click('#gmRoot .tv-card');
+  await page.click('#gmRoot [data-on-click^="gmStoryOpen"]');
+  await page.waitForSelector('#gmStory .bk-story-cv');
+  assert.match(await page.locator('#gmStory').innerText(), /Story · Hades/);
+  assert.deepEqual(problems.filter(p => !/Failed to load resource/.test(p)), []);
   await ctx.close();
 });

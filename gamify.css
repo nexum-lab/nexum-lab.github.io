@@ -724,3 +724,8 @@ body.no-mentor [data-area="mentor"],body.no-mentor [data-page="mentor"],body.no-
     font-size: 16px !important;
   }
 }
+
+/* Stash de jogos */
+.gm-cover { aspect-ratio: 3 / 4; }
+.gm-sum { margin: 10px 0; }
+.gm-credit { text-align: center; margin-top: 14px; }

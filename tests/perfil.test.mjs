@@ -28,10 +28,10 @@ test('pfNormalize: compartilhamento começa desligado e valores inválidos são 
   const p = J(s.pfNormalize({ username: '@Teste', display_name: 'x'.repeat(90), share: { streak: true, finance: true, study: 'sim' }, avatar_color: 'vermelho' }));
   assert.equal(p.username, 'teste');
   assert.equal(p.display_name.length, 40);
-  assert.deepEqual(p.share, { streak: true, workouts: false, study: false, habits: false, books: false, bookpct: false, booksdone: false, trainstreak: false, screens: false, screenreviews: false });
+  assert.deepEqual(p.share, { streak: true, workouts: false, study: false, habits: false, books: false, bookpct: false, booksdone: false, trainstreak: false, screens: false, screenreviews: false, games: false, gamereviews: false });
   assert.equal(p.avatar_color, '#7c3aed');
   assert.equal(p.visible, true);
-  assert.deepEqual(J(s.pfNormalize(null).share), { streak: false, workouts: false, study: false, habits: false, books: false, bookpct: false, booksdone: false, trainstreak: false, screens: false, screenreviews: false });
+  assert.deepEqual(J(s.pfNormalize(null).share), { streak: false, workouts: false, study: false, habits: false, books: false, bookpct: false, booksdone: false, trainstreak: false, screens: false, screenreviews: false, games: false, gamereviews: false });
 });
 
 test('pfDefaultShare: perfil novo começa com livros lendo, % de hábitos e dias treinados; nunca algo sensível', () => {

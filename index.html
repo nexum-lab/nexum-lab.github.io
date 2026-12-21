@@ -7,7 +7,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-180.png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://image.tmdb.org https://covers.openlibrary.org https://archive.org https://*.archive.org https://books.google.com https://*.googleusercontent.com; font-src 'self'; connect-src 'self' https://vxqufrxtkeszqvhggbgh.supabase.co wss://vxqufrxtkeszqvhggbgh.supabase.co https://brolesi.github.io https://world.openfoodfacts.org https://openlibrary.org https://www.googleapis.com; manifest-src 'self'; worker-src 'self'; media-src 'self' blob:; form-action 'self'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://media.rawg.io https://image.tmdb.org https://covers.openlibrary.org https://archive.org https://*.archive.org https://books.google.com https://*.googleusercontent.com; font-src 'self'; connect-src 'self' https://vxqufrxtkeszqvhggbgh.supabase.co wss://vxqufrxtkeszqvhggbgh.supabase.co https://brolesi.github.io https://world.openfoodfacts.org https://openlibrary.org https://www.googleapis.com; manifest-src 'self'; worker-src 'self'; media-src 'self' blob:; form-action 'self'; base-uri 'none'; object-src 'none'">
 <meta name="description" content="NEXUM LAB — hábitos, treino, leitura, finanças e evolução pessoal.">
 <title>NEXUM LAB — Entre em outra dimensão</title>
 <link rel="stylesheet" href="./styles.css">
@@ -47,6 +47,7 @@
 <button data-page="review">Revisão semanal</button>
 <button data-page="failures">Falhas</button>
 <button data-page="screens">Filmes e séries</button>
+<button data-page="games">Stash de jogos</button>
 <button data-page="friends">Amigos</button>
 <button data-page="settings">Configurações</button>
 <button data-page="admin" id="adminNavBtn" class="hidden">Administração</button>
@@ -67,6 +68,7 @@
    <button type="button" class="more-item" data-more-page="failures"><span class="mi" aria-hidden="true">↗</span><span>Falhas</span></button>
    <button type="button" class="more-item" data-more-close data-on-click="helpOpen()"><span class="mi" aria-hidden="true">?</span><span>Como usar</span></button>
    <button type="button" class="more-item" data-more-page="screens"><span class="mi" aria-hidden="true">🎬</span><span>Filmes e séries</span></button>
+   <button type="button" class="more-item" data-more-page="games"><span class="mi" aria-hidden="true">🎮</span><span>Stash de jogos</span></button>
    <button type="button" class="more-item violet" data-more-page="friends"><span class="mi" aria-hidden="true">☻</span><span>Amigos</span></button>
    <button type="button" class="more-item" data-more-page="settings"><span class="mi" aria-hidden="true">⚙</span><span>Configurações</span></button>
    <button type="button" class="more-item" data-more-page="admin" hidden><span class="mi" aria-hidden="true">♙</span><span>Administração</span></button>
@@ -75,6 +77,7 @@
  </div>
 </div>
 <div id="wkStory" class="bk-notes hidden" role="dialog" aria-modal="true" aria-label="Story do treino"></div>
+<div id="gmStory" class="bk-notes hidden" role="dialog" aria-modal="true" aria-label="Story de jogo"></div>
 <div id="tvStory" class="bk-notes hidden" role="dialog" aria-modal="true" aria-label="Story de filme ou série"></div>
 <div id="bkStory" class="bk-notes hidden" role="dialog" aria-modal="true" aria-label="Resenha para o Story"></div>
 <div id="bkNotes" class="bk-notes hidden" role="dialog" aria-modal="true" aria-label="Insights do livro"></div>
@@ -311,6 +314,11 @@
 <h2>Configurações</h2><p class="sub">Ajuste seus lembretes e exporte seus dados para manter uma cópia.</p>
 <div class="grid"><div class="card span12" id="profileCard"><h3>Meu perfil</h3><p class="meta">Seu @, sua foto e o que você aceita mostrar aos amigos. Nada é compartilhado sem você ligar.</p><div id="pfRoot"></div><div class="actions" style="margin-top:10px"><button type="button" class="small" data-on-click="obOpen()">👋 Refazer a configuração inicial</button></div></div><div class="card span12" id="assistantSettings"><h3>Assistente</h3><p class="meta">Seus blocos do dia. Ao iniciar um bloco, o app abre o atalho do iPhone que liga o Modo Foco. <b>Como criar o atalho:</b> app Atalhos → + → ação “Definir Foco” (escolha o Foco e “Ativar”) → dê o nome igual ao campo abaixo (ex.: Foco Leitura). Na ação final, você pode adicionar “Abrir URL” com o endereço do app para voltar sozinho.</p><div id="asSettings"></div></div><div class="card span12" id="themeHub"><h3>Cores do app</h3><p class="meta">Personalize tudo: o fundo, a cor da fonte e 2 cores de destaque — a primária (botões, ícones, bordas) e a secundária (degradês e brilhos). Fica salvo neste aparelho.</p><div id="themePresets" class="theme-presets"></div><p class="meta">Fundo</p><div id="themeBgs" class="theme-presets"></div><p class="meta">Fonte</p><div id="themeFonts" class="theme-presets"></div><div class="theme-pickers"><label for="themeC3">Fonte<input id="themeC3" type="color" value="#f1eef7"></label><label for="themeC0">Fundo<input id="themeC0" type="color" value="#09090d"></label><label for="themeC1">Primária<input id="themeC1" type="color" value="#a875f5"></label><label for="themeC2">Secundária<input id="themeC2" type="color" value="#7c3aed"></label><div class="theme-preview" aria-hidden="true"></div><button type="button" id="themeApply" class="primary" disabled>Aplicar</button><button type="button" id="themeReset" class="small">Restaurar padrão</button></div><p id="themeStatus" class="meta" role="status"></p></div><div class="card span6"><h3>Lembretes</h3><p class="meta">Ative as notificações push para receber lembretes no dispositivo.</p><button id="notifyPermission">Permitir notificações</button> <button id="pushSubscribe" class="primary">Ativar lembretes push</button><p id="notifyStatus" class="meta" role="status"></p></div><div class="card span12" id="nudgeCard"><h3>Avisos do dia</h3><p class="meta">Mensagens no celular para você não deixar o dia passar. Precisam dos lembretes push ativados neste aparelho. Horário de Brasília.</p><div class="nudge-row"><label for="sleepTime"><strong>Hora de dormir</strong><small>O resumo do dia chega 30 min antes; o «Feche o dia», 1 h antes.</small></label><input id="sleepTime" type="time"></div><div id="nudgeRows" class="nudge-rows"></div><p class="meta" id="nudgeNote"></p></div><div class="card span6"><h3>Dados</h3><p class="meta">Seus registros são sincronizados com a sua conta e também ficam salvos neste aparelho. Exporte uma cópia (.json) como backup ou importe um backup para restaurar.</p><div class="data-actions"><button id="exportBtn" class="small">Exportar dados</button><button id="importBtn" class="small">Importar dados</button><input id="importFile" type="file" accept="application/json" class="hidden"></div><button id="clearData" class="danger">Apagar todos os dados</button></div></div>
 </section>
+<section id="page-games" class="hidden">
+<h2>Stash de jogos</h2><p class="sub">Sua coleção: o que você joga, zerou ou quer jogar. Você escolhe o que os amigos veem.</p>
+<div class="card hidden" data-share-card="games"></div>
+<div id="gmRoot"></div>
+</section>
 <section id="page-screens" class="hidden">
 <h2>Filmes e séries</h2><p class="sub">Seu diário: o que você viu, nota, resenha e listas. Você escolhe o que os amigos veem.</p>
 <div class="card hidden" data-share-card="screens"></div>
@@ -390,6 +398,7 @@
 <script src="./estante.js"></script>
 <script src="./amigo.js"></script>
 <script src="./telas.js"></script>
+<script src="./jogos.js"></script>
 <script src="./dream.js"></script>
 <script src="./exec.js"></script>
 </body></html>
