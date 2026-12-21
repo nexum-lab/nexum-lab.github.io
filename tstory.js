@@ -238,6 +238,9 @@ function wkRender() {
     `<p class="meta">${esc(wkFmtDuration(st.duration))} · ${esc(wkFmtKg(st.volume))} levantados · ${st.sets} séries${s.dayLabel ? " · " + esc(s.dayLabel) : ""}${st.effort ? " · esforço " + st.effort + "/10" : ""}</p>` +
     `<div class="st-uprow"><label class="st-upload">📷 Tirar foto<input type="file" accept="image/*" capture="environment" data-on-change="wkStoryPhoto(this)"></label>` +
     `<label class="st-upload">🖼 Escolher da galeria<input type="file" accept="image/*" data-on-change="wkStoryPhoto(this)"></label></div>` +
+    (typeof soRecords === "function" && soRecords(s, data.workoutSessions).length
+      ? `<div class="actions"><button type="button" class="small" data-on-click="soStoryOpen('pr','${esc(s.id)}')">🏆 Story do recorde</button></div>`
+      : "") +
     `<label>Nível de esforço</label><div class="st-chips">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => `<button type="button" class="small${n === st.effort ? " primary" : ""}" data-on-click="wkStoryEffort(${n})">${n || "—"}</button>`).join("")}</div>` +
     `<label>Moldura</label><div class="st-chips">${WK_STYLES.map((x) => `<button type="button" class="small${x.id === wkStyle ? " primary" : ""}" data-on-click="wkStoryStyle('${x.id}')">${esc(x.name)}</button>`).join("")}</div>` +
     `<div class="actions"><button type="button" class="primary" data-on-click="wkStoryShare()">📸 Compartilhar no Story</button><button type="button" class="small" data-on-click="wkStorySave()">⬇ Salvar imagem</button></div>` +
@@ -307,6 +310,7 @@ window.wkStoryPhoto = async (input) => {
 };
 // Ao finalizar um treino, oferece montar o Story.
 window.wkStoryAsk = async (id) => {
+  if (typeof soPrAsk === "function" && (await soPrAsk(id))) return;
   if (
     await askConfirm("Treino salvo! Quer montar o Story com a sua foto da academia?", {
       ok: "Montar Story",
