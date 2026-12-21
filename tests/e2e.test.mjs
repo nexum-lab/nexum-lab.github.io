@@ -254,7 +254,11 @@ test('Finanças: dívida com juros/parcela e meta com prazo aparecem nas listas 
 
   // O Mentor é exclusivo da conta administradora: esta conta de teste não é, então ele fica invisível e inacessível
   assert.equal(await page.locator('.fin-mentor').first().isVisible(), false);
-  assert.equal(await page.locator('#nexumAreas [data-area="mentor"]').isVisible(), false);
+  assert.equal(await page.locator('#nexumAreas [data-area="mentor"]').count(), 0);
+  await page.evaluate(() => { showPage('explore'); });
+  assert.equal(await page.locator('#exRoot [data-on-click="showPage(\'mentor\')"]').count(), 0);
+  await page.evaluate(() => { showPage('you'); });
+  assert.equal(await page.locator('#youRoot [data-on-click="showPage(\'mentor\')"]').count(), 0);
   await page.evaluate(() => { showPage('mentor'); });
   assert.equal(await page.locator('#page-mentor').isVisible(), false);
   assert.deepEqual(problems, []);
@@ -944,6 +948,42 @@ test('Stash de jogos: busca, salva, resumo do ano, Story e envio só com permiss
   assert.equal(await page.evaluate(() => rjIdx), 1);
   await page.click('#gmRecap [data-on-click="rjClose()"]');
   assert.equal(await page.locator('#gmRecap').isHidden(), true);
+  assert.deepEqual(problems.filter(p => !/Failed to load resource/.test(p)), []);
+  await ctx.close();
+});
+
+test('Navegação: barra de 5 abas, Explorar com busca e fixados, Você e registro rápido', async () => {
+  const { ctx, page, problems } = await openApp(true);
+  await page.waitForSelector('#appShell', { state: 'visible' });
+  assert.deepEqual(await page.locator('#nexumAreas [data-area]').evaluateAll((l) => l.map((b) => b.dataset.area)), ['today', 'explore', 'quick', 'friends', 'you']);
+  assert.equal(await page.locator('#moreSheet, #moreBtn').count(), 0);
+  await page.click('#nexumAreas [data-area="explore"]');
+  await page.waitForSelector('#exRoot .ex-tile');
+  const all = await page.locator('#exRoot').innerText();
+  for (const t of ['Treinos', 'Alimentação', 'Metas', 'Estudo', 'Biblioteca', 'Sonhos', 'Gratidão', 'Filmes e séries', 'Stash de jogos', 'Finanças', 'Hábitos']) assert.match(all, new RegExp(t));
+  assert.doesNotMatch(all, /Mentor/);
+  await page.fill('#exSearch', 'filmes');
+  assert.equal(await page.locator('#exGrid .ex-tile').count(), 1);
+  await page.fill('#exSearch', '');
+  await page.click('#exRoot [data-on-click="nvEditToggle()"]');
+  await page.click('#exGrid .ex-tile >> text=Sonhos');
+  assert.ok(await page.evaluate(() => data.navPins.includes('dream')));
+  await page.click('#exRoot [data-on-click="nvEditToggle()"]');
+  await page.click('#exGrid .ex-tile >> text=Biblioteca');
+  await page.waitForSelector('#page-books:not(.hidden)');
+  await page.click('#nexumAreas [data-area="you"]');
+  await page.waitForSelector('#youRoot .yo-head');
+  assert.match(await page.locator('#youRoot').innerText(), /Como meus amigos me veem[\s\S]*Meus diários[\s\S]*Configurações[\s\S]*Sair da conta/i);
+  assert.equal(await page.locator('#nexumAreas [data-area="you"].active').count(), 1);
+  await page.click('#topAvatar');
+  await page.waitForSelector('#page-you:not(.hidden)');
+  await page.click('#nexumAreas [data-area="quick"]');
+  await page.waitForSelector('#quickSheet.open');
+  assert.equal(await page.locator('#quickSheet .more-item').count(), 8);
+  await page.click('#quickSheet [data-on-click="nvQuickGo(\'game\')"]');
+  await page.waitForSelector('#page-games:not(.hidden)');
+  assert.equal(await page.locator('#quickSheet.open').count(), 0);
+  await page.waitForSelector('#gmRoot #gmTitle');
   assert.deepEqual(problems.filter(p => !/Failed to load resource/.test(p)), []);
   await ctx.close();
 });
