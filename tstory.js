@@ -172,29 +172,6 @@ function wkDraw(session, photo, styleId) {
     ctx.fillText(val, x + 28, 1325);
     x += tw[i] + gap;
   });
-  // exercícios
-  const list = stats.exercises.slice(0, 5);
-  ctx.font = "600 38px " + F;
-  list.forEach((e, i) => {
-    const y = 1450 + i * 54;
-    ctx.fillStyle = "#fff";
-    const name = e.name.length > 24 ? e.name.slice(0, 23) + "…" : e.name;
-    ctx.textAlign = "left";
-    ctx.fillText(name, 80, y);
-    ctx.fillStyle = st.a;
-    ctx.textAlign = "right";
-    ctx.fillText(
-      e.sets + "×" + (e.top ? " · " + String(Math.round(e.top * 10) / 10).replace(".", ",") + " kg" : ""),
-      W - 80,
-      y,
-    );
-  });
-  ctx.textAlign = "left";
-  if (stats.exercises.length > 5) {
-    ctx.fillStyle = "rgba(255,255,255,0.7)";
-    ctx.font = "500 32px " + F;
-    ctx.fillText("+ " + (stats.exercises.length - 5) + " exercício(s)", 80, 1450 + 5 * 54);
-  }
   // marca: "Nexum Lab" em letras grandes, itálico pesado, com degradê e brilho
   ctx.save();
   ctx.textAlign = "center";
@@ -206,10 +183,10 @@ function wkDraw(session, photo, styleId) {
   ctx.shadowColor = st.a;
   ctx.shadowBlur = 36;
   ctx.fillStyle = mg;
-  ctx.fillText("Nexum Lab", W / 2, 1830);
+  ctx.fillText("Nexum Lab", W / 2, 1590);
   ctx.shadowBlur = 0;
   ctx.fillStyle = st.a;
-  ctx.fillRect(W / 2 - 130, 1852, 260, 6);
+  ctx.fillRect(W / 2 - 130, 1612, 260, 6);
   ctx.restore();
   return cv;
 }
