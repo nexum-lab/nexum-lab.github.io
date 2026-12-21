@@ -19,52 +19,6 @@ const AS_DAYS = [
   ["mwf", "Seg / Qua / Sex", [1, 3, 5]],
   ["weekend", "Fim de semana", [0, 6]],
 ];
-const AS_DEFAULT_BLOCKS = [
-  {
-    id: "as-estudo",
-    kind: "estudo",
-    name: "Estudo",
-    time: "09:00",
-    minutes: 60,
-    days: "week",
-    shortcut: "Foco Estudo",
-    playlist: "",
-    active: true,
-  },
-  {
-    id: "as-aura",
-    kind: "aura",
-    name: "Aura Parfum",
-    time: "14:00",
-    minutes: 90,
-    days: "week",
-    shortcut: "Foco Aura",
-    playlist: "",
-    active: true,
-  },
-  {
-    id: "as-treino",
-    kind: "treino",
-    name: "Treino",
-    time: "18:00",
-    minutes: 60,
-    days: "all",
-    shortcut: "",
-    playlist: "",
-    active: true,
-  },
-  {
-    id: "as-leitura",
-    kind: "leitura",
-    name: "Leitura",
-    time: "21:00",
-    minutes: 30,
-    days: "all",
-    shortcut: "Foco Leitura",
-    playlist: "",
-    active: true,
-  },
-];
 const AS_HEALTH_HABITS = [
   { name: "Tomar o remédio", time: "08:00" },
   { name: "Tomar creatina", time: "09:00" },
@@ -503,7 +457,8 @@ const AS_TIMER_KEY = "nexumBlockTimer";
 function asState() {
   if (!data.assistant || typeof data.assistant !== "object" || Array.isArray(data.assistant)) data.assistant = {};
   const a = data.assistant;
-  if (!Array.isArray(a.blocks)) a.blocks = AS_DEFAULT_BLOCKS.map((b) => ({ ...b }));
+  // Conta nova começa SEM blocos: os padrões (Aura Parfum etc.) eram da agenda de uma pessoa só.
+  if (!Array.isArray(a.blocks)) a.blocks = [];
   if (!a.aura || !Array.isArray(a.aura.tasks)) a.aura = { tasks: [] };
   if (!a.log || typeof a.log !== "object") a.log = {};
   return a;
