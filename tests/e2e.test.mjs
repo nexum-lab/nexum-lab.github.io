@@ -56,7 +56,7 @@ window.supabase = { createClient() {
       window.__rpcs = (window.__rpcs || []).concat(n + (a && a.target ? ':' + a.target : ''));
       return { data: n === 'caverna_friend_request' ? 'pending_out' : null, error: null };
     },
-    functions: { invoke: async (name, o) => (name === 'caverna-game-search' ? { data: window.__gmedia || { results: [] }, error: null } : name === 'caverna-media-search' ? { data: window.__media || { results: [] }, error: null } : { data: null, error: null }) },
+    functions: { invoke: async (name, o) => (window.__invokes = (window.__invokes || []).concat([name + ':' + ((o && o.body && (o.body.action || o.body.to)) || '')]), name === 'caverna-game-search' ? { data: window.__gmedia || { results: [] }, error: null } : name === 'caverna-media-search' ? { data: window.__media || { results: [] }, error: null } : { data: null, error: null }) },
   };
 } };`;
 
@@ -804,6 +804,7 @@ test('Perfil do amigo: mostra o liberado, reage e envia mensagem pronta', async 
   await page.click('#fpRoot [data-on-click="fpSendPreset(0)"]');
   await page.waitForFunction(() => (window.__sent || []).length === 1);
   assert.equal(await page.evaluate(() => window.__sent[0]), 'Bora! 💪');
+  assert.ok(await page.evaluate(() => window.__invokes.includes('caverna-push-reminders:wall_message')));
   await page.fill('#fpMsg', 'visite www.exemplo.com');
   await page.click('#fpRoot [data-on-click="fpSendText()"]');
   assert.equal(await page.evaluate(() => window.__sent.length), 1);
