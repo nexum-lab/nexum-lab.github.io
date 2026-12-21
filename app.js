@@ -461,7 +461,7 @@ function showAuth(mode = "login") {
           : "ENTRE NA SUA DIMENSÃO.";
   $("authSubtitle").textContent =
     mode === "signup"
-      ? "Crie sua conta para guardar sua evolução."
+      ? "Crie sua conta para guardar sua evolução. O acesso é liberado após a aprovação do administrador."
       : mode === "reset"
         ? "Enviaremos um link para redefinir sua senha."
         : mode === "newpass"
@@ -658,6 +658,20 @@ function bootOffline(user) {
     "Modo offline: usando os dados salvos neste aparelho. Eles serão enviados quando a conexão voltar.",
   );
 }
+// Entra no app só se a conta estiver aprovada; senão mostra a tela de espera.
+async function enterApp(user) {
+  // Os demais scripts (acesso.js) carregam depois deste: espera a página terminar de carregar antes de decidir.
+  if (document.readyState !== "complete") await new Promise((r) => window.addEventListener("load", r, { once: true }));
+  const st = typeof acStatus === "function" ? await acStatus(user) : "approved";
+  if (st !== "approved") {
+    acShowGate(st, user);
+    return false;
+  }
+  if (typeof acHideGate === "function") acHideGate();
+  await loadUserData(user);
+  showApp(user);
+  return true;
+}
 async function bootAuth() {
   if (!supabaseConfigured) {
     showAuth();
@@ -684,8 +698,7 @@ async function bootAuth() {
     bootOffline(offlineUser);
   } else if (session?.user) {
     try {
-      await loadUserData(session.user);
-      showApp(session.user);
+      await enterApp(session.user);
     } catch (e) {
       if ((!navigator.onLine || /fetch|network|failed to/i.test(String(e?.message || e))) && readLocalData()) {
         bootOffline(session.user);
@@ -701,6 +714,7 @@ async function bootAuth() {
       clearTimeout(syncRetryTimer);
       const pending = localStorage.getItem(SYNC.dirty) === "1";
       currentUser = null;
+      if (typeof acHideGate === "function") acHideGate();
       if (!pending) {
         localStorage.removeItem("cavernaData");
         localStorage.removeItem(SYNC.syncedAt);
@@ -727,19 +741,19 @@ $("authForm").onsubmit = async (e) => {
       let { data, error } = await sb.auth.signUp({ email, password });
       if (error) throw error;
       if (data.session && data.user) {
-        await loadUserData(data.user);
-        showApp(data.user);
+        await enterApp(data.user);
       } else {
         showAuth("login");
-        authMsg("Conta criada. Confira seu e-mail para confirmar o cadastro e depois entre.");
+        authMsg(
+          "Conta criada. Confira seu e-mail para confirmar o cadastro e depois entre. O acesso é liberado após a aprovação do administrador.",
+        );
       }
     } else if (mode === "newpass") {
       if (password.length < 6) throw new Error("A senha precisa ter pelo menos 6 caracteres.");
       const { data, error } = await sb.auth.updateUser({ password });
       if (error) throw error;
       history.replaceState(null, "", location.pathname + location.search);
-      await loadUserData(data.user);
-      showApp(data.user);
+      await enterApp(data.user);
       toast("Senha atualizada.", "ok");
     } else if (mode === "reset") {
       let { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
@@ -748,8 +762,7 @@ $("authForm").onsubmit = async (e) => {
     } else {
       let { data, error } = await sb.auth.signInWithPassword({ email, password });
       if (error) throw error;
-      await loadUserData(data.user);
-      showApp(data.user);
+      await enterApp(data.user);
     }
   } catch (err) {
     authMsg(err.message || "Não foi possível concluir. Tente novamente.");
@@ -2684,6 +2697,7 @@ async function checkAdminAccess(user) {
     if (!adminAuthorized && !$("page-admin").classList.contains("hidden")) showPage("today");
     if (!adminAuthorized && !$("page-mentor").classList.contains("hidden")) showPage("today");
     if (typeof dpRender === "function") dpRender();
+    if (adminAuthorized && typeof acAdminLoad === "function") acAdminLoad();
   } catch (e) {
     console.warn("Falha ao verificar admin", e);
   }
@@ -2724,6 +2738,7 @@ async function loadAdminUsers() {
   }
   $("adminRefresh").disabled = true;
   adminStatus("Carregando contas...");
+  if (typeof acAdminLoad === "function") acAdminLoad();
   try {
     const result = await adminRequest("list");
     adminUsersCache = result.users || [];
