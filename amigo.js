@@ -83,6 +83,7 @@ let fpProf = null,
   fpStatus = "idle", // idle | loading | ready | error
   fpWall = [],
   fpWallStatus = "idle",
+  fpSent = [],
   fpWallPushOn = true,
   fpPreview = false,
   fpLastPush = 0,
@@ -120,6 +121,15 @@ async function fpOpen(userId, preview) {
       fpProf = r;
       fpStatus = "ready";
       if (r.avatar_path && typeof pfFetchPhoto === "function") await pfFetchPhoto(r.avatar_path);
+      fpSent = [];
+      if (!r.me && !fpPreview) {
+        try {
+          const { data: sv } = await sb.rpc("caverna_wall_sent", { target: fpUserId });
+          if (Array.isArray(sv)) fpSent = sv;
+        } catch {
+          /* sem recados enviados */
+        }
+      }
       if (r.me) {
         await fpWallLoad();
         sb.rpc("caverna_wall_push_get").then(
@@ -209,11 +219,20 @@ function fpActivityHtml(a, canReact) {
 function fpComposeHtml(p) {
   if (p.wall_off)
     return `<div class="card"><p class="meta">${esc(p.display_name || "@" + p.username)} não está recebendo mensagens agora.</p></div>`;
+  const sent = fpSent.length
+    ? `<div class="meta" style="margin-top:10px">Seus últimos recados</div>` +
+      fpSent
+        .map(
+          (m) =>
+            `<div class="listitem fp-sent"><span>${esc(m.body)}</span>${m.reaction ? ` <span class="pill" title="Reação de ${esc(p.display_name || "@" + p.username)}">${m.reaction}</span>` : ""}</div>`,
+        )
+        .join("")
+    : "";
   return (
     `<div class="card"><h3>💬 Deixar uma mensagem</h3><p class="meta">Só ${esc(p.display_name || "@" + p.username)} lê. Até 140 caracteres, sem links.</p>` +
     `<div class="st-chips">${FP_PRESETS.map((t, i) => `<button type="button" class="small" data-on-click="fpSendPreset(${i})">${esc(t)}</button>`).join("")}</div>` +
     `<label for="fpMsg">Ou escreva a sua</label><textarea id="fpMsg" maxlength="140" rows="2" placeholder="Uma mensagem motivadora…">${esc(fpMsgDraft)}</textarea>` +
-    `<div class="actions" style="margin-top:8px"><button type="button" class="primary small" data-on-click="fpSendText()">Enviar</button></div></div>`
+    `<div class="actions" style="margin-top:8px"><button type="button" class="primary small" data-on-click="fpSendText()">Enviar</button></div>${sent}</div>`
   );
 }
 function fpWallHtml(p) {
@@ -224,7 +243,7 @@ function fpWallHtml(p) {
           .map(
             (m) =>
               `<div class="listitem fp-msg"><div class="row" style="align-items:center;flex-wrap:wrap">${pfAvatarHtml({ avatar_emoji: m.avatar_emoji, avatar_color: m.avatar_color, avatar_path: m.avatar_path, username: m.username, display_name: m.display_name }, 36)}` +
-              `<div style="flex:1;min-width:160px"><strong>${esc(m.display_name || "@" + m.username)}</strong><div>${esc(m.body)}</div></div>` +
+              `<div style="flex:1;min-width:160px"><strong>${esc(m.display_name || "@" + m.username)}</strong><div>${esc(m.body)}</div><div class="fp-react">${FP_EMOJIS.map((e) => `<button type="button" class="small${m.reaction === e ? " primary" : ""}" aria-label="Reagir com ${e}" data-on-click="fpWallReact('${esc(m.id)}','${e}')">${e}</button>`).join("")}</div></div>` +
               `<button type="button" class="small" data-on-click="fpWallDelete('${esc(m.id)}')">Apagar</button></div></div>`,
           )
           .join("")
@@ -305,6 +324,15 @@ async function fpSend(text) {
       .catch(() => {});
     const el = document.getElementById("fpMsg");
     if (el) el.value = "";
+    sb.rpc("caverna_wall_sent", { target: fpProf.user_id }).then(
+      ({ data: sv }) => {
+        if (Array.isArray(sv)) {
+          fpSent = sv;
+          fpRender();
+        }
+      },
+      () => {},
+    );
   } else toast(String(r || "Não foi possível enviar."));
 }
 window.fpOpen = fpOpen;
@@ -326,6 +354,15 @@ window.fpReact = async (id, emoji) => {
   if (next) counts[next] = (Number(counts[next]) || 0) + 1;
   a.counts = counts;
   a.mine = next || null;
+  fpRender();
+};
+window.fpWallReact = async (id, emoji) => {
+  const m = fpWall.find((x) => x.id === id);
+  if (!m || !FP_EMOJIS.includes(emoji)) return;
+  const next = m.reaction === emoji ? "" : emoji,
+    { data: ok, error } = await sb.rpc("caverna_wall_react", { msg: id, emoji: next });
+  if (error || ok === false) return toast("Não consegui reagir agora.");
+  m.reaction = next || null;
   fpRender();
 };
 window.fpWallDelete = async (id) => {

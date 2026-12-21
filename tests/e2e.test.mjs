@@ -48,6 +48,8 @@ window.supabase = { createClient() {
       if (n === 'caverna_shelf_put') { window.__shelfPuts = (window.__shelfPuts || []).concat([a]); return { data: true, error: null }; }
       if (n === 'caverna_friend_profile') return { data: window.__fprof || null, error: null };
       if (n === 'caverna_wall_list') return { data: window.__wall || [], error: null };
+      if (n === 'caverna_wall_sent') return { data: window.__wsent || [], error: null };
+      if (n === 'caverna_wall_react') { window.__wreacts = (window.__wreacts || []).concat([a.emoji]); return { data: true, error: null }; }
       if (n === 'caverna_wall_send') { window.__sent = (window.__sent || []).concat([a.body]); return { data: 'ok', error: null }; }
       if (n === 'caverna_react') { window.__reacts = (window.__reacts || []).concat([a.emoji]); return { data: true, error: null }; }
       if (n === 'caverna_screens_put') { window.__screensPuts = (window.__screensPuts || []).concat([a]); return { data: true, error: null }; }
@@ -820,6 +822,25 @@ test('Perfil do amigo: mostra o liberado, reage e envia mensagem pronta', async 
   await page.waitForSelector('#fpRoot .fp-preview-lock');
   assert.match(await page.locator('#fpRoot').innerText(), /Prévia: é assim que seus amigos aceitos veem/);
   assert.equal(await page.locator('#fpRoot [data-on-click="fpWallDelete"]').count(), 0);
+  await page.evaluate(() => {
+    window.__wall = [{ id: 'w1', from_user: 'u9', username: 'ana', display_name: 'Ana', avatar_emoji: '🦁', avatar_color: '#7c3aed', body: 'Bora!', created_at: new Date().toISOString(), read: false }];
+    return fpWallLoad();
+  });
+  await page.evaluate(() => fpOpen(currentUser.id));
+  await page.click('#fpRoot [data-on-click="fpWallReact(\'w1\',\'🔥\')"]');
+  await page.waitForFunction(() => (window.__wreacts || []).includes('🔥'));
+  await page.waitForSelector('#fpRoot [data-on-click="fpWallReact(\'w1\',\'🔥\')"].primary');
+  await page.click('#fpRoot [data-on-click="fpWallReact(\'w1\',\'🔥\')"]');
+  await page.waitForFunction(() => window.__wreacts.includes(''));
+  await page.evaluate(() => {
+    window.__wsent = [{ id: 's1', body: 'Bora treinar', created_at: new Date().toISOString(), reaction: '👏' }];
+    window.__fprof = { ...window.__fprof, me: false, user_id: 'u9' };
+    return fpOpen('u9');
+  });
+  await page.waitForSelector('#fpRoot .fp-sent');
+  assert.match(await page.locator('#fpRoot .fp-sent').innerText(), /Bora treinar\s*👏/);
+  await page.evaluate(() => { window.__fprof = { ...window.__fprof, me: true, user_id: currentUser.id }; return fpOpen(currentUser.id, true); });
+  await page.waitForSelector('#fpRoot .fp-preview-lock');
   await page.click('#fpRoot [data-on-click="fpPreviewSet(false)"]');
   await page.waitForSelector('#fpRoot [data-on-click="fpPreviewSet(true)"]');
   assert.equal(await page.locator('#fpRoot .fp-preview-lock').count(), 0);
