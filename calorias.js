@@ -101,12 +101,12 @@ function clRender() {
   box.innerHTML =
     `<span class="physical-kicker">CALORIAS AUTOMÁTICAS</span><h3>Calcule sua meta diária</h3>` +
     `<p class="sub">Responda uma vez e o app define calorias e macros para o seu objetivo.</p>` +
-    `<div class="grid"><div class="card span3"><label for="clSex">Sexo</label><select id="clSex"><option value="">Selecione</option><option value="m"${p.sex === "m" ? " selected" : ""}>Masculino</option><option value="f"${p.sex === "f" ? " selected" : ""}>Feminino</option></select></div>` +
-    `<div class="card span3"><label for="clAge">Idade</label><input id="clAge" type="number" inputmode="numeric" min="14" max="100" value="${esc(p.age || "")}"></div>` +
-    `<div class="card span3"><label for="clHeight">Altura (cm)</label><input id="clHeight" type="number" inputmode="numeric" min="120" max="230" value="${esc(p.height || "")}"></div>` +
-    `<div class="card span3"><label for="clWeight">Peso (kg)</label><input id="clWeight" type="number" inputmode="decimal" step="0.1" value="${esc(w)}"></div>` +
-    `<div class="card span6"><label for="clActivity">Nível de atividade</label><select id="clActivity">${opt(clActivities(), p.activity, "Selecione")}</select></div>` +
-    `<div class="card span6"><label for="clGoal">Objetivo</label><select id="clGoal">${opt(clGoals(), p.goal, "Selecione")}</select></div></div>` +
+    `<div class="cl-form"><div class="cl-f"><label for="clSex">Sexo</label><select id="clSex"><option value="">Selecione</option><option value="m"${p.sex === "m" ? " selected" : ""}>Masculino</option><option value="f"${p.sex === "f" ? " selected" : ""}>Feminino</option></select></div>` +
+    `<div class="cl-f"><label for="clAge">Idade</label><input id="clAge" type="number" inputmode="numeric" min="14" max="100" value="${esc(p.age || "")}"></div>` +
+    `<div class="cl-f"><label for="clHeight">Altura (cm)</label><input id="clHeight" type="number" inputmode="numeric" min="120" max="230" value="${esc(p.height || "")}"></div>` +
+    `<div class="cl-f"><label for="clWeight">Peso (kg)</label><input id="clWeight" type="number" inputmode="decimal" step="0.1" value="${esc(w)}"></div>` +
+    `<div class="cl-f"><label for="clActivity">Nível de atividade</label><select id="clActivity">${opt(clActivities(), p.activity, "Selecione")}</select></div>` +
+    `<div class="cl-f"><label for="clGoal">Objetivo</label><select id="clGoal">${opt(clGoals(), p.goal, "Selecione")}</select></div></div>` +
     `<button type="button" class="primary" data-on-click="clSave()">Calcular e salvar meta</button>` +
     `${plan ? '<button type="button" class="small" data-on-click="clCancel()" style="margin-left:8px">Cancelar</button>' : ""}` +
     `<p class="meta">Fórmula de Mifflin-St Jeor. Estimativa educativa; não substitui nutricionista ou médico.</p>`;
