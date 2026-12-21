@@ -507,6 +507,7 @@ function showApp(user) {
   if (typeof obMaybeStart === "function") obMaybeStart();
   if (typeof acTouch === "function") acTouch();
   if (typeof plPush === "function") plPush(false);
+  if (typeof shPush === "function") shPush(false);
   if (typeof amLoad === "function") amLoad().then(() => typeof amInviteOpen === "function" && amInviteOpen());
 }
 function freshData() {
@@ -827,6 +828,7 @@ function save() {
   }
   renderAll();
   if (typeof plPush === "function" && currentUser) plPush(false);
+  if (typeof shPush === "function" && currentUser) shPush(false);
   if (currentUser) {
     markDirty();
     clearTimeout(saveTimer);

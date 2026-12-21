@@ -685,3 +685,10 @@ body.no-mentor [data-area="mentor"],body.no-mentor [data-page="mentor"],body.no-
 .pl-row.me { outline: 2px solid var(--accent, #7c3aed); border-radius: 12px; }
 .pl-pos { min-width: 34px; text-align: center; font-weight: 700; }
 .pl-val { font-weight: 600; white-space: nowrap; }
+
+/* Estantes dos amigos */
+.sh-person { margin: 12px 0; }
+.sh-row { display: flex; gap: 10px; overflow-x: auto; padding: 6px 0 10px; }
+.sh-book { display: flex; flex-direction: column; width: 92px; flex: none; gap: 4px; font-size: 12px; }
+.sh-cover { width: 92px; height: 132px; }
+.sh-meta strong { display: block; line-height: 1.2; }

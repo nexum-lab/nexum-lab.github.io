@@ -44,6 +44,8 @@ window.supabase = { createClient() {
       if (n === 'caverna_friends_list') return { data: window.__friends || null, error: null };
       if (n === 'caverna_board') return { data: window.__board || [], error: null };
       if (n === 'caverna_stats_put') { window.__puts = (window.__puts || []).concat([a]); return { data: true, error: null }; }
+      if (n === 'caverna_shelves') return { data: window.__shelves || [], error: null };
+      if (n === 'caverna_shelf_put') { window.__shelfPuts = (window.__shelfPuts || []).concat([a]); return { data: true, error: null }; }
       if (n === 'caverna_find_profile') return { data: window.__found || null, error: null };
       window.__rpcs = (window.__rpcs || []).concat(n + (a && a.target ? ':' + a.target : ''));
       return { data: n === 'caverna_friend_request' ? 'pending_out' : null, error: null };
@@ -717,6 +719,35 @@ test('Placar: mostra ranking das abas, avisa quem não liberou e só envia o lib
   assert.equal(put.study_min, null);
   assert.equal(put.habit_pct, null);
   assert.equal(typeof put.streak, 'number');
+  assert.deepEqual(problems.filter(p => !/Failed to load resource/.test(p)), []);
+  await ctx.close();
+});
+
+test('Estantes: mostra livros de amigos sem insights e só envia com permissão', async () => {
+  const { ctx, page, problems } = await openApp(true);
+  await page.waitForSelector('#appShell', { state: 'visible' });
+  await page.evaluate(() => {
+    window.__friends = { friends: [{ id: 'f1', user_id: 'u9', username: 'ana', display_name: 'Ana', avatar_emoji: '🦁', avatar_color: '#7c3aed' }], incoming: [], outgoing: [], blocked: [] };
+    window.__shelves = [{ user_id: 'u9', books: [{ t: 'Hábitos Atômicos', a: 'James Clear', s: 'r', p: 30 }, { t: 'Sapiens', a: 'Harari', s: 'f' }] }];
+    data.books = [{ id: 'b1', title: 'Meu Livro', author: 'Eu', status: 'reading', total: 100, current: 10 }];
+    pfProfile = pfNormalize({ username: 'eu', display_name: 'Eu', visible: true, share: {} });
+    pfStatus = 'ready';
+    pfUserId = currentUser.id;
+    shStatus = 'idle';
+    return amLoad(true);
+  });
+  await page.evaluate(() => showPage('friends'));
+  await page.waitForSelector('#amRoot .sh-book');
+  const txt = await page.locator('#amRoot .sh-card').innerText();
+  assert.match(txt, /Ana/);
+  assert.match(txt, /Hábitos Atômicos[\s\S]*30% lido/);
+  assert.match(txt, /Sapiens/);
+  assert.match(txt, /ligue «Meus livros»/);
+  await page.evaluate(() => shPush(true));
+  assert.equal(await page.evaluate(() => (window.__shelfPuts || []).length), 0);
+  await page.evaluate(() => { pfProfile.share.books = true; return shPush(true); });
+  const put = await page.evaluate(() => window.__shelfPuts.at(-1));
+  assert.deepEqual(put.books, [{ t: 'Meu Livro', a: 'Eu', s: 'r' }]);
   assert.deepEqual(problems.filter(p => !/Failed to load resource/.test(p)), []);
   await ctx.close();
 });

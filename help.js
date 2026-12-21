@@ -225,6 +225,7 @@ const HELP_SECTIONS = [
       "«Convidar por link» copia ou compartilha um convite com o seu @. Quem abrir o link já cai na aba Amigos com você buscado.",
       "O «Placar da semana» mostra você e seus amigos em 4 abas (Sequência, Treinos, Estudo, Hábitos). Só entra quem liberou o item em Configurações → Meu perfil; tudo começa desligado. Não há nota geral nem ranking de «pior».",
       "Só o número da semana é enviado (nunca cargas, exercícios, peso, humor, finanças, sonhos ou anotações). Desligou o item, o número some do servidor na hora.",
+      "«Estantes» mostra os livros que seus amigos estão lendo e já leram (título, autor e capa; a % lida só se a pessoa liberar). Para aparecer, ligue «Meus livros» em Meu perfil. Insights, anotações, sessões de leitura e a fila nunca são compartilhados.",
       "Em «Meus amigos» dá para «Remover» ou «Bloquear». Quem é bloqueado não te encontra nem consegue pedir amizade, e você pode desbloquear depois.",
     ],
     tip: "Amigos veem foto, nome, @, bio e só os números da semana que você liberar. Finanças, sonhos, anotações, cargas, peso, humor e Mentor nunca são compartilhados. Limites: 50 amigos e 20 pedidos pendentes.",
