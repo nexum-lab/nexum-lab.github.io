@@ -650,3 +650,22 @@ body.no-mentor [data-area="mentor"],body.no-mentor [data-page="mentor"],body.no-
 .ac-gate .card{max-width:440px;text-align:center}
 .ac-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
 .ac-gate .actions{justify-content:center}
+
+/* Boas-vindas */
+.ob-overlay{position:fixed;inset:0;z-index:350;display:grid;place-items:center;padding:16px;background:rgba(7,4,14,.96);overflow-y:auto}
+.ob-overlay.hidden{display:none}
+.ob-card{max-height:calc(100dvh - 32px);overflow-y:auto;width:100%;max-width:460px;background:var(--card,#16121f);border:1px solid rgba(168,117,245,.35);border-radius:24px;padding:22px 20px}
+.ob-dots{display:flex;gap:6px;justify-content:center;margin-bottom:14px}
+.ob-dots i{width:26px;height:5px;border-radius:3px;background:rgba(255,255,255,.18)}
+.ob-dots i.done{background:rgba(168,117,245,.55)}
+.ob-dots i.on{background:#a875f5}
+.ob-body{text-align:left}
+.ob-body h2{margin:6px 0 6px}
+.ob-body input:not([type=checkbox]):not([type=file]){margin-top:8px}
+.ob-emoji{font-size:44px;line-height:1.1}
+.ob-actions{margin-top:16px;justify-content:space-between}
+.ob-skip{display:block;margin:12px auto 0;background:none;border:0;color:var(--muted,#9a93ad);text-decoration:underline;cursor:pointer}
+.ob-tour{display:flex;gap:12px;align-items:flex-start;margin:10px 0}
+.ob-tour>span{font-size:24px}
+.ob-tour b{display:block}
+.ob-actions{position:sticky;bottom:-22px;background:var(--card,#16121f);padding:10px 0 4px}
