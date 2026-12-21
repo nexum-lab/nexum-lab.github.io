@@ -143,13 +143,24 @@ let currentUser = null,
   saveTimer = null;
 
 /* ===== Sincronização segura (status, nova tentativa, conflito entre dispositivos) ===== */
-const SYNC = { dirty: "cavernaDirty", dirtyUser: "cavernaDirtyUser", syncedAt: "cavernaSyncedAt" };
+const SYNC = {
+  dirty: "cavernaDirty",
+  dirtyUser: "cavernaDirtyUser",
+  syncedAt: "cavernaSyncedAt",
+  owner: "cavernaOwner",
+};
 let syncRev = 0,
   syncBusy = false,
   syncAgain = false,
   syncRetryTimer = null,
   syncRetryCount = 0;
 const sameTime = (a, b) => new Date(a).getTime() === new Date(b).getTime();
+// Cópia local dos dados, marcada com o dono: outra conta no mesmo aparelho nunca pode herdá-la.
+function setLocalData() {
+  localStorage.setItem("cavernaData", JSON.stringify(data));
+  if (currentUser) localStorage.setItem(SYNC.owner, currentUser.id);
+}
+const isLocalOwner = (userId) => localStorage.getItem(SYNC.owner) === userId;
 function readLocalData() {
   try {
     return JSON.parse(localStorage.getItem("cavernaData") || "null");
@@ -236,7 +247,7 @@ async function resolveConflict() {
   if (useAccount) {
     downloadJSON(data, "caverna-backup-deste-aparelho-" + today() + ".json");
     data = normalizeData(row.payload);
-    localStorage.setItem("cavernaData", JSON.stringify(data));
+    setLocalData();
     localStorage.setItem(SYNC.syncedAt, row.updated_at);
     clearDirty();
     setSyncStatus("saved");
@@ -319,7 +330,7 @@ async function pullIfRemoteNewer() {
     }
     if (sameTime(row.updated_at, synced) || isDirtyFor(currentUser.id)) return;
     data = normalizeData(row.payload);
-    localStorage.setItem("cavernaData", JSON.stringify(data));
+    setLocalData();
     localStorage.setItem(SYNC.syncedAt, row.updated_at);
     setSyncStatus("saved");
     renderAll();
@@ -617,19 +628,20 @@ async function loadUserData(user) {
     }
     if (useLocal) {
       data = normalizeData(localRaw);
-      localStorage.setItem("cavernaData", JSON.stringify(data));
+      setLocalData();
       localStorage.setItem(SYNC.syncedAt, row.updated_at);
       syncRev++;
       await persistUserData();
     } else {
       data = normalizeData(row.payload);
-      localStorage.setItem("cavernaData", JSON.stringify(data));
+      setLocalData();
       localStorage.setItem(SYNC.syncedAt, row.updated_at);
       clearDirty();
     }
   } else {
-    data = normalizeData(localRaw || freshData());
-    localStorage.setItem("cavernaData", JSON.stringify(data));
+    // Conta sem dados no servidor: só aproveita a cópia deste aparelho se ela for DESTA conta.
+    data = normalizeData((isLocalOwner(user.id) || isDirtyFor(user.id)) && localRaw ? localRaw : freshData());
+    setLocalData();
     const at = await pushPayload(user.id, JSON.parse(JSON.stringify(data)));
     localStorage.setItem(SYNC.syncedAt, at);
     clearDirty();
@@ -651,7 +663,8 @@ function cachedAuthUser() {
   return null;
 }
 function bootOffline(user) {
-  data = normalizeData(readLocalData());
+  const owner = localStorage.getItem(SYNC.owner);
+  data = normalizeData(owner && owner !== user.id ? null : readLocalData());
   currentUser = user;
   renderAll();
   showApp(user);
@@ -720,6 +733,7 @@ async function bootAuth() {
       if (!pending) {
         localStorage.removeItem("cavernaData");
         localStorage.removeItem(SYNC.syncedAt);
+        localStorage.removeItem(SYNC.owner);
       }
       showAuth();
     }
@@ -796,7 +810,7 @@ let data = normalizeData(readLocalData());
 let saveFailWarned = false;
 function save() {
   try {
-    localStorage.setItem("cavernaData", JSON.stringify(data));
+    setLocalData();
   } catch (e) {
     console.error("Falha ao salvar localmente", e);
     if (!saveFailWarned) {

@@ -59,13 +59,14 @@ before(async () => {
 });
 after(async () => { await browser?.close(); server?.close(); });
 
-async function openApp(stubSupabase = true, fakeSrc = FAKE_SUPABASE, welcome = false) {
+async function openApp(stubSupabase = true, fakeSrc = FAKE_SUPABASE, welcome = false, seed = null) {
   const ctx = await browser.newContext({ serviceWorkers: 'block' });
   const page = await ctx.newPage();
   const problems = [];
   page.on('pageerror', e => problems.push('pageerror: ' + e.message));
   page.on('console', m => { if (m.type() === 'error') problems.push('console: ' + m.text()); });
-  if (!welcome) await page.addInitScript(() => { if (!localStorage.getItem('cavernaData')) localStorage.setItem('cavernaData', JSON.stringify({ onboarding: { done: true } })); });
+  if (!welcome) await page.addInitScript(() => { if (!localStorage.getItem('cavernaData')) { localStorage.setItem('cavernaData', JSON.stringify({ onboarding: { done: true } })); localStorage.setItem('cavernaOwner', 'user-1'); } });
+  if (seed) await page.addInitScript((kv) => { for (const k in kv) localStorage.setItem(k, kv[k]); }, seed);
   await page.addInitScript(() => {
     document.addEventListener('securitypolicyviolation', e => (window.__csp = (window.__csp || []).concat(e.violatedDirective + ' ' + e.blockedURI)));
   });
@@ -565,5 +566,25 @@ test('Boas-vindas: não aparece para quem já tem hábitos', async () => {
   await page.evaluate(() => { data.onboarding = {}; data.habits = [{ id: 'h', name: 'X', active: true, frequency: 'daily', days: [], category: 'Rotina' }]; });
   assert.equal(await page.evaluate(() => obIsPristine(data)), false);
   assert.equal(await page.locator('#obOverlay').isVisible(), false);
+  await ctx.close();
+});
+
+test('Dados de outra conta guardados no aparelho NÃO vão para uma conta nova', async () => {
+  const alheio = JSON.stringify({ habits: [{ id: 'x', name: 'Hábito da outra conta', active: true, frequency: 'daily', days: [], category: 'Rotina' }], assistant: { blocks: [{ id: 'b', name: 'Treino', time: '18:00', active: true }] } });
+  const { ctx, page } = await openApp(true, FAKE_SUPABASE, true, { cavernaData: alheio, cavernaOwner: 'outra-conta' });
+  await page.waitForSelector('#appShell', { state: 'visible' });
+  await page.waitForFunction(() => window.__store.upserts > 0);
+  const r = await page.evaluate(() => ({ habits: data.habits.length, alheio: ((data.assistant && data.assistant.blocks) || []).some((b) => b.id === 'b'), sent: JSON.stringify(window.__store.row.payload).includes('outra conta') }));
+  assert.deepEqual(r, { habits: 0, alheio: false, sent: false });
+  assert.equal(await page.evaluate(() => localStorage.getItem('cavernaOwner')), 'user-1');
+  await ctx.close();
+});
+
+test('Aparelho com cópia antiga sem dono também não vaza para conta nova', async () => {
+  const alheio = JSON.stringify({ habits: [{ id: 'x', name: 'Legado', active: true, frequency: 'daily', days: [], category: 'Rotina' }] });
+  const { ctx, page } = await openApp(true, FAKE_SUPABASE, true, { cavernaData: alheio });
+  await page.waitForSelector('#appShell', { state: 'visible' });
+  await page.waitForFunction(() => window.__store.upserts > 0);
+  assert.equal(await page.evaluate(() => data.habits.length), 0);
   await ctx.close();
 });
