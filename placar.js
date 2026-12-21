@@ -42,7 +42,7 @@ function plPayload(share, nums) {
   };
 }
 function plAnyShared(share) {
-  return !!share && PF_SHARE.some((x) => share[x.k] === true);
+  return !!share && PL_TABS.some((x) => share[x.k] === true);
 }
 function plMedal(pos) {
   return pos === 1 ? "🥇" : pos === 2 ? "🥈" : pos === 3 ? "🥉" : pos + "º";

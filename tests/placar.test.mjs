@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { loadFunctions } from './load-functions.mjs';
 
-const PF_SHARE = [{ k: 'streak' }, { k: 'workouts' }, { k: 'study' }, { k: 'habits' }];
-const s = loadFunctions(['plValueText', 'plRank', 'plPayload', 'plAnyShared', 'plMedal'], { PF_SHARE }, 'placar.js');
+const PL_TABS = [{ k: 'streak' }, { k: 'workouts' }, { k: 'study' }, { k: 'habits' }];
+const s = loadFunctions(['plValueText', 'plRank', 'plPayload', 'plAnyShared', 'plMedal'], { PL_TABS }, 'placar.js');
 const J = (x) => JSON.parse(JSON.stringify(x));
 
 test('plRank: ordena, ignora quem não compartilhou e empata na mesma posição', () => {

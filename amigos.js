@@ -139,6 +139,10 @@ function amRender() {
     if (plStatus === "idle") plLoad();
     html += plCardHtml();
   }
+  if (typeof shCardHtml === "function") {
+    if (shStatus === "idle") shLoad();
+    html += shCardHtml();
+  }
   html +=
     `<div class="card"><h3>Meus amigos <span class="pill">${L.friends.length}</span></h3>` +
     (L.friends.length
