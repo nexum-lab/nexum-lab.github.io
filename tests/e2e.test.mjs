@@ -546,6 +546,8 @@ test('Boas-vindas: conta nova cria 3 hábitos, meta de água e treino; conta com
   await page.click('#obOverlay [data-on-click="obNext()"]');
   await page.locator('#obOverlay [data-on-click="obTpw(4)"]').click();
   await page.click('#obOverlay [data-on-click="obNext()"]');
+  await page.fill('#obSleep', '23:00');
+  await page.click('#obOverlay [data-on-click="obNext()"]');
   await page.selectOption('#obClSex', 'm');
   await page.fill('#obClAge', '30');
   await page.fill('#obClHeight', '180');
@@ -563,6 +565,7 @@ test('Boas-vindas: conta nova cria 3 hábitos, meta de água e treino; conta com
   assert.equal(r.tpw, 4);
   assert.equal(r.done, true);
   assert.equal(r.name, 'Ana');
+  assert.deepEqual(await page.evaluate(() => [data.profile.sleepTime, data.nudgePrefs.close]), ['23:00', { on: true, time: '22:00' }]);
   assert.deepEqual(await page.evaluate(() => data.nutritionGoals), { kcal: 3030, protein: 160, carbs: 436, fat: 72 });
   assert.deepEqual(r.train.days, [1, 2, 4, 5]);
   assert.deepEqual(problems.filter(p => !/Failed to load resource/.test(p)), []);

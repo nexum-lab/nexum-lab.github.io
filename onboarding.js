@@ -69,8 +69,16 @@ function obTourItems() {
   ];
 }
 
+// Horário do aviso a partir da hora de dormir ("HH:MM" menos delta minutos, dando a volta na meia-noite). "" se inválido.
+function obShiftTime(time, deltaMin) {
+  const m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(time || ""));
+  if (!m) return "";
+  const t = (((+m[1] * 60 + +m[2] + deltaMin) % 1440) + 1440) % 1440;
+  return String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0");
+}
+
 /* ---------- tela ---------- */
-const OB_STEPS = 7;
+const OB_STEPS = 8;
 let ob = null;
 function obFresh() {
   return {
@@ -85,6 +93,7 @@ function obFresh() {
     emoji: "🔥",
     color: "#7c3aed",
     photoPath: "",
+    sleep: "",
     cl: { sex: "", age: "", height: "", weight: "", activity: "", goal: "" },
     busy: false,
   };
@@ -103,6 +112,7 @@ function obSync() {
   if (g("obMkTrain")) ob.mkTrain = g("obMkTrain").checked;
   if (g("obMkWater")) ob.mkWater = g("obMkWater").checked;
   if (g("obUser")) ob.username = pfCleanUsername(g("obUser").value);
+  if (g("obSleep")) ob.sleep = g("obSleep").value;
   if (g("obClSex"))
     ob.cl = {
       sex: g("obClSex").value,
@@ -161,7 +171,12 @@ function obRender() {
       (ob.tpw > 0
         ? `<label class="as-check"><input type="checkbox" id="obMkTrain" ${ob.mkTrain ? "checked" : ""}> Criar o hábito «Treinar» nesses dias da semana</label>`
         : "");
-  else if (ob.step === 4) {
+  else if (ob.step === 4)
+    body =
+      `<div class="ob-emoji">🌙</div><h2>A que horas você costuma dormir?</h2>` +
+      `<p class="sub">O resumo do seu dia chega 30 minutos antes de dormir, e o «Feche o dia» 1 hora antes. Quem trabalha à noite pode colocar o horário de manhã.</p>` +
+      `<label for="obSleep">Hora de dormir</label><input id="obSleep" type="time" value="${esc(ob.sleep)}">`;
+  else if (ob.step === 5) {
     const c = ob.cl,
       opt = (list, cur) =>
         `<option value="">Selecione</option>` +
@@ -175,7 +190,7 @@ function obRender() {
       `<label for="obClWeight">Peso (kg)</label><input id="obClWeight" type="number" inputmode="decimal" step="0.1" value="${esc(c.weight)}">` +
       `<label for="obClActivity">Nível de atividade</label><select id="obClActivity">${opt(clActivities(), c.activity)}</select>` +
       `<label for="obClGoal">Objetivo</label><select id="obClGoal">${opt(clGoals(), c.goal)}</select>`;
-  } else if (ob.step === 5)
+  } else if (ob.step === 6)
     body =
       `<div class="ob-emoji">🙂</div><h2>Seu perfil</h2>` +
       `<p class="sub">Uma foto e um @ para seus amigos te encontrarem. Você escolhe depois o que compartilhar, e tudo começa desligado.</p>` +
@@ -212,12 +227,12 @@ window.obOpen = () => {
 window.obNext = (skip) => {
   if (!skip) obSync();
   else if (ob.step === 1) ob.habits = ["", "", ""];
-  if (!skip && ob.step === 4) {
+  if (!skip && ob.step === 5) {
     const c = ob.cl;
     const filled = c.sex || c.age || c.height || c.weight || c.activity || c.goal;
     if (filled && clValid(c)) return toast(clValid(c) + " Ou toque em «Pular esta etapa».");
   }
-  if (!skip && ob.step === 5 && ob.username && pfUsernameError(ob.username)) return toast(pfUsernameError(ob.username));
+  if (!skip && ob.step === 6 && ob.username && pfUsernameError(ob.username)) return toast(pfUsernameError(ob.username));
   if (ob.step < OB_STEPS - 1) ob.step++;
   obRender();
 };
@@ -291,6 +306,12 @@ window.obFinish = async () => {
   data.water.goalMl = Math.round(ob.waterL * 1000);
   data.profile = data.profile || {};
   data.profile.trainingPerWeek = ob.tpw;
+  if (obShiftTime(ob.sleep, 0)) {
+    data.profile.sleepTime = ob.sleep;
+    const prefs = rtNudgePrefs(data.nudgePrefs);
+    prefs.close = { on: true, time: obShiftTime(ob.sleep, -60) };
+    data.nudgePrefs = prefs;
+  }
   if (!clValid(ob.cl)) {
     data.nutritionProfile = { ...ob.cl };
     clApply(ob.cl);

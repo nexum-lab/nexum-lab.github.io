@@ -195,6 +195,8 @@ function renderNudgeSettings() {
     ([k, label, hint]) =>
       `<div class="nudge-row"><label class="check-line"><input type="checkbox" data-nudge="${k}" ${prefs[k].on ? "checked" : ""}><span><strong>${label}</strong><small>${hint}</small></span></label><input type="time" data-nudge-time="${k}" value="${prefs[k].time}" aria-label="Horário: ${label}" ${prefs[k].on ? "" : "disabled"}></div>`,
   ).join("");
+  const sl = document.getElementById("sleepTime");
+  if (sl && !sl.matches(":focus")) sl.value = (data.profile && data.profile.sleepTime) || "";
   const note = document.getElementById("nudgeNote");
   if (note) note.textContent = "Os avisos só saem se houver algo pendente. Se você já fez, o aviso não chega.";
 }
@@ -204,6 +206,18 @@ function rtSaveNudge(k, patch) {
   data.nudgePrefs = prefs;
   save();
 }
+document.getElementById("sleepTime")?.addEventListener("change", (e) => {
+  const v = e.target.value;
+  data.profile = data.profile || {};
+  if (/^([01]\d|2[0-3]):[0-5]\d$/.test(v)) {
+    data.profile.sleepTime = v;
+    const prefs = rtNudgePrefs(data.nudgePrefs);
+    prefs.close = { on: true, time: obShiftTime(v, -60) };
+    data.nudgePrefs = prefs;
+  } else delete data.profile.sleepTime;
+  save();
+  renderNudgeSettings();
+});
 document.getElementById("nudgeRows")?.addEventListener("change", (e) => {
   const on = e.target.dataset.nudge;
   const time = e.target.dataset.nudgeTime;

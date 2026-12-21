@@ -1,6 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import webpush from "https://esm.sh/web-push@3.6.7";
 import { dueNudges, nudgePrefs } from "./nudges.ts";
+import { summaryTime } from "./sleep.ts";
 import { adminAlerts, daysInactive, dueBlocks, pendingWarnPush } from "./inactivity.ts";
 
 const corsHeaders = {
@@ -322,8 +323,8 @@ Deno.serve(async (req) => {
         }
       }
 
-      // Fechamento às 23h30: somente hábitos ativos previstos para hoje.
-      if (now.time === "23:30") {
+      // Fechamento 30 min antes de dormir (23h30 se a pessoa não informou): somente hábitos ativos previstos para hoje.
+      if (now.time === summaryTime(payload)) {
         const { data: dailyLog, error: dailyCheckError } = await sb.from("caverna_push_daily_log")
           .select("user_id").eq("user_id", user.user_id).eq("summary_date", now.date).maybeSingle();
         if (dailyCheckError) { console.error("Erro ao consultar fechamento:", dailyCheckError); failed++; continue; }
