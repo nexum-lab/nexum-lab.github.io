@@ -98,6 +98,7 @@ async function pfLoad() {
         : "error";
     } else {
       pfProfile = row ? pfNormalize(row) : null;
+      if (typeof nvChromeRender === "function") nvChromeRender();
       pfDraft = null;
       pfStatus = "ready";
     }

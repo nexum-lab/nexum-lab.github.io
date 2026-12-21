@@ -185,6 +185,7 @@ function amRender() {
   box.innerHTML = html;
 }
 function amBannerRender() {
+  if (typeof nvChromeRender === "function") nvChromeRender();
   const box = document.getElementById("amBanner");
   if (!box) return;
   const n = amList ? amList.incoming.length : 0,

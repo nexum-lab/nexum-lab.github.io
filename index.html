@@ -30,9 +30,9 @@
 <div id="appShell"><div class="shell">
 <header class="top">
   <div class="brand"><div class="mark">⌁</div><div><h1>NEXUM LAB</h1><p>DIMENSÃO DE DESENVOLVIMENTO</p></div></div>
-  <div class="actions"><span id="userEmail" class="meta"></span><span id="syncStatus" class="sync-badge" role="status" aria-live="polite" tabindex="0" title="Toque para tentar sincronizar agora"></span><button id="logoutBtn" class="small">Sair</button></div>
+  <div class="actions"><button type="button" id="topAvatar" class="top-avatar" aria-label="Meu perfil" data-on-click="showPage('you')"></button><span id="userEmail" class="meta"></span><span id="syncStatus" class="sync-badge" role="status" aria-live="polite" tabindex="0" title="Toque para tentar sincronizar agora"></span><button id="logoutBtn" class="small">Sair</button></div>
 </header>
-<div id="nexumAreas" class="nexum-area-switch"><button type="button" class="area-tab active" data-area="today" aria-label="Hoje"><span class="ti">☼</span><span class="tl">Hoje</span></button><button type="button" class="area-tab" data-area="habits" aria-label="Hábitos"><span class="ti">✓</span><span class="tl">Hábitos</span></button><button type="button" class="area-tab" data-area="body" aria-label="Corpo"><span class="ti">✦</span><span class="tl">Corpo</span></button><button type="button" class="area-tab" data-area="finance" aria-label="Finanças"><span class="ti">◇</span><span class="tl">Finanças</span></button><button type="button" class="area-tab" data-area="mentor" aria-label="Mentor"><span class="ti">☠</span><span class="tl">Mentor</span></button><button type="button" id="moreBtn" class="area-tab" aria-haspopup="dialog" aria-expanded="false" aria-controls="moreSheet" aria-label="Mais"><span class="ti">⋯</span><span class="tl">Mais</span></button></div>
+<div id="nexumAreas" class="nexum-area-switch"><button type="button" class="area-tab active" data-area="today" aria-label="Hoje"><span class="ti">☼</span><span class="tl">Hoje</span></button><button type="button" class="area-tab" data-area="explore" aria-label="Explorar"><span class="ti">▦</span><span class="tl">Explorar</span></button><button type="button" class="area-tab area-plus" data-area="quick" aria-haspopup="dialog" aria-label="Registrar rápido"><span class="ti">＋</span><span class="tl">Registrar</span></button><button type="button" class="area-tab" data-area="friends" aria-label="Amigos"><span class="ti">☻</span><span class="tl">Amigos</span><span id="amTabBadge" class="tab-badge hidden"></span></button><button type="button" class="area-tab" data-area="you" aria-label="Você, meu perfil"><span class="ti" id="youTabIcon">☺</span><span class="tl">Você</span><span id="youTabBadge" class="tab-badge hidden"></span></button></div>
 <div id="nexumSubnavMind" class="nexum-subnav"><span class="area-caption">MENTE · CONHECIMENTO E REFLEXÃO</span><button data-page="gratitude">Gratidão</button><button data-page="books">Biblioteca</button><button data-page="habits">Hábitos</button></div>
 <div id="nexumSubnavBody" class="nexum-subnav hidden"><span class="area-caption">CORPO · MOVIMENTO E NUTRIÇÃO</span><button data-page="training">Treinos</button><button data-page="physical">Evolução física</button><button data-page="nutrition">Alimentação</button></div>
 <nav id="nav">
@@ -52,28 +52,13 @@
 <button data-page="settings">Configurações</button>
 <button data-page="admin" id="adminNavBtn" class="hidden">Administração</button>
 </nav>
-<div id="moreSheet" class="more-sheet" role="dialog" aria-modal="true" aria-labelledby="moreTitle">
- <div class="more-backdrop" data-more-close></div>
+<div id="quickSheet" class="qa-sheet" role="dialog" aria-modal="true" aria-label="Registrar rápido">
+ <div class="more-backdrop" data-qa-close></div>
  <div class="more-panel">
   <div class="more-handle" aria-hidden="true"></div>
-  <h2 id="moreTitle">Mais</h2>
-  <div class="more-grid">
-      <button type="button" class="more-item violet" data-more-page="goals"><span class="mi" aria-hidden="true">◎</span><span>Metas</span></button>
-      <button type="button" class="more-item violet" data-more-page="exec"><span class="mi" aria-hidden="true">⚑</span><span>Execução</span></button>
-      <button type="button" class="more-item" data-more-page="study"><span class="mi" aria-hidden="true">✎</span><span>Estudo</span></button>
-      <button type="button" class="more-item violet" data-more-page="dream"><span class="mi" aria-hidden="true">✨</span><span>Sonhos</span></button>
-      <button type="button" class="more-item" data-more-page="books"><span class="mi" aria-hidden="true">▤</span><span>Biblioteca</span></button>
-   <button type="button" class="more-item" data-more-page="gratitude"><span class="mi" aria-hidden="true">♡</span><span>Gratidão</span></button>
-   <button type="button" class="more-item violet" data-more-page="review"><span class="mi" aria-hidden="true">◎</span><span>Revisão semanal</span></button>
-   <button type="button" class="more-item" data-more-page="failures"><span class="mi" aria-hidden="true">↗</span><span>Falhas</span></button>
-   <button type="button" class="more-item" data-more-close data-on-click="helpOpen()"><span class="mi" aria-hidden="true">?</span><span>Como usar</span></button>
-   <button type="button" class="more-item" data-more-page="screens"><span class="mi" aria-hidden="true">🎬</span><span>Filmes e séries</span></button>
-   <button type="button" class="more-item" data-more-page="games"><span class="mi" aria-hidden="true">🎮</span><span>Stash de jogos</span></button>
-   <button type="button" class="more-item violet" data-more-page="friends"><span class="mi" aria-hidden="true">☻</span><span>Amigos</span></button>
-   <button type="button" class="more-item" data-more-page="settings"><span class="mi" aria-hidden="true">⚙</span><span>Configurações</span></button>
-   <button type="button" class="more-item" data-more-page="admin" hidden><span class="mi" aria-hidden="true">♙</span><span>Administração</span></button>
-  </div>
-  <button type="button" class="more-logout" id="moreLogout">Sair da conta</button>
+  <h2>O que você quer registrar?</h2>
+  <div class="more-grid"></div>
+  <button type="button" class="more-logout qa-cancel" data-qa-close>Fechar</button>
  </div>
 </div>
 <div id="wkStory" class="bk-notes hidden" role="dialog" aria-modal="true" aria-label="Story do treino"></div>
@@ -325,6 +310,8 @@
 <div class="card hidden" data-share-card="screens"></div>
 <div id="tvRoot"></div>
 </section>
+<section id="page-explore" class="hidden"><h2>Explorar</h2><p class="sub">Tudo o que o app tem, num só lugar.</p><div id="exRoot"></div></section>
+<section id="page-you" class="hidden"><div id="youRoot"></div></section>
 <section id="page-friend" class="hidden"><div id="fpRoot"></div></section>
 <section id="page-friends" class="hidden">
  <h2>Amigos</h2><p class="sub">Adicione pessoas pelo @ e acompanhe quem treina com você.</p>
@@ -401,6 +388,7 @@
 <script src="./telas.js"></script>
 <script src="./jogos.js"></script>
 <script src="./recapjogos.js"></script>
+<script src="./navhub.js"></script>
 <script src="./dream.js"></script>
 <script src="./exec.js"></script>
 </body></html>

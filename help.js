@@ -1,4 +1,4 @@
-/* Guia "Como usar o app": tutorial por função, aberto da tela inicial, do menu Mais e da tela de login. */
+/* Guia "Como usar o app": tutorial por função, aberto da tela inicial, da aba Você e da tela de login. */
 const HELP_SECTIONS = [
   {
     id: "comecar",
@@ -12,7 +12,7 @@ const HELP_SECTIONS = [
       "Na primeira vez, as boas-vindas perguntam seu nome, 3 hábitos, meta de água, treinos por semana, hora de dormir, dados para calcular suas calorias e o perfil. Dá para pular qualquer etapa e refazer depois em Configurações.",
       "Instalar no iPhone: abra o endereço no Safari, toque em Compartilhar → «Adicionar à Tela de Início» → «Adicionar».",
       "Instalar no Android: abra o endereço no Chrome, toque nos três pontinhos (⋮) → «Instalar app» (ou «Adicionar à tela inicial») → «Instalar». Assim ele abre como um aplicativo, sem barra do navegador.",
-      "Vá em Mais → Configurações e toque em «Ativar lembretes push» para receber avisos no celular.",
+      "Vá em Você → Configurações e toque em «Ativar lembretes push» para receber avisos no celular.",
       "Em Hábitos, crie de 3 a 5 hábitos simples. É melhor começar pequeno e manter do que começar grande e desistir.",
       "Volte para Hoje todos os dias: é a tela principal, onde você marca o que fez.",
     ],
@@ -55,7 +55,7 @@ const HELP_SECTIONS = [
     icon: "🎯",
     title: "Metas e Roda da vida",
     page: "goals",
-    where: "Mais → Metas",
+    where: "Explorar → Metas",
     what: "Avalie as áreas da vida e ligue cada meta aos hábitos que a sustentam.",
     steps: [
       "Em «Avaliar minhas áreas», dê uma nota de 0 a 10 para cada área (Saúde, Carreira, Finanças, Relações, Mente, Lazer) e salve. Seja honesto: só você vê.",
@@ -86,7 +86,7 @@ const HELP_SECTIONS = [
     icon: "⚑",
     title: "Execução: um projeto por vez",
     page: "exec",
-    where: "Mais → Execução",
+    where: "Explorar → Execução",
     what: "Uma tela para você não se dispersar: um projeto principal, rotina com horário e um placar do dia.",
     steps: [
       "Defina seu projeto principal. Ideias novas vão para o «estacionamento», sem tirar o foco.",
@@ -102,7 +102,7 @@ const HELP_SECTIONS = [
     icon: "✎",
     title: "Estudo",
     page: "study",
-    where: "Mais → Estudo",
+    where: "Explorar → Estudo",
     what: "Cada curso tem uma página própria, com módulos, aulas, anotações, mapas mentais e exportação para uma IA montar seu questionário.",
     steps: [
       "Em «Novo curso», informe o nome e responda «É para concurso?». Se sim, informe concurso, banca e data da prova. O curso abre numa página exclusiva.",
@@ -119,7 +119,7 @@ const HELP_SECTIONS = [
     icon: "✨",
     title: "Sonhos",
     page: "dream",
-    where: "Mais → Sonhos",
+    where: "Explorar → Sonhos",
     what: "Um espaço para descrever cada sonho com todos os detalhes, como na lei da atração, e visualizá-lo todos os dias.",
     steps: [
       "Toque em «Novo sonho», dê um nome (ex.: Minha casa dos sonhos) e escolha a categoria.",
@@ -136,7 +136,7 @@ const HELP_SECTIONS = [
     icon: "📚",
     title: "Biblioteca",
     page: "books",
-    where: "Mais → Biblioteca",
+    where: "Explorar → Biblioteca",
     what: "Controle de leitura: livro atual, páginas, sessões de leitura com foco e notas por livro.",
     steps: [
       "Em «Adicionar livro», informe título, autor, páginas e status (Lendo agora, Na fila, Concluído). A capa é buscada sozinha; o ISBN ajuda.",
@@ -150,7 +150,7 @@ const HELP_SECTIONS = [
     icon: "🤖",
     title: "Assistente e Modo Foco",
     page: "settings",
-    where: "Mais → Configurações → Assistente",
+    where: "Você → Configurações → Assistente",
     what: "Blocos de tempo do dia (estudo, leitura, treino, projeto, sono). Ao iniciar um bloco, o app abre um atalho do iPhone que liga o Modo Foco.",
     steps: [
       "Em Configurações → Assistente, toque em «+ Novo bloco», defina nome, horário e dias, e toque em «Salvar assistente». Conta nova começa sem blocos.",
@@ -180,7 +180,7 @@ const HELP_SECTIONS = [
     icon: "🔁",
     title: "Revisão semanal e Falhas",
     page: "review",
-    where: "Mais → Revisão semanal / Falhas",
+    where: "Explorar → Revisão semanal / Falhas",
     what: "A Revisão mostra para onde a semana foi e define a prioridade da próxima. Falhas ajuda a aprender com o que deu errado.",
     steps: [
       "Revisão: veja hábitos por dia e padrões dos últimos 60 dias, responda o que funcionou, o que travou e qual é a única prioridade da próxima semana. Salve.",
@@ -193,7 +193,7 @@ const HELP_SECTIONS = [
     icon: "♡",
     title: "Gratidão",
     page: "gratitude",
-    where: "Mais → Gratidão",
+    where: "Explorar → Gratidão",
     what: "Um diário curto para lembrar do que foi bom.",
     steps: ["Escolha a data, escreva «Hoje sou grato por…» e toque em «Guardar no diário»."],
     tip: "Uma frase por dia já muda o foco da sua semana.",
@@ -216,7 +216,7 @@ const HELP_SECTIONS = [
     icon: "🎮",
     title: "Stash de jogos",
     page: "games",
-    where: "Mais → Stash de jogos",
+    where: "Explorar → Stash de jogos",
     what: "Sua coleção de jogos: plataforma, horas, nota de 0,5 a 5 estrelas, resenha curta, fila e listas, com um resumo do ano.",
     steps: [
       "Toque em «＋ Adicionar», use «Buscar pelo título» para trazer capa e ano (ou digite à mão) e escolha a situação: jogando, zerado, 100%, fila, pausado ou abandonei.",
@@ -232,7 +232,7 @@ const HELP_SECTIONS = [
     icon: "🎬",
     title: "Filmes e séries",
     page: "screens",
-    where: "Mais → Filmes e séries",
+    where: "Explorar → Filmes e séries",
     what: "Um diário estilo Letterboxd: o que você assistiu, nota de 0,5 a 5 estrelas, resenha curta, séries em andamento, «quero ver» e listas.",
     steps: [
       "Toque em «＋ Adicionar», escolha Filme ou Série, escreva o título, a nota e (se quiser) uma resenha de até 280 caracteres.",
@@ -248,11 +248,11 @@ const HELP_SECTIONS = [
     icon: "👥",
     title: "Amigos",
     page: "friends",
-    where: "Mais → Amigos",
+    where: "aba Amigos",
     what: "Adicione pessoas pelo @ e veja quem são seus amigos no Nexum Lab. Também tem o «Placar da semana»: sequência, treinos, estudo e % de hábitos (segunda a domingo).",
     steps: [
       "Primeiro crie seu perfil em Configurações (@, nome e foto ou avatar). Sem perfil não dá para adicionar nem ser encontrado.",
-      "Em Mais → Amigos, digite o @ exato da pessoa e toque em «Buscar». Não existe busca por nome: ela só aparece se você souber o @ e se o perfil dela estiver visível.",
+      "Na aba Amigos, digite o @ exato da pessoa e toque em «Buscar». Não existe busca por nome: ela só aparece se você souber o @ e se o perfil dela estiver visível.",
       "Toque em «Enviar pedido». Quem recebe vê um aviso na tela Hoje e escolhe «Aceitar», «Recusar» ou «Bloquear».",
       "«Convidar por link» copia ou compartilha um convite com o seu @. Quem abrir o link já cai na aba Amigos com você buscado.",
       "O «Placar da semana» mostra você e seus amigos em 4 abas (Sequência, Treinos, Estudo, Hábitos). Só entra quem liberou o item. Cada controle fica no módulo (cartão «Mostrar para amigos» em Hábitos, Treino, Estudo e Biblioteca); em perfis novos já vêm ligados só livros que estou lendo, % de hábitos e dias treinados. Não há nota geral nem ranking de «pior».",
@@ -284,7 +284,7 @@ const HELP_SECTIONS = [
     icon: "🛡️",
     title: "Administração: contas",
     page: "admin",
-    where: "Mais → Administração",
+    where: "Você → Administração",
     what: "Só a administradora vê esta área. Aprova cadastros novos e cuida das contas que ficaram sem uso.",
     steps: [
       "Cadastros novos: cada conta criada espera sua decisão. Toque em «Aprovar» ou «Recusar»; um aviso aparece na tela Hoje quando houver pedidos.",
@@ -299,7 +299,7 @@ const HELP_SECTIONS = [
     icon: "⚙️",
     title: "Configurações e dados",
     page: "settings",
-    where: "Mais → Configurações",
+    where: "Você → Configurações",
     what: "Lembretes, avisos do dia, cores do app e backup dos seus dados.",
     steps: [
       "Lembretes: toque em «Permitir notificações» e depois em «Ativar lembretes push» (uma vez em cada aparelho). No iPhone, as notificações só funcionam com o app instalado na Tela de Início (iOS 16.4 ou mais novo). No Android funcionam também no Chrome, mas instalar o app é mais confiável.",

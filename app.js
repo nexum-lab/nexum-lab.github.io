@@ -862,15 +862,13 @@ function showPage(p) {
     .forEach((b) => b.classList.toggle("active", b.dataset.page === p));
   const area = ["training", "physical", "nutrition"].includes(p)
     ? "body"
-    : p === "independencia"
-      ? "finance"
-      : p === "today"
-        ? "today"
-        : p === "habits"
-          ? "habits"
-          : p === "mentor"
-            ? "mentor"
-            : "more";
+    : p === "today"
+      ? "today"
+      : p === "friends" || p === "friend"
+        ? "friends"
+        : p === "you" || p === "settings" || p === "admin"
+          ? "you"
+          : "explore";
   setNexumArea(area);
   renderAll();
   if (p === "nutrition") renderNutrition();
@@ -879,7 +877,8 @@ function showPage(p) {
 window.showPage = showPage;
 setNexumArea("today");
 function setNexumArea(area) {
-  document.querySelectorAll(".area-tab").forEach((b) => b.classList.toggle("active", b.dataset.area === area));
+  const tab = area === "body" ? "explore" : area;
+  document.querySelectorAll(".area-tab").forEach((b) => b.classList.toggle("active", b.dataset.area === tab));
   $("nexumSubnavMind").classList.toggle("hidden", area !== "mind");
   $("nexumSubnavBody").classList.toggle("hidden", area !== "body");
   document.querySelectorAll("#nav button[data-page]:not([data-page=admin])").forEach((b) => {
@@ -890,13 +889,8 @@ function setNexumArea(area) {
 document.getElementById("nexumAreas").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-area]");
   if (!b) return;
-  const target = {
-    today: "today",
-    habits: "habits",
-    body: "training",
-    finance: "independencia",
-    mentor: "mentor",
-  }[b.dataset.area];
+  if (b.dataset.area === "quick") return window.nvQuickOpen && window.nvQuickOpen();
+  const target = { today: "today", explore: "explore", friends: "friends", you: "you" }[b.dataset.area];
   showPage(target);
 });
 document.getElementById("nexumSubnavMind").addEventListener("click", (e) => {
@@ -2727,6 +2721,7 @@ async function checkAdminAccess(user) {
     if (!adminAuthorized && !$("page-admin").classList.contains("hidden")) showPage("today");
     if (!adminAuthorized && !$("page-mentor").classList.contains("hidden")) showPage("today");
     if (typeof dpRender === "function") dpRender();
+    if (typeof nvRender === "function") nvRender();
     if (adminAuthorized && typeof acAdminLoad === "function") acAdminLoad();
   } catch (e) {
     console.warn("Falha ao verificar admin", e);
@@ -4377,6 +4372,7 @@ const pageVisible = (p) => {
   return !!e && !e.classList.contains("hidden");
 };
 function renderAll() {
+  if (typeof nvRender === "function") nvRender();
   if (typeof pfShareCardsRender === "function") pfShareCardsRender();
   if (pageVisible("today")) {
     renderToday();
@@ -4466,81 +4462,11 @@ $("clearData").onclick = async () => {
   }
 };
 renderAll();
-/* ===== Interface: folha "Mais", hábitos tocáveis, selo acessível ===== */
+/* ===== Interface: volta ao topo ao trocar de página ===== */
 (function () {
-  const sheet = $("moreSheet"),
-    btn = $("moreBtn");
-  if (!sheet || !btn) return;
-  const hiddenPages = [
-    "dream",
-    "screens",
-    "games",
-    "books",
-    "gratitude",
-    "goals",
-    "review",
-    "failures",
-    "settings",
-    "admin",
-  ];
-  let lastFocus = null;
-  const items = () => [...sheet.querySelectorAll(".more-item:not([hidden]),.more-logout")];
-  function openMore() {
-    const adm = $("adminNavBtn"),
-      admItem = sheet.querySelector('[data-more-page="admin"]');
-    if (admItem) admItem.hidden = !adm || adm.classList.contains("hidden");
-    lastFocus = document.activeElement;
-    sheet.classList.add("open");
-    document.body.classList.add("more-open");
-    btn.setAttribute("aria-expanded", "true");
-    const f = items()[0];
-    if (f) f.focus();
-  }
-  function closeMore() {
-    sheet.classList.remove("open");
-    document.body.classList.remove("more-open");
-    btn.setAttribute("aria-expanded", "false");
-    if (lastFocus && lastFocus.focus) lastFocus.focus();
-  }
-  btn.addEventListener("click", () => (sheet.classList.contains("open") ? closeMore() : openMore()));
-  sheet.addEventListener("click", (e) => {
-    const it = e.target.closest("[data-more-page]");
-    if (it) {
-      closeMore();
-      showPage(it.dataset.morePage);
-      return;
-    }
-    if (e.target.closest("#moreLogout")) {
-      closeMore();
-      $("logoutBtn").click();
-      return;
-    }
-    if (e.target.closest("[data-more-close]")) closeMore();
-  });
-  document.addEventListener("keydown", (e) => {
-    if (!sheet.classList.contains("open")) return;
-    if (e.key === "Escape") {
-      closeMore();
-      return;
-    }
-    if (e.key === "Tab") {
-      const l = items();
-      if (!l.length) return;
-      const first = l[0],
-        last = l[l.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
-    }
-  });
   const original = window.showPage;
   window.showPage = function (p) {
     original(p);
-    btn.classList.toggle("active", hiddenPages.includes(p));
     window.scrollTo(0, 0);
   };
 })();
