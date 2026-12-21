@@ -7,7 +7,7 @@ const GM_STATUS = [['playing'], ['done'], ['platinum'], ['queue'], ['paused'], [
 const g = loadFunctions(['gmCoverOk', 'gmNormalizeItem'], { GM_COVER_RE, GM_STATUS, GM_GENRES: ['Ação', 'RPG', 'Indie', 'Tiro'] }, 'jogos.js');
 const s = loadFunctions(
   ['rjMonthName', 'rjPeriods', 'rjStats', 'rjStar', 'rjArchetype', 'rjGenreTitle', 'rjDaysLabel', 'rjSlides', 'rjCaptionText'],
-  { gmNormalizeItem: g.gmNormalizeItem },
+  { gmNormalizeItem: g.gmNormalizeItem, RJ_PER_PAGE: 8 },
   'recapjogos.js',
 );
 const J = (x) => JSON.parse(JSON.stringify(x));
@@ -94,4 +94,22 @@ test('gêneros: estatística, perfil por gênero e carta do gênero favorito', (
   assert.ok(sl.some((x) => x.label === 'GÊNERO FAVORITO' && x.big === 'RPG'));
   const none = J(s.rjSlides(s.rjStats([item({ title: 'Z' })], 'm:2026-12'), 'x', 2026));
   assert.ok(!none.some((x) => x.label === 'GÊNERO FAVORITO'));
+});
+
+test('carta-resumo: todos os jogos com horas e notas, 8 por carta, melhor nota primeiro', () => {
+  const items = Array.from({ length: 10 }, (_, k) => item({ title: 'J' + k, hours: 10 + k, rating: k % 2 ? 8 : 6, status: k === 0 ? 'platinum' : 'done' }));
+  const st = J(s.rjStats(items, 'y:2026'));
+  assert.equal(st.all.length, 10);
+  assert.deepEqual(st.all[0], { title: 'J9', rating: 8, hours: 19, platinum: false });
+  assert.equal(st.all.find((x) => x.title === 'J0').platinum, true);
+  const lists = J(s.rjSlides(s.rjStats(items, 'y:2026'), 'o ano de 2026', 2026)).filter((x) => x.kind === 'list');
+  assert.equal(lists.length, 2);
+  assert.deepEqual(lists.map((x) => x.items.length), [8, 2]);
+  assert.deepEqual(lists.map((x) => x.first), [0, 8]);
+  assert.match(lists[0].label, /1\/2/);
+  assert.match(lists[1].note, /10 zerados · 145 h · nota média 3,5/);
+  assert.equal(lists[0].note, 'continua na próxima carta →');
+  const one = J(s.rjSlides(s.rjStats(items.slice(0, 3), 'y:2026'), 'x', 2026)).filter((x) => x.kind === 'list');
+  assert.equal(one.length, 1);
+  assert.doesNotMatch(one[0].label, /\//);
 });
