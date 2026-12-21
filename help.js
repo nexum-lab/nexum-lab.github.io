@@ -229,9 +229,9 @@ const HELP_SECTIONS = [
   {
     id: "jogos",
     icon: "🎮",
-    title: "Stash de jogos",
+    title: "Games",
     page: "games",
-    where: "Explorar → Stash de jogos",
+    where: "Explorar → Games",
     what: "Sua coleção de jogos: plataforma, horas, nota de 0,5 a 5 estrelas, resenha curta, fila e listas, com um resumo do ano.",
     steps: [
       "Toque em «＋ Adicionar», use «Buscar pelo título» para trazer capa e ano (ou digite à mão) e escolha a situação: jogando, zerado, 100%, fila, pausado ou abandonei.",
@@ -240,7 +240,7 @@ const HELP_SECTIONS = [
       "«🎁 Meu recap» monta cartas do mês ou do ano com seus jogos zerados (jogo do mês, horas, plataforma e gênero favoritos) e um perfil gamer divertido. É calculado no aparelho e você pode postar cada carta como Story.",
       "O cartão «Mostrar para amigos» começa desligado: amigos só veem jogando, zerados e 100%, com nota, horas e capa. As resenhas têm um interruptor separado. Fila, pausados e abandonados nunca são compartilhados.",
     ],
-    tip: "As listas ficam só no seu aparelho e na sua conta.",
+    tip: "Cada lista tem o próprio «Mostrar para amigos» (desligado). Amigos veem só jogos/títulos já jogados ou vistos e podem copiar um para a própria fila.",
   },
   {
     id: "telas",
@@ -256,7 +256,7 @@ const HELP_SECTIONS = [
       "«📸 Story» gera uma imagem 9:16 com a nota e a resenha para compartilhar no Instagram (o app não posta sozinho).",
       "O cartão «Mostrar para amigos» (no topo) começa desligado: amigos só veem título, nota e pôster do que você liberar. As resenhas têm um interruptor separado. «Quero ver» e abandonados nunca são compartilhados.",
     ],
-    tip: "As listas ficam só no seu aparelho e na sua conta.",
+    tip: "Cada lista tem o próprio «Mostrar para amigos» (desligado). Amigos veem só jogos/títulos já jogados ou vistos e podem copiar um para a própria fila.",
   },
   {
     id: "amigos",

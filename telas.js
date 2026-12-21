@@ -190,10 +190,10 @@ function tvRender(force) {
         ? S.lists
             .map((l) => {
               const its = items.filter((i) => i.lists.includes(l.id));
-              return `<div class="listitem"><div class="row" style="justify-content:space-between;align-items:center"><strong>${esc(l.name)}</strong><button type="button" class="small danger" data-on-click="tvListDelete('${esc(l.id)}')">Apagar lista</button></div>${its.length ? `<div class="tv-grid">${its.map(tvCardHtml).join("")}</div>` : '<p class="meta">Lista vazia. Abra um filme ou série e marque esta lista.</p>'}</div>`;
+              return `<div class="listitem"><div class="row" style="justify-content:space-between;align-items:center"><strong>${esc(l.name)}</strong><button type="button" class="small danger" data-on-click="tvListDelete('${esc(l.id)}')">Apagar lista</button></div>${lsToggleHtml("screens", l)}${its.length ? `<div class="tv-grid">${its.map(tvCardHtml).join("")}</div>` : '<p class="meta">Lista vazia. Abra um filme ou série e marque esta lista.</p>'}</div>`;
             })
             .join("")
-        : '<p class="meta">Crie listas como «Maratonar no fim de semana». As listas ficam só no seu aparelho e na sua conta.</p>') +
+        : '<p class="meta">Crie listas como «Maratonar no fim de semana». Cada lista só aparece para amigos se você ligar «Mostrar para amigos».</p>') +
       `</div>`;
   } else {
     const shown =
@@ -342,6 +342,7 @@ window.tvListDelete = async (id) => {
     if (Array.isArray(i.lists)) i.lists = i.lists.filter((x) => x !== id);
   });
   save();
+  if (typeof lsPush === "function") lsPush(true);
   tvRender();
 };
 

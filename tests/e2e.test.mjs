@@ -51,6 +51,7 @@ window.supabase = { createClient() {
       if (n === 'caverna_wall_send') { window.__sent = (window.__sent || []).concat([a.body]); return { data: 'ok', error: null }; }
       if (n === 'caverna_react') { window.__reacts = (window.__reacts || []).concat([a.emoji]); return { data: true, error: null }; }
       if (n === 'caverna_screens_put') { window.__screensPuts = (window.__screensPuts || []).concat([a]); return { data: true, error: null }; }
+      if (n === 'caverna_lists_put') { window.__listPuts = (window.__listPuts || []).concat([a]); return { data: true, error: null }; }
       if (n === 'caverna_games_put') { window.__gamePuts = (window.__gamePuts || []).concat([a]); return { data: true, error: null }; }
       if (n === 'caverna_find_profile') return { data: window.__found || null, error: null };
       window.__rpcs = (window.__rpcs || []).concat(n + (a && a.target ? ':' + a.target : ''));
@@ -826,6 +827,40 @@ test('Perfil do amigo: mostra o liberado, reage e envia mensagem pronta', async 
   await ctx.close();
 });
 
+test('Listas compartilhadas: envia só lista marcada e amigo copia título para a fila', async () => {
+  const { ctx, page, problems } = await openApp(true);
+  await page.waitForSelector('#appShell', { state: 'visible' });
+  await page.evaluate(() => {
+    pfProfile = pfNormalize({ username: 'eu', display_name: 'Eu', visible: true, share: {} });
+    pfStatus = 'ready';
+    pfUserId = currentUser.id;
+    const G = gmData();
+    G.lists = [{ id: 'l1', name: 'Favoritos' }];
+    G.items = [gmNormalizeItem({ id: 'g1', title: 'Hades', status: 'done', lists: ['l1'] })];
+    showPage('games');
+  });
+  await page.evaluate(() => gmTabSet('l'));
+  await page.waitForSelector('#gmRoot .ls-share input');
+  await page.check('#gmRoot .ls-share input');
+  await page.waitForFunction(() => (window.__listPuts || []).some((p) => p.kind === 'games' && p.lists.length === 1));
+  assert.equal(await page.evaluate(() => window.__listPuts.at(-1).lists[0].i[0].t), 'Hades');
+  await page.evaluate(() => {
+    window.__friends = { friends: [{ id: 'f1', user_id: 'u9', username: 'ana', display_name: 'Ana', avatar_emoji: '🦁', avatar_color: '#7c3aed' }], incoming: [], outgoing: [], blocked: [] };
+    window.__fprof = { user_id: 'u9', me: false, username: 'ana', display_name: 'Ana', avatar_emoji: '🦁', avatar_color: '#7c3aed', wall_off: false,
+      lists: { games: [{ n: 'Para 2027', i: [{ t: 'Celeste', y: 2018, l: 'Switch' }] }] } };
+    return amLoad(true);
+  });
+  await page.evaluate(() => showPage('friends'));
+  await page.click('#amRoot [data-on-click="fpOpen(\'u9\')"]');
+  await page.waitForSelector('#fpRoot [data-on-click="lsAdd(\'games\',0,0)"]');
+  await page.click('#fpRoot [data-on-click="lsAdd(\'games\',0,0)"]');
+  const it = await page.evaluate(() => gmData().items.find((i) => i.title === 'Celeste'));
+  assert.equal(it.status, 'queue');
+  assert.match(await page.locator('#fpRoot').innerText(), /Já está nos seus games/);
+  assert.deepEqual(problems.filter(p => !/Failed to load resource/.test(p)), []);
+  await ctx.close();
+});
+
 test('Filmes e séries: adiciona, avalia, lista, Story e envio só com permissão', async () => {
   const { ctx, page, problems } = await openApp(true);
   await page.waitForSelector('#appShell', { state: 'visible' });
@@ -899,7 +934,7 @@ test('Celular: campos de texto têm 16px ou mais (evita o zoom do iPhone que cor
   await ctx.close();
 });
 
-test('Stash de jogos: busca, salva, resumo do ano, Story e envio só com permissão', async () => {
+test('Games: busca, salva, resumo do ano, Story e envio só com permissão', async () => {
   const { ctx, page, problems } = await openApp(true);
   const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
   await page.route('https://media.rawg.io/**', (r) => r.fulfill({ contentType: 'image/png', body: PNG }));
@@ -969,7 +1004,7 @@ test('Navegação: barra de 5 abas, Explorar com busca e fixados, Você e regist
   await page.click('#nexumAreas [data-area="explore"]');
   await page.waitForSelector('#exRoot .ex-tile');
   const all = await page.locator('#exRoot').innerText();
-  for (const t of ['Treinos', 'Alimentação', 'Metas', 'Estudo', 'Biblioteca', 'Sonhos', 'Gratidão', 'Filmes e séries', 'Stash de jogos', 'Finanças', 'Hábitos']) assert.match(all, new RegExp(t));
+  for (const t of ['Treinos', 'Alimentação', 'Metas', 'Estudo', 'Biblioteca', 'Sonhos', 'Gratidão', 'Filmes e séries', 'Games', 'Finanças', 'Hábitos']) assert.match(all, new RegExp(t));
   assert.doesNotMatch(all, /Mentor/);
   await page.fill('#exSearch', 'filmes');
   assert.equal(await page.locator('#exGrid .ex-tile').count(), 1);

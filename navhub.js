@@ -45,7 +45,7 @@ function nvCatalog(isAdmin) {
       title: "Lazer",
       items: [
         { page: "screens", icon: "🎬", label: "Filmes e séries" },
-        { page: "games", icon: "🎮", label: "Stash de jogos" },
+        { page: "games", icon: "🎮", label: "Games" },
       ],
     },
     { id: "dinheiro", title: "Dinheiro", items: [{ page: "independencia", icon: "💰", label: "Finanças" }] },

@@ -511,6 +511,7 @@ function showApp(user) {
   if (typeof fpActPush === "function") fpActPush(false);
   if (typeof tvPush === "function") tvPush(false);
   if (typeof gmPush === "function") gmPush(false);
+  if (typeof lsPush === "function") lsPush(false);
   if (typeof amLoad === "function") amLoad().then(() => typeof amInviteOpen === "function" && amInviteOpen());
 }
 function freshData() {
@@ -835,6 +836,7 @@ function save() {
   if (typeof fpActPush === "function" && currentUser) fpActPush(false);
   if (typeof tvPush === "function" && currentUser) tvPush(false);
   if (typeof gmPush === "function" && currentUser) gmPush(false);
+  if (typeof lsPush === "function" && currentUser) lsPush(false);
   if (currentUser) {
     markDirty();
     clearTimeout(saveTimer);

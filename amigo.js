@@ -269,6 +269,7 @@ function fpRender() {
   }
   if (typeof tvSharedHtml === "function") html += tvSharedHtml(p.screens);
   if (typeof gmSharedHtml === "function") html += gmSharedHtml(p.games);
+  if (typeof lsSharedHtml === "function") html += lsSharedHtml(p.lists, !p.me);
   if (acts.length)
     html += `<div class="card"><h3>⚡ Atividades recentes</h3>${acts.map((a) => fpActivityHtml(a, !p.me)).join("")}</div>`;
   if (
@@ -276,7 +277,8 @@ function fpRender() {
     !shelf.length &&
     !acts.length &&
     !(Array.isArray(p.screens) && p.screens.length) &&
-    !(Array.isArray(p.games) && p.games.length)
+    !(Array.isArray(p.games) && p.games.length) &&
+    !(typeof lsHas === "function" && lsHas(p.lists))
   )
     html += `<div class="card"><p class="meta">${p.me ? "Você ainda não está compartilhando nada." : "Esta pessoa ainda não liberou nada para amigos."}</p></div>`;
   if (prev && typeof pfProfile !== "undefined" && pfProfile && pfProfile.visible === false)

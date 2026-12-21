@@ -1,5 +1,5 @@
 /* Recap de jogos zerados (estilo "Wrapped"): cartas por mês ou por ano, com um perfil gamer divertido.
-   Tudo é calculado no aparelho a partir do Stash (data.games). Nada vai para amigos nem para o servidor;
+   Tudo é calculado no aparelho a partir do módulo Games (data.games). Nada vai para amigos nem para o servidor;
    só sai o que você escolher postar como imagem de Story. */
 const RJ_PER_PAGE = 8;
 function rjMonthName(ym, short) {

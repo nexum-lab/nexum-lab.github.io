@@ -47,7 +47,7 @@
 <button data-page="review">Revisão semanal</button>
 <button data-page="failures">Falhas</button>
 <button data-page="screens">Filmes e séries</button>
-<button data-page="games">Stash de jogos</button>
+<button data-page="games">Games</button>
 <button data-page="friends">Amigos</button>
 <button data-page="settings">Configurações</button>
 <button data-page="admin" id="adminNavBtn" class="hidden">Administração</button>
@@ -302,7 +302,7 @@
 <div class="grid"><div class="card span12" id="profileCard"><h3>Meu perfil</h3><p class="meta">Seu @, sua foto e o que você aceita mostrar aos amigos. Nada é compartilhado sem você ligar.</p><div id="pfRoot"></div><div class="actions" style="margin-top:10px"><button type="button" class="small" data-on-click="obOpen()">👋 Refazer a configuração inicial</button></div></div><div class="card span12" id="assistantSettings"><h3>Assistente</h3><p class="meta">Seus blocos do dia. Ao iniciar um bloco, o app abre o atalho do iPhone que liga o Modo Foco. <b>Como criar o atalho:</b> app Atalhos → + → ação “Definir Foco” (escolha o Foco e “Ativar”) → dê o nome igual ao campo abaixo (ex.: Foco Leitura). Na ação final, você pode adicionar “Abrir URL” com o endereço do app para voltar sozinho.</p><div id="asSettings"></div></div><div class="card span12" id="themeHub"><h3>Cores do app</h3><p class="meta">Personalize tudo: o fundo, a cor da fonte e 2 cores de destaque — a primária (botões, ícones, bordas) e a secundária (degradês e brilhos). Fica salvo neste aparelho.</p><div id="themePresets" class="theme-presets"></div><p class="meta">Fundo</p><div id="themeBgs" class="theme-presets"></div><p class="meta">Fonte</p><div id="themeFonts" class="theme-presets"></div><div class="theme-pickers"><label for="themeC3">Fonte<input id="themeC3" type="color" value="#f1eef7"></label><label for="themeC0">Fundo<input id="themeC0" type="color" value="#09090d"></label><label for="themeC1">Primária<input id="themeC1" type="color" value="#a875f5"></label><label for="themeC2">Secundária<input id="themeC2" type="color" value="#7c3aed"></label><div class="theme-preview" aria-hidden="true"></div><button type="button" id="themeApply" class="primary" disabled>Aplicar</button><button type="button" id="themeReset" class="small">Restaurar padrão</button></div><p id="themeStatus" class="meta" role="status"></p></div><div class="card span6"><h3>Lembretes</h3><p class="meta">Ative as notificações push para receber lembretes no dispositivo.</p><button id="notifyPermission">Permitir notificações</button> <button id="pushSubscribe" class="primary">Ativar lembretes push</button><p id="notifyStatus" class="meta" role="status"></p></div><div class="card span12" id="nudgeCard"><h3>Avisos do dia</h3><p class="meta">Mensagens no celular para você não deixar o dia passar. Precisam dos lembretes push ativados neste aparelho. Horário de Brasília.</p><div class="nudge-row"><label for="sleepTime"><strong>Hora de dormir</strong><small>O resumo do dia chega 30 min antes; o «Feche o dia», 1 h antes.</small></label><input id="sleepTime" type="time"></div><div id="nudgeRows" class="nudge-rows"></div><p class="meta" id="nudgeNote"></p></div><div class="card span6"><h3>Dados</h3><p class="meta">Seus registros são sincronizados com a sua conta e também ficam salvos neste aparelho. Exporte uma cópia (.json) como backup ou importe um backup para restaurar.</p><div class="data-actions"><button id="exportBtn" class="small">Exportar dados</button><button id="importBtn" class="small">Importar dados</button><input id="importFile" type="file" accept="application/json" class="hidden"></div><button id="clearData" class="danger">Apagar todos os dados</button></div></div>
 </section>
 <section id="page-games" class="hidden">
-<h2>Stash de jogos</h2><p class="sub">Sua coleção: o que você joga, zerou ou quer jogar. Você escolhe o que os amigos veem.</p>
+<h2>Games</h2><p class="sub">Sua coleção: o que você joga, zerou ou quer jogar. Você escolhe o que os amigos veem.</p>
 <div class="card hidden" data-share-card="games"></div>
 <div id="gmRoot"></div>
 </section>
@@ -390,6 +390,7 @@
 <script src="./jogos.js"></script>
 <script src="./recapjogos.js"></script>
 <script src="./navhub.js"></script>
+<script src="./listas.js"></script>
 <script src="./dream.js"></script>
 <script src="./exec.js"></script>
 </body></html>
