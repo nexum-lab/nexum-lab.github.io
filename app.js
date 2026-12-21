@@ -34,6 +34,7 @@
   }
   function parseArg(a, el, ev) {
     if (a === "event") return ev;
+    if (a === "this") return el;
     if (a === "this.value") return el.value;
     if (a === "this.checked") return el.checked;
     if (a === "true") return true;
