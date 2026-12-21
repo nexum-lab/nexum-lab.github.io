@@ -497,3 +497,16 @@ test('Stories de estudo e sonho abrem e desenham', async () => {
   assert.deepEqual(problems.filter(p => !/Failed to load resource/.test(p)), []);
   await ctx.close();
 });
+
+test('Perfil: card em Configurações aparece e o rascunho respeita a privacidade', async () => {
+  const { ctx, page, problems } = await openApp();
+  await page.waitForSelector('#appShell', { state: 'visible' });
+  await page.evaluate(() => showPage('settings'));
+  await page.waitForSelector('#pfUser', { state: 'visible' });
+  assert.equal(await page.locator('#pfSh_streak').isChecked(), false);
+  await page.fill('#pfUser', '@Meu_Nome');
+  await page.locator('[data-on-click="pfPickEmoji(\'🔥\')"]').click();
+  assert.equal(await page.inputValue('#pfUser'), 'meu_nome');
+  assert.deepEqual(problems.filter(p => !/Failed to load resource/.test(p)), []);
+  await ctx.close();
+});

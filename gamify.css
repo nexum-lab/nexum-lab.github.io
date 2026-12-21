@@ -634,3 +634,12 @@ body.no-mentor [data-area="mentor"],body.no-mentor [data-page="mentor"],body.no-
 .dr-next{margin:6px 0}
 .bk-story-prev{display:grid;place-items:center;margin:8px 0}
 .bk-story-cv{width:min(100%,260px);aspect-ratio:9/16;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+
+/* Perfil */
+.pf-head{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:6px}
+.pf-actions{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.pf-av{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;overflow:hidden;color:#fff;font-weight:800;flex:none;border:3px solid rgba(255,255,255,.25)}
+.pf-av img{width:100%;height:100%;object-fit:cover}
+.pf-colors{display:flex;gap:10px;margin:10px 0}
+.pf-color{width:32px;min-width:32px;height:32px;min-height:32px;flex:none;box-sizing:border-box;border-radius:50%;border:2px solid transparent;padding:0;cursor:pointer}
+.pf-color.on{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.4)}
