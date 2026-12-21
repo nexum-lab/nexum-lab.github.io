@@ -46,6 +46,10 @@ window.supabase = { createClient() {
       if (n === 'caverna_stats_put') { window.__puts = (window.__puts || []).concat([a]); return { data: true, error: null }; }
       if (n === 'caverna_shelves') return { data: window.__shelves || [], error: null };
       if (n === 'caverna_shelf_put') { window.__shelfPuts = (window.__shelfPuts || []).concat([a]); return { data: true, error: null }; }
+      if (n === 'caverna_friend_profile') return { data: window.__fprof || null, error: null };
+      if (n === 'caverna_wall_list') return { data: window.__wall || [], error: null };
+      if (n === 'caverna_wall_send') { window.__sent = (window.__sent || []).concat([a.body]); return { data: 'ok', error: null }; }
+      if (n === 'caverna_react') { window.__reacts = (window.__reacts || []).concat([a.emoji]); return { data: true, error: null }; }
       if (n === 'caverna_find_profile') return { data: window.__found || null, error: null };
       window.__rpcs = (window.__rpcs || []).concat(n + (a && a.target ? ':' + a.target : ''));
       return { data: n === 'caverna_friend_request' ? 'pending_out' : null, error: null };
@@ -772,6 +776,35 @@ test('Compartilhar por módulo: cartão na Biblioteca liga e desliga, resumo no 
   await page.evaluate(() => pfStopAll());
   await page.waitForFunction(() => Object.values(pfProfile.share).every((v) => v === false));
   assert.equal(await card.locator('input').first().isChecked(), false);
+  assert.deepEqual(problems.filter(p => !/Failed to load resource/.test(p)), []);
+  await ctx.close();
+});
+
+test('Perfil do amigo: mostra o liberado, reage e envia mensagem pronta', async () => {
+  const { ctx, page, problems } = await openApp(true);
+  await page.waitForSelector('#appShell', { state: 'visible' });
+  await page.evaluate(() => {
+    window.__friends = { friends: [{ id: 'f1', user_id: 'u9', username: 'ana', display_name: 'Ana', avatar_emoji: '🦁', avatar_color: '#7c3aed' }], incoming: [], outgoing: [], blocked: [] };
+    window.__fprof = { user_id: 'u9', me: false, username: 'ana', display_name: 'Ana', bio: 'bora', avatar_emoji: '🦁', avatar_color: '#7c3aed', wall_off: false,
+      week: { train_streak: 4 }, shelf: [{ t: 'Sapiens', a: 'Harari', s: 'r' }],
+      activities: [{ id: 'a1', kind: 'workout', day: new Date().toISOString().slice(0, 10), counts: { '🔥': 1 }, mine: null }] };
+    return amLoad(true);
+  });
+  await page.evaluate(() => showPage('friends'));
+  await page.click('#amRoot [data-on-click="fpOpen(\'u9\')"]');
+  await page.waitForSelector('#fpRoot .fp-act');
+  const txt = await page.locator('#fpRoot').innerText();
+  assert.match(txt, /4 dias treinados seguidos/);
+  assert.match(txt, /Sapiens/);
+  assert.match(txt, /Treinou/);
+  await page.click('#fpRoot [data-on-click="fpReact(\'a1\',\'💪\')"]');
+  await page.waitForFunction(() => (window.__reacts || []).includes('💪'));
+  await page.click('#fpRoot [data-on-click="fpSendPreset(0)"]');
+  await page.waitForFunction(() => (window.__sent || []).length === 1);
+  assert.equal(await page.evaluate(() => window.__sent[0]), 'Bora! 💪');
+  await page.fill('#fpMsg', 'visite www.exemplo.com');
+  await page.click('#fpRoot [data-on-click="fpSendText()"]');
+  assert.equal(await page.evaluate(() => window.__sent.length), 1);
   assert.deepEqual(problems.filter(p => !/Failed to load resource/.test(p)), []);
   await ctx.close();
 });

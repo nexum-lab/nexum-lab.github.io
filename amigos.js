@@ -72,6 +72,7 @@ async function amLoad(force) {
     await Promise.all(amList.friends.filter((f) => f.avatar_path).map((f) => pfFetchPhoto(f.avatar_path)));
   amRender();
   amBannerRender();
+  if (amStatus === "ready" && typeof fpWallLoad === "function") fpWallLoad();
 }
 
 /* ---------- tela ---------- */
@@ -119,7 +120,7 @@ function amRender() {
         )
       : "") +
     (hasProfile
-      ? `<div class="actions" style="margin-top:10px"><button type="button" class="small" data-on-click="amInvite()">🔗 Convidar por link</button></div>`
+      ? `<div class="actions" style="margin-top:10px"><button type="button" class="small" data-on-click="amInvite()">🔗 Convidar por link</button><button type="button" class="small" data-on-click="fpOpen('${esc(currentUser.id)}')">💬 Meu mural e perfil</button></div>`
       : "") +
     `</div>`;
   const L = amList || amNormalizeList(null);
@@ -150,7 +151,7 @@ function amRender() {
           .map((p) =>
             amRow(
               p,
-              `<button type="button" class="small" data-on-click="amRemove('${esc(p.user_id)}')">Remover</button><button type="button" class="small danger" data-on-click="amBlock('${esc(p.user_id)}')">Bloquear</button>`,
+              `<button type="button" class="small primary" data-on-click="fpOpen('${esc(p.user_id)}')">Ver perfil</button><button type="button" class="small" data-on-click="amRemove('${esc(p.user_id)}')">Remover</button><button type="button" class="small danger" data-on-click="amBlock('${esc(p.user_id)}')">Bloquear</button>`,
             ),
           )
           .join("")
@@ -186,10 +187,15 @@ function amRender() {
 function amBannerRender() {
   const box = document.getElementById("amBanner");
   if (!box) return;
-  const n = amList ? amList.incoming.length : 0;
-  box.innerHTML = n
-    ? `<div class="card ac-banner"><span>👥 <b>${n}</b> ${n === 1 ? "pedido de amizade" : "pedidos de amizade"}</span><button type="button" class="small primary" data-on-click="showPage('friends')">Ver</button></div>`
-    : "";
+  const n = amList ? amList.incoming.length : 0,
+    w = typeof fpUnread === "function" ? fpUnread() : 0;
+  box.innerHTML =
+    (n
+      ? `<div class="card ac-banner"><span>👥 <b>${n}</b> ${n === 1 ? "pedido de amizade" : "pedidos de amizade"}</span><button type="button" class="small primary" data-on-click="showPage('friends')">Ver</button></div>`
+      : "") +
+    (w && currentUser
+      ? `<div class="card ac-banner"><span>💬 <b>${w}</b> ${w === 1 ? "mensagem nova" : "mensagens novas"} no seu mural</span><button type="button" class="small primary" data-on-click="fpOpen('${esc(currentUser.id)}')">Ler</button></div>`
+      : "");
 }
 async function amCall(name, args, okMsg) {
   const { data: r, error } = await sb.rpc(name, args);
@@ -198,6 +204,8 @@ async function amCall(name, args, okMsg) {
     return { ok: false };
   }
   if (okMsg) toast(okMsg, "ok");
+  if (document.getElementById("page-friend") && !document.getElementById("page-friend").classList.contains("hidden"))
+    showPage("friends");
   await amLoad(true);
   return { ok: true, data: r };
 }

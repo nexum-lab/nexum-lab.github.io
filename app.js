@@ -508,6 +508,7 @@ function showApp(user) {
   if (typeof acTouch === "function") acTouch();
   if (typeof plPush === "function") plPush(false);
   if (typeof shPush === "function") shPush(false);
+  if (typeof fpActPush === "function") fpActPush(false);
   if (typeof amLoad === "function") amLoad().then(() => typeof amInviteOpen === "function" && amInviteOpen());
 }
 function freshData() {
@@ -829,6 +830,7 @@ function save() {
   renderAll();
   if (typeof plPush === "function" && currentUser) plPush(false);
   if (typeof shPush === "function" && currentUser) shPush(false);
+  if (typeof fpActPush === "function" && currentUser) fpActPush(false);
   if (currentUser) {
     markDirty();
     clearTimeout(saveTimer);
@@ -4389,6 +4391,7 @@ function renderAll() {
   if (pageVisible("settings") && typeof pfRender === "function" && !document.activeElement?.closest?.("#profileCard"))
     pfRender();
   if (pageVisible("friends") && typeof amRender === "function") amRender();
+  if (pageVisible("friend") && typeof fpRender === "function") fpRender();
   if (pageVisible("gratitude")) renderGratitude();
   if (pageVisible("failures")) renderFailures();
   if (pageVisible("training")) renderTraining();
