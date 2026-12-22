@@ -48,6 +48,8 @@ window.supabase = { createClient() {
       if (n === 'caverna_shelf_put') { window.__shelfPuts = (window.__shelfPuts || []).concat([a]); return { data: true, error: null }; }
       if (n === 'caverna_friend_profile') return { data: window.__fprof || null, error: null };
       if (n === 'caverna_wall_list') return { data: window.__wall || [], error: null };
+      if (n === 'caverna_email_find_get') return { data: true, error: null };
+      if (n === 'caverna_email_find_setting') { window.__emailFind = a.on_; return { data: true, error: null }; }
       if (n === 'caverna_wall_sent') return { data: window.__wsent || [], error: null };
       if (n === 'caverna_wall_react') { window.__wreacts = (window.__wreacts || []).concat([a.emoji]); return { data: true, error: null }; }
       if (n === 'caverna_wall_send') { window.__sent = (window.__sent || []).concat([a.body]); return { data: 'ok', error: null }; }
@@ -750,6 +752,11 @@ test('Amigos: link de convite abre a aba e busca o @', async () => {
   await page.waitForSelector('#amRoot [data-on-click="amSend(\'u7\')"]');
   assert.equal(await page.evaluate(() => location.search), '');
   assert.equal(await page.inputValue('#amHandle'), '@caio');
+  await page.evaluate(() => { window.__found = null; window.__finds = []; });
+  await page.fill('#amHandle', 'Alguem@Exemplo.com');
+  await page.click('#amRoot [data-on-click="amFind()"]');
+  await page.waitForFunction(() => /e-mail/.test(document.querySelector('#amRoot').innerText));
+  assert.equal(await page.inputValue('#amHandle'), 'alguem@exemplo.com');
   await ctx.close();
 });
 

@@ -106,8 +106,8 @@ function amRender() {
   if (!hasProfile)
     html += `<div class="card"><h3>Primeiro, crie seu perfil</h3><p class="meta">Para adicionar amigos você precisa de um @, um nome e uma foto ou avatar. É rápido.</p><button type="button" class="primary small" data-on-click="showPage('settings')">Criar meu perfil</button></div>`;
   html +=
-    `<div class="card"><h3>Adicionar amigo</h3><p class="meta">Digite o @ exato da pessoa. Não há busca por nome: cada um só aparece se você souber o @.</p>` +
-    `<div class="row" style="flex-wrap:wrap"><input id="amHandle" placeholder="@usuário" autocapitalize="none" autocomplete="off" maxlength="21" style="flex:1;min-width:180px"><button type="button" class="small primary" data-on-click="amFind()">Buscar</button></div>` +
+    `<div class="card"><h3>Adicionar amigo</h3><p class="meta">Digite o @ exato ou o e-mail completo da pessoa. Não há busca por nome nem por parte do e-mail: cada um só aparece se você souber o dado exato.</p>` +
+    `<div class="row" style="flex-wrap:wrap"><input id="amHandle" placeholder="@usuário ou e-mail" autocapitalize="none" autocomplete="off" inputmode="email" maxlength="80" style="flex:1;min-width:180px"><button type="button" class="small primary" data-on-click="amFind()">Buscar</button></div>` +
     (amFoundMsg ? `<p class="meta" role="status">${esc(amFoundMsg)}</p>` : "") +
     (amFound
       ? amRow(
@@ -214,12 +214,19 @@ window.amReload = () => {
   amStatus = "idle";
   amRender();
 };
+// O que foi digitado: e-mail completo (busca exata) ou @usuário.
+function amParseQuery(raw) {
+  const t = String(raw || "").trim();
+  if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(t) && t.length <= 254) return { kind: "email", value: t.toLowerCase() };
+  return { kind: "handle", value: pfCleanUsername(t) };
+}
 window.amFind = async () => {
   const el = document.getElementById("amHandle");
-  const h = pfCleanUsername(el ? el.value : "");
+  const q = amParseQuery(el ? el.value : ""),
+    h = q.value;
   amFound = null;
-  if (h.length < 3) {
-    amFoundMsg = "Digite o @ completo (mínimo 3 caracteres).";
+  if (q.kind === "handle" && h.length < 3) {
+    amFoundMsg = "Digite o @ completo (mínimo 3 caracteres) ou o e-mail inteiro da pessoa.";
     return amRender();
   }
   const { data: r, error } = await sb.rpc("caverna_find_profile", { handle: h });
@@ -227,14 +234,18 @@ window.amFind = async () => {
     amFoundMsg = amErrorText(error);
     return amRender();
   }
-  if (!r) amFoundMsg = "Não encontrei ninguém com o @" + h + ". Confira se digitou certo.";
+  if (!r)
+    amFoundMsg =
+      q.kind === "email"
+        ? "Não encontrei ninguém com esse e-mail. A pessoa pode ter outro e-mail ou ter desligado essa busca. Tente pelo @."
+        : "Não encontrei ninguém com o @" + h + ". Confira se digitou certo.";
   else {
     amFoundMsg = "";
     amFound = r;
   }
   amRender();
   const next = document.getElementById("amHandle");
-  if (next) next.value = "@" + h;
+  if (next) next.value = q.kind === "email" ? h : "@" + h;
 };
 window.amSend = async (userId) => {
   const r = await amCall("caverna_friend_request", { target: userId });
