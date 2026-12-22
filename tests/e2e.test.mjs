@@ -268,6 +268,54 @@ test('Finanças: dívida com juros/parcela e meta com prazo aparecem nas listas 
   await ctx.close();
 });
 
+test('Alimentação: catálogo brasileiro, meus alimentos e busca de produtos pelo nome', async () => {
+  const { ctx, page, problems } = await openApp();
+  await page.waitForSelector('#page-nutrition', { state: 'attached' });
+  await page.route('https://brolesi.github.io/**', (r) =>
+    r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ foods: [] }) }));
+  await page.route('https://world.openfoodfacts.org/**', (r) =>
+    r.fulfill({
+      contentType: 'application/json',
+      headers: { 'access-control-allow-origin': '*' },
+      body: JSON.stringify({ products: [{ code: '7891000100103', product_name: 'Achocolatado Teste', brands: 'Marca', nutriments: { 'energy-kcal_100g': 400, proteins_100g: 4, carbohydrates_100g: 80, fat_100g: 5 } }] }),
+    }));
+  await page.evaluate(() => showPage('nutrition'));
+  await page.fill('#nutritionFoodSearch', 'mc quarteirão');
+  await page.click('#page-nutrition [data-on-click="nutritionSearchFoods()"]');
+  await page.waitForSelector('#nutritionFoodResults [data-on-click^="fdPickCat("]');
+  assert.match(await page.locator('#nutritionFoodResults').innerText(), /Mc Quarteirão com Queijo[\s\S]*aprox\./i);
+  await page.click('#nutritionFoodResults [data-on-click^="fdPickCat("]');
+  await page.waitForSelector('#nutritionPortionDialog[open]');
+  assert.equal(await page.inputValue('#npGrams'), '200');
+  await page.click('#npForm button[type=submit]');
+  const e = await page.evaluate(() => Object.values(data.nutritionLog).flat()[0]);
+  assert.match(e.name, /Quarteirão/);
+  assert.equal(Math.round(e.kcal), 530);
+  // alimento personalizado fica salvo e aparece nos favoritos
+  await page.click('#page-nutrition [data-on-click="nutritionShowCustom()"]');
+  await page.fill('#customFoodName', 'Marmita da Ana');
+  await page.fill('#customFoodKcal', '150');
+  await page.click('#nutritionCustomForm [data-on-click="nutritionAddCustomFood()"]');
+  await page.waitForSelector('#nutritionPortionDialog[open]');
+  await page.click('#npForm button[type=submit]');
+  assert.equal(await page.evaluate(() => data.myFoods.length), 1);
+  await page.fill('#nutritionFoodSearch', '');
+  await page.click('#page-nutrition [data-on-click="nutritionSearchFoods()"]');
+  await page.waitForSelector('#nutritionFoodResults [data-on-click^="fdPickMine("]');
+  assert.match(await page.locator('#nutritionFoodResults').innerText(), /Marmita da Ana/);
+  // busca de produtos industrializados pelo nome
+  await page.fill('#nutritionFoodSearch', 'achocolatado');
+  await page.click('#page-nutrition [data-on-click="nutritionSearchFoods()"]');
+  await page.click('#nutritionFoodResults [data-on-click="fdOffSearch()"]');
+  await page.waitForSelector('#nutritionOffResults [data-on-click^="fdPickOff("]');
+  await page.click('#nutritionOffResults [data-on-click^="fdPickOff("]');
+  await page.waitForSelector('#nutritionPortionDialog[open]');
+  await page.click('#npForm button[type=submit]');
+  assert.ok(await page.evaluate(() => Object.values(data.nutritionLog).flat().some((x) => /Achocolatado Teste/.test(x.name))));
+  assert.deepEqual(problems.filter((p) => !/Failed to load resource/.test(p)), []);
+  await ctx.close();
+});
+
 test('Alimentação: código de barras consulta o Open Food Facts e lança no diário', async () => {
   const { ctx, page, problems } = await openApp();
   await page.waitForSelector('#page-nutrition', { state: 'attached' });

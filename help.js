@@ -89,7 +89,7 @@ const HELP_SECTIONS = [
     steps: [
       "Treino: crie uma ficha em «Criar uma ficha» (dias, exercícios, séries, repetições, carga e descanso). Em «Treino», toque em «Iniciar este treino»; o cronômetro de descanso corre sozinho entre as séries. Ao finalizar, o treino vai para o Histórico e a Progressão.",
       "Treino avulso: registre uma sessão sem ficha, ou carregue os exercícios de uma ficha existente.",
-      "Alimentação: escolha o dia, toque em «Adicionar alimento», busque na base TACO ou leia o código de barras.",
+      "Alimentação: escolha o dia, toque em «Adicionar alimento», busque na base TACO, no catálogo brasileiro (Mc Quarteirão, coxinha, pizza, açaí… com valores aproximados) ou nos seus alimentos salvos; para produtos de mercado use «Buscar em produtos industrializados» ou leia o código de barras. O que você cadastra à mão fica salvo em «Meus alimentos».",
       "Calorias automáticas: no topo de Alimentação, informe sexo, idade, altura, peso (já vem do último registro em Evolução física), nível de atividade e objetivo (perder peso, manter ou ganhar massa). O app calcula sua taxa metabólica basal, o gasto diário, a meta de calorias e os macros, e usa isso nas barras do diário. Toque em «Refazer cálculo» quando mudar de objetivo. Você ainda pode ajustar os números à mão em «Metas».",
       "Esforço e Story do treino: ao finalizar, escolha o nível de esforço (1 a 10). Em «Story de treino», monte uma imagem com duração, volume, séries e esforço (veja a seção Stories).",
       "Evolução física: em «Nova avaliação», só a data é obrigatória. Registre peso, gordura e medidas quando quiser e veja o gráfico no tempo.",

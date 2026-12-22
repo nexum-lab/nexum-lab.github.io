@@ -970,11 +970,14 @@ function nutritionSaveGoals() {
 async function nutritionSearchFoods() {
   const q = $("nutritionFoodSearch").value.trim();
   const box = $("nutritionFoodResults");
+  if ($("nutritionOffResults")) $("nutritionOffResults").innerHTML = "";
+  const local = typeof fdLocalHtml === "function" ? fdLocalHtml(q) : "";
+  const offBtn = typeof fdOffButtonHtml === "function" ? fdOffButtonHtml(q) : "";
   if (!q) {
-    box.innerHTML = '<p class="meta">Digite o nome do alimento para pesquisar.</p>';
+    box.innerHTML = local || '<p class="meta">Digite o nome do alimento para pesquisar.</p>';
     return;
   }
-  box.innerHTML = '<p class="meta">Consultando base TACO…</p>';
+  box.innerHTML = local + '<p class="meta">Consultando base TACO…</p>';
   try {
     if (!tacoFoodIndex) {
       const r = await fetch("https://brolesi.github.io/taco/foods.json");
@@ -988,18 +991,26 @@ async function nutritionSearchFoods() {
         .replace(/[\u0300-\u036f]/g, "")
         .toLowerCase();
     const found = tacoFoodIndex.filter((f) => norm(f.description || f.name).includes(norm(q))).slice(0, 35);
-    box.innerHTML = found.length
-      ? found
-          .map(
-            (f) =>
-              `<div class="meal-row"><div><strong>${esc(f.description || f.name)}</strong><div class="meal-meta">${esc(f.category || "TACO")}</div></div><button class="small" type="button" data-on-click="nutritionChooseFood(${Number(f.id)})">Selecionar</button></div>`,
-          )
-          .join("")
-      : '<p class="meta">Nenhum alimento encontrado. Experimente outra busca ou cadastre manualmente.</p>';
-    $("nutritionFoodStatus").textContent = "Base TACO · 597 alimentos";
+    box.innerHTML =
+      local +
+      (found.length
+        ? '<h4 style="margin:10px 0 6px">🌾 Base TACO</h4>' +
+          found
+            .map(
+              (f) =>
+                `<div class="meal-row"><div><strong>${esc(f.description || f.name)}</strong><div class="meal-meta">${esc(f.category || "TACO")}</div></div><button class="small" type="button" data-on-click="nutritionChooseFood(${Number(f.id)})">Selecionar</button></div>`,
+            )
+            .join("")
+        : local
+          ? ""
+          : '<p class="meta">Nenhum alimento encontrado. Busque em produtos industrializados ou cadastre manualmente.</p>') +
+      offBtn;
+    $("nutritionFoodStatus").textContent = "Base TACO · 597 alimentos + catálogo brasileiro";
   } catch (e) {
     box.innerHTML =
-      '<p class="meta">Não foi possível carregar a base online agora. Verifique a conexão ou cadastre um alimento manualmente.</p>';
+      local +
+      '<p class="meta">Não foi possível carregar a base TACO agora. Use os resultados acima, busque produtos ou cadastre manualmente.</p>' +
+      offBtn;
     $("nutritionFoodStatus").textContent = "Falha de conexão com a base TACO";
   }
 }
@@ -1165,7 +1176,7 @@ function nutritionRenderScanned() {
     .sort((x, y) => (all[y].used || 0) - (all[x].used || 0))
     .slice(0, 8);
   box.innerHTML = codes.length
-    ? '<h4 style="margin:14px 0 6px">Produtos escaneados</h4>' +
+    ? '<h4 style="margin:14px 0 6px">Produtos salvos</h4>' +
       codes
         .map((c) => {
           const f = all[c];
@@ -1280,6 +1291,7 @@ function nutritionAddEntry(item, meal) {
   save();
   nutritionRenderDiary();
   $("nutritionFoodResults").innerHTML = "";
+  if ($("nutritionOffResults")) $("nutritionOffResults").innerHTML = "";
 }
 function nutritionShowCustom() {
   const f = $("nutritionCustomForm");
@@ -1345,6 +1357,7 @@ function nutritionAddCustomFood() {
     carbs: +$("customFoodCarbs").value || 0,
     fat: +$("customFoodFat").value || 0,
   };
+  if (typeof fdSaveCustom === "function") fdSaveCustom({ name, ...base });
   nutritionAskPortion(name, base.kcal, (g, meal) => {
     nutritionAddEntry(
       {
