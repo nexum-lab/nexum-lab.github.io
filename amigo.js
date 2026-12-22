@@ -85,6 +85,7 @@ let fpProf = null,
   fpWallStatus = "idle",
   fpSent = [],
   fpWallPushOn = true,
+  fpEmailFind = true,
   fpPreview = false,
   fpLastPush = 0,
   fpLastKey = "",
@@ -136,6 +137,15 @@ async function fpOpen(userId, preview) {
           ({ data: v }) => {
             if (typeof v === "boolean") {
               fpWallPushOn = v;
+              if (typeof fpRender === "function") fpRender();
+            }
+          },
+          () => {},
+        );
+        sb.rpc("caverna_email_find_get").then(
+          ({ data: v }) => {
+            if (typeof v === "boolean") {
+              fpEmailFind = v;
               if (typeof fpRender === "function") fpRender();
             }
           },
@@ -249,7 +259,8 @@ function fpWallHtml(p) {
           .join("")
       : '<p class="meta">Ainda não há mensagens. Quando um amigo deixar uma, ela aparece aqui.</p>') +
     `<label class="as-check"><input type="checkbox" ${p.wall_off ? "checked" : ""} data-on-change="fpWallOff(this.checked)"> Não receber mensagens</label>` +
-    `<label class="as-check"><input type="checkbox" ${fpWallPushOn ? "checked" : ""} data-on-change="fpWallPush(this.checked)"> Avisar por notificação quando chegar um recado</label></div>`
+    `<label class="as-check"><input type="checkbox" ${fpWallPushOn ? "checked" : ""} data-on-change="fpWallPush(this.checked)"> Avisar por notificação quando chegar um recado</label>` +
+    `<label class="as-check"><input type="checkbox" ${fpEmailFind ? "checked" : ""} data-on-change="fpEmailFindSet(this.checked)"> Permitir que me encontrem pelo e-mail (só quem digitar o e-mail completo; ele nunca aparece)</label></div>`
   );
 }
 function fpRender() {
@@ -376,6 +387,12 @@ window.fpPreviewSet = (on) => {
   fpPreview = on === true;
   fpRender();
   window.scrollTo(0, 0);
+};
+window.fpEmailFindSet = async (on) => {
+  const { error } = await sb.rpc("caverna_email_find_setting", { on_: on === true });
+  if (error) return toast("Não consegui salvar agora.");
+  fpEmailFind = on === true;
+  toast(on === true ? "Amigos podem te achar pelo e-mail." : "Ninguém mais te acha pelo e-mail.", "ok");
 };
 window.fpWallPush = async (on) => {
   const { error } = await sb.rpc("caverna_wall_push_setting", { on_: on === true });

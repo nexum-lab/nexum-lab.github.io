@@ -267,7 +267,7 @@ const HELP_SECTIONS = [
     what: "Adicione pessoas pelo @ e veja quem são seus amigos no Nexum Lab. Também tem o «Placar da semana»: sequência, treinos, estudo e % de hábitos (segunda a domingo).",
     steps: [
       "Primeiro crie seu perfil em Configurações (@, nome e foto ou avatar). Sem perfil não dá para adicionar nem ser encontrado.",
-      "Na aba Amigos, digite o @ exato da pessoa e toque em «Buscar». Não existe busca por nome: ela só aparece se você souber o @ e se o perfil dela estiver visível.",
+      "Na aba Amigos, digite o @ exato ou o e-mail completo da pessoa e toque em «Buscar». Não existe busca por nome nem por parte do e-mail: ela só aparece se você souber o dado exato e se o perfil dela estiver visível. Quem preferir pode desligar a busca por e-mail em «Meu mural e perfil».",
       "Toque em «Enviar pedido». Quem recebe vê um aviso na tela Hoje e escolhe «Aceitar», «Recusar» ou «Bloquear».",
       "«Convidar por link» copia ou compartilha um convite com o seu @. Quem abrir o link já cai na aba Amigos com você buscado.",
       "O «Placar da semana» mostra você e seus amigos em 4 abas (Sequência, Treinos, Estudo, Hábitos). Só entra quem liberou o item. Cada controle fica no módulo (cartão «Mostrar para amigos» em Hábitos, Treino, Estudo e Biblioteca); em perfis novos já vêm ligados só livros que estou lendo, % de hábitos e dias treinados. Não há nota geral nem ranking de «pior».",

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { loadFunctions } from './load-functions.mjs';
 
-const s = loadFunctions(['amParseInvite', 'amInviteLink', 'amRelationText', 'amErrorText', 'amNormalizeList'], { URLSearchParams }, 'amigos.js');
+const s = loadFunctions(['amParseInvite', 'amInviteLink', 'amRelationText', 'amErrorText', 'amNormalizeList', 'amParseQuery'], { URLSearchParams, pfCleanUsername: (v) => String(v || '').toLowerCase().replace(/^@+/, '').replace(/[^a-z0-9_]/g, '').slice(0, 20) }, 'amigos.js');
 const J = (x) => JSON.parse(JSON.stringify(x));
 
 test('amParseInvite: aceita com ou sem @ e limpa o texto', () => {
@@ -41,4 +41,12 @@ test('SQL de amigos: tabela só por funções e fotos só entre amigos', () => {
   assert.match(sql, /caverna_is_friend\(\(\(storage\.foldername\(name\)\)\[1\]\)::uuid\)/);
   assert.match(sql, /count\(\*\) into n_me[\s\S]*>= 50/);
   assert.doesNotMatch(sql, /caverna_data|caverna_admins|mentor/i);
+});
+
+test('amParseQuery: e-mail completo vira busca exata; o resto é @usuário', () => {
+  assert.deepEqual(JSON.parse(JSON.stringify(s.amParseQuery('  Ana.Silva@Gmail.com '))), { kind: 'email', value: 'ana.silva@gmail.com' });
+  assert.deepEqual(JSON.parse(JSON.stringify(s.amParseQuery('@Caio'))), { kind: 'handle', value: 'caio' });
+  assert.equal(s.amParseQuery('ana@gmail').kind, 'handle');
+  assert.equal(s.amParseQuery('ana@').kind, 'handle');
+  assert.equal(s.amParseQuery('').value, '');
 });
