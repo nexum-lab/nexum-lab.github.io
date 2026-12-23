@@ -97,6 +97,22 @@ async function openApp(stubSupabase = true, fakeSrc = FAKE_SUPABASE, welcome = f
   return { ctx, page, problems };
 }
 
+test('Hoje em seções: Agenda e Corpo abertas, Mente e Balanço fechadas, e a escolha é lembrada', async () => {
+  const { ctx, page, problems } = await openApp();
+  await page.waitForSelector('#appShell', { state: 'visible' });
+  const open = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('details.today-sec')].map((d) => [d.dataset.sec, d.open])));
+  assert.deepEqual(await open(), { agenda: true, corpo: true, mente: false, balanco: false });
+  await page.locator('#tsec-mente > summary').click();
+  assert.equal((await open()).mente, true);
+  await page.waitForFunction(() => (localStorage.getItem('nexum-today-sections') || '').includes('"mente":true'));
+  await page.reload();
+  await page.waitForSelector('#appShell', { state: 'visible' });
+  assert.equal((await open()).mente, true);
+  await page.waitForFunction(() => document.getElementById('tsSum-corpo').textContent.includes('Água'));
+  assert.deepEqual(problems, []);
+  await ctx.close();
+});
+
 test('tela de login carrega sem violações de CSP nem erros', async () => {
   const { ctx, page, problems } = await openApp(false);
   await page.route('**/*supabase.co/**', r => r.abort());
@@ -196,6 +212,7 @@ test('check-in diário grava no payload e a revisão semanal mostra resumo e sal
   await page.locator('#nexumAreas [data-area="today"]').click();
 
   // check-in: tocar de novo no mesmo valor desmarca
+  await page.evaluate(() => document.querySelectorAll('details.today-sec').forEach((d) => { d.open = true; }));
   const dot = page.locator('#todayCheckin [aria-label="Energia 4 de 5"]');
   await dot.click();
   assert.equal(await page.locator('#todayCheckin [aria-label="Energia 4 de 5"]').getAttribute('aria-pressed'), 'true');
@@ -620,6 +637,7 @@ test('Stories sociais: sequência, recorde e semana abrem e desenham', async () 
     save();
     renderToday();
   });
+  await page.evaluate(() => document.querySelectorAll('details.today-sec').forEach((d) => { d.open = true; }));
   await page.locator('[data-on-click="soStoryOpen(\'streak\')"]').first().click();
   await page.waitForSelector('#soStory', { state: 'visible' });
   await page.waitForSelector('#soStoryPrev canvas', { state: 'attached' });
