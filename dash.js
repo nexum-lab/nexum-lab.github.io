@@ -10,6 +10,7 @@ const DP_CATALOG = [
   { id: "leitura", icon: "📚", title: "Leitura", hint: "Livro atual e progresso" },
   { id: "execucao", icon: "⚑", title: "Execução", hint: "Projeto principal e próxima ação" },
   { id: "sonhos", icon: "✨", title: "Sonhos", hint: "Visualize e cumpra seus compromissos" },
+  { id: "plano", icon: "🧭", title: "Plano de vida", hint: "Manhã protegida, trilhas e trocas" },
   { id: "metas", icon: "🎯", title: "Metas", hint: "Metas e Roda da vida" },
   { id: "revisao", icon: "🔁", title: "Revisão semanal", hint: "Para onde a semana foi" },
   { id: "mentor", icon: "🕯️", title: "Mentor", hint: "Conversa direta" },
@@ -31,6 +32,7 @@ const DP_PAGES = {
   leitura: "books",
   execucao: "exec",
   metas: "goals",
+  plano: "vision",
   sonhos: "dream",
   revisao: "review",
   mentor: "mentor",
@@ -115,6 +117,12 @@ function dpSummary(id, c) {
             sub: c.dreamNext ? "→ " + c.dreamNext : c.dreamSeen ? "visualizado hoje ✓" : "visualize hoje",
           }
         : { main: "Criar sonho", sub: "descreva em detalhes" };
+    case "plano":
+      return {
+        main: `${c.morningDone}/5 da manhã`,
+        sub: c.morningStreak ? `${c.morningStreak} dia(s) sem celular ao acordar` : "comece pelo celular só depois",
+        pct: pct(c.morningDone, 5),
+      };
     case "metas":
       return { main: `${c.goals} meta${c.goals === 1 ? "" : "s"}`, sub: "ativas" };
     default: {
@@ -155,6 +163,8 @@ function dpContext() {
     workoutsWeek: (data.workoutSessions || []).filter((s) => (s.date || "") >= since).length,
     weight: body ? Number(body.bodyWeight ?? body.weight) || 0 : 0,
     weightDate: body && body.date ? body.date.slice(8, 10) + "/" + body.date.slice(5, 7) : "",
+    morningDone: typeof vsState === "function" ? (vsState().morning.log[today()] || []).length : 0,
+    morningStreak: typeof vsState === "function" ? vsMorningStreak(vsState().morning.log, today()) : 0,
     studyLabel:
       typeof stFmtMin === "function" && typeof stWeekStats === "function"
         ? stFmtMin(stWeekStats(st, today()).minutes)
