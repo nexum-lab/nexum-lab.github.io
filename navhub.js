@@ -328,3 +328,76 @@ window.nvQuickGo = (kind) => {
     }
   });
 })();
+
+// Hoje em seções: lembra aberta/fechada neste aparelho, mostra um resumo no cabeçalho e some quando está vazia.
+const TS_KEY = "nexum-today-sections";
+function tsState() {
+  try {
+    const v = JSON.parse(localStorage.getItem(TS_KEY) || "{}");
+    return v && typeof v === "object" ? v : {};
+  } catch (e) {
+    return {};
+  }
+}
+function tsText(id) {
+  const el = document.getElementById(id);
+  return el ? el.textContent.trim() : "";
+}
+function tsFilled(ids) {
+  return ids.filter((id) => {
+    const el = document.getElementById(id);
+    return el && el.textContent.trim() !== "";
+  }).length;
+}
+function tsSummaries() {
+  const n = tsFilled(["todayAssistant", "todayExec", "todayPlan", "todayFocus", "clToday"]);
+  const water = tsText("waterPercent");
+  const streak = tsText("cnStreak");
+  const mente = tsFilled(["todayStudy", "todayDream", "todayCheckin"]);
+  return {
+    agenda: { n, text: n ? (n === 1 ? "1 item" : n + " itens") : "" },
+    corpo: { n: 1, text: water ? "Água " + water.replace(" da meta", "") : "" },
+    mente: { n: 1, text: mente ? (mente === 1 ? "1 lembrete" : mente + " lembretes") : "" },
+    balanco: {
+      n: 1,
+      text: streak && streak !== "0" ? "Sequência de " + streak + (streak === "1" ? " dia" : " dias") : "",
+    },
+  };
+}
+function tsRender() {
+  const sums = tsSummaries();
+  for (const key of Object.keys(sums)) {
+    const box = document.getElementById("tsec-" + key);
+    if (!box) continue;
+    const sum = document.getElementById("tsSum-" + key);
+    if (sum && sum.textContent !== sums[key].text) sum.textContent = sums[key].text;
+    box.classList.toggle("ts-empty", !sums[key].n);
+  }
+}
+(function () {
+  const root = document.getElementById("page-today");
+  if (!root) return;
+  const saved = tsState();
+  root.querySelectorAll("details.today-sec").forEach((box) => {
+    const key = box.dataset.sec;
+    if (typeof saved[key] === "boolean") box.open = saved[key];
+    box.addEventListener("toggle", () => {
+      const st = tsState();
+      st[key] = box.open;
+      try {
+        localStorage.setItem(TS_KEY, JSON.stringify(st));
+      } catch (e) {}
+    });
+  });
+  let queued = false;
+  const later = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      tsRender();
+    });
+  };
+  new MutationObserver(later).observe(root, { childList: true, subtree: true, characterData: true });
+  tsRender();
+})();
