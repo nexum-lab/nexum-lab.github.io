@@ -242,35 +242,57 @@ function vsRender() {
     (v.swaps.length ? v.swaps.map((x) => vsSwapHtml(x, t0)).join("") : '<p class="meta">Nenhuma troca ainda.</p>') +
     `<form class="st-form" data-on-submit="vsAddSwap(event)"><label>Nova troca</label><div class="row" style="flex-wrap:wrap"><input name="from" required maxlength="60" placeholder="Tirar (ex.: Instagram)" style="flex:1;min-width:140px"><input name="to" required maxlength="60" placeholder="Pôr (ex.: leitura)" style="flex:1;min-width:140px"><input name="minutes" type="number" min="5" max="120" step="5" inputmode="numeric" value="10" style="width:90px"><button class="primary small" type="submit">+ Troca</button></div></form></div>`;
 }
-// Cartão da tela Hoje: manhã protegida (de manhã ou enquanto o 1º item estiver aberto) e lembrete da auditoria.
+// Cartão fixo da tela Hoje: manhã protegida em destaque, depois visão, trilha principal e troca do dia.
 function vsTodayRender() {
   const box = document.getElementById("todayVision");
   if (!box || typeof data === "undefined") return;
   const v = vsState(),
     t0 = today(),
     log = v.morning.log[t0] || [],
+    done = log.length,
+    all = done === VS_MORNING.length,
+    streak = vsMorningStreak(v.morning.log, t0),
     hour = new Date().getHours(),
+    track = v.tracks.find((t) => t.courseId && t.weeklyMin > 0) || v.tracks[0],
+    prog = track ? vsTrackProgress(track, vsSessions(), t0) : null,
+    swaps = v.swaps.filter((x) => !x.done[t0]).slice(0, 2),
     needAudit = new Date().getDay() === 0 && !v.audits[vsWeekStart(t0)],
-    activeSwaps = v.swaps.filter((x) => !x.done[t0]);
+    head = `<div class="vs-home-head"><span class="as-eyebrow">🧭 PLANO DE VIDA</span><button type="button" class="small" data-on-click="showPage('vision')">Abrir</button></div>`;
   let html = "";
-  if (!v.who && !v.tracks.length && !v.swaps.length && !Object.keys(v.morning.log).length && hour >= 12) {
-    box.innerHTML = "";
+  if (!v.who && !v.tracks.length && !v.swaps.length && !Object.keys(v.morning.log).length) {
+    box.innerHTML = `<div class="vs-home">${head}<strong>Defina quem você quer ser</strong><small class="meta">Visão de longo prazo, trilhas de estudo, manhã sem celular e trocas pequenas de hábito.</small><div class="actions"><button type="button" class="small primary" data-on-click="showPage('vision')">Começar</button></div></div>`;
     return;
   }
-  if (hour < 12 || !log.includes("phone"))
-    html += `<div class="ex-card"><span class="as-eyebrow">MANHÃ PROTEGIDA</span><strong>${log.includes("phone") ? "Boa! Sem celular ao acordar ✔" : "Celular só depois da manhã começar"}</strong><div class="vs-chips">${VS_MORNING.map(([k, l]) => `<label class="as-check"><input type="checkbox" ${log.includes(k) ? "checked" : ""} data-on-change="vsMorning('${k}',this.checked)"> ${l}</label>`).join("")}</div></div>`;
-  if (activeSwaps.length)
-    html += `<div class="ex-card"><span class="as-eyebrow">TROCA DE HOJE</span>${activeSwaps
-      .slice(0, 2)
+  // Manhã: completa depois do meio-dia vira uma linha; senão, os 5 itens grandes.
+  if (all && hour >= 12)
+    html += `<div class="vs-morning done">☀️ Manhã protegida completa ✔${streak ? ` · ${streak} dia(s) seguidos` : ""}</div>`;
+  else
+    html +=
+      `<div class="vs-morning"><div class="vs-morning-top"><b>☀️ Manhã protegida</b><span class="pill">${done}/${VS_MORNING.length}${streak ? " · 🔥 " + streak : ""}</span></div>` +
+      `<small class="meta">${log.includes("phone") ? "Sem celular ao acordar ✔ Continue." : "Os primeiros minutos do dia não são das redes sociais."}</small>` +
+      `<div class="vs-steps">${VS_MORNING.map(([k, l]) => `<button type="button" class="vs-step${log.includes(k) ? " on" : ""}" aria-pressed="${log.includes(k)}" data-on-click="vsMorningToggle('${k}')">${l}</button>`).join("")}</div></div>`;
+  if (v.who) html += `<p class="vs-who">“${esc(v.who.length > 110 ? v.who.slice(0, 107) + "…" : v.who)}”</p>`;
+  if (track)
+    html +=
+      `<div class="vs-line"><span>📚 ${esc(track.name)}</span>` +
+      (prog && prog.pct !== null
+        ? `<span class="meta">${prog.minutes}/${prog.goal} min</span></div><div class="vs-bar"><i style="width:${prog.pct}%"></i></div>`
+        : `<span class="meta">${prog ? prog.minutes : 0} min na semana</span></div>`);
+  if (swaps.length)
+    html += swaps
       .map(
         (x) =>
           `<label class="as-check"><input type="checkbox" data-on-change="vsSwapDone('${esc(x.id)}',this.checked)"> ${x.minutes} min de ${esc(x.to)} no lugar de ${esc(x.from)}</label>`,
       )
-      .join("")}</div>`;
+      .join("");
   if (needAudit)
-    html += `<div class="ex-card"><span class="as-eyebrow">DOMINGO</span><strong>Hora da auditoria de tempo</strong><small class="meta">Onde o tempo foi esta semana?</small><button type="button" class="small primary" data-on-click="showPage('vision')">Fazer agora</button></div>`;
-  box.innerHTML = html;
+    html += `<div class="vs-line"><span>🔎 Domingo: auditoria de tempo</span><button type="button" class="small primary" data-on-click="showPage('vision')">Fazer agora</button></div>`;
+  box.innerHTML = `<div class="vs-home">${head}${html}</div>`;
 }
+window.vsMorningToggle = (k) => {
+  if (!VS_MORNING.some((m) => m[0] === k)) return;
+  vsMorning(k, !(vsState().morning.log[today()] || []).includes(k));
+};
 function vsUpdate() {
   save();
   vsRender();

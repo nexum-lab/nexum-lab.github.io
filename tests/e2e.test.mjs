@@ -320,6 +320,31 @@ test('Plano de vida: trilha, manhã protegida, auditoria e troca gradual', async
   await ctx.close();
 });
 
+test('Hoje: cartão do Plano de vida com a manhã protegida em destaque', async () => {
+  const { ctx, page, problems } = await openApp();
+  await page.waitForSelector('#todayVision', { state: 'attached' });
+  // sem nada preenchido: convite
+  await page.evaluate(() => showPage('today'));
+  assert.match(await page.locator('#todayVision').innerText(), /Defina quem você quer ser/);
+  await page.evaluate(() => {
+    data.vision = vsNormalize({ who: 'Uma vendedora que lidera um time', tracks: [{ id: 't', name: 'Vendas', weeklyMin: 60 }] });
+    renderAll();
+  });
+  await page.waitForSelector('#todayVision .vs-steps');
+  assert.equal(await page.locator('#todayVision .vs-step').count(), 5);
+  assert.match(await page.locator('#todayVision').innerText(), /Uma vendedora que lidera um time/);
+  await page.click('#todayVision .vs-step[data-on-click="vsMorningToggle(\'phone\')"]');
+  await page.waitForSelector('#todayVision .vs-step.on');
+  assert.deepEqual(await page.evaluate(() => data.vision.morning.log[today()]), ['phone']);
+  assert.match(await page.locator('#todayVision').innerText(), /1\/5/);
+  await page.click('#todayVision .vs-step.on');
+  assert.deepEqual(await page.evaluate(() => data.vision.morning.log[today()]), []);
+  // o cartão também existe no painel personalizável
+  assert.ok(await page.evaluate(() => DP_CATALOG.some((c) => c.id === 'plano') && DP_PAGES.plano === 'vision'));
+  assert.deepEqual(problems.filter((p) => !/Failed to load resource/.test(p)), []);
+  await ctx.close();
+});
+
 test('Alimentação: catálogo brasileiro, meus alimentos e busca de produtos pelo nome', async () => {
   const { ctx, page, problems } = await openApp();
   await page.waitForSelector('#page-nutrition', { state: 'attached' });
