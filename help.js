@@ -227,6 +227,21 @@ const HELP_SECTIONS = [
     tip: "Comece com um único projeto financeiro claro, como reserva de emergência.",
   },
   {
+    id: "visao",
+    icon: "🧭",
+    title: "Plano de vida",
+    page: "vision",
+    where: "Explorar → Plano de vida",
+    what: "Organize a rotina em torno de quem você quer ser: visão de longo prazo, trilhas de estudo, manhã protegida, auditoria de tempo e trocas graduais.",
+    steps: [
+      "Em «Quem eu quero ser», escreva onde quer estar daqui a alguns anos. Em «Trilhas de estudo», crie uma trilha por habilidade, ligue a um curso de Estudo e defina a meta de minutos da semana. Guarde playlists e perfis de referência (links https) em cada trilha.",
+      "«Manhã protegida»: marque «Sem celular ao acordar» e os demais itens. O cartão aparece na tela Hoje de manhã e conta os dias seguidos.",
+      "«Auditoria de tempo»: uma vez por semana (o app lembra no domingo), marque o que mais roubou seu tempo, escreva o que vai cortar e o que fará no lugar e toque em «Virar troca gradual».",
+      "«Trocas graduais»: marque a troca todo dia. Só depois de uma boa semana (5 de 7 dias) o app sugere subir 5 minutos.",
+    ],
+    tip: "Tudo fica no seu aparelho e na sua conta. Nada disso é compartilhado com amigos.",
+  },
+  {
     id: "jogos",
     icon: "🎮",
     title: "Games",
