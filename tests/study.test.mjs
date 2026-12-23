@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { loadFunctions } from './load-functions.mjs';
 
 const s = loadFunctions(
-  ['stUrl', 'stAddDays', 'stFmtMin', 'stWeekStats', 'stCourseMinutes', 'stCourseProgress', 'stWeekRange', 'stWeekReport', 'stCourseReport', 'stParseEdital', 'stEditalProgress', 'stSplitTopics', 'stExamInstruction', 'stFileKind', 'stPace', 'ST_REVIEW_GAPS', 'stReviewPlan', 'stReviewsDue', 'stCanComplete', 'stAudioExt', 'stMapPath', 'stNormalize'],
+  ['stUrl', 'stAddDays', 'stFmtMin', 'stWeekStats', 'stCourseMinutes', 'stCourseProgress', 'stWeekRange', 'stWeekReport', 'stCourseReport', 'stCourseInstruction', 'stNotesLines', 'stPdfText', 'stPdfBuild', 'stParseEdital', 'stEditalProgress', 'stSplitTopics', 'stExamInstruction', 'stFileKind', 'stPace', 'ST_REVIEW_GAPS', 'stReviewPlan', 'stReviewsDue', 'stCanComplete', 'stAudioExt', 'stMapPath', 'stNormalize'],
   { URL },
   'study.js',
 );
@@ -196,4 +196,40 @@ test('stCourseReport: módulos, professor, assunto, mapas e instrução', () => 
   assert.equal(s.stCourseReport(study, 'nada'), null);
   study.courses[0].kind = 'materia';
   assert.equal(J(s.stCourseReport(study, 'c', 10)).concurso.banca, 'FCC');
+});
+
+test('stCourseInstruction: questionário, mapa mental ou os dois', () => {
+  assert.match(s.stCourseInstruction('Vendas', 15), /15 perguntas/);
+  assert.doesNotMatch(s.stCourseInstruction('Vendas', 15, 'quiz'), /Mermaid/);
+  const m = s.stCourseInstruction('Vendas', 15, 'map');
+  assert.match(m, /Mermaid/);
+  assert.doesNotMatch(m, /perguntas/);
+  const b = s.stCourseInstruction('Vendas', 15, 'both');
+  assert.match(b, /Mermaid[\s\S]*15 perguntas/);
+});
+
+test('PDF das anotações: linhas, acentos e estrutura válida', () => {
+  const study = {
+    courses: [{ id: 'c', name: 'Vendas (B2B)', kind: 'curso', notes: 'geral\nsegunda linha', totalLessons: 3 }],
+    lessons: [{ id: 'l1', courseId: 'c', title: 'Funil', module: 'Módulo 1', teacher: 'Flávio', subject: 'Prospecção', key: 'ideia', insights: 'a\nb', maps: [] }],
+    sessions: [{ courseId: 'c', lessonId: 'l1', date: '2026-12-20', minutes: 30, notes: 'n', topics: ['x'], summary: 'r' }],
+  };
+  const lines = J(s.stNotesLines(s.stCourseReport(study, 'c', 10)));
+  assert.equal(lines[0].k, 'title');
+  assert.ok(lines.some((l) => l.k === 'h1' && l.t === 'Módulo 1'));
+  assert.ok(lines.some((l) => l.k === 'label' && l.t === 'Insights'));
+  assert.equal(s.stPdfText('Ação — “ok” 😀 ✓'), 'A\u00e7\u00e3o \x97 \x93ok\x94  ');
+  assert.equal(s.stPdfText('ĉ'), '?');
+  const pdf = s.stPdfBuild(lines);
+  assert.ok(pdf.startsWith('%PDF-1.4') && pdf.endsWith('%%EOF'));
+  assert.match(pdf, /\/Count 1/);
+  assert.ok(pdf.includes('(Vendas \\(B2B\\)) Tj'));
+  const start = Number(/startxref\n(\d+)/.exec(pdf)[1]);
+  assert.ok(pdf.slice(start).startsWith('xref'));
+  // muitas linhas → várias páginas, com contagem coerente
+  const many = Array.from({ length: 300 }, (_, i) => ({ k: 'body', t: 'linha ' + i }));
+  const big = s.stPdfBuild(many);
+  const n = Number(/\/Count (\d+)/.exec(big)[1]);
+  assert.ok(n >= 4);
+  assert.equal((big.match(/\/Type \/Page /g) || []).length, n);
 });
