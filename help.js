@@ -124,7 +124,7 @@ const HELP_SECTIONS = [
       "Cadastre módulos e aulas com módulo, professor e assunto tratado.",
       "Toque em «Estudar agora» para uma sessão com cronômetro e Modo Foco. Durante a sessão, anote, liste os tópicos, escreva um resumo e envie o mapa mental (foto do caderno ou arquivo).",
       "Ao concluir uma aula, recorde sem olhar e defina uma ação prática. O app agenda revisões em 1, 3 e 7 dias.",
-      "Em «Exportar para uma IA», gere o JSON do curso (inclui os mapas em imagem) e cole numa IA para ela criar um questionário ou prova.",
+      "Em «Exportar para uma IA», gere o JSON do curso (inclui os mapas em imagem) e escolha o que a IA deve gerar (mapa mental, questionário ou os dois) e cole o JSON numa IA. O pedido já vai escrito dentro do arquivo.",
       "Matérias de concurso têm checklist do edital: cole os tópicos e marque o que já estudou.",
     ],
     tip: "O «Resumo da semana», na lista de cursos, exporta um JSON da semana por matéria, ótimo para fechar o domingo.",

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { loadFunctions } from './load-functions.mjs';
 
 const s = loadFunctions(
-  ['stUrl', 'stAddDays', 'stFmtMin', 'stWeekStats', 'stCourseMinutes', 'stCourseProgress', 'stWeekRange', 'stWeekReport', 'stCourseReport', 'stParseEdital', 'stEditalProgress', 'stSplitTopics', 'stExamInstruction', 'stFileKind', 'stPace', 'ST_REVIEW_GAPS', 'stReviewPlan', 'stReviewsDue', 'stCanComplete', 'stAudioExt', 'stMapPath', 'stNormalize'],
+  ['stUrl', 'stAddDays', 'stFmtMin', 'stWeekStats', 'stCourseMinutes', 'stCourseProgress', 'stWeekRange', 'stWeekReport', 'stCourseReport', 'stCourseInstruction', 'stParseEdital', 'stEditalProgress', 'stSplitTopics', 'stExamInstruction', 'stFileKind', 'stPace', 'ST_REVIEW_GAPS', 'stReviewPlan', 'stReviewsDue', 'stCanComplete', 'stAudioExt', 'stMapPath', 'stNormalize'],
   { URL },
   'study.js',
 );
@@ -196,4 +196,14 @@ test('stCourseReport: módulos, professor, assunto, mapas e instrução', () => 
   assert.equal(s.stCourseReport(study, 'nada'), null);
   study.courses[0].kind = 'materia';
   assert.equal(J(s.stCourseReport(study, 'c', 10)).concurso.banca, 'FCC');
+});
+
+test('stCourseInstruction: questionário, mapa mental ou os dois', () => {
+  assert.match(s.stCourseInstruction('Vendas', 15), /15 perguntas/);
+  assert.doesNotMatch(s.stCourseInstruction('Vendas', 15, 'quiz'), /Mermaid/);
+  const m = s.stCourseInstruction('Vendas', 15, 'map');
+  assert.match(m, /Mermaid/);
+  assert.doesNotMatch(m, /perguntas/);
+  const b = s.stCourseInstruction('Vendas', 15, 'both');
+  assert.match(b, /Mermaid[\s\S]*15 perguntas/);
 });

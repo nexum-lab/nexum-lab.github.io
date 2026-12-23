@@ -173,7 +173,17 @@ function stWeekReport(study, todayKey, courseId, nQuestions) {
   };
 }
 // Relatório completo de um curso (tudo o que foi estudado, por módulo), com os mapas mentais em base64 quando carregados.
-function stCourseReport(study, courseId, nQuestions) {
+// Pedido para a IA: questionário, mapa mental ou os dois (padrão: questionário).
+function stCourseInstruction(name, qn, goal) {
+  const base = `Com base neste JSON do curso «${name}» (módulos, professor, assunto, anotações, resumos e os mapas mentais em imagem base64)`,
+    quiz = `crie um questionário de ${qn} perguntas sobre o que estudei. Misture múltipla escolha, resposta curta e um caso prático. Faça uma pergunta por vez, espere minha resposta, corrija e explique. No final, dê uma nota e diga o que devo revisar.`,
+    map = `monte um mapa mental do conteúdo: o tema do curso no centro, um ramo por módulo e, dentro de cada um, os conceitos, técnicas, exemplos e ações práticas que anotei. Entregue em dois formatos: (1) um bloco de código Mermaid com «mindmap» que eu possa colar em um visualizador e (2) o mesmo conteúdo em tópicos indentados.`,
+    tail = " Se faltar conteúdo, avise em vez de inventar.";
+  if (goal === "map") return `${base}, ${map}${tail}`;
+  if (goal === "both") return `${base}, faça duas coisas. Primeiro, ${map} Depois, ${quiz}${tail}`;
+  return `${base}, ${quiz}${tail}`;
+}
+function stCourseReport(study, courseId, nQuestions, goal) {
   const s = study || {},
     courses = Array.isArray(s.courses) ? s.courses : [],
     c = courses.find((x) => x && x.id === courseId);
@@ -239,7 +249,7 @@ function stCourseReport(study, courseId, nQuestions) {
     })),
     instrucao_para_ia: exam
       ? stExamInstruction(exam, c.name, qn).replace("na semana", "até agora")
-      : `Com base neste JSON do curso «${c.name}» (módulos, professor, assunto, anotações, resumos e os mapas mentais em imagem base64), crie um questionário de ${qn} perguntas sobre o que estudei. Misture múltipla escolha, resposta curta e um caso prático. Faça uma pergunta por vez, espere minha resposta, corrija e explique. No final, dê uma nota e diga o que devo revisar. Se faltar conteúdo para alguma pergunta, avise em vez de inventar.`,
+      : stCourseInstruction(c.name, qn, goal),
   };
 }
 function stCourseMinutes(sessions, courseId) {
@@ -380,6 +390,7 @@ function stWriteTimer(t) {
   } catch {}
 }
 let stDuration = 45;
+let stGoal = "both"; // o que a IA deve gerar ao exportar o curso: quiz | map | both
 let stView = ""; // id do curso aberto na página exclusiva (vazio = lista de cursos)
 const stOpen = new Set(); // aulas abertas (a tela é redesenhada a cada salvamento)
 document.addEventListener(
@@ -626,7 +637,14 @@ function stRender() {
         .map((m) => `<option value="${esc(m)}">`)
         .join("")}</datalist>` +
       `<div class="row"><input name="subject" required maxlength="120" placeholder="Assunto tratado (ex.: Funil de vendas)"><button class="primary small" type="submit">+ Aula</button></div></form></div>` +
-      `<div class="card"><h3>📤 Exportar para uma IA</h3><p class="meta">Gera um JSON com tudo o que você estudou neste curso (módulos, professor, assunto, anotações, resumos) e os mapas mentais em imagem, para a IA montar o questionário.</p>` +
+      `<div class="card"><h3>📤 Exportar para uma IA</h3><p class="meta">Gera um JSON com tudo o que você estudou neste curso (módulos, professor, assunto, anotações, resumos) e os mapas mentais em imagem, para a IA montar o mapa mental e o questionário. Anote tudo nos campos de cada aula («Insights», «Ideia principal», «Recordar sem olhar»).</p>` +
+      `<label>O que a IA deve gerar</label><select data-on-change="stSetGoal(this.value)">${[
+        ["both", "Mapa mental + questionário"],
+        ["map", "Só o mapa mental"],
+        ["quiz", "Só o questionário"],
+      ]
+        .map(([v, t]) => `<option value="${v}"${v === stGoal ? " selected" : ""}>${t}</option>`)
+        .join("")}</select>` +
       `<label>Questões</label><select data-on-change="stSetExamQ(this.value)">${[10, 20, 30, 40].map((n) => `<option value="${n}"${n === s.examQ ? " selected" : ""}>${n}</option>`).join("")}</select>` +
       `<label class="as-check"><input type="checkbox" id="stIncMaps" checked> Incluir os mapas mentais (imagens)</label>` +
       `<div class="actions"><button type="button" class="small primary" data-on-click="stExportCourse()">⬇ Exportar JSON</button><button type="button" class="small" data-on-click="stCopyCourse()">📋 Copiar para o chat</button></div></div>` +
@@ -688,7 +706,7 @@ async function stBlobToDataUrl(blob) {
 async function stCourseJson(withMaps) {
   const s = stState(),
     id = stView || s.selected,
-    rep = stCourseReport(s, id, s.examQ);
+    rep = stCourseReport(s, id, s.examQ, stGoal);
   if (!rep) return null;
   if (withMaps && sb) {
     let budget = 12 * 1024 * 1024;
@@ -993,6 +1011,9 @@ window.stToggleEdital = (id, v) => {
   e.at = v ? today() : "";
   save();
   stRender();
+};
+window.stSetGoal = (v) => {
+  if (["both", "map", "quiz"].includes(v)) stGoal = v;
 };
 window.stSetExamQ = (v) => {
   const n = Number(v);
