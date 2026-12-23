@@ -647,7 +647,7 @@ function stRender() {
         .join("")}</select>` +
       `<label>Questões</label><select data-on-change="stSetExamQ(this.value)">${[10, 20, 30, 40].map((n) => `<option value="${n}"${n === s.examQ ? " selected" : ""}>${n}</option>`).join("")}</select>` +
       `<label class="as-check"><input type="checkbox" id="stIncMaps" checked> Incluir os mapas mentais (imagens)</label>` +
-      `<div class="actions"><button type="button" class="small primary" data-on-click="stExportCourse()">⬇ Exportar JSON</button><button type="button" class="small" data-on-click="stCopyCourse()">📋 Copiar para o chat</button></div></div>` +
+      `<div class="actions"><button type="button" class="small primary" data-on-click="stExportCourse()">⬇ Exportar JSON</button><button type="button" class="small" data-on-click="stCopyCourse()">📋 Copiar para o chat</button><button type="button" class="small" data-on-click="stExportPdf()">📄 PDF das minhas anotações</button></div><p class="meta">O PDF reúne tudo o que você anotou, em ordem de módulo e aula, para reler e relembrar o conteúdo. Para a IA, envie o JSON (ele já leva as mesmas anotações em texto); se quiser, anexe o PDF também.</p></div>` +
       `<div class="card"><div class="actions"><button type="button" class="small danger" data-on-click="stDeleteCourse('${view.id}')">Excluir curso</button></div></div>`;
     return;
   }
@@ -701,6 +701,141 @@ async function stBlobToDataUrl(blob) {
     r.onerror = () => rej(r.error);
     r.readAsDataURL(blob);
   });
+}
+// ---------- PDF das anotações (gerado no aparelho, sem biblioteca) ----------
+// Linhas do PDF a partir do relatório do curso: [{ t: texto, k: "title" | "h1" | "h2" | "label" | "body" | "gap" }].
+function stNotesLines(rep) {
+  const out = [],
+    add = (k, t) => out.push({ k, t: String(t || "") }),
+    field = (label, v) => {
+      const t = String(v || "").trim();
+      if (!t) return;
+      add("label", label);
+      t.split(/\r?\n/).forEach((p) => add("body", p));
+    };
+  if (!rep || !rep.curso) return out;
+  add("title", rep.curso.nome || "Curso");
+  add(
+    "body",
+    `${rep.curso.aulas_concluidas || 0} de ${rep.curso.total_aulas || 0} aulas concluídas · ${rep.curso.minutos_estudados || 0} min estudados`,
+  );
+  if (String(rep.anotacoes_gerais_do_curso || "").trim()) {
+    add("h1", "Anotações gerais");
+    String(rep.anotacoes_gerais_do_curso)
+      .split(/\r?\n/)
+      .forEach((p) => add("body", p));
+  }
+  for (const m of rep.modulos || []) {
+    add("h1", m.modulo || "Aulas");
+    for (const a of m.aulas || []) {
+      add("h2", a.titulo + (a.concluida ? "  (concluída)" : ""));
+      if (a.professor || a.assunto) add("body", [a.professor, a.assunto].filter(Boolean).join(" · "));
+      field("Ideia principal", a.ideia_principal);
+      field("Insights", a.insights);
+      field("O que lembro sem olhar", a.recordacao_sem_olhar);
+      field("Ação para aplicar", a.acao_para_aplicar);
+      field("Resultado", a.resultado);
+    }
+  }
+  const ses = (rep.sessoes || []).filter((x) => x.anotacoes || x.resumo || (x.topicos && x.topicos.length));
+  if (ses.length) {
+    add("h1", "Sessões de estudo");
+    for (const x of ses) {
+      add("h2", `${x.data || ""} · ${x.aula || "sessão"} · ${x.minutos || 0} min`);
+      if (x.topicos && x.topicos.length) field("Tópicos", x.topicos.join(", "));
+      field("Resumo", x.resumo);
+      field("Anotações", x.anotacoes);
+    }
+  }
+  return out;
+}
+// Texto Unicode → bytes WinAnsi (um caractere por byte); o que não existe vira «?» e emojis somem.
+function stPdfText(s) {
+  const map = { "–": 150, "—": 151, "‘": 145, "’": 146, "“": 147, "”": 148, "•": 149, "…": 133, "€": 128 };
+  let o = "";
+  for (const ch of String(s || "").normalize("NFC")) {
+    const c = ch.codePointAt(0);
+    if (c === 9) o += "    ";
+    else if (c < 32) o += " ";
+    else if (map[ch]) o += String.fromCharCode(map[ch]);
+    else if (c < 127 || (c >= 160 && c < 256)) o += ch;
+    else if (c > 0xffff || (c >= 0x2190 && c <= 0x2bff) || (c >= 0xfe00 && c <= 0xfe0f) || c === 0x200d) continue;
+    else o += "?";
+  }
+  return o;
+}
+// Monta o PDF (A4, Helvetica) e devolve uma string «binária» (cada caractere = 1 byte).
+function stPdfBuild(lines, measure) {
+  const W = 595,
+    H = 842,
+    M = 50,
+    maxW = W - 2 * M,
+    st = {
+      title: { f: "F2", s: 20, lead: 26, before: 0, after: 6 },
+      h1: { f: "F2", s: 14, lead: 20, before: 16, after: 4 },
+      h2: { f: "F2", s: 11.5, lead: 16, before: 10, after: 2 },
+      label: { f: "F2", s: 9.5, lead: 13, before: 5, after: 0 },
+      body: { f: "F1", s: 10.5, lead: 14, before: 0, after: 0 },
+    },
+    width = (t, s, bold) => (typeof measure === "function" ? measure(t, s, bold) : t.length * s * (bold ? 0.56 : 0.5)),
+    pages = [];
+  let cur = [],
+    y = H - M;
+  const newPage = () => {
+    if (cur.length) pages.push(cur);
+    cur = [];
+    y = H - M;
+  };
+  for (const ln of lines) {
+    const k = st[ln.k];
+    if (!k) continue;
+    const txt = stPdfText(ln.t),
+      bold = k.f === "F2",
+      words = txt.split(/ +/),
+      rows = [];
+    let row = "";
+    for (const w of words) {
+      const t = row ? row + " " + w : w;
+      if (width(t, k.s, bold) <= maxW || !row) row = t;
+      else {
+        rows.push(row);
+        row = w;
+      }
+    }
+    rows.push(row);
+    if (y - k.before - k.lead < M + (ln.k === "h1" || ln.k === "h2" || ln.k === "label" ? 2 * k.lead : 0)) newPage();
+    else y -= k.before;
+    for (const r of rows) {
+      if (y - k.lead < M) newPage();
+      y -= k.lead;
+      if (r) cur.push(`BT /${k.f} ${k.s} Tf ${M} ${y.toFixed(1)} Td (${r.replace(/([\\()])/g, "\\$1")}) Tj ET`);
+    }
+    y -= k.after;
+  }
+  if (cur.length || !pages.length) pages.push(cur);
+  const objs = [];
+  objs[1] = "<< /Type /Catalog /Pages 2 0 R >>";
+  const kids = pages.map((_, i) => `${5 + i * 2} 0 R`).join(" ");
+  objs[2] = `<< /Type /Pages /Kids [${kids}] /Count ${pages.length} >>`;
+  objs[3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
+  objs[4] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
+  pages.forEach((p, i) => {
+    const body = p.join("\n");
+    objs[5 + i * 2] =
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${6 + i * 2} 0 R >>`;
+    objs[6 + i * 2] = `<< /Length ${body.length} >>\nstream\n${body}\nendstream`;
+  });
+  let pdf = "%PDF-1.4\n";
+  const offs = [];
+  for (let i = 1; i < objs.length; i++) {
+    offs[i] = pdf.length;
+    pdf += `${i} 0 obj\n${objs[i]}\nendobj\n`;
+  }
+  const xref = pdf.length;
+  pdf += `xref\n0 ${objs.length}\n0000000000 65535 f \n`;
+  for (let i = 1; i < objs.length; i++) pdf += String(offs[i]).padStart(10, "0") + " 00000 n \n";
+  pdf += `trailer\n<< /Size ${objs.length} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+  return pdf;
 }
 // Monta o JSON do curso; baixa as imagens dos mapas (até ~12 MB no total) e as incorpora em base64.
 async function stCourseJson(withMaps) {
@@ -761,6 +896,43 @@ window.stExportCourse = async () => {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
   toast("JSON baixado.", "ok");
+};
+window.stExportPdf = async () => {
+  const s = stState(),
+    id = stView || s.selected,
+    rep = stCourseReport(s, id, s.examQ, stGoal);
+  if (!rep) return;
+  const ctx = document.createElement("canvas").getContext("2d"),
+    measure = (t, size, bold) => {
+      ctx.font = `${bold ? "bold " : ""}${size}px Helvetica, Arial, sans-serif`;
+      return ctx.measureText(t).width;
+    },
+    pdf = stPdfBuild(stNotesLines(rep), measure),
+    bytes = new Uint8Array(pdf.length);
+  for (let i = 0; i < pdf.length; i++) bytes[i] = pdf.charCodeAt(i) & 255;
+  const slug = String(rep.curso.nome || "curso")
+      .normalize("NFD")
+      .replace(/[^\w]+/g, "-")
+      .toLowerCase()
+      .slice(0, 24),
+    file = new File([bytes], `anotacoes-${slug}-${today()}.pdf`, { type: "application/pdf" });
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: "Anotações do curso" });
+      return;
+    }
+  } catch (e) {
+    if (e && e.name === "AbortError") return;
+  }
+  const url = URL.createObjectURL(file),
+    a = document.createElement("a");
+  a.href = url;
+  a.download = file.name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  toast("PDF baixado.", "ok");
 };
 window.stCopyCourse = async () => {
   const inc = document.getElementById("stIncMaps"),
