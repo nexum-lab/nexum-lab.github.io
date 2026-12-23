@@ -787,3 +787,10 @@ body.no-mentor [data-area="mentor"],body.no-mentor [data-page="mentor"],body.no-
   border: 1.5px solid color-mix(in srgb, var(--c1) 30%, var(--line)); background: color-mix(in srgb, var(--c0), var(--ink) 6%);
 }
 .nv-chip-edit { opacity: 0.8; }
+
+/* Plano de vida */
+.vs-chips{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0}
+.vs-bar{height:8px;border-radius:99px;background:rgba(127,127,127,.2);overflow:hidden;margin:8px 0 4px}
+.vs-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#7c3aed,#22c55e)}
+.vs-links{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.vs-links a{text-decoration:none}

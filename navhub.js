@@ -34,6 +34,7 @@ function nvCatalog(isAdmin) {
       items: [
         { page: "goals", icon: "🎯", label: "Metas" },
         { page: "exec", icon: "⚑", label: "Execução" },
+        { page: "vision", icon: "🧭", label: "Plano de vida" },
         { page: "study", icon: "📖", label: "Estudo" },
         { page: "books", icon: "📚", label: "Biblioteca" },
         { page: "dream", icon: "✨", label: "Sonhos" },

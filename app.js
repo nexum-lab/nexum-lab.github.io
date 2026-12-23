@@ -1574,6 +1574,7 @@ function renderToday() {
   if (typeof asRender === "function") asRender();
   if (typeof exTodayRender === "function") exTodayRender();
   if (typeof stTodayRender === "function") stTodayRender();
+  if (typeof vsTodayRender === "function") vsTodayRender();
   if (typeof dpRender === "function") dpRender();
   if (typeof drTodayRender === "function") drTodayRender();
 }
@@ -4407,6 +4408,8 @@ function renderAll() {
     pfRender();
   if (pageVisible("friends") && typeof amRender === "function") amRender();
   if (pageVisible("screens") && typeof tvRender === "function") tvRender();
+  if (pageVisible("vision") && typeof vsRender === "function" && !document.activeElement?.closest?.("#page-vision"))
+    vsRender();
   if (pageVisible("games") && typeof gmRender === "function") gmRender();
   if (pageVisible("friend") && typeof fpRender === "function") fpRender();
   if (pageVisible("gratitude")) renderGratitude();

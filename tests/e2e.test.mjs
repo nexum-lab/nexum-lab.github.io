@@ -270,6 +270,56 @@ test('Finanças: dívida com juros/parcela e meta com prazo aparecem nas listas 
   await ctx.close();
 });
 
+test('Plano de vida: trilha, manhã protegida, auditoria e troca gradual', async () => {
+  const { ctx, page, problems } = await openApp();
+  await page.waitForSelector('#page-vision', { state: 'attached' });
+  await page.evaluate(() => {
+    data.study = stNormalize({ courses: [{ id: 'c1', name: 'Curso de vendas', kind: 'curso' }], sessions: [{ courseId: 'c1', lessonId: '', date: today(), minutes: 30 }] });
+    showPage('vision');
+  });
+  await page.waitForSelector('#vsRoot .vs-chips');
+  await page.fill('#vsRoot textarea', 'Uma vendedora que lidera um time');
+  await page.press('#vsRoot textarea', 'Tab');
+  assert.equal(await page.evaluate(() => data.vision.who), 'Uma vendedora que lidera um time');
+  await page.fill('#vsRoot form[data-on-submit="vsAddTrack(event)"] input[name=name]', 'Vendas');
+  await page.fill('#vsRoot form[data-on-submit="vsAddTrack(event)"] input[name=weeklyMin]', '60');
+  await page.click('#vsRoot form[data-on-submit="vsAddTrack(event)"] button');
+  await page.waitForSelector('#vsRoot .vs-track');
+  await page.selectOption('#vsRoot .vs-track select[data-on-change^="vsTrackCourse"]', 'c1');
+  await page.waitForSelector('#vsRoot .vs-bar');
+  assert.match(await page.locator('#vsRoot .vs-track').innerText(), /30 de 60 min esta semana \(50%\)/);
+  await page.fill('#vsRoot .vs-track input[name=url]', 'http://ruim.com');
+  await page.click('#vsRoot .vs-track form button');
+  assert.equal(await page.evaluate(() => data.vision.tracks[0].playlists.length), 0);
+  await page.fill('#vsRoot .vs-track input[name=t]', 'Vendas B2B');
+  await page.fill('#vsRoot .vs-track input[name=url]', 'https://www.youtube.com/playlist?list=abc');
+  await page.click('#vsRoot .vs-track form button');
+  await page.waitForSelector('#vsRoot .vs-links a[href^="https://www.youtube.com"]');
+  // manhã protegida
+  await page.click('#vsRoot [data-on-change="vsMorning(\'phone\',this.checked)"]');
+  assert.deepEqual(await page.evaluate(() => data.vision.morning.log[today()]), ['phone']);
+  assert.match(await page.locator('#vsRoot').innerText(), /1 dia\(s\) seguido\(s\) sem celular/);
+  // auditoria vira troca
+  await page.click('#vsRoot [data-on-change="vsAuditToggle(\'social\',this.checked)"]');
+  await page.fill('#vsRoot input[data-on-change^="vsAuditText(\'from\'"]', '10 min de Instagram');
+  await page.press('#vsRoot input[data-on-change^="vsAuditText(\'from\'"]', 'Tab');
+  await page.fill('#vsRoot input[data-on-change^="vsAuditText(\'to\'"]', 'leitura');
+  await page.press('#vsRoot input[data-on-change^="vsAuditText(\'to\'"]', 'Tab');
+  await page.click('#vsRoot [data-on-click="vsAuditToSwap()"]');
+  await page.waitForSelector('#vsRoot [data-on-change^="vsSwapDone("]');
+  await page.click('#vsRoot [data-on-change^="vsSwapDone("]');
+  const v = await page.evaluate(() => data.vision);
+  assert.equal(v.swaps.length, 1);
+  assert.equal(v.swaps[0].to, 'leitura');
+  assert.equal(v.swaps[0].done[await page.evaluate(() => today())], true);
+  assert.deepEqual(Object.values(v.audits)[0].waste, ['social']);
+  // aparece em Explorar e o cartão de hoje existe
+  await page.evaluate(() => showPage('explore'));
+  assert.match(await page.locator('#exRoot').innerText(), /Plano de vida/);
+  assert.deepEqual(problems.filter((p) => !/Failed to load resource/.test(p)), []);
+  await ctx.close();
+});
+
 test('Alimentação: catálogo brasileiro, meus alimentos e busca de produtos pelo nome', async () => {
   const { ctx, page, problems } = await openApp();
   await page.waitForSelector('#page-nutrition', { state: 'attached' });
