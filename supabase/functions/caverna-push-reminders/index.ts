@@ -3,6 +3,7 @@ import webpush from "https://esm.sh/web-push@3.6.7";
 import { dueNudges, nudgePrefs } from "./nudges.ts";
 import { summaryTime } from "./sleep.ts";
 import { wallPushDecision, wallPushText } from "./wall.ts";
+import { newSignups, signupPushText } from "./signups.ts";
 import { adminAlerts, daysInactive, dueBlocks, pendingWarnPush } from "./inactivity.ts";
 
 const corsHeaders = {
@@ -107,6 +108,16 @@ async function inactivityRoutine(sb: any) {
   const nowIso = new Date(nowMs).toISOString();
   const label = (r: any) => r.email || "uma conta";
 
+  // Cadastros novos que o app não conseguiu avisar na hora (rede, app fechado): o Cron avisa.
+  for (const r of newSignups(rows ?? [], adminIds)) {
+    const { data: claimed } = await sb.from("caverna_access").update({ signup_notified_at: nowIso })
+      .eq("user_id", r.user_id).is("signup_notified_at", null).select("user_id");
+    if (!claimed?.length) continue;
+    let delivered = 0;
+    for (const id of adminIds) delivered += await pushTo(sb, id, "Novo cadastro", signupPushText(r.email));
+    if (!delivered) await sb.from("caverna_access").update({ signup_notified_at: null }).eq("user_id", r.user_id);
+  }
+
   for (const r of dueBlocks(rows ?? [], nowMs, adminIds)) {
     await sb.from("caverna_access").update({ status: "blocked", blocked_at: nowIso }).eq("user_id", r.user_id).eq("status", "approved");
     for (const id of adminIds) await pushTo(sb, id, "Conta bloqueada", `${label(r)} foi bloqueada por inatividade (o prazo do aviso venceu).`);
@@ -166,6 +177,32 @@ Deno.serve(async (req) => {
       const { data: me } = await sb.from("caverna_profiles").select("display_name, username").eq("user_id", from).maybeSingle();
       const delivered = await pushTo(sb, to, "Nexum Lab", wallPushText(me?.display_name || (me?.username ? "@" + me.username : "")));
       if (!delivered) await sb.from("caverna_wall").update({ pushed_at: null }).eq("id", msg!.id);
+      return json({ ok: true, delivered });
+    }
+
+    // Cadastro novo: a conta pendente avisa o administrador assim que abre a tela de espera. Conferimos no banco
+    // que quem chamou tem um pedido pendente ainda não avisado; o aviso nunca depende do que o app enviar.
+    if (body?.action === "signup_request") {
+      const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), {
+        status, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+      const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+      if (!token) return json({ error: "Autenticação necessária." }, 401);
+      const { data: authData, error: authError } = await sb.auth.getUser(token);
+      if (authError || !authData?.user) return json({ error: "Sessão inválida." }, 401);
+      const uid = authData.user.id;
+      const { data: row, error: rowError } = await sb.from("caverna_access").select("user_id, email, status, signup_notified_at")
+        .eq("user_id", uid).maybeSingle();
+      if (rowError) return json({ ok: true, skipped: "no_column" });
+      const { data: admins } = await sb.from("caverna_admins").select("user_id");
+      const adminIds: string[] = (admins ?? []).map((a: any) => String(a.user_id));
+      if (!row || !newSignups([row], adminIds).length) return json({ ok: true, skipped: "nothing_to_notify" });
+      const { data: claimed } = await sb.from("caverna_access").update({ signup_notified_at: new Date().toISOString() })
+        .eq("user_id", uid).is("signup_notified_at", null).eq("status", "pending").select("user_id");
+      if (!claimed?.length) return json({ ok: true, skipped: "already" });
+      let delivered = 0;
+      for (const id of adminIds) delivered += await pushTo(sb, id, "Novo cadastro", signupPushText(row.email));
+      if (!delivered) await sb.from("caverna_access").update({ signup_notified_at: null }).eq("user_id", uid);
       return json({ ok: true, delivered });
     }
 

@@ -669,6 +669,7 @@ test('Conta pendente vê a tela de espera e não carrega o app', async () => {
   assert.match(await page.locator('#acGate h2').innerText(), /Aguardando aprovação/);
   assert.equal(await page.locator('#appShell').isVisible(), false);
   assert.equal(await page.evaluate(() => window.__store.upserts), 0);
+  assert.ok(await page.evaluate(() => window.__invokes.includes('caverna-push-reminders:signup_request')));
   assert.deepEqual(problems.filter(p => !/Failed to load resource/.test(p)), []);
   await ctx.close();
 });

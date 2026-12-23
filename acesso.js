@@ -35,6 +35,8 @@ function acShowGate(status, user) {
   if (!box) return;
   document.getElementById("authScreen").style.display = "none";
   document.getElementById("appShell").style.display = "none";
+  if (status === "pending" && typeof sb !== "undefined" && sb.functions)
+    sb.functions.invoke("caverna-push-reminders", { body: { action: "signup_request" } }).catch(() => {});
   box.querySelector("h2").textContent = t.title;
   box.querySelector("p").textContent = t.text;
   box.classList.remove("hidden");
