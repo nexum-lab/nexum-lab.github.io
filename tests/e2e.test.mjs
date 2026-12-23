@@ -104,6 +104,7 @@ test('Hoje em seções: Agenda e Corpo abertas, Mente e Balanço fechadas, e a e
   assert.deepEqual(await open(), { agenda: true, corpo: true, mente: false, balanco: false });
   await page.locator('#tsec-mente > summary').click();
   assert.equal((await open()).mente, true);
+  await page.waitForFunction(() => (localStorage.getItem('nexum-today-sections') || '').includes('"mente":true'));
   await page.reload();
   await page.waitForSelector('#appShell', { state: 'visible' });
   assert.equal((await open()).mente, true);
