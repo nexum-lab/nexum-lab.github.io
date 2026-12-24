@@ -348,12 +348,12 @@ test('Hoje: cartão do Plano de vida com a manhã protegida em destaque', async 
     renderAll();
   });
   await page.waitForSelector('#todayVision .vs-steps');
-  assert.equal(await page.locator('#todayVision .vs-step').count(), 5);
+  assert.equal(await page.locator('#todayVision .vs-step').count(), 6);
   assert.match(await page.locator('#todayVision').innerText(), /Uma vendedora que lidera um time/);
   await page.click('#todayVision .vs-step[data-on-click="vsMorningToggle(\'phone\')"]');
   await page.waitForSelector('#todayVision .vs-step.on');
   assert.deepEqual(await page.evaluate(() => data.vision.morning.log[today()]), ['phone']);
-  assert.match(await page.locator('#todayVision').innerText(), /1\/5/);
+  assert.match(await page.locator('#todayVision').innerText(), /1\/6/);
   await page.click('#todayVision .vs-step.on');
   assert.deepEqual(await page.evaluate(() => data.vision.morning.log[today()]), []);
   // o cartão também existe no painel personalizável

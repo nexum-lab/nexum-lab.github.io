@@ -6,6 +6,7 @@
 const VS_MORNING = [
   ["phone", "📵 Sem celular ao acordar"],
   ["rise", "🚿 Levantar e lavar o rosto"],
+  ["water", "🧊 Copo de água gelada"],
   ["light", "☀️ Luz natural"],
   ["coffee", "☕ Café sem pressa"],
   ["read", "📖 Leitura"],
