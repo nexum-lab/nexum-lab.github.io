@@ -25,6 +25,7 @@ function nvCatalog(isAdmin) {
       items: [
         { page: "training", icon: "💪", label: "Treinos" },
         { page: "nutrition", icon: "🍽️", label: "Alimentação" },
+        { page: "meds", icon: "💊", label: "Medicação" },
         { page: "physical", icon: "📏", label: "Evolução física" },
       ],
     },

@@ -242,6 +242,20 @@ const HELP_SECTIONS = [
     tip: "Tudo fica no seu aparelho e na sua conta. Nada disso é compartilhado com amigos.",
   },
   {
+    id: "medicacao",
+    icon: "💊",
+    title: "Medicação",
+    page: "meds",
+    where: "Explorar → Corpo → Medicação",
+    what: "Cadastre remédios seus ou de outra pessoa, com dose, horários e estoque. O app avisa no horário e cobra a cada 5 minutos até você marcar.",
+    steps: [
+      "Em «Novo remédio», informe o nome, a dose, quantos comprimidos por vez, os horários e os dias da semana. Para dar o remédio a outra pessoa, escreva o nome dela em «Para quem».",
+      "No horário chega um push. Marque «Tomei» (ou «Dei»), «Adiar 15 min» ou «Pular hoje» na tela Hoje ou na tela Medicação. Enquanto você não marcar, o aviso se repete a cada 5 minutos, por até 1 hora.",
+      "Informe o estoque para o app descontar a cada dose e avisar quando restarem poucos dias.",
+    ],
+    tip: "Ative as notificações em Configurações. É um lembrete, não orientação médica. Remédios nunca são compartilhados com amigos; se quiser, esconda o nome do remédio no aviso.",
+  },
+  {
     id: "jogos",
     icon: "🎮",
     title: "Games",

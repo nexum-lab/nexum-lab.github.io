@@ -4,6 +4,7 @@ import { dueNudges, nudgePrefs } from "./nudges.ts";
 import { summaryTime } from "./sleep.ts";
 import { wallPushDecision, wallPushText } from "./wall.ts";
 import { newSignups, signupPushText } from "./signups.ts";
+import { dueMedNudges } from "./meds.ts";
 import { adminAlerts, daysInactive, dueBlocks, pendingWarnPush } from "./inactivity.ts";
 
 const corsHeaders = {
@@ -311,6 +312,34 @@ Deno.serve(async (req) => {
         }
       } catch (e) {
         console.error("Erro nos avisos do dia:", e); failed++;
+      }
+
+      // Medicação: aviso no horário e cobrança a cada 5 minutos até marcar. Isolado: nunca derruba os lembretes abaixo.
+      try {
+        if (dueMedNudges(now, payload, new Set()).length) {
+          const { data: medRows } = await sb.from("caverna_push_med_log")
+            .select("dose_key, stage").eq("user_id", user.user_id).eq("dose_date", now.date);
+          const medSent = new Set<string>((medRows ?? []).map((r: any) => `${r.dose_key}|${r.stage}`));
+          for (const n of dueMedNudges(now, payload, medSent)) {
+            const { error: medLogError } = await sb.from("caverna_push_med_log")
+              .insert({ user_id: user.user_id, dose_date: now.date, dose_key: n.key, stage: n.stage });
+            if (medLogError) {
+              if (medLogError.code === "23505") { skipped++; continue; }
+              console.error("Erro ao registrar aviso de medicação:", medLogError); failed++; continue;
+            }
+            const delivered = await sendToUser(sb, user.user_id, subscriptions, n.title, n.body);
+            sent += delivered;
+            if (!delivered) {
+              await sb.from("caverna_push_med_log").delete()
+                .eq("user_id", user.user_id).eq("dose_date", now.date).eq("dose_key", n.key).eq("stage", n.stage);
+            } else {
+              await sb.from("caverna_push_med_log").update({ sent_at: new Date().toISOString() })
+                .eq("user_id", user.user_id).eq("dose_date", now.date).eq("dose_key", n.key).eq("stage", n.stage);
+            }
+          }
+        }
+      } catch (e) {
+        console.error("Erro nos avisos de medicação:", e); failed++;
       }
 
       // Envia o lembrete original exatamente no horário configurado.
