@@ -113,6 +113,31 @@ test('Hoje em seções: Agenda e Corpo abertas, Mente e Balanço fechadas, e a e
   await ctx.close();
 });
 
+test('Medicação: cadastra remédio, mostra a dose em Hoje, marca «Tomei» e desconta o estoque', async () => {
+  const { ctx, page, problems } = await openApp();
+  await page.waitForSelector('#appShell', { state: 'visible' });
+  await page.evaluate(() => showPage('meds'));
+  await page.waitForSelector('#mdRoot form');
+  await page.fill('#mdRoot input[name=name]', 'Losartana');
+  await page.fill('#mdRoot input[name=dose]', '50 mg');
+  await page.fill('#mdRoot input[name=forWho]', 'Mãe');
+  await page.fill('#mdRoot input[name=t1]', '00:01');
+  await page.fill('#mdRoot input[name=stock]', '10');
+  await page.click('#mdRoot button[type=submit]');
+  await page.waitForSelector('#mdRoot .md-item');
+  assert.match(await page.locator('#mdRoot .md-item').innerText(), /Losartana 50 mg/);
+  assert.deepEqual(await page.evaluate(() => data.meds.list.map((m) => [m.name, m.forWho, m.times, m.stock])), [['Losartana', 'Mãe', ['00:01'], 10]]);
+  await page.evaluate(() => showPage('today'));
+  await page.evaluate(() => document.querySelectorAll('details.today-sec').forEach((d) => { d.open = true; }));
+  await page.waitForSelector('#todayMeds .md-dose');
+  await page.click('#todayMeds [data-on-click^="mdDose"][data-on-click$="\'taken\')"]');
+  await page.waitForSelector('#todayMeds .md-taken, #todayMeds p.meta');
+  assert.equal(await page.evaluate(() => data.meds.list[0].stock), 9);
+  assert.equal(await page.evaluate(() => Object.values(data.meds.log[today()])[0].s), 'taken');
+  assert.deepEqual(problems.filter((p) => !/Failed to load resource/.test(p)), []);
+  await ctx.close();
+});
+
 test('tela de login carrega sem violações de CSP nem erros', async () => {
   const { ctx, page, problems } = await openApp(false);
   await page.route('**/*supabase.co/**', r => r.abort());

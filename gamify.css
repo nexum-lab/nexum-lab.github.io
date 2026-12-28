@@ -2061,3 +2061,36 @@ body.no-mentor [data-on-click="rvAskMentor()"] {
 .today-sec.ts-empty {
   display: none;
 }
+
+/* Medicação */
+.md-dose {
+  margin: 10px 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.md-dose-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.md-dose .actions {
+  margin-top: 8px;
+}
+.md-due {
+  border-color: var(--c1);
+  box-shadow: 0 0 0 1px var(--c1) inset;
+}
+.md-missed {
+  border-color: #e0a030;
+}
+.md-taken,
+.md-skipped {
+  opacity: 0.7;
+}
+.md-low {
+  margin-top: 8px;
+  font-size: 14px;
+}
