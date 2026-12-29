@@ -59,13 +59,13 @@ function obHabitSuggestions() {
 function obTourItems() {
   return [
     ["☀️", "Hoje", "Seus hábitos do dia, a água e o placar, tudo num só lugar."],
-    ["💪", "Treino", "Fichas, execução com cronômetro de descanso, histórico e progressão de cargas."],
-    ["🥗", "Alimentação", "Refeições do dia com lembretes para você não esquecer de comer."],
-    ["💰", "Finanças", "Renda, despesas, dívidas e metas, com um plano para sair do aperto."],
-    ["📚", "Biblioteca", "Seus livros, páginas lidas, resenhas e mapas mentais."],
-    ["🎓", "Estudo", "Cursos, sessões de foco, revisões espaçadas e modo concurso."],
-    ["✨", "Sonhos", "Descreva seus sonhos, gere a imagem e lembre-se do que prometeu fazer."],
-    ["🎯", "Metas e revisão", "Objetivos com prazo e uma revisão semanal para ajustar a rota."],
+    ["💪", "Treino", "Fichas, execução com cronômetro de descanso, histórico e progressão de cargas.", "training"],
+    ["🥗", "Alimentação", "Refeições do dia com lembretes para você não esquecer de comer.", "nutrition"],
+    ["💰", "Finanças", "Renda, despesas, dívidas e metas, com um plano para sair do aperto.", "finance"],
+    ["📚", "Biblioteca", "Seus livros, páginas lidas, resenhas e mapas mentais.", "books"],
+    ["🎓", "Estudo", "Cursos, sessões de foco, revisões espaçadas e modo concurso.", "study"],
+    ["✨", "Sonhos", "Descreva seus sonhos, gere a imagem e lembre-se do que prometeu fazer.", "dream"],
+    ["🎯", "Metas e revisão", "Objetivos com prazo e uma revisão semanal para ajustar a rota.", "goals"],
   ];
 }
 
@@ -78,11 +78,27 @@ function obShiftTime(time, deltaMin) {
 }
 
 /* ---------- tela ---------- */
-const OB_STEPS = 8;
+// Etapas na ordem; as que dependem de um módulo desligado em «O que você quer usar?» são puladas.
+function obOrder() {
+  const on = (id) => typeof ob === "undefined" || !ob || !ob.off.includes(id);
+  return [
+    "name",
+    "mods",
+    on("habits") && "habits",
+    on("nutrition") && "water",
+    on("training") && "train",
+    "sleep",
+    on("nutrition") && "cal",
+    "profile",
+    "tour",
+  ].filter(Boolean);
+}
+const obKey = () => obOrder()[ob.step];
 let ob = null;
 function obFresh() {
   return {
     step: 0,
+    off: [],
     name: (typeof dpState === "function" && dpState().name) || "",
     habits: ["", "", ""],
     waterL: 3,
@@ -131,19 +147,31 @@ function obRender() {
     box.innerHTML = "";
     return;
   }
+  const order = obOrder(),
+    key = order[ob.step];
   const dots = Array.from(
-    { length: OB_STEPS },
+    { length: order.length },
     (_, i) => `<i class="${i === ob.step ? "on" : i < ob.step ? "done" : ""}"></i>`,
   ).join("");
   const chips = (arr, cur, fn) =>
     `<div class="st-chips">${arr.map((n) => `<button type="button" class="small${n === cur ? " primary" : ""}" data-on-click="${fn}(${n})">${n}</button>`).join("")}</div>`;
   let body = "";
-  if (ob.step === 0)
+  if (key === "name")
     body =
       `<div class="ob-emoji">👋</div><h2>Bem-vindo ao Nexum Lab</h2>` +
-      `<p class="sub">Em 1 minuto vamos deixar o app com a sua cara: 3 hábitos, sua meta de água, seus treinos e o seu perfil.</p>` +
+      `<p class="sub">Em 1 minuto vamos deixar o app com a sua cara: o que você quer usar, 3 hábitos, sua meta de água, seus treinos e o seu perfil.</p>` +
       `<label for="obName">Como você quer ser chamado?</label><input id="obName" maxlength="30" placeholder="Seu nome" value="${esc(ob.name)}">`;
-  else if (ob.step === 1)
+  else if (key === "mods")
+    body =
+      `<div class="ob-emoji">🧩</div><h2>O que você quer usar?</h2>` +
+      `<p class="sub">Deixe ligado só o que faz sentido para você. O que você desligar fica escondido, e dá para mudar quando quiser em Você → Personalizar o app.</p>` +
+      (typeof MO_MODULES !== "undefined"
+        ? MO_MODULES.map(
+            (m) =>
+              `<label class="as-check ob-mod"><input type="checkbox" ${ob.off.includes(m.id) ? "" : "checked"} data-on-change="obMod('${m.id}',this.checked)"> <span><b>${m.icon} ${esc(m.title)}</b><small class="meta">${esc(m.desc)}</small></span></label>`,
+          ).join("")
+        : "");
+  else if (key === "habits")
     body =
       `<div class="ob-emoji">✅</div><h2>Quais 3 hábitos você quer cultivar?</h2>` +
       `<p class="sub">Comece pequeno: é melhor manter 3 hábitos simples do que desistir de 10.</p>` +
@@ -156,14 +184,14 @@ function obRender() {
       `<small class="meta">Sugestões (toque para usar):</small><div class="st-chips">${obHabitSuggestions()
         .map((t) => `<button type="button" class="small" data-on-click="obSuggest('${esc(t)}')">${esc(t)}</button>`)
         .join("")}</div>`;
-  else if (ob.step === 2)
+  else if (key === "water")
     body =
       `<div class="ob-emoji">💧</div><h2>Qual é a sua meta de água por dia?</h2>` +
       `<p class="sub">Uma referência comum é cerca de 35 ml por kg de peso. Escolha uma meta que você consiga cumprir.</p>` +
       chips([2, 2.5, 3, 3.5, 4], ob.waterL, "obWater") +
       `<label for="obWaterIn">Ou digite em litros</label><input id="obWaterIn" inputmode="decimal" value="${esc(String(ob.waterL).replace(".", ","))}">` +
       `<label class="as-check"><input type="checkbox" id="obMkWater" ${ob.mkWater ? "checked" : ""}> Criar o hábito «Beber a meta de água» (marca sozinho quando você bater a meta)</label>`;
-  else if (ob.step === 3)
+  else if (key === "train")
     body =
       `<div class="ob-emoji">💪</div><h2>Quantas vezes por semana você treina?</h2>` +
       `<p class="sub">Use o número que você realmente consegue manter.</p>` +
@@ -171,12 +199,12 @@ function obRender() {
       (ob.tpw > 0
         ? `<label class="as-check"><input type="checkbox" id="obMkTrain" ${ob.mkTrain ? "checked" : ""}> Criar o hábito «Treinar» nesses dias da semana</label>`
         : "");
-  else if (ob.step === 4)
+  else if (key === "sleep")
     body =
       `<div class="ob-emoji">🌙</div><h2>A que horas você costuma dormir?</h2>` +
       `<p class="sub">O resumo do seu dia chega 30 minutos antes de dormir, e o «Feche o dia» 1 hora antes. Quem trabalha à noite pode colocar o horário de manhã.</p>` +
       `<label for="obSleep">Hora de dormir</label><input id="obSleep" type="time" value="${esc(ob.sleep)}">`;
-  else if (ob.step === 5) {
+  else if (key === "cal") {
     const c = ob.cl,
       opt = (list, cur) =>
         `<option value="">Selecione</option>` +
@@ -190,7 +218,7 @@ function obRender() {
       `<label for="obClWeight">Peso (kg)</label><input id="obClWeight" type="number" inputmode="decimal" step="0.1" value="${esc(c.weight)}">` +
       `<label for="obClActivity">Nível de atividade</label><select id="obClActivity">${opt(clActivities(), c.activity)}</select>` +
       `<label for="obClGoal">Objetivo</label><select id="obClGoal">${opt(clGoals(), c.goal)}</select>`;
-  } else if (ob.step === 6)
+  } else if (key === "profile")
     body =
       `<div class="ob-emoji">🙂</div><h2>Seu perfil</h2>` +
       `<p class="sub">Uma foto e um @ para seus amigos te encontrarem. Você escolhe depois o que compartilhar, e tudo começa desligado.</p>` +
@@ -206,13 +234,14 @@ function obRender() {
     body =
       `<div class="ob-emoji">🚀</div><h2>O que você encontra no app</h2>` +
       obTourItems()
+        .filter((x) => !x[3] || !ob.off.includes(x[3]))
         .map(
           ([i, t, d]) =>
             `<div class="ob-tour"><span>${i}</span><div><b>${esc(t)}</b><small class="meta">${esc(d)}</small></div></div>`,
         )
         .join("") +
       `<p class="meta">Dúvida em qualquer tela? Toque em «Como usar» para ver o guia.</p>`;
-  const last = ob.step === OB_STEPS - 1;
+  const last = ob.step === order.length - 1;
   box.innerHTML =
     `<div class="ob-card"><div class="ob-dots">${dots}</div><div class="ob-body">${body}</div>` +
     `<div class="actions ob-actions">${ob.step > 0 ? '<button type="button" data-on-click="obBack()">← Voltar</button>' : '<button type="button" class="small" data-on-click="obSkipAll()">Pular tudo</button>'}` +
@@ -226,20 +255,25 @@ window.obOpen = () => {
 };
 window.obNext = (skip) => {
   if (!skip) obSync();
-  else if (ob.step === 1) ob.habits = ["", "", ""];
-  if (!skip && ob.step === 5) {
+  else if (obKey() === "habits") ob.habits = ["", "", ""];
+  if (!skip && obKey() === "cal") {
     const c = ob.cl;
     const filled = c.sex || c.age || c.height || c.weight || c.activity || c.goal;
     if (filled && clValid(c)) return toast(clValid(c) + " Ou toque em «Pular esta etapa».");
   }
-  if (!skip && ob.step === 6 && ob.username && pfUsernameError(ob.username)) return toast(pfUsernameError(ob.username));
-  if (ob.step < OB_STEPS - 1) ob.step++;
+  if (!skip && obKey() === "profile" && ob.username && pfUsernameError(ob.username))
+    return toast(pfUsernameError(ob.username));
+  if (ob.step < obOrder().length - 1) ob.step++;
   obRender();
 };
 window.obBack = () => {
   obSync();
   if (ob.step > 0) ob.step--;
   obRender();
+};
+window.obMod = (id, on) => {
+  obSync();
+  ob.off = on ? ob.off.filter((x) => x !== id) : [...new Set([...ob.off, id])];
 };
 window.obSuggest = (t) => {
   obSync();
@@ -300,19 +334,24 @@ window.obFinish = async () => {
   // 1) nome, hábitos, água e treinos
   if (ob.name && typeof dpState === "function") dpState().name = ob.name;
   data.habits = data.habits || [];
-  for (const h of obBuildHabits(ob.habits, ob.tpw, ob.mkTrain, ob.mkWater, today()))
-    if (!data.habits.some((x) => String(x.name).toLowerCase() === h.name.toLowerCase())) data.habits.push(h);
+  const useHabits = !ob.off.includes("habits"),
+    useTrain = !ob.off.includes("training"),
+    useNutrition = !ob.off.includes("nutrition");
+  if (typeof moNormalize === "function") data.modules = moNormalize({ off: ob.off }); // o que ficou desligado só some; nada é apagado
+  if (useHabits)
+    for (const h of obBuildHabits(ob.habits, ob.tpw, useTrain && ob.mkTrain, useNutrition && ob.mkWater, today()))
+      if (!data.habits.some((x) => String(x.name).toLowerCase() === h.name.toLowerCase())) data.habits.push(h);
   data.water = data.water || { goalMl: 3000, daily: {} };
-  data.water.goalMl = Math.round(ob.waterL * 1000);
+  if (useNutrition) data.water.goalMl = Math.round(ob.waterL * 1000);
   data.profile = data.profile || {};
-  data.profile.trainingPerWeek = ob.tpw;
+  if (useTrain) data.profile.trainingPerWeek = ob.tpw;
   if (obShiftTime(ob.sleep, 0)) {
     data.profile.sleepTime = ob.sleep;
     const prefs = rtNudgePrefs(data.nudgePrefs);
     prefs.close = { on: true, time: obShiftTime(ob.sleep, -60) };
     data.nudgePrefs = prefs;
   }
-  if (!clValid(ob.cl)) {
+  if (useNutrition && !clValid(ob.cl)) {
     data.nutritionProfile = { ...ob.cl };
     clApply(ob.cl);
   }

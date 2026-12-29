@@ -772,6 +772,8 @@ test('Boas-vindas: conta nova cria 3 hábitos, meta de água e treino; conta com
   await page.waitForSelector('#obOverlay', { state: 'visible' });
   await page.fill('#obName', 'Ana');
   await page.click('#obOverlay [data-on-click="obNext()"]');
+  await page.waitForSelector('#obOverlay .ob-mod');
+  await page.click('#obOverlay [data-on-click="obNext()"]');
   await page.fill('#obH0', 'Ler 10 páginas');
   await page.fill('#obH1', 'Meditar');
   await page.locator('#obOverlay [data-on-click="obSuggest(\'Dormir cedo\')"]').click();
@@ -1267,5 +1269,28 @@ test('Navegação: barra de 5 abas, Explorar com busca e fixados, Você e regist
   assert.equal(await page.locator('#quickSheet.open').count(), 0);
   await page.waitForSelector('#gmRoot #gmTitle');
   assert.deepEqual(problems.filter(p => !/Failed to load resource/.test(p)), []);
+  await ctx.close();
+});
+
+test('Boas-vindas: desligar módulos pula as etapas deles e grava a escolha sem apagar nada', async () => {
+  const { ctx, page } = await openApp(true, FAKE_SUPABASE, true);
+  await page.waitForSelector('#obOverlay', { state: 'visible' });
+  await page.fill('#obName', 'Ana');
+  await page.click('#obOverlay [data-on-click="obNext()"]');
+  await page.locator('#obOverlay [data-on-change="obMod(\'training\',this.checked)"]').uncheck();
+  await page.locator('#obOverlay [data-on-change="obMod(\'nutrition\',this.checked)"]').uncheck();
+  await page.click('#obOverlay [data-on-click="obNext()"]');
+  assert.ok(await page.locator('#obH0').count());
+  await page.fill('#obH0', 'Meditar');
+  await page.click('#obOverlay [data-on-click="obNext()"]');
+  assert.ok(await page.locator('#obSleep').count(), 'água e treino pulados: vai direto para dormir');
+  await page.click('#obOverlay [data-on-click="obNext(true)"]');
+  await page.click('#obOverlay [data-on-click="obNext(true)"]');
+  await page.waitForSelector('#obOverlay [data-on-click="obFinish()"]');
+  await page.click('#obOverlay [data-on-click="obFinish()"]');
+  await page.waitForSelector('#obOverlay', { state: 'hidden' });
+  const r = await page.evaluate(() => ({ off: data.modules.off, habits: data.habits.map((h) => h.name) }));
+  assert.deepEqual(r.off.sort(), ['nutrition', 'training']);
+  assert.deepEqual(r.habits, ['Meditar']);
   await ctx.close();
 });
