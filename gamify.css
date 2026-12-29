@@ -2144,3 +2144,12 @@ html.mo-off-finance [data-mod="finance"] {
   height: 22px;
   flex: none;
 }
+
+/* Boas-vindas: escolha dos módulos */
+.ob-mod {
+  align-items: flex-start;
+  margin: 8px 0;
+}
+.ob-mod small {
+  display: block;
+}
