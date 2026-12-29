@@ -1,3 +1,4 @@
+import { offModules } from "./modules.ts";
 // Avisos do dia (plano da manhã, dia parado, fechamento): lógica pura, sem rede nem banco.
 // Testada em tests/nudges.test.mjs. O app grava as preferências em payload.nudgePrefs.
 
@@ -89,7 +90,8 @@ export function dueNudges(now: Now, payload: any, prefs: NudgePrefs, alreadySent
     }
   }
 
-  if (inWindow("idle")) {
+  const off = offModules(payload);
+  if (inWindow("idle") && !off.has("habits")) {
     const scheduled = habits.filter((h) => isScheduled(h, now.weekday));
     const anyDone = scheduled.some((h) => !!checks[`${now.date}_${h.id}`]);
     if (scheduled.length > 0 && !anyDone) {
@@ -115,10 +117,12 @@ export function dueNudges(now: Now, payload: any, prefs: NudgePrefs, alreadySent
     }
   }
   out.push(...assistantNudges(now, payload, alreadySent));
-  out.push(...ruleNudges(now, payload, alreadySent));
-  out.push(...reviewNudges(now, payload, alreadySent));
-  out.push(...weeklyStudyNudges(now, payload, alreadySent));
-  out.push(...dreamNudges(now, payload, alreadySent));
+  if (!off.has("exec")) out.push(...ruleNudges(now, payload, alreadySent));
+  if (!off.has("study")) {
+    out.push(...reviewNudges(now, payload, alreadySent));
+    out.push(...weeklyStudyNudges(now, payload, alreadySent));
+  }
+  if (!off.has("dream")) out.push(...dreamNudges(now, payload, alreadySent));
   return out;
 }
 

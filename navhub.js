@@ -52,7 +52,9 @@ function nvCatalog(isAdmin) {
     },
     { id: "dinheiro", title: "Dinheiro", items: [{ page: "independencia", icon: "💰", label: "Finanças" }] },
   ];
-  return groups;
+  // Módulos ocultos em «Personalizar o app» não aparecem; grupo sem itens some.
+  if (typeof moPageOn !== "function") return groups;
+  return groups.map((g) => ({ ...g, items: g.items.filter((i) => moPageOn(i.page)) })).filter((g) => g.items.length);
 }
 function nvAllItems(isAdmin) {
   return nvCatalog(isAdmin).flatMap((g) => g.items);
@@ -166,7 +168,14 @@ function nvYouRender() {
     (p.username ? `<div class="meta">@${esc(p.username)}</div>` : "") +
     (p.bio ? `<p>${esc(p.bio)}</p>` : "") +
     `<span class="pill">🔥 ${streak} ${streak === 1 ? "dia seguido" : "dias seguidos"}</span></div>` +
-    `<div class="yo-stats">${stat(c.workouts, "treinos na semana")}${stat(c.books, "livros lidos")}${stat(c.games, "jogos zerados no ano")}</div>` +
+    `<div class="yo-stats">${[
+      ["training", stat(c.workouts, "treinos na semana")],
+      ["books", stat(c.books, "livros lidos")],
+      ["games", stat(c.games, "jogos zerados no ano")],
+    ]
+      .filter(([pg]) => typeof moPageOn !== "function" || moPageOn(pg))
+      .map((x) => x[1])
+      .join("")}</div>` +
     `<div class="actions yo-actions"><button type="button" class="small primary" data-on-click="showPage('settings')">${hasProfile ? "Editar perfil" : "Criar meu perfil"}</button>` +
     `<button type="button" class="small" data-on-click="fpOpen('${me}', true)">👀 Como meus amigos me veem</button>` +
     `<button type="button" class="small" data-on-click="fpOpen('${me}')">💬 Meu mural${unread ? ` <span class="tab-badge inline">${unread}</span>` : ""}</button></div>` +
@@ -176,13 +185,17 @@ function nvYouRender() {
       ["screens", "🎬", "Filmes e séries"],
       ["games", "🎮", "Jogos"],
     ]
+      .filter(([pg]) => typeof moPageOn !== "function" || moPageOn(pg))
       .map(
         ([pg, ic, l]) =>
           `<button type="button" class="ex-tile" data-on-click="showPage('${pg}')"><span class="ex-ic" aria-hidden="true">${ic}</span><span>${l}</span></button>`,
       )
       .join("") +
     `</div><h3 class="ex-h">Conta</h3><div class="ex-grid">` +
-    `<button type="button" class="ex-tile" data-on-click="showPage('independencia')"><span class="ex-ic" aria-hidden="true">💰</span><span>Finanças</span></button>` +
+    (typeof moPageOn !== "function" || moPageOn("independencia")
+      ? `<button type="button" class="ex-tile" data-on-click="showPage('independencia')"><span class="ex-ic" aria-hidden="true">💰</span><span>Finanças</span></button>`
+      : "") +
+    `<button type="button" class="ex-tile" data-on-click="showPage('modules')"><span class="ex-ic" aria-hidden="true">🧩</span><span>Personalizar o app</span></button>` +
     (admin
       ? `<button type="button" class="ex-tile" data-on-click="showPage('mentor')"><span class="ex-ic" aria-hidden="true">🧠</span><span>Mentor</span></button>` +
         `<button type="button" class="ex-tile" data-on-click="showPage('admin')"><span class="ex-ic" aria-hidden="true">♙</span><span>Administração</span></button>`
@@ -308,13 +321,18 @@ window.nvQuickGo = (kind) => {
       return typeof gmNew === "function" && gmNew();
   }
 };
-(function () {
+function nvQuickRefresh() {
   const s = nvSheet();
   if (s)
-    s.querySelector(".more-grid").innerHTML = NV_QUICK.map(
-      ([k, ic, l]) =>
-        `<button type="button" class="more-item" data-on-click="nvQuickGo('${k}')"><span class="mi" aria-hidden="true">${ic}</span><span>${l}</span></button>`,
-    ).join("");
+    s.querySelector(".more-grid").innerHTML = NV_QUICK.filter(([k]) => typeof moQuickOn !== "function" || moQuickOn(k))
+      .map(
+        ([k, ic, l]) =>
+          `<button type="button" class="more-item" data-on-click="nvQuickGo('${k}')"><span class="mi" aria-hidden="true">${ic}</span><span>${l}</span></button>`,
+      )
+      .join("");
+}
+(function () {
+  nvQuickRefresh();
   document.addEventListener("click", (e) => {
     if (e.target.closest("[data-qa-close]")) window.nvQuickClose();
   });
@@ -347,17 +365,19 @@ function tsText(id) {
 function tsFilled(ids) {
   return ids.filter((id) => {
     const el = document.getElementById(id);
-    return el && el.textContent.trim() !== "";
+    if (!el || el.textContent.trim() === "") return false;
+    return !(el.dataset.mod && typeof moOn === "function" && !moOn(el.dataset.mod)); // módulo oculto não conta
   }).length;
 }
 function tsSummaries() {
   const n = tsFilled(["todayAssistant", "todayExec", "todayPlan", "todayFocus", "clToday"]);
-  const water = tsText("waterPercent");
-  const streak = tsText("cnStreak");
+  const on = (id) => typeof moOn !== "function" || moOn(id);
+  const water = on("nutrition") ? tsText("waterPercent") : "";
+  const streak = on("habits") ? tsText("cnStreak") : "";
   const mente = tsFilled(["todayStudy", "todayDream", "todayCheckin"]);
   return {
     agenda: { n, text: n ? (n === 1 ? "1 item" : n + " itens") : "" },
-    corpo: { n: 1, text: water ? "Água " + water.replace(" da meta", "") : "" },
+    corpo: { n: on("training") || on("nutrition") ? 1 : 0, text: water ? "Água " + water.replace(" da meta", "") : "" },
     mente: { n: 1, text: mente ? (mente === 1 ? "1 lembrete" : mente + " lembretes") : "" },
     balanco: {
       n: 1,

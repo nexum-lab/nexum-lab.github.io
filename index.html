@@ -75,7 +75,7 @@
 <section id="page-today">
   <header class="today-head">
   <div><span class="dashboard-eyebrow"><i></i> NEXUM LAB · HOJE</span><h2 id="todayGreeting">Olá.</h2><p class="sub" id="todayDate"></p><p class="today-quote" id="todayQuote"></p></div>
-  <span class="streak-chip zero" id="streakChip"></span>
+  <span class="streak-chip zero" id="streakChip" data-mod="habits"></span>
 </header>
   <div id="acBanner"></div>
   <div id="acWarn"></div>
@@ -85,41 +85,41 @@
 <div id="gmHero" class="gm-hero"></div>
 <button type="button" class="rc-entry hp-entry" data-on-click="helpOpen()">📖 Como usar o app · guia de cada função</button>
 <button type="button" class="rc-entry" data-on-click="rcOpen()">📊 Recap do mês · treino, corpo e hábitos</button>
-<div id="todayVision"></div>
-<div class="today-progress"><div class="today-progress-top"><strong><span id="doneCount">0</span><small>/<span id="totalCount">0</span> rituais</small></strong><span class="meta">Execução do dia <b id="percentCount">0%</b></span></div>
+<div id="todayVision" data-mod="vision"></div>
+<div class="today-progress" data-mod="habits"><div class="today-progress-top"><strong><span id="doneCount">0</span><small>/<span id="totalCount">0</span> rituais</small></strong><span class="meta">Execução do dia <b id="percentCount">0%</b></span></div>
 <div class="day-progress" role="progressbar" aria-label="Execução do dia" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="dayProgress"><i id="dayProgressBar"></i></div></div>
-  <div class="grid"><div class="card span12 habits-card"><div class="row"><h3>Compromissos de hoje</h3><button class="small" data-on-click="showPage('habits')">Gerenciar hábitos</button></div><div id="todayHabits"></div></div></div>
+  <div class="grid"><div class="card span12 habits-card" data-mod="habits"><div class="row"><h3>Compromissos de hoje</h3><button class="small" data-on-click="showPage('habits')">Gerenciar hábitos</button></div><div id="todayHabits"></div></div></div>
 <details class="today-sec" id="tsec-agenda" data-sec="agenda" open>
 <summary><span class="ts-ic" aria-hidden="true">📅</span><span class="ts-t">Agenda</span><span class="ts-sum" id="tsSum-agenda"></span></summary>
 <div class="ts-body">
-<div id="todayMeds"></div>
+<div id="todayMeds" data-mod="meds"></div>
 <div id="todayAssistant"></div>
-<div id="todayExec"></div>
+<div id="todayExec" data-mod="exec"></div>
 <div id="todayPlan"></div>
-<div id="todayFocus"></div>
-<div id="clToday"></div>
+<div id="todayFocus" data-mod="exec"></div>
+<div id="clToday" data-mod="nutrition"></div>
 </div></details>
 <details class="today-sec" id="tsec-corpo" data-sec="corpo" open>
 <summary><span class="ts-ic" aria-hidden="true">💪</span><span class="ts-t">Corpo</span><span class="ts-sum" id="tsSum-corpo"></span></summary>
 <div class="ts-body">
-<div id="todayWorkout"></div>
-<div class="grid"><div class="card span12 water-card"><div class="water-card-heading"><div><span class="water-eyebrow">HIDRATAÇÃO</span><h3>Água de hoje</h3></div><span class="water-glass" aria-hidden="true">💧</span></div><div class="water-total"><strong id="waterConsumed">0 ml</strong><span id="waterGoalLabel">de 3.000 ml</span></div><div class="water-track"><i id="waterProgressBar"></i></div><div class="water-progress-meta"><span id="waterPercent">0% da meta</span><span id="waterRemaining">Faltam 3.000 ml</span></div><div class="water-quick-add"><button type="button" data-on-click="addWater(250)">+250 ml</button><button type="button" data-on-click="addWater(500)">+500 ml</button><button type="button" data-on-click="addWater(1000)">+1 litro</button></div><form id="waterCustomForm" class="water-custom-form"><input id="waterCustomAmount" type="number" min="1" max="5000" step="1" inputmode="numeric" placeholder="Outra quantidade (ml)"><button type="submit" class="primary">Adicionar</button></form><details class="water-goal-settings"><summary>Alterar minha meta diária</summary><form id="waterGoalForm"><label for="waterGoalInput">Meta diária (litros)</label><div class="water-goal-edit"><input id="waterGoalInput" type="number" min="0.25" max="10" step="0.25" value="3"><button type="submit">Salvar meta</button></div></form></details><p class="meta" id="waterStatus" aria-live="polite">Cada copo conta. Bora hidratar!</p></div></div>
+<div id="todayWorkout" data-mod="training"></div>
+<div class="grid"><div class="card span12 water-card" data-mod="nutrition"><div class="water-card-heading"><div><span class="water-eyebrow">HIDRATAÇÃO</span><h3>Água de hoje</h3></div><span class="water-glass" aria-hidden="true">💧</span></div><div class="water-total"><strong id="waterConsumed">0 ml</strong><span id="waterGoalLabel">de 3.000 ml</span></div><div class="water-track"><i id="waterProgressBar"></i></div><div class="water-progress-meta"><span id="waterPercent">0% da meta</span><span id="waterRemaining">Faltam 3.000 ml</span></div><div class="water-quick-add"><button type="button" data-on-click="addWater(250)">+250 ml</button><button type="button" data-on-click="addWater(500)">+500 ml</button><button type="button" data-on-click="addWater(1000)">+1 litro</button></div><form id="waterCustomForm" class="water-custom-form"><input id="waterCustomAmount" type="number" min="1" max="5000" step="1" inputmode="numeric" placeholder="Outra quantidade (ml)"><button type="submit" class="primary">Adicionar</button></form><details class="water-goal-settings"><summary>Alterar minha meta diária</summary><form id="waterGoalForm"><label for="waterGoalInput">Meta diária (litros)</label><div class="water-goal-edit"><input id="waterGoalInput" type="number" min="0.25" max="10" step="0.25" value="3"><button type="submit">Salvar meta</button></div></form></details><p class="meta" id="waterStatus" aria-live="polite">Cada copo conta. Bora hidratar!</p></div></div>
 </div></details>
 <details class="today-sec" id="tsec-mente" data-sec="mente">
 <summary><span class="ts-ic" aria-hidden="true">🧠</span><span class="ts-t">Mente</span><span class="ts-sum" id="tsSum-mente"></span></summary>
 <div class="ts-body">
-<div id="todayStudy"></div>
-<div id="todayDream"></div>
+<div id="todayStudy" data-mod="study"></div>
+<div id="todayDream" data-mod="dream"></div>
 <div id="todayCheckin"></div>
-<div class="grid"><div class="card span12"><h3>Registro rápido</h3><p class="meta">Uma coisa pela qual sou grato hoje</p><textarea id="quickGratitude" placeholder="Escreva aqui..."></textarea><button class="primary" id="saveQuickGratitude">Registrar gratidão</button><p class="meta" id="gratitudeStatus"></p></div></div>
+<div class="grid"><div class="card span12" data-mod="gratitude"><h3>Registro rápido</h3><p class="meta">Uma coisa pela qual sou grato hoje</p><textarea id="quickGratitude" placeholder="Escreva aqui..."></textarea><button class="primary" id="saveQuickGratitude">Registrar gratidão</button><p class="meta" id="gratitudeStatus"></p></div></div>
 </div></details>
 <details class="today-sec" id="tsec-balanco" data-sec="balanco">
 <summary><span class="ts-ic" aria-hidden="true">📈</span><span class="ts-t">Balanço</span><span class="ts-sum" id="tsSum-balanco"></span></summary>
 <div class="ts-body">
-<div id="todayGoal"></div>
+<div id="todayGoal" data-mod="goals"></div>
 <div id="todayClosing"></div>
-<div id="todayReviewNudge"></div>
-<div class="grid"><div class="card span12 constancy-card" id="constancyCard"><div class="row"><h3>Constância</h3><span class="meta">últimos 30 dias</span></div>
+<div id="todayReviewNudge" data-mod="review"></div>
+<div class="grid"><div class="card span12 constancy-card" id="constancyCard" data-mod="habits"><div class="row"><h3>Constância</h3><span class="meta">últimos 30 dias</span></div>
    <div class="cn-stats"><div class="cn-stat"><strong id="cnStreak">0</strong><span>dias seguidos</span></div><div class="cn-stat"><strong id="cnBest">0</strong><span>melhor sequência</span></div><div class="cn-stat"><strong id="cnRate">0%</strong><span>hábitos cumpridos</span></div></div>
    <div class="actions" style="margin-bottom:8px"><button type="button" class="small" data-on-click="soStoryOpen('streak')">📸 Story da sequência</button></div>
    <div class="cn-grid" id="constancyGrid" role="list" aria-label="Mapa dos últimos 30 dias"></div>
@@ -316,6 +316,10 @@
 <h2>Configurações</h2><p class="sub">Ajuste seus lembretes e exporte seus dados para manter uma cópia.</p>
 <div class="grid"><div class="card span12" id="profileCard"><h3>Meu perfil</h3><p class="meta">Seu @, sua foto e o que você aceita mostrar aos amigos. Nada é compartilhado sem você ligar.</p><div id="pfRoot"></div><div class="actions" style="margin-top:10px"><button type="button" class="small" data-on-click="obOpen()">👋 Refazer a configuração inicial</button></div></div><div class="card span12" id="assistantSettings"><h3>Assistente</h3><p class="meta">Seus blocos do dia. Ao iniciar um bloco, o app abre o atalho do iPhone que liga o Modo Foco. <b>Como criar o atalho:</b> app Atalhos → + → ação “Definir Foco” (escolha o Foco e “Ativar”) → dê o nome igual ao campo abaixo (ex.: Foco Leitura). Na ação final, você pode adicionar “Abrir URL” com o endereço do app para voltar sozinho.</p><div id="asSettings"></div></div><div class="card span12" id="themeHub"><h3>Cores do app</h3><p class="meta">Personalize tudo: o fundo, a cor da fonte e 2 cores de destaque — a primária (botões, ícones, bordas) e a secundária (degradês e brilhos). Fica salvo neste aparelho.</p><div id="themePresets" class="theme-presets"></div><p class="meta">Fundo</p><div id="themeBgs" class="theme-presets"></div><p class="meta">Fonte</p><div id="themeFonts" class="theme-presets"></div><div class="theme-pickers"><label for="themeC3">Fonte<input id="themeC3" type="color" value="#f1eef7"></label><label for="themeC0">Fundo<input id="themeC0" type="color" value="#09090d"></label><label for="themeC1">Primária<input id="themeC1" type="color" value="#a875f5"></label><label for="themeC2">Secundária<input id="themeC2" type="color" value="#7c3aed"></label><div class="theme-preview" aria-hidden="true"></div><button type="button" id="themeApply" class="primary" disabled>Aplicar</button><button type="button" id="themeReset" class="small">Restaurar padrão</button></div><p id="themeStatus" class="meta" role="status"></p></div><div class="card span6"><h3>Lembretes</h3><p class="meta">Ative as notificações push para receber lembretes no dispositivo.</p><button id="notifyPermission">Permitir notificações</button> <button id="pushSubscribe" class="primary">Ativar lembretes push</button><p id="notifyStatus" class="meta" role="status"></p></div><div class="card span12" id="nudgeCard"><h3>Avisos do dia</h3><p class="meta">Mensagens no celular para você não deixar o dia passar. Precisam dos lembretes push ativados neste aparelho. Horário de Brasília.</p><div class="nudge-row"><label for="sleepTime"><strong>Hora de dormir</strong><small>O resumo do dia chega 30 min antes; o «Feche o dia», 1 h antes.</small></label><input id="sleepTime" type="time"></div><div id="nudgeRows" class="nudge-rows"></div><p class="meta" id="nudgeNote"></p></div><div class="card span6"><h3>Dados</h3><p class="meta">Seus registros são sincronizados com a sua conta e também ficam salvos neste aparelho. Exporte uma cópia (.json) como backup ou importe um backup para restaurar.</p><div class="data-actions"><button id="exportBtn" class="small">Exportar dados</button><button id="importBtn" class="small">Importar dados</button><input id="importFile" type="file" accept="application/json" class="hidden"></div><button id="clearData" class="danger">Apagar todos os dados</button></div></div>
 </section>
+<section id="page-modules" class="hidden">
+<h2>Personalizar o app</h2><p class="sub">Ligue só o que você vai usar. O que você desligar fica escondido, com os dados guardados.</p>
+<div id="moRoot"></div>
+</section>
 <section id="page-meds" class="hidden">
 <h2>Medicação</h2><p class="sub">Remédios seus ou de outra pessoa, com aviso no horário e cobrança até você marcar.</p>
 <div id="mdRoot"></div>
@@ -417,6 +421,7 @@
 <script src="./alimentos.js"></script>
 <script src="./visao.js"></script>
 <script src="./meds.js"></script>
+<script src="./modulos.js"></script>
 <script src="./dream.js"></script>
 <script src="./exec.js"></script>
 </body></html>

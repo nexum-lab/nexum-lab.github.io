@@ -5,6 +5,7 @@ import { summaryTime } from "./sleep.ts";
 import { wallPushDecision, wallPushText } from "./wall.ts";
 import { newSignups, signupPushText } from "./signups.ts";
 import { dueMedNudges } from "./meds.ts";
+import { offModules } from "./modules.ts";
 import { adminAlerts, daysInactive, dueBlocks, pendingWarnPush } from "./inactivity.ts";
 
 const corsHeaders = {
@@ -341,6 +342,9 @@ Deno.serve(async (req) => {
       } catch (e) {
         console.error("Erro nos avisos de medicação:", e); failed++;
       }
+
+      // Hábitos ocultos em «Personalizar o app»: sem lembrete, cobrança nem fechamento do dia.
+      if (offModules(payload).has("habits")) continue;
 
       // Envia o lembrete original exatamente no horário configurado.
       for (const habit of habits) {
