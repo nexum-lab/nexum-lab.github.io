@@ -94,7 +94,7 @@ function gmRender() {
   const box = document.getElementById("gmHero");
   if (!box || typeof data === "undefined") return;
   const info = gmLevelInfo(gmTotalXp(data)),
-    quests = gmQuests(data, today());
+    quests = gmQuests(data, today()).filter((q) => typeof moQuestOn !== "function" || moQuestOn(q.id));
   box.innerHTML =
     `<div class="gm-level" aria-hidden="true"><span>NV</span><strong>${info.level}</strong></div>` +
     `<div class="gm-main"><div class="gm-top"><strong class="gm-title">${esc(info.title)}</strong><span class="gm-xp">${info.into} / ${info.span} XP</span></div>` +

@@ -54,6 +54,7 @@ function dpNormalize(raw) {
 }
 // O Mentor só existe para a conta administradora.
 function dpAllowed(id) {
+  if (typeof moDpOn === "function" && !moDpOn(id)) return false; // módulo oculto
   return id !== "mentor" || (typeof adminAuthorized !== "undefined" && adminAuthorized === true);
 }
 function dpIds(panel) {

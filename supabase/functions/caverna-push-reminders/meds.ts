@@ -6,6 +6,7 @@ export const MED_WINDOW_MIN = 60; // depois disso: último aviso e fim da cobran
 export const MED_FINAL_STAGE = MED_WINDOW_MIN / MED_NAG_MIN; // 12
 export const MED_SNOOZE_OFFSET = 100; // etapas depois de um adiamento não colidem com as primeiras
 
+import { offModules } from "./modules.ts";
 export type MedNow = { date: string; time: string; weekday: number };
 export type MedNudge = { key: string; stage: number; title: string; body: string };
 
@@ -59,7 +60,7 @@ export function medDosesToday(payload: any, now: MedNow) {
 // Quais avisos de medicação devem sair agora. `sent` = «chave|etapa» já enviados hoje (idempotência).
 export function dueMedNudges(now: MedNow, payload: any, sent: Set<string>): MedNudge[] {
   const cur = mins(now.time);
-  if (cur === null) return [];
+  if (cur === null || offModules(payload).has("meds")) return [];
   const hide = payload?.meds?.hideName === true;
   const day = payload?.meds?.log?.[now.date] && typeof payload.meds.log[now.date] === "object" ? payload.meds.log[now.date] : {};
   const out: MedNudge[] = [];

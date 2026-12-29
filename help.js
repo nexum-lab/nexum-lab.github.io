@@ -371,6 +371,7 @@ function helpHtml(openId) {
     list = HELP_SECTIONS.filter(
       (s) =>
         (!["mentor", "admin"].includes(s.id) || (typeof adminAuthorized !== "undefined" && adminAuthorized)) &&
+        (!s.page || typeof moPageOn !== "function" || moPageOn(s.page)) &&
         helpMatches(s, helpQuery),
     );
   return (

@@ -2094,3 +2094,53 @@ body.no-mentor [data-on-click="rvAskMentor()"] {
   margin-top: 8px;
   font-size: 14px;
 }
+
+/* Personalizar o app: módulo oculto some de todo lugar marcado com data-mod */
+html.mo-off-habits [data-mod="habits"],
+html.mo-off-training [data-mod="training"],
+html.mo-off-nutrition [data-mod="nutrition"],
+html.mo-off-meds [data-mod="meds"],
+html.mo-off-physical [data-mod="physical"],
+html.mo-off-goals [data-mod="goals"],
+html.mo-off-exec [data-mod="exec"],
+html.mo-off-vision [data-mod="vision"],
+html.mo-off-study [data-mod="study"],
+html.mo-off-books [data-mod="books"],
+html.mo-off-dream [data-mod="dream"],
+html.mo-off-gratitude [data-mod="gratitude"],
+html.mo-off-review [data-mod="review"],
+html.mo-off-failures [data-mod="failures"],
+html.mo-off-screens [data-mod="screens"],
+html.mo-off-games [data-mod="games"],
+html.mo-off-finance [data-mod="finance"] {
+  display: none !important;
+}
+.mo-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+.mo-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+.mo-card.mo-off {
+  opacity: 0.65;
+}
+.mo-ic {
+  font-size: 26px;
+}
+.mo-txt {
+  flex: 1;
+  min-width: 0;
+}
+.mo-txt p {
+  margin: 2px 0 0;
+}
+.mo-sw {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}

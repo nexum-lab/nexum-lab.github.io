@@ -138,6 +138,49 @@ test('Medicação: cadastra remédio, mostra a dose em Hoje, marca «Tomei» e d
   await ctx.close();
 });
 
+test('Personalizar o app: ocultar esconde o módulo em todo lugar e não apaga os dados', async () => {
+  const { ctx, page, problems } = await openApp();
+  await page.waitForSelector('#appShell', { state: 'visible' });
+  await page.evaluate(() => {
+    data.habits = [{ id: 'h1', name: 'Ler', frequency: 'daily', category: 'Mente' }];
+    data.workoutSessions = [{ id: 's1', date: today(), exercises: [] }];
+    save();
+    showPage('modules');
+  });
+  await page.waitForSelector('#moRoot .mo-card');
+  assert.ok((await page.locator('#moRoot .mo-card').count()) >= 15);
+  // desliga Treinos (pede confirmação)
+  await page.locator('#moRoot input[aria-label="Treinos"]').uncheck();
+  await page.locator('dialog.cf-dialog button[data-r="1"]').click();
+  await page.waitForFunction(() => document.documentElement.classList.contains('mo-off-training'));
+  assert.deepEqual(await page.evaluate(() => data.modules.off), ['training']);
+  assert.equal(await page.evaluate(() => data.workoutSessions.length), 1); // dados guardados
+  assert.equal(await page.evaluate(() => nvAllItems(false).some((i) => i.page === 'training')), false);
+  assert.equal(await page.evaluate(() => [...document.querySelectorAll('#quickSheet .more-item')].some((b) => /Treino/.test(b.textContent))), false);
+  // a tela do módulo oculto não abre
+  await page.evaluate(() => showPage('training'));
+  assert.equal(await page.evaluate(() => document.getElementById('page-training').classList.contains('hidden')), true);
+  // Hábitos também pode ser oculto: o cartão some da Hoje
+  await page.evaluate(() => showPage('modules'));
+  await page.locator('#moRoot input[aria-label="Hábitos"]').uncheck();
+  await page.locator('dialog.cf-dialog button[data-r="1"]').click();
+  await page.waitForFunction(() => document.documentElement.classList.contains('mo-off-habits'));
+  await page.evaluate(() => showPage('today'));
+  assert.equal(await page.locator('#page-today .habits-card').isVisible(), false);
+  assert.equal(await page.evaluate(() => data.habits.length), 1);
+  // religa os dois: tudo volta
+  await page.evaluate(() => showPage('modules'));
+  await page.locator('#moRoot input[aria-label="Treinos"]').check();
+  await page.locator('#moRoot input[aria-label="Hábitos"]').check();
+  await page.waitForFunction(() => !document.documentElement.className.includes('mo-off-'));
+  assert.deepEqual(await page.evaluate(() => data.modules.off), []);
+  assert.equal(await page.evaluate(() => nvAllItems(false).some((i) => i.page === 'training')), true);
+  await page.evaluate(() => showPage('training'));
+  assert.equal(await page.evaluate(() => document.getElementById('page-training').classList.contains('hidden')), false);
+  assert.deepEqual(problems.filter((p) => !/Failed to load resource/.test(p)), []);
+  await ctx.close();
+});
+
 test('tela de login carrega sem violações de CSP nem erros', async () => {
   const { ctx, page, problems } = await openApp(false);
   await page.route('**/*supabase.co/**', r => r.abort());

@@ -851,6 +851,7 @@ function esc(s) {
 }
 function showPage(p) {
   if (p === "mentor" && typeof adminAuthorized !== "undefined" && !adminAuthorized) p = "today";
+  if (typeof moPageOn === "function" && !moPageOn(p)) p = "today"; // módulo oculto em «Personalizar o app»
   document.querySelectorAll('main > section[id^="page-"]').forEach((s) => s.classList.add("hidden"));
   const page = $("page-" + p);
   if (!page) {
@@ -4389,6 +4390,7 @@ const pageVisible = (p) => {
   return !!e && !e.classList.contains("hidden");
 };
 function renderAll() {
+  if (typeof moApply === "function") moApply();
   if (typeof nvRender === "function") nvRender();
   if (typeof pfShareCardsRender === "function") pfShareCardsRender();
   if (pageVisible("today")) {
@@ -4411,6 +4413,8 @@ function renderAll() {
   if (pageVisible("screens") && typeof tvRender === "function") tvRender();
   if (pageVisible("vision") && typeof vsRender === "function" && !document.activeElement?.closest?.("#page-vision"))
     vsRender();
+  if (pageVisible("modules") && typeof moRender === "function" && !document.activeElement?.closest?.("#page-modules"))
+    moRender();
   if (pageVisible("meds") && typeof mdRender === "function" && !document.activeElement?.closest?.("#page-meds"))
     mdRender();
   if (pageVisible("games") && typeof gmRender === "function") gmRender();
