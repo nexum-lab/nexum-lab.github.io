@@ -4418,6 +4418,7 @@ function renderAll() {
   if (pageVisible("meds") && typeof mdRender === "function" && !document.activeElement?.closest?.("#page-meds"))
     mdRender();
   if (pageVisible("games") && typeof gmRender === "function") gmRender();
+  if (pageVisible("trophies") && typeof trRender === "function") trRender();
   if (pageVisible("friend") && typeof fpRender === "function") fpRender();
   if (pageVisible("gratitude")) renderGratitude();
   if (pageVisible("failures")) renderFailures();

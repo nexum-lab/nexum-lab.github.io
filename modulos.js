@@ -189,6 +189,17 @@ const MO_MODULES = [
     share: ["games", "gamereviews"],
   },
   {
+    id: "trophies",
+    icon: "🏆",
+    title: "Troféus",
+    desc: "Nível e troféus da PlayStation (leitura não oficial) e conquistas da Steam, com o progresso de cada jogo.",
+    pages: ["trophies"],
+    dp: [],
+    quick: [],
+    quests: [],
+    share: [],
+  },
+  {
     id: "finance",
     icon: "💰",
     title: "Finanças",

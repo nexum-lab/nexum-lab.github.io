@@ -2167,3 +2167,57 @@ html.mo-off-finance [data-mod="finance"] {
 .gm-steam-row small {
   display: block;
 }
+
+/* Troféus */
+.tr-top {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  margin-top: 10px;
+}
+.tr-level {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.tr-level b {
+  font-size: 1.4rem;
+}
+.tr-bar {
+  height: 8px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  margin: 6px 0;
+}
+.tr-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #7c5cff, #c084fc);
+}
+.tr-tiers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 8px 0;
+}
+.tr-list {
+  display: grid;
+  gap: 8px;
+}
+.tr-game {
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+}
+.tr-game.tr-plat {
+  border-color: rgba(250, 204, 21, 0.5);
+}
+.tr-badge {
+  font-size: 0.75rem;
+  opacity: 0.8;
+  white-space: nowrap;
+}
