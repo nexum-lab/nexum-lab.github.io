@@ -61,7 +61,7 @@ window.supabase = { createClient() {
       window.__rpcs = (window.__rpcs || []).concat(n + (a && a.target ? ':' + a.target : ''));
       return { data: n === 'caverna_friend_request' ? 'pending_out' : null, error: null };
     },
-    functions: { invoke: async (name, o) => (window.__invokes = (window.__invokes || []).concat([name + ':' + ((o && o.body && (o.body.action || o.body.to)) || '')]), name === 'caverna-game-search' ? { data: window.__gmedia || { results: [] }, error: null } : name === 'caverna-steam' ? { data: window.__steam || { error: 'private_or_empty' }, error: null } : name === 'caverna-media-search' ? { data: window.__media || { results: [] }, error: null } : { data: null, error: null }) },
+    functions: { invoke: async (name, o) => (window.__invokes = (window.__invokes || []).concat([name + ':' + ((o && o.body && (o.body.action || o.body.to)) || '')]), name === 'caverna-game-search' ? { data: window.__gmedia || { results: [] }, error: null } : name === 'caverna-psn' ? { data: window.__psn || { error: 'npsso_rejected' }, error: null } : name === 'caverna-steam' ? { data: (o && o.body && o.body.action === 'achievements' ? window.__ach : window.__steam) || { error: 'private_or_empty' }, error: null } : name === 'caverna-media-search' ? { data: window.__media || { results: [] }, error: null } : { data: null, error: null }) },
   };
 } };`;
 
@@ -1320,5 +1320,30 @@ test('Games: importar da Steam traz os jogos recentes, não apaga nada e guarda 
   const r = await page.evaluate(() => ({ items: data.games.items.map((i) => [i.title, i.status, i.hours, i.steam]), id: data.games.steam }));
   assert.deepEqual(r.items, [['Hades', 'done', 45, 1145360], ['Elden Ring', 'playing', 80, 1245620]]);
   assert.equal(r.id, 'steamcommunity.com/id/diego');
+  await ctx.close();
+});
+
+test('Troféus: importa a PlayStation, atualiza a Steam e não guarda o código NPSSO', async () => {
+  const { ctx, page } = await openApp(true);
+  await page.waitForSelector('#appShell', { state: 'visible' });
+  await page.evaluate(() => {
+    data.games = { items: [], lists: [], steam: 'steamcommunity.com/id/diego' };
+    window.__psn = { summary: { level: 120, progress: 40, tier: 4, earned: { b: 50, s: 20, g: 10, p: 3 } }, titles: [{ id: 'N1', name: 'Nioh', platform: 'PS4', def: { b: 30, s: 10, g: 5, p: 1 }, earned: { b: 30, s: 10, g: 5, p: 1 }, progress: 100, last: '2025-03-04' }] };
+    window.__steam = { steamid: '76561198000000000', games: [{ appid: 1145360, name: 'Hades', hours: 45, recent: 2, last: '2026-12-01', cover: 'https://cdn.cloudflare.steamstatic.com/steam/apps/1145360/header.jpg' }] };
+    window.__ach = { achievements: [{ appid: 1145360, earned: 30, total: 49, last: '2026-12-01' }] };
+    showPage('trophies');
+  });
+  await page.click('#trRoot [data-on-click="trPsnToggle()"]');
+  await page.fill('#trNpsso', 'a'.repeat(64));
+  await page.click('#trRoot [data-on-click="trPsnImport()"]');
+  await page.waitForFunction(() => data.trophies && data.trophies.psn && data.trophies.psn.level === 120);
+  await page.click('#trRoot [data-on-click="trSteamRefresh()"]');
+  await page.waitForFunction(() => data.trophies.games.some((g) => g.k === 'steam:1145360'));
+  const t = await page.locator('#trRoot').innerText();
+  assert.match(t, /Nível 120/);
+  assert.match(t, /Nioh/);
+  assert.match(t, /Hades/);
+  assert.match(t, /Platina/);
+  assert.doesNotMatch(JSON.stringify(await page.evaluate(() => data)), /aaaaaaaaaaaaaaaa/);
   await ctx.close();
 });

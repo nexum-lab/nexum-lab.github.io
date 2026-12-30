@@ -48,6 +48,7 @@ function nvCatalog(isAdmin) {
       items: [
         { page: "screens", icon: "🎬", label: "Filmes e séries" },
         { page: "games", icon: "🎮", label: "Games" },
+        { page: "trophies", icon: "🏆", label: "Troféus" },
       ],
     },
     { id: "dinheiro", title: "Dinheiro", items: [{ page: "independencia", icon: "💰", label: "Finanças" }] },

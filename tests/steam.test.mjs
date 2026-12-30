@@ -38,3 +38,16 @@ test('shapeOwned: horas, recentes, data e ordem; perfil privado devolve null', (
   assert.equal(shapeOwned(null), null);
   assert.equal(shapeOwned({ response: { games: Array.from({ length: 300 }, (_, i) => ({ appid: i + 1, name: 'J' + i })) } }).length, 120);
 });
+
+import { achUrl, parseAppids, shapeAch } from '../supabase/functions/caverna-steam/logic.ts';
+test('conquistas: appids limpos, URL oficial e contagem', () => {
+  assert.deepEqual(parseAppids([10, '20', 10, -1, 'x', 1.5]), [10, 20]);
+  assert.equal(parseAppids(Array.from({ length: 80 }, (_, i) => i + 1)).length, 40);
+  assert.equal(parseAppids(null).length, 0);
+  assert.match(achUrl('76561198000000000', 'K', 10), /^https:\/\/api\.steampowered\.com\/ISteamUserStats\/GetPlayerAchievements\/v1\/\?key=K&steamid=76561198000000000&appid=10/);
+  const raw = { playerstats: { success: true, achievements: [{ achieved: 1, unlocktime: 1767225600 }, { achieved: 0, unlocktime: 0 }, { achieved: 1, unlocktime: 1700000000 }] } };
+  assert.deepEqual(shapeAch(10, raw), { appid: 10, earned: 2, total: 3, last: '2026-01-01' });
+  assert.equal(shapeAch(10, { playerstats: { success: false } }), null);
+  assert.equal(shapeAch(10, { playerstats: { success: true, achievements: [] } }), null);
+  assert.equal(shapeAch(10, null), null);
+});

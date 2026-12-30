@@ -56,3 +56,35 @@ export function shapeOwned(raw: unknown, limit = 120): SteamGame[] | null {
     .slice(0, limit)
     .map(({ _t, ...g }) => g);
 }
+
+// ---- Conquistas (módulo Troféus) ----
+export const MAX_ACH_GAMES = 40;
+export function parseAppids(raw: unknown): number[] {
+  const out: number[] = [];
+  for (const v of Array.isArray(raw) ? raw : []) {
+    const n = Number(v);
+    if (Number.isInteger(n) && n > 0 && n < 1e10 && !out.includes(n)) out.push(n);
+  }
+  return out.slice(0, MAX_ACH_GAMES);
+}
+export function achUrl(id64: string, key: string, appid: number): string {
+  return (
+    `https://api.steampowered.com/ISteamUserStats/GetPlayerAchievements/v1/?key=${KEY(key)}` +
+    `&steamid=${id64}&appid=${appid}&format=json`
+  );
+}
+export interface SteamAch {
+  appid: number;
+  earned: number;
+  total: number;
+  last: string;
+}
+// Jogo sem conquistas (ou sem permissão) devolve null.
+export function shapeAch(appid: number, raw: unknown): SteamAch | null {
+  const ps = (raw as { playerstats?: { success?: boolean; achievements?: unknown } } | null)?.playerstats;
+  if (!ps || ps.success === false || !Array.isArray(ps.achievements) || !ps.achievements.length) return null;
+  const list = ps.achievements as Record<string, unknown>[];
+  const got = list.filter((a) => a && Number(a.achieved) === 1);
+  const last = got.reduce((m, a) => Math.max(m, Number(a.unlocktime) || 0), 0);
+  return { appid, earned: got.length, total: list.length, last: isoDay(last) };
+}

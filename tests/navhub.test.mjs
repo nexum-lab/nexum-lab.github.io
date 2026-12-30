@@ -32,7 +32,7 @@ test('nvFilter: busca sem acento, por nome ou grupo, e some o que não bate', ()
   const g = s.nvCatalog(false);
   assert.deepEqual(J(s.nvFilter(g, 'alimentacao')).flatMap((x) => x.items.map((i) => i.page)), ['nutrition']);
   assert.deepEqual(J(s.nvFilter(g, 'FILMES')).flatMap((x) => x.items.map((i) => i.page)), ['screens']);
-  assert.deepEqual(J(s.nvFilter(g, 'lazer')).flatMap((x) => x.items.map((i) => i.page)), ['screens', 'games']);
+  assert.deepEqual(J(s.nvFilter(g, 'lazer')).flatMap((x) => x.items.map((i) => i.page)), ['screens', 'games', 'trophies']);
   assert.equal(s.nvFilter(g, 'zzz').length, 0);
   assert.equal(s.nvFilter(g, '  ').length, g.length);
 });

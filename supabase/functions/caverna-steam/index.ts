@@ -1,7 +1,7 @@
 // Importa jogos da Steam para o módulo Games do Nexum Lab, pela API web oficial. A chave fica no segredo
 // STEAM_API_KEY (nunca vai ao app). Só contas logadas e aprovadas; o app envia só o ID público do perfil.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { ownedUrl, parseSteamInput, shapeOwned, vanityUrl } from "./logic.ts";
+import { achUrl, ownedUrl, parseAppids, parseSteamInput, shapeAch, shapeOwned, vanityUrl } from "./logic.ts";
 
 const CORS = {
   "access-control-allow-origin": "*",
@@ -37,6 +37,25 @@ Deno.serve(async (req) => {
       const vr = (await v.json())?.response;
       if (vr?.success !== 1 || !/^\d{17}$/.test(String(vr?.steamid ?? ""))) return json({ error: "not_found" });
       id64 = String(vr.steamid);
+    }
+    if (body.action === "achievements") {
+      // Conquistas dos jogos pedidos (no máximo 40), em lotes de 5 para respeitar o limite da Steam.
+      const ids = parseAppids(body.appids);
+      const out = [];
+      for (let i = 0; i < ids.length; i += 5) {
+        const batch = await Promise.all(
+          ids.slice(i, i + 5).map(async (appid) => {
+            try {
+              const a = await fetch(achUrl(id64, key, appid), { headers: { accept: "application/json" } });
+              return a.ok ? shapeAch(appid, await a.json()) : null;
+            } catch {
+              return null;
+            }
+          }),
+        );
+        for (const b of batch) if (b) out.push(b);
+      }
+      return json({ steamid: id64, asked: ids.length, achievements: out });
     }
     const r = await fetch(ownedUrl(id64, key), { headers: { accept: "application/json" } });
     if (!r.ok) return json({ error: "upstream", status: r.status }, 502);
