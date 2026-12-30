@@ -61,7 +61,7 @@ window.supabase = { createClient() {
       window.__rpcs = (window.__rpcs || []).concat(n + (a && a.target ? ':' + a.target : ''));
       return { data: n === 'caverna_friend_request' ? 'pending_out' : null, error: null };
     },
-    functions: { invoke: async (name, o) => (window.__invokes = (window.__invokes || []).concat([name + ':' + ((o && o.body && (o.body.action || o.body.to)) || '')]), name === 'caverna-game-search' ? { data: window.__gmedia || { results: [] }, error: null } : name === 'caverna-media-search' ? { data: window.__media || { results: [] }, error: null } : { data: null, error: null }) },
+    functions: { invoke: async (name, o) => (window.__invokes = (window.__invokes || []).concat([name + ':' + ((o && o.body && (o.body.action || o.body.to)) || '')]), name === 'caverna-game-search' ? { data: window.__gmedia || { results: [] }, error: null } : name === 'caverna-steam' ? { data: window.__steam || { error: 'private_or_empty' }, error: null } : name === 'caverna-media-search' ? { data: window.__media || { results: [] }, error: null } : { data: null, error: null }) },
   };
 } };`;
 
@@ -1292,5 +1292,33 @@ test('Boas-vindas: desligar módulos pula as etapas deles e grava a escolha sem 
   const r = await page.evaluate(() => ({ off: data.modules.off, habits: data.habits.map((h) => h.name) }));
   assert.deepEqual(r.off.sort(), ['nutrition', 'training']);
   assert.deepEqual(r.habits, ['Meditar']);
+  await ctx.close();
+});
+
+test('Games: importar da Steam traz os jogos recentes, não apaga nada e guarda só o ID do perfil', async () => {
+  const { ctx, page } = await openApp(true);
+  await page.waitForSelector('#appShell', { state: 'visible' });
+  await page.route('https://cdn.cloudflare.steamstatic.com/**', (r) => r.fulfill({ contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') }));
+  await page.evaluate(() => {
+    data.games = { items: [{ id: 'h1', title: 'Hades', status: 'done', hours: 30, platform: 'Switch' }], lists: [] };
+    window.__steam = { steamid: '76561198000000000', games: [
+      { appid: 1145360, name: 'Hades', hours: 45, recent: 0, last: '2026-01-02', cover: 'https://cdn.cloudflare.steamstatic.com/steam/apps/1145360/header.jpg' },
+      { appid: 1245620, name: 'Elden Ring', hours: 80, recent: 6, last: '2026-12-28', cover: 'https://cdn.cloudflare.steamstatic.com/steam/apps/1245620/header.jpg' },
+    ] };
+    showPage('games');
+  });
+  await page.click('#gmRoot [data-on-click="gmSteamToggle()"]');
+  await page.fill('#gmSteamId', 'steamcommunity.com/id/diego');
+  await page.click('#gmRoot [data-on-click="gmSteamFetch()"]');
+  await page.waitForSelector('#gmRoot .gm-steam-row');
+  assert.equal(await page.locator('#gmRoot .gm-steam-row').count(), 1);
+  await page.locator('#gmRoot [data-on-change="gmSteamAll(this.checked)"]').check();
+  assert.equal(await page.locator('#gmRoot .gm-steam-row').count(), 2);
+  await page.locator('#gmRoot [data-on-change="gmSteamSel(1145360,this.checked)"]').check();
+  await page.click('#gmRoot [data-on-click="gmSteamImport()"]');
+  await page.waitForFunction(() => data.games.items.length === 2);
+  const r = await page.evaluate(() => ({ items: data.games.items.map((i) => [i.title, i.status, i.hours, i.steam]), id: data.games.steam }));
+  assert.deepEqual(r.items, [['Hades', 'done', 45, 1145360], ['Elden Ring', 'playing', 80, 1245620]]);
+  assert.equal(r.id, 'steamcommunity.com/id/diego');
   await ctx.close();
 });
