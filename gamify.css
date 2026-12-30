@@ -2153,3 +2153,17 @@ html.mo-off-finance [data-mod="finance"] {
 .ob-mod small {
   display: block;
 }
+
+/* Games: importar da Steam */
+.gm-steam-list {
+  max-height: 340px;
+  overflow: auto;
+  margin: 8px 0;
+}
+.gm-steam-row {
+  align-items: flex-start;
+  margin: 6px 0;
+}
+.gm-steam-row small {
+  display: block;
+}

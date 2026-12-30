@@ -3,6 +3,8 @@
    Fila, pausados e abandonados nunca saem do aparelho. Servidor: docs/supabase/2026-12-30-jogos.sql. */
 const GM_COVER_RE =
   /^https:\/\/media\.rawg\.io\/media\/(crop\/\d+\/\d+\/)?games\/[A-Za-z0-9_/.-]+\.(jpg|jpeg|png|webp)$/;
+// Capa da Steam (importação): só o endereço de imagem da Steam, nunca enviada aos amigos.
+const GM_STEAM_COVER_RE = /^https:\/\/cdn\.cloudflare\.steamstatic\.com\/steam\/apps\/\d{1,9}\/header\.jpg$/;
 const GM_STATUS = [
   ["playing", "Jogando"],
   ["done", "Zerado"],
@@ -30,7 +32,7 @@ const GM_GENRES = [
 ];
 const GM_MAX_SHARED = 60;
 function gmCoverOk(u) {
-  return typeof u === "string" && u.length <= 240 && GM_COVER_RE.test(u);
+  return typeof u === "string" && u.length <= 240 && (GM_COVER_RE.test(u) || GM_STEAM_COVER_RE.test(u));
 }
 function gmNormalizeItem(raw) {
   const x = raw && typeof raw === "object" ? raw : {},
@@ -54,6 +56,7 @@ function gmNormalizeItem(raw) {
     genres: (Array.isArray(x.genres) ? x.genres : [])
       .filter((g, k, a) => GM_GENRES.includes(g) && a.indexOf(g) === k)
       .slice(0, 3),
+    steam: Number.isInteger(Number(x.steam)) && Number(x.steam) > 0 && Number(x.steam) < 1e10 ? Number(x.steam) : 0,
     replay: x.replay === true,
     lists: Array.isArray(x.lists) ? x.lists.filter((l) => typeof l === "string").slice(0, 20) : [],
   };
@@ -73,7 +76,7 @@ function gmPayload(items, share) {
       if (i.year) o.y = i.year;
       if (i.platform) o.l = i.platform;
       if (i.rating) o.r = i.rating;
-      if (i.cover) o.c = i.cover;
+      if (i.cover && GM_COVER_RE.test(i.cover)) o.c = i.cover;
       if (i.hours) o.h = i.hours;
       if (i.date) o.d = i.date;
       if (sh.gamereviews === true && i.review.trim()) o.v = i.review.trim();
@@ -115,6 +118,61 @@ function gmCaption(i) {
   );
 }
 
+// Importação da Steam: o que fazer com cada jogo trazido (novo, já existente por ID ou por título).
+function gmSteamPlan(items, games) {
+  const list = (Array.isArray(items) ? items : []).map(gmNormalizeItem),
+    norm = (t) =>
+      String(t || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, ""),
+    out = [];
+  for (const g of Array.isArray(games) ? games : []) {
+    if (!g || !Number.isInteger(g.appid) || !g.name) continue;
+    const have = list.find((i) => i.steam === g.appid) || list.find((i) => !i.steam && norm(i.title) === norm(g.name));
+    out.push({
+      appid: g.appid,
+      name: String(g.name).slice(0, 120),
+      hours: Math.max(0, Math.round(Number(g.hours) || 0)),
+      recent: Math.max(0, Math.round(Number(g.recent) || 0)),
+      last: /^\d{4}-\d{2}-\d{2}$/.test(String(g.last || "")) ? g.last : "",
+      cover: String(g.cover || ""),
+      existing: have ? have.id : "",
+      newHours: have ? g.hours > have.hours : false,
+    });
+  }
+  return out;
+}
+// Aplica os jogos escolhidos: novos entram (jogando se jogou nas últimas semanas, fila se nunca jogou, senão pausado);
+// os que já existem só ganham o ID da Steam e, se for maior, as horas. Nada é apagado.
+function gmSteamApply(items, picked, todayStr, newId) {
+  const out = (Array.isArray(items) ? items : []).map((i) => ({ ...i }));
+  let added = 0,
+    updated = 0;
+  for (const g of picked) {
+    const k = g.existing ? out.findIndex((i) => i.id === g.existing) : -1;
+    if (k >= 0) {
+      const cur = gmNormalizeItem(out[k]);
+      out[k] = { ...out[k], steam: g.appid, hours: Math.max(cur.hours, g.hours), cover: cur.cover || g.cover };
+      updated++;
+    } else {
+      out.push(
+        gmNormalizeItem({
+          id: newId(),
+          title: g.name,
+          platform: "PC",
+          status: g.recent > 0 ? "playing" : g.hours > 0 ? "paused" : "queue",
+          hours: g.hours,
+          date: g.last || todayStr,
+          cover: g.cover,
+          steam: g.appid,
+        }),
+      );
+      added++;
+    }
+  }
+  return { items: out, added, updated };
+}
+
 /* ---------- estado e tela ---------- */
 let gmTab = "p", // p jogando | z zerados | q fila | a todos | l listas
   gmDraft = null,
@@ -124,7 +182,8 @@ let gmTab = "p", // p jogando | z zerados | q fila | a todos | l listas
   gmStoryStyle = "roxo",
   gmLastPush = 0,
   gmLastKey = "",
-  gmPushing = false;
+  gmPushing = false,
+  gmSteam = null; // painel de importação da Steam: { open, busy, msg, games, sel:Set, all }
 function gmData() {
   if (!data.games || typeof data.games !== "object") data.games = { items: [], lists: [] };
   if (!Array.isArray(data.games.items)) data.games.items = [];
@@ -212,7 +271,8 @@ function gmRender(force) {
   let html =
     `<div class="card gm-sum"><strong>${new Date().getFullYear()}</strong> · ${sum.finished} ${sum.finished === 1 ? "jogo zerado" : "jogos zerados"} · ${sum.hours} h jogadas${sum.top ? " · melhor nota: " + esc(sum.top) : ""}${sum.finished ? ` <button type="button" class="small primary" data-on-click="rjOpen()">🎁 Meu recap</button>` : ""}</div>` +
     `<div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap"><div class="st-chips">${tabs.map(([k, l]) => `<button type="button" class="small${gmTab === k ? " primary" : ""}" data-on-click="gmTabSet('${k}')">${l}</button>`).join("")}</div>` +
-    `<button type="button" class="primary small" data-on-click="gmNew()">＋ Adicionar</button></div>`;
+    `<div class="row" style="gap:6px"><button type="button" class="small" data-on-click="gmSteamToggle()">🎮 Importar da Steam</button><button type="button" class="primary small" data-on-click="gmNew()">＋ Adicionar</button></div></div>`;
+  if (gmSteam && gmSteam.open) html += gmSteamHtml();
   if (gmDraft) html += gmFormHtml();
   if (gmTab === "l") {
     html +=
@@ -243,10 +303,102 @@ function gmRender(force) {
           .join("")}</div>`
       : `<div class="card"><h3>${gmTab === "q" ? "Fila vazia" : gmTab === "z" ? "Nenhum jogo zerado ainda" : "Seus games"}</h3><p class="meta">${gmTab === "q" ? "Guarde aqui o que você quer jogar depois." : "Registre o que você joga: plataforma, horas, nota de 0,5 a 5 estrelas e uma resenha curta."}</p><button type="button" class="primary small" data-on-click="gmNew()">＋ Adicionar o primeiro</button></div>`;
   }
-  html += `<p class="meta gm-credit">Dados de jogos: <a href="https://rawg.io" target="_blank" rel="noopener noreferrer">RAWG</a></p>`;
+  html += `<p class="meta gm-credit">Dados de jogos: <a href="https://rawg.io" target="_blank" rel="noopener noreferrer">RAWG</a> e <a href="https://store.steampowered.com" target="_blank" rel="noopener noreferrer">Steam</a></p>`;
   box.innerHTML = html;
   gmStoryRender();
 }
+function gmSteamHtml() {
+  const st = gmSteam,
+    saved = String(gmData().steam || "");
+  let list = "";
+  if (st.games) {
+    const shown = st.games.filter((g) => st.all || g.recent > 0 || st.sel.has(g.appid));
+    list =
+      `<label class="as-check"><input type="checkbox" ${st.all ? "checked" : ""} data-on-change="gmSteamAll(this.checked)"> Mostrar a biblioteca inteira (${st.games.length} jogos)</label>` +
+      (shown.length
+        ? `<div class="gm-steam-list">${shown
+            .map(
+              (g) =>
+                `<label class="as-check gm-steam-row"><input type="checkbox" ${st.sel.has(g.appid) ? "checked" : ""} data-on-change="gmSteamSel(${g.appid},this.checked)"> <span><b>${esc(g.name)}</b><small class="meta">${g.hours} h${g.recent ? " · " + g.recent + " h nas últimas semanas" : ""}${g.existing ? (g.newHours ? " · já está nos seus games (atualiza as horas)" : " · já está nos seus games") : ""}</small></span></label>`,
+            )
+            .join(
+              "",
+            )}</div><div class="actions"><button type="button" class="primary small" data-on-click="gmSteamImport()"${st.sel.size ? "" : " disabled"}>Importar ${st.sel.size} ${st.sel.size === 1 ? "jogo" : "jogos"}</button></div>`
+        : `<p class="meta">Nenhum jogo jogado nas últimas semanas. Marque «Mostrar a biblioteca inteira» para escolher.</p>`);
+  }
+  return (
+    `<div class="card"><h3>🎮 Importar da Steam</h3>` +
+    `<p class="meta">Traz os jogos e as horas jogadas. Seu perfil precisa estar com «Detalhes dos jogos» público (Steam → Perfil → Editar perfil → Privacidade). O app guarda só o ID público do perfil, nunca senha.</p>` +
+    `<label for="gmSteamId">Perfil da Steam (link, ID de 17 números ou nome do perfil)</label><div class="row" style="flex-wrap:wrap"><input id="gmSteamId" maxlength="200" autocomplete="off" placeholder="steamcommunity.com/id/seunome" value="${esc(saved)}" style="flex:1;min-width:180px"><button type="button" class="small primary" data-on-click="gmSteamFetch()"${st.busy ? " disabled" : ""}>Buscar jogos</button></div>` +
+    (st.msg ? `<p class="meta" role="status">${esc(st.msg)}</p>` : "") +
+    list +
+    `</div>`
+  );
+}
+window.gmSteamToggle = () => {
+  gmSteam =
+    gmSteam && gmSteam.open
+      ? { ...gmSteam, open: false }
+      : { open: true, busy: false, msg: "", games: null, sel: new Set(), all: false };
+  gmRender(true);
+};
+window.gmSteamAll = (on) => {
+  if (gmSteam) gmSteam.all = on === true;
+  gmRender(true);
+};
+window.gmSteamSel = (appid, on) => {
+  if (!gmSteam || !gmSteam.sel) return;
+  if (on) gmSteam.sel.add(Number(appid));
+  else gmSteam.sel.delete(Number(appid));
+  gmRender(true);
+};
+window.gmSteamFetch = async () => {
+  const id = String(document.getElementById("gmSteamId")?.value || "").trim();
+  if (!gmSteam || !id) return toast("Informe o seu perfil da Steam.");
+  gmSteam.busy = true;
+  gmSteam.msg = "Buscando…";
+  gmSteam.games = null;
+  gmRender(true);
+  let msg = "";
+  try {
+    const { data: r, error } = await sb.functions.invoke("caverna-steam", { body: { id } });
+    if (error || !r) msg = "Não consegui buscar agora. Tente de novo em instantes.";
+    else if (r.error === "not_configured") msg = "A importação da Steam ainda não está ativada.";
+    else if (r.error === "bad_id") msg = "Não entendi esse perfil. Cole o link do perfil ou o ID de 17 números.";
+    else if (r.error === "not_found") msg = "Não achei esse perfil na Steam.";
+    else if (r.error === "private_or_empty")
+      msg = "Não vi jogos nesse perfil. Deixe «Detalhes dos jogos» público na Steam e tente de novo.";
+    else if (r.error || !Array.isArray(r.games)) msg = "Não consegui buscar agora. Tente de novo em instantes.";
+    else {
+      gmData().steam = id.slice(0, 200);
+      save();
+      gmSteam.games = gmSteamPlan(gmData().items, r.games);
+      gmSteam.sel = new Set(gmSteam.games.filter((g) => g.recent > 0).map((g) => g.appid));
+      msg = gmSteam.games.length ? "" : "Nenhum jogo encontrado nesse perfil.";
+    }
+  } catch {
+    msg = "Sem conexão para buscar.";
+  }
+  gmSteam.busy = false;
+  gmSteam.msg = msg;
+  gmRender(true);
+};
+window.gmSteamImport = () => {
+  if (!gmSteam || !gmSteam.games) return;
+  const picked = gmSteam.games.filter((g) => gmSteam.sel.has(g.appid));
+  if (!picked.length) return;
+  const S = gmData(),
+    res = gmSteamApply(S.items, picked, today(), uid);
+  S.items = res.items;
+  save();
+  gmSteam = { open: false, busy: false, msg: "", games: null, sel: new Set(), all: false };
+  gmRender(true);
+  toast(
+    `${res.added} ${res.added === 1 ? "jogo importado" : "jogos importados"}${res.updated ? ` e ${res.updated} atualizado(s)` : ""}.`,
+    "ok",
+  );
+  gmPush(true);
+};
 window.gmTabSet = (k) => {
   if (["p", "z", "q", "a", "l"].includes(k)) gmTab = k;
   gmRender(true);

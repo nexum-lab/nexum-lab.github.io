@@ -1,0 +1,40 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { coverUrl, isoDay, ownedUrl, parseSteamInput, shapeOwned, vanityUrl } from '../supabase/functions/caverna-steam/logic.ts';
+
+test('parseSteamInput: ID, link do perfil e nome personalizado', () => {
+  assert.deepEqual(parseSteamInput('76561198000000000'), { id64: '76561198000000000' });
+  assert.deepEqual(parseSteamInput('https://steamcommunity.com/profiles/76561198000000000/'), { id64: '76561198000000000' });
+  assert.deepEqual(parseSteamInput('steamcommunity.com/id/meu_nome'), { vanity: 'meu_nome' });
+  assert.deepEqual(parseSteamInput(' meu_nome '), { vanity: 'meu_nome' });
+  assert.equal(parseSteamInput(''), null);
+  assert.equal(parseSteamInput('https://evil.com/x y'), null);
+  assert.equal(parseSteamInput('steamcommunity.com/profiles/123'), null);
+  assert.equal(parseSteamInput(null), null);
+});
+
+test('URLs: chave codificada e só api.steampowered.com', () => {
+  assert.match(ownedUrl('76561198000000000', ' K&1 '), /^https:\/\/api\.steampowered\.com\/IPlayerService\/GetOwnedGames\/v1\/\?key=K%261&steamid=76561198000000000&include_appinfo=1/);
+  assert.match(vanityUrl('a b', 'K'), /^https:\/\/api\.steampowered\.com\/ISteamUser\/ResolveVanityURL\/v1\/\?key=K&vanityurl=a%20b$/);
+  assert.equal(coverUrl(1245620), 'https://cdn.cloudflare.steamstatic.com/steam/apps/1245620/header.jpg');
+});
+
+test('shapeOwned: horas, recentes, data e ordem; perfil privado devolve null', () => {
+  assert.equal(isoDay(1767225600), '2026-01-01');
+  assert.equal(isoDay(0), '');
+  const raw = { response: { games: [
+    { appid: 1, name: 'Velho', playtime_forever: 600, rtime_last_played: 1600000000 },
+    { appid: 2, name: ' Novo ', playtime_forever: 125, playtime_2weeks: 90, rtime_last_played: 1767225600 },
+    { appid: 3, name: 'Nunca', playtime_forever: 0 },
+    { appid: 'x', name: 'ruim' },
+    { appid: 4, name: '' },
+    null,
+  ] } };
+  const r = shapeOwned(raw);
+  assert.deepEqual(r.map((g) => g.name), ['Novo', 'Velho', 'Nunca']);
+  assert.deepEqual(r[0], { appid: 2, name: 'Novo', hours: 2, recent: 2, last: '2026-01-01', cover: coverUrl(2) });
+  assert.equal(r[2].last, '');
+  assert.equal(shapeOwned({ response: {} }), null);
+  assert.equal(shapeOwned(null), null);
+  assert.equal(shapeOwned({ response: { games: Array.from({ length: 300 }, (_, i) => ({ appid: i + 1, name: 'J' + i })) } }).length, 120);
+});

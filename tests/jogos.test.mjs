@@ -5,7 +5,8 @@ import { loadFunctions } from './load-functions.mjs';
 
 const GM_COVER_RE = /^https:\/\/media\.rawg\.io\/media\/(crop\/\d+\/\d+\/)?games\/[A-Za-z0-9_/.-]+\.(jpg|jpeg|png|webp)$/;
 const GM_STATUS = [['playing'], ['done'], ['platinum'], ['queue'], ['paused'], ['dropped']];
-const s = loadFunctions(['gmCoverOk', 'gmNormalizeItem', 'gmPayload', 'gmSafeShared', 'gmYearSummary', 'gmCaption'], { GM_COVER_RE, GM_STATUS, GM_GENRES: ['Ação', 'RPG', 'Indie', 'Tiro'], GM_MAX_SHARED: 60, tvStars: (r) => (r ? '★'.repeat(Math.floor(r / 2)) : '') }, 'jogos.js');
+const GM_STEAM_COVER_RE = /^https:\/\/cdn\.cloudflare\.steamstatic\.com\/steam\/apps\/\d{1,9}\/header\.jpg$/;
+const s = loadFunctions(['gmCoverOk', 'gmNormalizeItem', 'gmPayload', 'gmSafeShared', 'gmYearSummary', 'gmCaption', 'gmSteamPlan', 'gmSteamApply'], { GM_COVER_RE, GM_STEAM_COVER_RE, GM_STATUS, GM_GENRES: ['Ação', 'RPG', 'Indie', 'Tiro'], GM_MAX_SHARED: 60, tvStars: (r) => (r ? '★'.repeat(Math.floor(r / 2)) : '') }, 'jogos.js');
 const J = (x) => JSON.parse(JSON.stringify(x));
 const C = 'https://media.rawg.io/media/crop/600/400/games/abc/abc123.jpg';
 
@@ -55,4 +56,44 @@ test('SQL dos jogos: RLS, anon sem acesso, capa só do RAWG', () => {
 test('gmNormalizeItem: gêneros só da lista, sem repetir, até 3', () => {
   assert.deepEqual(J(s.gmNormalizeItem({ title: 'A', genres: ['RPG', 'RPG', 'xx', 'Ação', 'Indie', 'Tiro'] })).genres, ['RPG', 'Ação', 'Indie']);
   assert.deepEqual(J(s.gmNormalizeItem({ title: 'A' })).genres, []);
+});
+
+test('Steam: plano e aplicação não apagam nada, só acrescentam ou atualizam horas', () => {
+  const items = [
+    { id: 'a', title: 'Hades', status: 'done', hours: 30, platform: 'Switch', cover: C },
+    { id: 'b', title: 'Celeste', status: 'playing', hours: 5, steam: 504230 },
+  ];
+  const games = [
+    { appid: 1145360, name: 'Hades', hours: 45, recent: 0, last: '2026-01-02', cover: 'https://cdn.cloudflare.steamstatic.com/steam/apps/1145360/header.jpg' },
+    { appid: 504230, name: 'Celeste', hours: 4, recent: 2, last: '2026-12-20', cover: '' },
+    { appid: 1245620, name: 'Elden Ring', hours: 80, recent: 6, last: '2026-12-28', cover: 'https://cdn.cloudflare.steamstatic.com/steam/apps/1245620/header.jpg' },
+    { appid: 42, name: 'Nunca Joguei', hours: 0, recent: 0, last: '', cover: '' },
+    { appid: 'x', name: 'inválido' },
+  ];
+  const plan = J(s.gmSteamPlan(items, games));
+  assert.deepEqual(plan.map((p) => [p.appid, p.existing, p.newHours]), [[1145360, 'a', true], [504230, 'b', false], [1245620, '', false], [42, '', false]]);
+  const r = J(s.gmSteamApply(items, plan, '2026-12-30', (() => { let n = 0; return () => 'n' + ++n; })()));
+  assert.equal(r.added, 2);
+  assert.equal(r.updated, 2);
+  const by = Object.fromEntries(r.items.map((i) => [i.title, i]));
+  assert.equal(by.Hades.hours, 45);
+  assert.equal(by.Hades.steam, 1145360);
+  assert.equal(by.Hades.status, 'done');
+  assert.equal(by.Hades.cover, C);
+  assert.equal(by.Celeste.hours, 5);
+  assert.equal(by['Elden Ring'].status, 'playing');
+  assert.equal(by['Elden Ring'].date, '2026-12-28');
+  assert.equal(by['Elden Ring'].platform, 'PC');
+  assert.equal(by['Nunca Joguei'].status, 'queue');
+  assert.equal(r.items.length, 4);
+});
+
+test('Steam: capa da Steam vale no app, mas nunca vai para os amigos', () => {
+  const sc = 'https://cdn.cloudflare.steamstatic.com/steam/apps/1245620/header.jpg';
+  assert.equal(s.gmCoverOk(sc), true);
+  assert.equal(s.gmCoverOk('https://cdn.cloudflare.steamstatic.com/steam/apps/x/header.jpg'), false);
+  const out = J(s.gmPayload([{ title: 'Elden Ring', status: 'playing', cover: sc }], { games: true }));
+  assert.equal(out[0].c, undefined);
+  assert.equal(J(s.gmNormalizeItem({ title: 'a', steam: '1245620' })).steam, 1245620);
+  assert.equal(J(s.gmNormalizeItem({ title: 'a', steam: -3 })).steam, 0);
 });
