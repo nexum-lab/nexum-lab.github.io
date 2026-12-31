@@ -74,6 +74,18 @@
   ["click", "change", "submit"].forEach(dispatch);
 })();
 
+// Edge Function com resposta 4xx/5xx: o supabase-js devolve só `error`, e o corpo ({ error: "not_configured" }…) fica em error.context.
+async function fnBody(res) {
+  if (res && res.data) return res.data;
+  try {
+    const c = res && res.error && res.error.context;
+    if (c && typeof c.json === "function") {
+      const j = await c.json();
+      return j && typeof j === "object" ? j : null;
+    }
+  } catch {}
+  return null;
+}
 function toast(msg, type) {
   let box = document.getElementById("toastBox");
   if (!box) {

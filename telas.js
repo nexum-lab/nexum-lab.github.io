@@ -219,10 +219,10 @@ window.tvSearch = async () => {
   tvRender(true);
   let msg = "";
   try {
-    const { data: r, error } = await sb.functions.invoke("caverna-media-search", {
-      body: { q, type: tvDraft ? tvDraft.type : "m" },
-    });
-    if (error || !r || !Array.isArray(r.results)) {
+    const r = await fnBody(
+      await sb.functions.invoke("caverna-media-search", { body: { q, type: tvDraft ? tvDraft.type : "m" } }),
+    );
+    if (!r || !Array.isArray(r.results)) {
       msg =
         r && r.error === "not_configured"
           ? "A busca ainda não está ativada. Digite o título à mão."
