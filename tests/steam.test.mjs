@@ -65,3 +65,15 @@ test('Família Steam: jogos emprestados entram pela lista de jogados recentement
   assert.deepEqual(mergeGames(null, rec).map((g) => g.appid), [1569580, 2]);
   assert.equal(shapeRecent(null).length, 0);
 });
+
+import { schemaUrl, shapeSchema } from '../supabase/functions/caverna-steam/logic.ts';
+test('Esquema do jogo: lista oficial de conquistas para marcar à mão', () => {
+  assert.match(schemaUrl(1569580, 'K'), /GetSchemaForGame\/v2\/\?key=K&appid=1569580&l=brazilian/);
+  const sc = shapeSchema(1569580, { game: { gameName: 'Blue Prince', availableGameStats: { achievements: [
+    { name: 'ACH_1', displayName: 'Inheritance Trophy', description: 'Reach Room 46', hidden: 0 },
+    { name: 'ACH_2', displayName: 'Segredo', hidden: 1 }, { displayName: 'sem nome' }, null ] } } });
+  assert.equal(sc.name, 'Blue Prince');
+  assert.deepEqual(sc.achievements.map((a) => [a.id, a.title, a.desc, a.hidden]), [['ACH_1', 'Inheritance Trophy', 'Reach Room 46', false], ['ACH_2', 'Segredo', '', true]]);
+  assert.equal(shapeSchema(1, {}), null);
+  assert.equal(shapeSchema(1, { game: { gameName: 'x' } }), null);
+});

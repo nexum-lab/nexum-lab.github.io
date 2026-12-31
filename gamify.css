@@ -2306,3 +2306,26 @@ html.mo-off-finance [data-mod="finance"] {
   background: rgba(250, 204, 21, 0.12);
   border: 1px solid rgba(250, 204, 21, 0.35);
 }
+
+.tr-ach-list {
+  display: grid;
+  gap: 6px;
+  max-height: 60vh;
+  overflow-y: auto;
+  margin: 8px 0;
+}
+.tr-ach {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+}
+.tr-ach input {
+  margin-top: 3px;
+  flex: none;
+}
+.tr-ach .meta {
+  display: block;
+}
