@@ -37,6 +37,14 @@ function trNormalizeGame(raw) {
     pct: p === "psn" && !total ? trNum(x.pct, 100) : pct,
     last: /^\d{4}-\d{2}-\d{2}$/.test(String(x.last || "")) ? x.last : "",
     plat: p === "psn" ? got.p > 0 : pct === 100 && total > 0,
+    ...(Array.isArray(x.man) && p === "steam"
+      ? {
+          man: x.man
+            .map((v) => String(v).slice(0, 80))
+            .filter(Boolean)
+            .slice(0, 300),
+        }
+      : {}),
     cover:
       typeof x.cover === "string" &&
       /^https:\/\/cdn\.cloudflare\.steamstatic\.com\/steam\/apps\/\d{1,9}\/header\.jpg$/.test(x.cover)
@@ -134,7 +142,7 @@ function trSort(list, tab) {
 }
 
 /* ---------- tela ---------- */
-let trUi = { tab: "all", psnOpen: false, busy: "", msg: "" };
+let trUi = { tab: "all", psnOpen: false, busy: "", msg: "", man: null };
 function trData() {
   data.trophies = trNormalize(data.trophies);
   return data.trophies;
@@ -148,9 +156,9 @@ function trGameHtml(g) {
       : "";
   return (
     `<div class="tr-game${g.plat ? " tr-plat" : ""}"><div class="row" style="justify-content:space-between;align-items:center;gap:8px">` +
-    `<strong>${esc(g.title)}</strong><span class="tr-badge">${g.p === "psn" ? "PlayStation" : "Steam"}${g.plat ? (g.p === "psn" ? " · 🏆 Platina" : " · ✅ 100%") : ""}</span></div>` +
+    `<strong>${esc(g.title)}</strong><span class="tr-badge">${g.p === "psn" ? "PlayStation" : "Steam"}${g.man ? " · à mão" : ""}${g.plat ? (g.p === "psn" ? " · 🏆 Platina" : " · ✅ 100%") : ""}</span></div>` +
     `<div class="tr-bar" role="progressbar" aria-valuenow="${g.pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${g.pct}%"></i></div>` +
-    `<span class="meta">${g.earned}/${g.total || "?"} · ${g.pct}%${tiers}${g.last ? " · " + g.last.split("-").reverse().join("/") : ""}</span></div>`
+    `<span class="meta">${g.earned}/${g.total || "?"} · ${g.pct}%${tiers}${g.last ? " · " + g.last.split("-").reverse().join("/") : ""}</span>${g.man ? `<div class="actions"><button type="button" class="small" data-on-click="trManOpen('${esc(g.k.slice(6))}')">Editar conquistas</button></div>` : ""}</div>`
   );
 }
 function trRender() {
@@ -178,7 +186,8 @@ function trRender() {
   const list = trSort(T.games, trUi.tab);
   let html =
     `<div class="row" style="gap:6px;flex-wrap:wrap"><button type="button" class="small primary" data-on-click="trPsnToggle()">🎮 Importar do PlayStation</button>` +
-    `<button type="button" class="small" data-on-click="trSteamRefresh()"${busy ? " disabled" : ""}>🔄 Atualizar Steam</button></div>` +
+    `<button type="button" class="small" data-on-click="trSteamRefresh()"${busy ? " disabled" : ""}>🔄 Atualizar Steam</button>` +
+    `<button type="button" class="small" data-on-click="trManOpen()">✍️ Marcar conquistas à mão</button></div>` +
     (trUi.msg ? `<p class="meta" role="status">${esc(trUi.msg)}</p>` : "");
   if (trUi.psnOpen)
     html +=
@@ -188,6 +197,7 @@ function trRender() {
       `<ol class="meta"><li>Entre na sua conta em playstation.com, neste mesmo navegador.</li><li>Na mesma aba, abra <a href="https://ca.account.sony.com/api/v1/ssocookie" target="_blank" rel="noopener noreferrer">ca.account.sony.com/api/v1/ssocookie</a>.</li><li>Copie o código de 64 letras e números que aparece ao lado de «npsso» e cole abaixo.</li></ol>` +
       `<label for="trNpsso">Código NPSSO</label><input id="trNpsso" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="400" placeholder="64 letras e números">` +
       `<div class="actions"><button type="button" class="primary small" data-on-click="trPsnImport()"${busy ? " disabled" : ""}>Importar troféus</button><button type="button" class="small" data-on-click="trPsnToggle()">Cancelar</button></div></div>`;
+  html += trManHtml();
   html += `<div class="tr-top">${psnCard}${steamCard}</div>`;
   html += `<div class="st-chips" style="margin:10px 0">${tabs.map(([k, l]) => `<button type="button" class="small${trUi.tab === k ? " primary" : ""}" data-on-click="trTab('${k}')">${l}</button>`).join("")}</div>`;
   html += list.length
@@ -195,6 +205,108 @@ function trRender() {
     : `<div class="card"><h3>Nenhum troféu ainda</h3><p class="meta">Importe do PlayStation ou atualize a Steam para começar.</p></div>`;
   box.innerHTML = html;
 }
+/* ---------- marcar conquistas à mão (jogos que a Steam não devolve pela conta) ---------- */
+// Aceita o número do jogo ou o link da loja (store.steampowered.com/app/1569580/...).
+function trParseAppid(raw) {
+  const s = String(raw || "").trim(),
+    m = /\/app\/(\d{1,9})(?:[/?#]|$)/.exec(s) || /^(\d{1,9})$/.exec(s);
+  return m ? Number(m[1]) : 0;
+}
+function trManHtml() {
+  const m = trUi.man;
+  if (!m) return "";
+  if (!m.list)
+    return (
+      `<div class="card"><h3>Marcar conquistas à mão</h3>` +
+      `<p class="meta">Para jogos que a Steam não devolve pela sua conta. Cole o <b>link da loja</b> do jogo (ou só o número dele) e marque as conquistas que você já tem.</p>` +
+      `<label for="trManId">Link ou número do jogo</label><input id="trManId" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="200" placeholder="Ex.: store.steampowered.com/app/1569580">` +
+      `<div class="actions"><button type="button" class="primary small" data-on-click="trManOpen()"${trUi.busy ? " disabled" : ""}>Buscar conquistas</button><button type="button" class="small" data-on-click="trManCancel()">Cancelar</button></div></div>`
+    );
+  return (
+    `<div class="card"><h3>${esc(m.name)}</h3>` +
+    `<p class="meta"><span id="trManCount">${m.got.size}</span> de ${m.list.length} conquistas marcadas</p>` +
+    `<div class="tr-ach-list">${m.list
+      .map(
+        (a, i) =>
+          `<label class="tr-ach"><input type="checkbox" data-on-change="trManTick(${i}, this.checked)"${m.got.has(a.id) ? " checked" : ""}><span><b>${esc(a.title)}</b>${a.desc ? `<span class="meta">${esc(a.desc)}</span>` : a.hidden ? `<span class="meta">Conquista oculta</span>` : ""}</span></label>`,
+      )
+      .join("")}</div>` +
+    `<div class="actions"><button type="button" class="primary small" data-on-click="trManSave()">Salvar</button><button type="button" class="small" data-on-click="trManCancel()">Cancelar</button></div></div>`
+  );
+}
+window.trManOpen = async (idArg) => {
+  const el = document.getElementById("trManId"),
+    appid = trParseAppid(idArg || (el && el.value));
+  if (!idArg && !el) {
+    trUi.man = { appid: 0, name: "", list: null, got: new Set() };
+    trUi.msg = "";
+    return trRender();
+  }
+  if (!appid) return toast("Não entendi o link. Use o endereço da página do jogo na loja da Steam.");
+  trUi.busy = "man";
+  trUi.msg = "Buscando as conquistas do jogo…";
+  trRender();
+  let msg = "";
+  try {
+    const r = await fnBody(await sb.functions.invoke("caverna-steam", { body: { action: "schema", appid } }));
+    if (!r) msg = "Não consegui buscar agora. Tente de novo em instantes.";
+    else if (r.error === "not_configured") msg = "A leitura da Steam ainda não está ativada.";
+    else if (r.error === "no_achievements") msg = "Esse jogo não tem conquistas na Steam.";
+    else if (r.error || !Array.isArray(r.achievements)) msg = "Não consegui buscar agora. Tente de novo em instantes.";
+    else {
+      const cur = trData().games.find((g) => g.k === "steam:" + appid);
+      trUi.man = {
+        appid,
+        name: (cur && cur.title) || r.name || "Jogo " + appid,
+        list: r.achievements,
+        got: new Set(cur && cur.man ? cur.man : []),
+      };
+      msg = "";
+    }
+  } catch {
+    msg = "Sem conexão para buscar.";
+  }
+  trUi.busy = "";
+  trUi.msg = msg;
+  trRender();
+};
+window.trManTick = (i, on) => {
+  const m = trUi.man,
+    a = m && m.list && m.list[Number(i)];
+  if (!a) return;
+  if (on) m.got.add(a.id);
+  else m.got.delete(a.id);
+  const c = document.getElementById("trManCount");
+  if (c) c.textContent = String(m.got.size);
+};
+window.trManCancel = () => {
+  trUi.man = null;
+  trUi.msg = "";
+  trRender();
+};
+window.trManSave = () => {
+  const m = trUi.man;
+  if (!m || !m.list) return;
+  const T = trData(),
+    ids = m.list.map((a) => a.id).filter((id) => m.got.has(id)),
+    old = T.games.find((g) => g.k === "steam:" + m.appid),
+    game = trNormalizeGame({
+      k: "steam:" + m.appid,
+      p: "steam",
+      title: m.name,
+      total: m.list.length,
+      earned: ids.length,
+      man: ids,
+      last: !old || ids.length > old.earned ? today() : old.last,
+      cover: `https://cdn.cloudflare.steamstatic.com/steam/apps/${m.appid}/header.jpg`,
+    });
+  data.trophies = { ...T, steamAt: T.steamAt || today(), games: [...T.games.filter((g) => g.k !== game.k), game] };
+  save();
+  trPush(true);
+  trUi.man = null;
+  trUi.msg = `Salvo: ${game.title}, ${game.earned} de ${game.total} conquistas.`;
+  trRender();
+};
 window.trTab = (k) => {
   if (["all", "psn", "steam"].includes(k)) trUi.tab = k;
   trRender();

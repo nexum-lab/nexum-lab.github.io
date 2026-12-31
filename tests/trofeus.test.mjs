@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadFunctions } from './load-functions.mjs';
 
-const s = loadFunctions(['trNum', 'trTiers', 'trSum', 'trNormalizeGame', 'trNormalize', 'trMergePsn', 'trMergeSteam', 'trStats', 'trSort', 'trPayload', 'trSafeShared'], {}, 'trofeus.js');
+const s = loadFunctions(['trNum', 'trTiers', 'trSum', 'trNormalizeGame', 'trNormalize', 'trMergePsn', 'trMergeSteam', 'trStats', 'trSort', 'trPayload', 'trSafeShared', 'trParseAppid'], {}, 'trofeus.js');
 const J = (x) => JSON.parse(JSON.stringify(x));
 const SC = 'https://cdn.cloudflare.steamstatic.com/steam/apps/10/header.jpg';
 
@@ -69,4 +69,20 @@ test('trSafeShared: aceita só a forma segura', () => {
   assert.equal(t.psn.progress, 100);
   assert.equal(t.plats[0].title.length, 120);
   assert.deepEqual([t.plats[0].p, t.plats[0].pct], ['psn', 100]);
+});
+
+test('trParseAppid: link da loja ou número', () => {
+  assert.equal(s.trParseAppid('https://store.steampowered.com/app/1569580/Blue_Prince/'), 1569580);
+  assert.equal(s.trParseAppid('store.steampowered.com/app/1569580'), 1569580);
+  assert.equal(s.trParseAppid(' 1569580 '), 1569580);
+  assert.equal(s.trParseAppid('https://exemplo.com/outra'), 0);
+  assert.equal(s.trParseAppid(''), 0);
+});
+test('trNormalizeGame: conquistas marcadas à mão ficam só em jogos da Steam e viram contagem', () => {
+  const g = J(s.trNormalizeGame({ k: 'steam:1569580', p: 'steam', title: 'Blue Prince', total: 16, earned: 3, man: ['A', 'B', 'C'] }));
+  assert.deepEqual(g.man, ['A', 'B', 'C']);
+  assert.equal(g.earned, 3);
+  assert.equal(g.pct, 19);
+  assert.equal(J(s.trNormalizeGame({ k: 'psn:1', p: 'psn', title: 'x', man: ['A'] })).man, undefined);
+  assert.equal(J(s.trNormalizeGame({ k: 'steam:1', p: 'steam', title: 'y', total: 2, earned: 1 })).man, undefined);
 });

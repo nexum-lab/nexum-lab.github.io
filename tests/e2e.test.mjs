@@ -61,7 +61,7 @@ window.supabase = { createClient() {
       window.__rpcs = (window.__rpcs || []).concat(n + (a && a.target ? ':' + a.target : ''));
       return { data: n === 'caverna_friend_request' ? 'pending_out' : null, error: null };
     },
-    functions: { invoke: async (name, o) => (window.__invokes = (window.__invokes || []).concat([name + ':' + ((o && o.body && (o.body.action || o.body.to)) || '')]), name === 'caverna-game-search' ? { data: window.__gmedia || { results: [] }, error: null } : window.__steamNotCfg && name === 'caverna-steam' ? { data: null, error: { context: { json: async () => ({ error: 'not_configured' }) } } } : name === 'caverna-psn' ? { data: window.__psn || { error: 'npsso_rejected' }, error: null } : name === 'caverna-steam' ? { data: (o && o.body && o.body.action === 'achievements' ? window.__ach : window.__steam) || { error: 'private_or_empty' }, error: null } : name === 'caverna-media-search' ? { data: window.__media || { results: [] }, error: null } : { data: null, error: null }) },
+    functions: { invoke: async (name, o) => (window.__invokes = (window.__invokes || []).concat([name + ':' + ((o && o.body && (o.body.action || o.body.to)) || '')]), name === 'caverna-game-search' ? { data: window.__gmedia || { results: [] }, error: null } : window.__steamNotCfg && name === 'caverna-steam' ? { data: null, error: { context: { json: async () => ({ error: 'not_configured' }) } } } : name === 'caverna-psn' ? { data: window.__psn || { error: 'npsso_rejected' }, error: null } : name === 'caverna-steam' ? { data: (o && o.body && o.body.action === 'schema' ? window.__schema : o && o.body && o.body.action === 'achievements' ? window.__ach : window.__steam) || { error: 'private_or_empty' }, error: null } : name === 'caverna-media-search' ? { data: window.__media || { results: [] }, error: null } : { data: null, error: null }) },
   };
 } };`;
 
@@ -1383,5 +1383,33 @@ test('Perfil do amigo: destaque do que lê/assiste/joga, depois os recentes, «V
   for (const re of [/Lendo agora/, /Sapiens/, /Já li/, /Último filme que assisti/, /Duna 2/, /Assistindo agora/, /Severance/, /Jogando agora/, /Elden Ring/, /Zerados e 100%/, /Nível 120/, /Nioh/, /Ver o resto da biblioteca/])
     assert.match(t, new RegExp(re.source, 'i')); // os rótulos aparecem em maiúsculas
   assert.equal(await page.locator('#fpRoot .fp-hero').count(), 4);
+  await ctx.close();
+});
+
+test('Troféus: marcar conquistas à mão a partir do link da loja e salvar no jogo', async () => {
+  const { ctx, page } = await openApp(true);
+  await page.waitForSelector('#appShell', { state: 'visible' });
+  await page.evaluate(() => {
+    window.__schema = { appid: 1569580, name: 'Blue Prince', achievements: [
+      { id: 'A1', title: 'Inheritance Trophy', desc: 'Reach Room 46', hidden: false },
+      { id: 'A2', title: 'Trophy of Wealth', desc: 'Buy out the Showroom', hidden: false },
+      { id: 'A3', title: 'Segredo', desc: '', hidden: true } ] };
+    showPage('trophies');
+  });
+  await page.click('#trRoot [data-on-click="trManOpen()"]');
+  await page.fill('#trManId', 'https://store.steampowered.com/app/1569580/Blue_Prince/');
+  await page.click('#trRoot [data-on-click="trManOpen()"]');
+  await page.waitForSelector('#trRoot .tr-ach');
+  assert.equal(await page.locator('#trRoot .tr-ach').count(), 3);
+  await page.locator('#trRoot .tr-ach input').nth(0).check();
+  await page.locator('#trRoot .tr-ach input').nth(1).check();
+  assert.equal(await page.locator('#trManCount').innerText(), '2');
+  await page.click('#trRoot [data-on-click="trManSave()"]');
+  await page.waitForFunction(() => data.trophies.games.some((g) => g.k === 'steam:1569580' && g.earned === 2 && g.total === 3));
+  assert.match(await page.locator('#trRoot').innerText(), /Blue Prince/);
+  assert.match(await page.locator('#trRoot').innerText(), /à mão/);
+  await page.click('#trRoot [data-on-click="trManOpen(\'1569580\')"]');
+  await page.waitForSelector('#trRoot .tr-ach');
+  assert.equal(await page.locator('#trRoot .tr-ach input:checked').count(), 2);
   await ctx.close();
 });

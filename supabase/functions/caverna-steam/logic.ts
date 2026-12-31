@@ -116,3 +116,31 @@ export function mergeGames(owned: SteamGame[] | null, recent: SteamGame[], limit
   const extra = recent.filter((g) => !have.has(g.appid));
   return [...extra, ...(owned ?? [])].slice(0, limit);
 }
+
+// ---- Lista oficial de conquistas de um jogo (para marcar à mão) ----
+// O esquema do jogo é público e não depende da conta: serve para jogos que a Steam não devolve pelo perfil.
+export function schemaUrl(appid: number, key: string): string {
+  return `https://api.steampowered.com/ISteamUserStats/GetSchemaForGame/v2/?key=${KEY(key)}&appid=${appid}&l=brazilian&format=json`;
+}
+export interface SchemaAch {
+  id: string;
+  title: string;
+  desc: string;
+  hidden: boolean;
+}
+export function shapeSchema(appid: number, raw: unknown, limit = 300) {
+  const g = (raw as { game?: { gameName?: unknown; availableGameStats?: { achievements?: unknown } } } | null)?.game;
+  const list = g?.availableGameStats?.achievements;
+  if (!g || !Array.isArray(list) || !list.length) return null;
+  const clean = (v: unknown, n: number) => String(v ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
+  const achievements: SchemaAch[] = (list as Record<string, unknown>[])
+    .filter((a) => a && typeof a === "object" && clean(a.name, 80))
+    .slice(0, limit)
+    .map((a) => ({
+      id: clean(a.name, 80),
+      title: clean(a.displayName, 120) || clean(a.name, 80),
+      desc: clean(a.description, 240),
+      hidden: Number(a.hidden) === 1,
+    }));
+  return achievements.length ? { appid, name: clean(g.gameName, 120), achievements } : null;
+}

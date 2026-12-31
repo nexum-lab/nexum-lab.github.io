@@ -10,7 +10,9 @@ import {
   recentUrl,
   shapeAch,
   shapeOwned,
+  schemaUrl,
   shapeRecent,
+  shapeSchema,
   vanityUrl,
 } from "./logic.ts";
 
@@ -37,6 +39,19 @@ Deno.serve(async (req) => {
     body = await req.json();
   } catch {
     return json({ error: "bad_request" }, 400);
+  }
+  if (body.action === "schema") {
+    // Lista de conquistas do jogo (pública, independe da conta).
+    const appid = parseAppids([body.appid])[0];
+    if (!appid) return json({ error: "bad_id" }, 400);
+    try {
+      const r = await fetch(schemaUrl(appid, key), { headers: { accept: "application/json" } });
+      if (!r.ok) return json({ error: "upstream", status: r.status }, 502);
+      const sc = shapeSchema(appid, await r.json());
+      return sc ? json(sc) : json({ error: "no_achievements" });
+    } catch {
+      return json({ error: "upstream" }, 502);
+    }
   }
   const who = parseSteamInput(body.id);
   if (!who) return json({ error: "bad_id" }, 400);
