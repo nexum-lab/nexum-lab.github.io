@@ -1413,3 +1413,37 @@ test('Troféus: marcar conquistas à mão a partir do link da loja e salvar no j
   assert.equal(await page.locator('#trRoot .tr-ach input:checked').count(), 2);
   await ctx.close();
 });
+
+test('Games: importar arquivo JSON cria jogos e listas, busca capas e não mexe no que já existe', async () => {
+  const { ctx, page } = await openApp(true);
+  await page.waitForSelector('#appShell', { state: 'visible' });
+  await page.evaluate(() => {
+    data.games = { items: [{ id: 'h1', title: 'Hades', status: 'done', hours: 30, platform: 'Switch' }], lists: [] };
+    window.__gmedia = { results: [{ title: 'Celeste', year: 2018, platform: 'PC', genres: ['Indie'], cover: 'https://media.rawg.io/media/games/abc/abc123.jpg' }] };
+    showPage('games');
+  });
+  await page.click('#gmRoot [data-on-click="gmFileToggle()"]');
+  const arquivo = { jogos: [
+    { titulo: 'Hades', status: 'queue', listas: ['Roguelikes'] },
+    { titulo: 'Celeste', status: 'zerado', nota: 5, listas: ['Roguelikes', 'Indies'] },
+    { titulo: 'Jogo Sem Capa', status: 'quero jogar' } ] };
+  await page.setInputFiles('#gmRoot input[type=file]', { name: 'jogos.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(arquivo)) });
+  await page.waitForSelector('#gmRoot [data-on-click="gmFileImport()"]');
+  const t = await page.locator('#gmRoot').innerText();
+  assert.match(t, /3 jogos no arquivo/);
+  assert.match(t, /2 novos/);
+  assert.match(t, /1 que você já tem/);
+  await page.click('#gmRoot [data-on-click="gmFileImport()"]');
+  await page.waitForFunction(() => data.games.items.length === 3 && data.games.items.find((i) => i.title === 'Celeste').cover);
+  const r = await page.evaluate(() => ({ items: data.games.items, lists: data.games.lists.map((l) => l.name) }));
+  assert.deepEqual(r.lists, ['Roguelikes', 'Indies']);
+  const by = (n) => r.items.find((i) => i.title === n);
+  assert.equal(by('Hades').status, 'done');
+  assert.equal(by('Hades').lists.length, 1);
+  assert.equal(by('Celeste').status, 'done');
+  assert.equal(by('Celeste').rating, 10);
+  assert.equal(by('Celeste').year, 2018);
+  assert.equal(by('Jogo Sem Capa').status, 'queue');
+  assert.equal(by('Jogo Sem Capa').cover, '');
+  await ctx.close();
+});

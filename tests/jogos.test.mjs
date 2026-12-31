@@ -6,7 +6,7 @@ import { loadFunctions } from './load-functions.mjs';
 const GM_COVER_RE = /^https:\/\/media\.rawg\.io\/media\/(crop\/\d+\/\d+\/)?games\/[A-Za-z0-9_/.-]+\.(jpg|jpeg|png|webp)$/;
 const GM_STATUS = [['playing'], ['done'], ['platinum'], ['queue'], ['paused'], ['dropped']];
 const GM_STEAM_COVER_RE = /^https:\/\/cdn\.cloudflare\.steamstatic\.com\/steam\/apps\/\d{1,9}\/header\.jpg$/;
-const s = loadFunctions(['gmCoverOk', 'gmNormalizeItem', 'gmPayload', 'gmSafeShared', 'gmYearSummary', 'gmCaption', 'gmSteamPlan', 'gmSteamApply'], { GM_COVER_RE, GM_STEAM_COVER_RE, GM_STATUS, GM_GENRES: ['Ação', 'RPG', 'Indie', 'Tiro'], GM_MAX_SHARED: 60, tvStars: (r) => (r ? '★'.repeat(Math.floor(r / 2)) : '') }, 'jogos.js');
+const s = loadFunctions(['gmCoverOk', 'gmNormalizeItem', 'gmPayload', 'gmSafeShared', 'gmYearSummary', 'gmCaption', 'gmSteamPlan', 'gmSteamApply', 'gmNorm', 'gmFileStatus', 'gmFilePlan', 'gmFileApply'], { GM_FILE_MAX: 600, GM_COVER_RE, GM_STEAM_COVER_RE, GM_STATUS, GM_GENRES: ['Ação', 'RPG', 'Indie', 'Tiro'], GM_MAX_SHARED: 60, tvStars: (r) => (r ? '★'.repeat(Math.floor(r / 2)) : '') }, 'jogos.js');
 const J = (x) => JSON.parse(JSON.stringify(x));
 const C = 'https://media.rawg.io/media/crop/600/400/games/abc/abc123.jpg';
 
@@ -96,4 +96,50 @@ test('Steam: capa da Steam vale no app, mas nunca vai para os amigos', () => {
   assert.equal(out[0].c, undefined);
   assert.equal(J(s.gmNormalizeItem({ title: 'a', steam: '1245620' })).steam, 1245620);
   assert.equal(J(s.gmNormalizeItem({ title: 'a', steam: -3 })).steam, 0);
+});
+
+test('gmFileStatus: aceita português e inglês; sem status vira fila', () => {
+  assert.equal(s.gmFileStatus('Zerado'), 'done');
+  assert.equal(s.gmFileStatus('beaten'), 'done');
+  assert.equal(s.gmFileStatus('100%'), 'platinum');
+  assert.equal(s.gmFileStatus('Platinado'), 'platinum');
+  assert.equal(s.gmFileStatus('jogando'), 'playing');
+  assert.equal(s.gmFileStatus('Abandonei'), 'dropped');
+  assert.equal(s.gmFileStatus('quero jogar'), 'queue');
+  assert.equal(s.gmFileStatus(undefined), 'queue');
+});
+test('gmFilePlan: lê o arquivo, ignora repetidos e vazios, reconhece o que já existe', () => {
+  const have = [{ id: 'g1', title: 'Hádes', status: 'done' }];
+  assert.equal(s.gmFilePlan([], { x: 1 }), null);
+  const p = J(s.gmFilePlan(have, { jogos: [
+    { titulo: 'Hades', status: 'zerado', listas: ['Roguelikes'] },
+    { titulo: ' elden ring ', status: 'jogando', nota: 4.5, horas: 80, ano: 2022, plataforma: 'PS5', listas: 'Souls' },
+    { titulo: 'ELDEN RING' }, { titulo: '' }, null,
+    { title: 'Celeste', data: '2026-02-03' } ] }));
+  assert.equal(p.entries.length, 3);
+  assert.equal(p.ignored, 3);
+  assert.equal(p.entries[0].existing, 'g1');
+  assert.deepEqual([p.entries[1].title, p.entries[1].status, p.entries[1].rating, p.entries[1].hours, p.entries[1].year], ['elden ring', 'playing', 9, 80, 2022]);
+  assert.deepEqual(p.entries[1].lists, ['Souls']);
+  assert.deepEqual([p.entries[2].status, p.entries[2].date], ['queue', '2026-02-03']);
+  assert.equal(s.gmFilePlan([], [{ titulo: 'A' }]).entries.length, 1);
+});
+test('gmFileApply: jogos novos entram, listas são criadas, existentes só ganham a lista', () => {
+  let n = 0;
+  const newId = () => 'n' + ++n;
+  const items = [{ id: 'g1', title: 'Hades', status: 'done', hours: 30, lists: [] }];
+  const plan = s.gmFilePlan(items, { jogos: [{ titulo: 'Hades', status: 'queue', listas: ['Roguelikes'] }, { titulo: 'Celeste', status: 'zerado', listas: ['Roguelikes', 'Indies'] }] });
+  const r = J(s.gmFileApply(items, [], plan.entries, newId));
+  assert.equal(r.added, 1);
+  assert.equal(r.updated, 1);
+  assert.equal(r.listsAdded, 2);
+  assert.deepEqual(r.lists.map((l) => l.name), ['Roguelikes', 'Indies']);
+  const hades = r.items.find((i) => i.id === 'g1');
+  assert.equal(hades.status, 'done'); // nada é sobrescrito
+  assert.equal(hades.hours, 30);
+  assert.deepEqual(hades.lists, [r.lists[0].id]);
+  const cel = r.items.find((i) => i.title === 'Celeste');
+  assert.equal(cel.status, 'done');
+  assert.equal(cel.lists.length, 2);
+  assert.deepEqual(r.newIds, [cel.id]);
 });
