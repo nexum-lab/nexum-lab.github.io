@@ -2322,9 +2322,21 @@ html.mo-off-finance [data-mod="finance"] {
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.04);
 }
-.tr-ach input {
-  margin-top: 3px;
+.tr-ach input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  padding: 0;
+  margin: 2px 0 0;
   flex: none;
+}
+.tr-ach > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tr-ach b {
+  color: var(--c3);
+  font-weight: 600;
 }
 .tr-ach .meta {
   display: block;
