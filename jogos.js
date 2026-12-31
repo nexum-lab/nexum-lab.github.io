@@ -173,6 +173,121 @@ function gmSteamApply(items, picked, todayStr, newId) {
   return { items: out, added, updated };
 }
 
+// Importação por arquivo JSON (ex.: lista montada a partir de prints de outro app). Formato:
+// { "jogos": [ { "titulo": "Hades", "status": "zerado", "plataforma": "PC", "ano": 2020, "nota": 4.5, "horas": 30,
+//   "data": "2026-01-31", "listas": ["Roguelikes"] } ] }. Só «titulo» é obrigatório (status padrão: fila).
+const GM_FILE_MAX = 600;
+function gmNorm(t) {
+  return String(t || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "");
+}
+function gmFileStatus(s) {
+  const t = gmNorm(s);
+  if (/^(zerado|zerei|beaten|done|finished|completed|completo)$/.test(t)) return "done";
+  if (/^(platinado|platina|100|100pct|platinum|completionist|perfeito)$/.test(t)) return "platinum";
+  if (/^(jogando|playing|emandamento)$/.test(t)) return "playing";
+  if (/^(pausado|paused|onhold)$/.test(t)) return "paused";
+  if (/^(abandonado|abandonei|dropped|abandoned)$/.test(t)) return "dropped";
+  return "queue";
+}
+// Lê o arquivo e diz o que vai acontecer com cada jogo (novo ou já existente por título).
+function gmFilePlan(items, raw) {
+  const list = (Array.isArray(items) ? items : []).map(gmNormalizeItem),
+    src = Array.isArray(raw) ? raw : raw && Array.isArray(raw.jogos) ? raw.jogos : null;
+  if (!src) return null;
+  const seen = new Set(),
+    entries = [];
+  let ignored = 0;
+  for (const g of src.slice(0, GM_FILE_MAX)) {
+    const o = g && typeof g === "object" ? g : {},
+      title = String(o.titulo || o.title || o.nome || "")
+        .replace(/[\u0000-\u001f]/g, " ")
+        .trim()
+        .slice(0, 120),
+      key = gmNorm(title);
+    if (!key || seen.has(key)) {
+      ignored++;
+      continue;
+    }
+    seen.add(key);
+    const have = list.find((i) => gmNorm(i.title) === key),
+      nota = Number(o.nota ?? o.rating),
+      lists = (Array.isArray(o.listas) ? o.listas : o.listas ? [o.listas] : [])
+        .map((n) =>
+          String(n || "")
+            .trim()
+            .slice(0, 40),
+        )
+        .filter((n, k, a) => n && a.findIndex((m) => gmNorm(m) === gmNorm(n)) === k)
+        .slice(0, 10);
+    entries.push({
+      title,
+      status: gmFileStatus(o.status),
+      platform: String(o.plataforma || o.platform || "")
+        .trim()
+        .slice(0, 30),
+      year: Math.round(Number(o.ano ?? o.year)) || null,
+      rating: Number.isFinite(nota) && nota > 0 ? Math.min(10, Math.round(nota * 2)) : 0,
+      hours: Math.max(0, Math.round(Number(o.horas ?? o.hours) || 0)),
+      date: /^\d{4}-\d{2}-\d{2}$/.test(String(o.data || o.date || "")) ? String(o.data || o.date) : "",
+      lists,
+      existing: have ? have.id : "",
+    });
+  }
+  return { entries, ignored: ignored + Math.max(0, src.length - GM_FILE_MAX) };
+}
+// Aplica: jogos novos entram; os que já existem só ganham as listas pedidas (nada é sobrescrito nem apagado).
+function gmFileApply(items, lists, entries, newId) {
+  const outItems = (Array.isArray(items) ? items : []).map((i) => ({ ...i })),
+    outLists = (Array.isArray(lists) ? lists : []).map((l) => ({ ...l })),
+    ids = [];
+  let added = 0,
+    updated = 0,
+    listsAdded = 0;
+  const listId = (name) => {
+    let l = outLists.find((x) => gmNorm(x.name) === gmNorm(name));
+    if (!l && outLists.length < 30) {
+      l = { id: newId(), name };
+      outLists.push(l);
+      listsAdded++;
+    }
+    return l ? l.id : "";
+  };
+  for (const e of entries) {
+    const lid = e.lists.map(listId).filter(Boolean),
+      k = e.existing ? outItems.findIndex((i) => i.id === e.existing) : -1;
+    if (k >= 0) {
+      const cur = Array.isArray(outItems[k].lists) ? outItems[k].lists : [],
+        merged = [...new Set([...cur, ...lid])].slice(0, 20);
+      if (merged.length > cur.length) {
+        outItems[k] = { ...outItems[k], lists: merged };
+        updated++;
+      }
+    } else {
+      const id = newId();
+      outItems.push(
+        gmNormalizeItem({
+          id,
+          title: e.title,
+          status: e.status,
+          platform: e.platform,
+          year: e.year,
+          rating: e.rating,
+          hours: e.hours,
+          date: e.date,
+          lists: lid,
+        }),
+      );
+      ids.push(id);
+      added++;
+    }
+  }
+  return { items: outItems, lists: outLists, added, updated, listsAdded, newIds: ids };
+}
+
 /* ---------- estado e tela ---------- */
 let gmTab = "p", // p jogando | z zerados | q fila | a todos | l listas
   gmDraft = null,
@@ -183,7 +298,8 @@ let gmTab = "p", // p jogando | z zerados | q fila | a todos | l listas
   gmLastPush = 0,
   gmLastKey = "",
   gmPushing = false,
-  gmSteam = null; // painel de importação da Steam: { open, busy, msg, games, sel:Set, all }
+  gmSteam = null, // painel de importação da Steam: { open, busy, msg, games, sel:Set, all }
+  gmFile = null; // painel de importação por arquivo: { open, busy, msg, plan }
 function gmData() {
   if (!data.games || typeof data.games !== "object") data.games = { items: [], lists: [] };
   if (!Array.isArray(data.games.items)) data.games.items = [];
@@ -271,8 +387,9 @@ function gmRender(force) {
   let html =
     `<div class="card gm-sum"><strong>${new Date().getFullYear()}</strong> · ${sum.finished} ${sum.finished === 1 ? "jogo zerado" : "jogos zerados"} · ${sum.hours} h jogadas${sum.top ? " · melhor nota: " + esc(sum.top) : ""}${sum.finished ? ` <button type="button" class="small primary" data-on-click="rjOpen()">🎁 Meu recap</button>` : ""}</div>` +
     `<div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap"><div class="st-chips">${tabs.map(([k, l]) => `<button type="button" class="small${gmTab === k ? " primary" : ""}" data-on-click="gmTabSet('${k}')">${l}</button>`).join("")}</div>` +
-    `<div class="row" style="gap:6px"><button type="button" class="small" data-on-click="gmSteamToggle()">🎮 Importar da Steam</button><button type="button" class="primary small" data-on-click="gmNew()">＋ Adicionar</button></div></div>`;
+    `<div class="row" style="gap:6px"><button type="button" class="small" data-on-click="gmSteamToggle()">🎮 Importar da Steam</button><button type="button" class="small" data-on-click="gmFileToggle()">📥 Importar arquivo</button><button type="button" class="primary small" data-on-click="gmNew()">＋ Adicionar</button></div></div>`;
   if (gmSteam && gmSteam.open) html += gmSteamHtml();
+  if (gmFile && gmFile.open) html += gmFileHtml();
   if (gmDraft) html += gmFormHtml();
   if (gmTab === "l") {
     html +=
@@ -306,6 +423,26 @@ function gmRender(force) {
   html += `<p class="meta gm-credit">Dados de jogos: <a href="https://rawg.io" target="_blank" rel="noopener noreferrer">RAWG</a> e <a href="https://store.steampowered.com" target="_blank" rel="noopener noreferrer">Steam</a></p>`;
   box.innerHTML = html;
   gmStoryRender();
+}
+function gmFileHtml() {
+  const f = gmFile,
+    p = f.plan,
+    n = (s) => (p ? p.entries.filter((e) => !e.existing && s.includes(e.status)).length : 0),
+    news = p ? p.entries.filter((e) => !e.existing).length : 0,
+    have = p ? p.entries.length - news : 0,
+    names = p ? [...new Set(p.entries.flatMap((e) => e.lists))] : [];
+  return (
+    `<div class="card"><h3>📥 Importar arquivo</h3>` +
+    `<p class="meta">Escolha um arquivo <b>.json</b> com a sua lista de jogos (por exemplo, o que o Claude montou a partir dos prints de outro app). O Nexum busca capa e ano de cada jogo e mostra o resumo antes de salvar. Jogos que você já tem não são alterados: só entram nas listas pedidas.</p>` +
+    `<label class="st-upload">📂 Escolher arquivo<input type="file" accept=".json,application/json" data-on-change="gmFileLoad(this)"></label>` +
+    (f.msg ? `<p class="meta" role="status">${esc(f.msg)}</p>` : "") +
+    (p
+      ? `<p><b>${p.entries.length}</b> ${p.entries.length === 1 ? "jogo" : "jogos"} no arquivo: <b>${news}</b> novos (${n(["done"])} zerados, ${n(["platinum"])} a 100%, ${n(["playing"])} jogando, ${n(["queue"])} na fila, ${n(["paused", "dropped"])} pausados/abandonados) e ${have} que você já tem${p.ignored ? `. ${p.ignored} linhas ignoradas` : ""}.${names.length ? `<br>Listas: ${names.map((x) => esc(x)).join(", ")}` : ""}</p>` +
+        `<details><summary>Ver os títulos</summary><div class="gm-steam-list">${p.entries.map((e) => `<div class="meta">${esc(e.title)} · ${esc(gmStatusLabel(e.status))}${e.existing ? " · já existe" : ""}</div>`).join("")}</div></details>` +
+        `<div class="actions"><button type="button" class="primary small" data-on-click="gmFileImport()"${f.busy || !p.entries.length ? " disabled" : ""}>Importar ${news} ${news === 1 ? "jogo" : "jogos"}</button><button type="button" class="small" data-on-click="gmFileToggle()">Cancelar</button></div>`
+      : "") +
+    `</div>`
+  );
 }
 function gmSteamHtml() {
   const st = gmSteam,
@@ -398,6 +535,95 @@ window.gmSteamImport = () => {
     "ok",
   );
   gmPush(true);
+};
+window.gmFileToggle = () => {
+  gmFile = gmFile && gmFile.open ? null : { open: true, busy: false, msg: "", plan: null };
+  gmRender(true);
+};
+window.gmFileLoad = async (input) => {
+  const file = input && input.files && input.files[0];
+  if (!file || !gmFile) return;
+  let msg = "",
+    plan = null;
+  try {
+    if (file.size > 2e6) msg = "Arquivo grande demais.";
+    else {
+      plan = gmFilePlan(gmData().items, JSON.parse(await file.text()));
+      if (!plan || !plan.entries.length) {
+        plan = null;
+        msg = "Não achei jogos nesse arquivo. Ele precisa ter a lista «jogos» com o «titulo» de cada um.";
+      }
+    }
+  } catch {
+    msg = "Não consegui ler esse arquivo. Ele precisa ser um .json válido.";
+  }
+  gmFile = { ...gmFile, plan, msg };
+  gmRender(true);
+};
+// Busca a capa de cada jogo novo; só aceita o resultado cujo título é igual, para não trocar por outra edição.
+async function gmFileCovers(ids) {
+  const S = gmData();
+  let done = 0,
+    withCover = 0,
+    stop = false;
+  const work = async () => {
+    while (ids.length && !stop) {
+      const id = ids.shift(),
+        k = S.items.findIndex((x) => x.id === id);
+      if (k < 0) continue;
+      try {
+        const r = await fnBody(await sb.functions.invoke("caverna-game-search", { body: { q: S.items[k].title } }));
+        if (r && r.error === "not_configured") stop = true;
+        const hit =
+          r &&
+          Array.isArray(r.results) &&
+          r.results.find((x) => x && gmCoverOk(x.cover) && gmNorm(x.title) === gmNorm(S.items[k].title));
+        const j = S.items.findIndex((x) => x.id === id);
+        if (hit && j >= 0) {
+          const cur = gmNormalizeItem(S.items[j]);
+          S.items[j] = {
+            ...S.items[j],
+            cover: hit.cover,
+            year: cur.year || Number(hit.year) || null,
+            platform: cur.platform || (GM_PLATFORMS.includes(hit.platform) ? hit.platform : ""),
+            genres: cur.genres.length
+              ? cur.genres
+              : (Array.isArray(hit.genres) ? hit.genres : []).filter((g) => GM_GENRES.includes(g)).slice(0, 3),
+          };
+          withCover++;
+        }
+      } catch {
+        stop = true;
+      }
+      done++;
+      if (gmFile && done % 8 === 0) {
+        gmFile.msg = `Buscando capas… ${done}`;
+        gmRender(true);
+      }
+    }
+  };
+  await Promise.all([work(), work(), work()]);
+  save();
+  gmPush(true);
+  return { done, withCover, stop };
+}
+window.gmFileImport = async () => {
+  if (!gmFile || !gmFile.plan || gmFile.busy) return;
+  const S = gmData(),
+    res = gmFileApply(S.items, S.lists, gmFile.plan.entries, uid);
+  S.items = res.items;
+  S.lists = res.lists;
+  save();
+  gmFile = { open: true, busy: true, msg: "Importado. Buscando capas…", plan: null };
+  gmRender(true);
+  const cv = await gmFileCovers(res.newIds.slice());
+  gmFile = null;
+  gmRender(true);
+  toast(
+    `${res.added} ${res.added === 1 ? "jogo importado" : "jogos importados"}${res.updated ? `, ${res.updated} em listas` : ""}` +
+      `${res.newIds.length ? `; ${cv.withCover} com capa` : ""}${cv.stop && res.newIds.length ? " (a busca de capas parou antes do fim)" : ""}.`,
+    "ok",
+  );
 };
 window.gmTabSet = (k) => {
   if (["p", "z", "q", "a", "l"].includes(k)) gmTab = k;
