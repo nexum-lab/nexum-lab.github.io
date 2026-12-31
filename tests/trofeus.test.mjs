@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadFunctions } from './load-functions.mjs';
 
-const s = loadFunctions(['trNum', 'trTiers', 'trSum', 'trNormalizeGame', 'trNormalize', 'trMergePsn', 'trMergeSteam', 'trStats', 'trSort'], {}, 'trofeus.js');
+const s = loadFunctions(['trNum', 'trTiers', 'trSum', 'trNormalizeGame', 'trNormalize', 'trMergePsn', 'trMergeSteam', 'trStats', 'trSort', 'trPayload', 'trSafeShared'], {}, 'trofeus.js');
 const J = (x) => JSON.parse(JSON.stringify(x));
 const SC = 'https://cdn.cloudflare.steamstatic.com/steam/apps/10/header.jpg';
 
@@ -46,4 +46,27 @@ test('trStats e trSort', () => {
   assert.deepEqual(J(s.trStats(games)), { psnGames: 2, psnPlat: 1, psnComplete: 1, steamGames: 2, steamAch: 15, steamComplete: 1, steamAvg: 75 });
   assert.deepEqual(J(s.trSort(games.map((g) => s.trNormalizeGame(g)), 'all')).map((g) => g.k), ['steam:3', 'psn:2', 'psn:1', 'steam:4']);
   assert.deepEqual(J(s.trSort(games.map((g) => s.trNormalizeGame(g)), 'steam')).map((g) => g.k), ['steam:3', 'steam:4']);
+});
+
+test('trPayload: só com «trophies» ligado; leva nível, totais e platinas, nunca a lista completa', () => {
+  const T = { psn: { level: 120, progress: 40, tier: 4, earned: { b: 5, s: 4, g: 3, p: 2 }, at: '2026-12-30' }, steamAt: '2026-12-30', games: [
+    { k: 'psn:1', p: 'psn', title: 'Nioh', def: { p: 1, b: 2 }, got: { p: 1, b: 2 }, last: '2025-03-04' },
+    { k: 'psn:2', p: 'psn', title: 'Outro', def: { b: 4 }, got: { b: 1 }, last: '2026-01-01' },
+    { k: 'steam:3', p: 'steam', title: 'Hades', total: 10, earned: 10, last: '2026-06-01' } ] };
+  assert.equal(s.trPayload(T, { trophies: false }), null);
+  assert.equal(s.trPayload({ games: [] }, { trophies: true }), null);
+  const p = J(s.trPayload(T, { trophies: true }));
+  assert.deepEqual(p.psn, { level: 120, progress: 40, tier: 4, earned: { b: 5, s: 4, g: 3, p: 2 } });
+  assert.deepEqual(p.steam, { games: 1, ach: 10, complete: 1 });
+  assert.deepEqual(p.plats.map((x) => x.t), ['Hades', 'Nioh']);
+  assert.equal(JSON.stringify(p).includes('Outro'), false);
+});
+test('trSafeShared: aceita só a forma segura', () => {
+  assert.equal(s.trSafeShared(null), null);
+  assert.equal(s.trSafeShared({}), null);
+  const t = J(s.trSafeShared({ psn: { level: 1e9, progress: 300, earned: { p: 3 } }, plats: [{ t: 'x'.repeat(300), p: 'zz', c: 150 }, null] }));
+  assert.equal(t.psn.level, 999);
+  assert.equal(t.psn.progress, 100);
+  assert.equal(t.plats[0].title.length, 120);
+  assert.deepEqual([t.plats[0].p, t.plats[0].pct], ['psn', 100]);
 });

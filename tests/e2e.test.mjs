@@ -741,7 +741,7 @@ test('Perfil: card em Configurações aparece e o rascunho respeita a privacidad
   await page.waitForSelector('#appShell', { state: 'visible' });
   await page.evaluate(() => showPage('settings'));
   await page.waitForSelector('#pfUser', { state: 'visible' });
-  assert.equal(await page.locator('#pfSh_streak').isChecked(), false);
+  assert.equal(await page.locator('#pfSh_streak').isChecked(), true); // perfil novo: tudo ligado por padrão
   await page.fill('#pfUser', '@Meu_Nome');
   await page.locator('[data-on-click="pfPickEmoji(\'🔥\')"]').click();
   assert.equal(await page.inputValue('#pfUser'), 'meu_nome');
@@ -998,7 +998,9 @@ test('Compartilhar por módulo: cartão na Biblioteca liga e desliga, resumo no 
   await card.waitFor({ state: 'visible' });
   assert.match(await card.innerText(), /Livros que estou lendo/);
   assert.equal(await card.locator('input').first().isChecked(), true);
-  assert.equal(await card.locator('input').nth(1).isChecked(), false);
+  assert.equal(await card.locator('input').nth(1).isChecked(), true);
+  await card.locator('input').nth(1).uncheck();
+  await page.waitForFunction(() => pfProfile.share.booksdone === false);
   await card.locator('input').nth(1).check();
   await page.waitForFunction(() => pfProfile.share.booksdone === true);
   await page.evaluate(() => pfStopAll());
@@ -1357,5 +1359,29 @@ test('Games: função sem chave mostra «ainda não está ativada» (e não o er
   await page.click('#gmRoot [data-on-click="gmSteamFetch()"]');
   await page.waitForSelector('#gmRoot [role="status"]');
   assert.match(await page.locator('#gmRoot [role="status"]').innerText(), /ainda não está ativada/);
+  await ctx.close();
+});
+
+test('Perfil do amigo: destaque do que lê/assiste/joga, depois os recentes, «Ver todos» e o cartão de troféus', async () => {
+  const { ctx, page } = await openApp(true);
+  await page.waitForSelector('#appShell', { state: 'visible' });
+  await page.evaluate(() => {
+    window.__friends = { friends: [{ id: 'f1', user_id: 'u9', username: 'ana', display_name: 'Ana', avatar_emoji: '🦁', avatar_color: '#7c3aed' }], incoming: [], outgoing: [], blocked: [] };
+    const many = (n, f) => Array.from({ length: n }, (_, i) => f(i));
+    window.__fprof = { user_id: 'u9', me: false, username: 'ana', display_name: 'Ana', bio: '', avatar_emoji: '🦁', avatar_color: '#7c3aed', wall_off: false,
+      shelf: [{ t: 'Sapiens', a: 'Harari', s: 'r' }, { t: 'Dune', a: 'Herbert', s: 'f' }, ...many(10, (i) => ({ t: 'Lido ' + i, a: 'X', s: 'f' }))],
+      screens: [{ t: 'Duna 2', k: 'm', s: 's', y: 2024 }, { t: 'Filme B', k: 'm', s: 's' }, { t: 'Severance', k: 's', s: 'g' }, { t: 'Dark', k: 's', s: 's' }],
+      games: [{ t: 'Elden Ring', s: 'g', h: 80 }, { t: 'Hades', s: 'd', h: 30 }],
+      trophies: { psn: { level: 120, progress: 40, tier: 4, earned: { b: 5, s: 4, g: 3, p: 2 } }, steam: { games: 12, ach: 340, complete: 3 }, plats: [{ t: 'Nioh', p: 'psn', c: 100 }] },
+      activities: [] };
+    return amLoad(true);
+  });
+  await page.evaluate(() => showPage('friends'));
+  await page.click('#amRoot [data-on-click="fpOpen(\'u9\')"]');
+  await page.waitForSelector('#fpRoot .fp-media');
+  const t = await page.locator('#fpRoot').innerText();
+  for (const re of [/Lendo agora/, /Sapiens/, /Já li/, /Último filme que assisti/, /Duna 2/, /Assistindo agora/, /Severance/, /Jogando agora/, /Elden Ring/, /Zerados e 100%/, /Nível 120/, /Nioh/, /Ver o resto da biblioteca/])
+    assert.match(t, new RegExp(re.source, 'i')); // os rótulos aparecem em maiúsculas
+  assert.equal(await page.locator('#fpRoot .fp-hero').count(), 4);
   await ctx.close();
 });

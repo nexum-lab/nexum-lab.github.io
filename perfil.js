@@ -2,18 +2,19 @@
    Tabela caverna_profiles e bucket privado caverna-avatars (docs/supabase/2026-12-22-perfil.sql). */
 // on = valor padrão para perfis NOVOS. mod = módulo onde o controle aparece (habits, training, study, books).
 const PF_SHARE = [
-  { k: "streak", mod: "habits", on: false, label: "Minha sequência de dias de hábitos" },
+  { k: "streak", mod: "habits", on: true, label: "Minha sequência de dias de hábitos" },
   { k: "habits", mod: "habits", on: true, label: "Meu % de hábitos cumpridos" },
   { k: "trainstreak", mod: "training", on: true, label: "Minha sequência de dias treinados" },
-  { k: "workouts", mod: "training", on: false, label: "Meus treinos da semana" },
-  { k: "study", mod: "study", on: false, label: "Meu tempo de estudo da semana" },
+  { k: "workouts", mod: "training", on: true, label: "Meus treinos da semana" },
+  { k: "study", mod: "study", on: true, label: "Meu tempo de estudo da semana" },
   { k: "books", mod: "books", on: true, label: "Livros que estou lendo (título, autor e capa)" },
-  { k: "booksdone", mod: "books", on: false, label: "Livros que já li" },
-  { k: "bookpct", mod: "books", on: false, label: "% lida dos livros que estou lendo" },
-  { k: "screens", mod: "screens", on: false, label: "Filmes e séries que já vi (título, nota e pôster)" },
-  { k: "screenreviews", mod: "screens", on: false, label: "Minhas resenhas de filmes e séries" },
-  { k: "games", mod: "games", on: false, label: "Jogos que joguei ou zerei (título, nota, horas e capa)" },
-  { k: "gamereviews", mod: "games", on: false, label: "Minhas resenhas de jogos" },
+  { k: "booksdone", mod: "books", on: true, label: "Livros que já li" },
+  { k: "bookpct", mod: "books", on: true, label: "% lida dos livros que estou lendo" },
+  { k: "screens", mod: "screens", on: true, label: "Filmes e séries que já vi (título, nota e pôster)" },
+  { k: "screenreviews", mod: "screens", on: true, label: "Minhas resenhas de filmes e séries" },
+  { k: "games", mod: "games", on: true, label: "Jogos que joguei ou zerei (título, nota, horas e capa)" },
+  { k: "gamereviews", mod: "games", on: true, label: "Minhas resenhas de jogos" },
+  { k: "trophies", mod: "trophies", on: true, label: "Meus troféus (nível, totais e platinas)" },
 ];
 const PF_MODULES = {
   habits: ["Hábitos", "habits"],
@@ -22,8 +23,10 @@ const PF_MODULES = {
   books: ["Biblioteca", "books"],
   screens: ["Filmes e séries", "screens"],
   games: ["Games", "games"],
+  trophies: ["Troféus", "trophies"],
 };
-// Padrão de compartilhamento de um perfil novo (só amigos aceitos veem). Perfis antigos não mudam.
+// Padrão de compartilhamento de um perfil novo: tudo ligado (só amigos aceitos veem; nunca finanças, sonhos, notas, peso,
+// humor, Mentor nem medicação). Perfis antigos não mudam.
 function pfDefaultShare() {
   const o = {};
   for (const x of PF_SHARE) o[x.k] = x.on === true;
@@ -237,7 +240,7 @@ function pfShareSummaryHtml() {
       .map(([, [n, pg]]) => `<button type="button" class="small" data-on-click="showPage('${pg}')">${n}</button>`)
       .join(
         "",
-      )}${on.length ? '<button type="button" class="small danger" data-on-click="pfStopAll()">Parar de compartilhar tudo</button>' : ""}</div>`
+      )}${on.length < PF_SHARE.length ? '<button type="button" class="small" data-on-click="pfShareAll()">Compartilhar tudo</button>' : ""}${on.length ? '<button type="button" class="small danger" data-on-click="pfStopAll()">Parar de compartilhar tudo</button>' : ""}</div>`
   );
 }
 // Grava um novo conjunto de compartilhamento e avisa placar e estantes (que apagam o que foi desligado).
@@ -258,6 +261,7 @@ async function pfApplyShare(share) {
   if (typeof fpAfterProfileSave === "function") fpAfterProfileSave();
   if (typeof tvAfterProfileSave === "function") tvAfterProfileSave();
   if (typeof gmAfterProfileSave === "function") gmAfterProfileSave();
+  if (typeof trAfterProfileSave === "function") trAfterProfileSave();
   if (typeof lsAfterProfileSave === "function") lsAfterProfileSave();
   pfShareCardsRender();
   pfRender();
@@ -267,6 +271,12 @@ window.pfSetShare = async (k, on) => {
   if (!PF_SHARE.some((x) => x.k === k)) return;
   if (await pfApplyShare({ ...pfProfile.share, [k]: on === true }))
     toast(on === true ? "Compartilhando." : "Parei de compartilhar.", "ok");
+};
+window.pfShareAll = async () => {
+  if (!pfProfile) return;
+  const all = {};
+  for (const x of PF_SHARE) all[x.k] = typeof moPageOn === "function" ? moPageOn(PF_MODULES[x.mod][1]) : true;
+  if (await pfApplyShare(all)) toast("Compartilhando tudo com seus amigos aceitos.", "ok");
 };
 window.pfStopAll = async () => {
   if (!pfProfile) return;
@@ -370,6 +380,7 @@ window.pfSave = async () => {
   if (typeof fpAfterProfileSave === "function") fpAfterProfileSave();
   if (typeof tvAfterProfileSave === "function") tvAfterProfileSave();
   if (typeof gmAfterProfileSave === "function") gmAfterProfileSave();
+  if (typeof trAfterProfileSave === "function") trAfterProfileSave();
   if (typeof lsAfterProfileSave === "function") lsAfterProfileSave();
 };
 window.pfDelete = async () => {

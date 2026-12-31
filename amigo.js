@@ -263,6 +263,39 @@ function fpWallHtml(p) {
     `<label class="as-check"><input type="checkbox" ${fpEmailFind ? "checked" : ""} data-on-change="fpEmailFindSet(this.checked)"> Permitir que me encontrem pelo e-mail (só quem digitar o e-mail completo; ele nunca aparece)</label></div>`
   );
 }
+// Cartão de mídia do perfil: destaque (o que está em andamento ou o último), fileiras recentes e «Ver todos».
+// o = { icon, title, hero: {label, html}|null, rows: [{label, items: [html]}], all: {label, items: [html]}|null, grid: bool }
+function fpMediaCard(o) {
+  const rows = (o.rows || []).filter((r) => r.items.length);
+  const wrap = (items) => `<div class="${o.grid === false ? "sh-row" : "fp-row"}">${items.join("")}</div>`;
+  return (
+    `<div class="card fp-media"><h3>${o.icon} ${esc(o.title)}</h3>` +
+    (o.hero ? `<div class="fp-hero"><div class="meta fp-lbl">${esc(o.hero.label)}</div>${o.hero.html}</div>` : "") +
+    rows.map((r) => `<div class="meta fp-lbl">${esc(r.label)}</div>${wrap(r.items)}`).join("") +
+    (o.all && o.all.items.length
+      ? `<details class="fp-all"><summary>${esc(o.all.label)} (${o.all.items.length})</summary><div class="tv-grid">${o.all.items.join("")}</div></details>`
+      : "") +
+    `</div>`
+  );
+}
+// Livros do amigo: lendo agora em destaque, depois os últimos lidos e o resto da estante.
+function fpBooksHtml(shelf) {
+  const rd = shelf.filter((b) => b.status === "r"),
+    dn = shelf.filter((b) => b.status === "f");
+  if (!rd.length && !dn.length) return "";
+  const hero = rd[0] ? { label: "Lendo agora", html: shBookHtml(rd[0]) } : null;
+  return fpMediaCard({
+    icon: "📚",
+    title: "Livros",
+    grid: false,
+    hero: hero || (dn[0] ? { label: "Último livro que li", html: shBookHtml(dn[0]) } : null),
+    rows: [
+      { label: "Lendo também", items: rd.slice(1).map(shBookHtml) },
+      { label: "Já li", items: (hero ? dn : dn.slice(1)).slice(0, 8).map(shBookHtml) },
+    ],
+    all: { label: "Ver o resto da biblioteca", items: (hero ? dn : dn.slice(1)).slice(8).map(shBookHtml) },
+  });
+}
 function fpRender() {
   const box = document.getElementById("fpRoot");
   if (!box) return;
@@ -293,12 +326,11 @@ function fpRender() {
   if (lines.length)
     html += `<div class="card"><h3>🏆 Semana</h3>${lines.map(([i, t]) => `<div class="listitem"><span class="fp-ico" aria-hidden="true">${i}</span> ${esc(t)}</div>`).join("")}</div>`;
   if (shelf.length) {
-    const rd = shelf.filter((b) => b.status === "r"),
-      dn = shelf.filter((b) => b.status === "f");
-    html += `<div class="card"><h3>📚 Livros</h3>${rd.length ? `<div class="meta">Lendo agora</div><div class="sh-row">${rd.map(shBookHtml).join("")}</div>` : ""}${dn.length ? `<div class="meta">Já leu</div><div class="sh-row">${dn.map(shBookHtml).join("")}</div>` : ""}</div>`;
+    html += fpBooksHtml(shelf);
   }
   if (typeof tvSharedHtml === "function") html += tvSharedHtml(p.screens);
   if (typeof gmSharedHtml === "function") html += gmSharedHtml(p.games);
+  if (typeof trSharedHtml === "function") html += trSharedHtml(p.trophies);
   if (typeof lsSharedHtml === "function") html += lsSharedHtml(p.lists, !p.me);
   if (acts.length)
     html += `<div class="card"><h3>⚡ Atividades recentes</h3>${acts.map((a) => fpActivityHtml(a, !p.me)).join("")}</div>`;
@@ -308,6 +340,7 @@ function fpRender() {
     !acts.length &&
     !(Array.isArray(p.screens) && p.screens.length) &&
     !(Array.isArray(p.games) && p.games.length) &&
+    !(p.trophies && typeof p.trophies === "object") &&
     !(typeof lsHas === "function" && lsHas(p.lists))
   )
     html += `<div class="card"><p class="meta">${p.me ? "Você ainda não está compartilhando nada." : "Esta pessoa ainda não liberou nada para amigos."}</p></div>`;

@@ -567,15 +567,27 @@ async function gmAfterProfileSave() {
   }
 }
 // Grade dos jogos de um amigo (perfil dele).
+function gmItemHtml(i) {
+  return `<div class="tv-card">${gmCoverHtml(i)}<strong>${esc(i.title)}</strong><span class="meta">${i.status === "g" ? "Jogando" : i.status === "p" ? "100%" : "Zerado"}${i.hours ? " · " + i.hours + " h" : ""}${i.rating ? " · " + tvStars(i.rating) : ""}</span>${i.review ? `<span class="meta tv-rev">${esc(i.review)}</span>` : ""}</div>`;
+}
+// Perfil do amigo: jogando agora em destaque (ou o último zerado), depois zerados e 100%. Vem do mais recente ao mais antigo.
 function gmSharedHtml(raw) {
   const list = gmSafeShared(raw);
   if (!list.length) return "";
-  return `<div class="card"><h3>🎮 Jogos</h3><div class="tv-grid">${list
-    .map(
-      (i) =>
-        `<div class="tv-card">${gmCoverHtml(i)}<strong>${esc(i.title)}</strong><span class="meta">${i.status === "g" ? "Jogando" : i.status === "p" ? "100%" : "Zerado"}${i.hours ? " · " + i.hours + " h" : ""}${i.rating ? " · " + tvStars(i.rating) : ""}</span>${i.review ? `<span class="meta tv-rev">${esc(i.review)}</span>` : ""}</div>`,
-    )
-    .join("")}</div></div>`;
+  const now = list.filter((i) => i.status === "g"),
+    done = list.filter((i) => i.status !== "g"),
+    hero = now[0] || done[0],
+    rest = now[0] ? done : done.slice(1);
+  return fpMediaCard({
+    icon: "🎮",
+    title: "Jogos",
+    hero: { label: now[0] ? "Jogando agora" : "Último jogo que zerei", html: gmItemHtml(hero) },
+    rows: [
+      { label: "Jogando também", items: now.slice(1).map(gmItemHtml) },
+      { label: "Zerados e 100%", items: rest.slice(0, 8).map(gmItemHtml) },
+    ],
+    all: { label: "Ver todos os jogos", items: rest.slice(8).map(gmItemHtml) },
+  });
 }
 
 /* ---------- Story do Instagram ---------- */

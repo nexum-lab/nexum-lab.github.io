@@ -230,6 +230,7 @@ window.trPsnImport = async () => {
     else {
       data.trophies = trMergePsn(data.trophies, r, today());
       save();
+      trPush(true);
       msg = `Pronto: nível ${data.trophies.psn.level} e ${(r.titles || []).length} jogos.`;
       trUi.psnOpen = false;
     }
@@ -269,6 +270,7 @@ window.trSteamRefresh = async () => {
       else {
         data.trophies = trMergeSteam(data.trophies, ach.achievements, info, today());
         save();
+        trPush(true);
         msg = `Pronto: ${ach.achievements.length} jogos com conquistas, entre ${top.length} verificados.`;
       }
     }
@@ -279,3 +281,98 @@ window.trSteamRefresh = async () => {
   trUi.msg = msg;
   trRender();
 };
+
+/* ---------- compartilhar com amigos (opcional, ligado por padrão em perfis novos) ---------- */
+// Só nível, totais e platinas. Nunca o código NPSSO nem a lista completa de jogos.
+function trPayload(raw, share) {
+  if (!share || share.trophies !== true) return null;
+  const T = trNormalize(raw),
+    st = trStats(T.games);
+  if (!T.psn && !T.steamAt) return null;
+  const plats = T.games
+    .filter((g) => g.plat)
+    .sort((a, b) => String(b.last).localeCompare(String(a.last)))
+    .slice(0, 12)
+    .map((g) => ({ t: g.title, p: g.p, c: g.pct, d: g.last }));
+  return {
+    psn: T.psn ? { level: T.psn.level, progress: T.psn.progress, tier: T.psn.tier, earned: T.psn.earned } : null,
+    steam: T.steamAt ? { games: st.steamGames, ach: st.steamAch, complete: st.steamComplete } : null,
+    plats,
+  };
+}
+// Resposta do servidor (perfil do amigo): só a forma segura.
+function trSafeShared(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const ps = raw.psn && typeof raw.psn === "object" ? raw.psn : null,
+    sm = raw.steam && typeof raw.steam === "object" ? raw.steam : null;
+  const out = {
+    psn: ps
+      ? {
+          level: trNum(ps.level, 999),
+          progress: trNum(ps.progress, 100),
+          tier: trNum(ps.tier, 20),
+          earned: trTiers(ps.earned),
+        }
+      : null,
+    steam: sm ? { games: trNum(sm.games), ach: trNum(sm.ach), complete: trNum(sm.complete) } : null,
+    plats: (Array.isArray(raw.plats) ? raw.plats : [])
+      .filter((x) => x && x.t)
+      .slice(0, 12)
+      .map((x) => ({ title: String(x.t).slice(0, 120), p: x.p === "steam" ? "steam" : "psn", pct: trNum(x.c, 100) })),
+  };
+  return out.psn || out.steam ? out : null;
+}
+function trSharedHtml(raw) {
+  const t = trSafeShared(raw);
+  if (!t) return "";
+  return (
+    `<div class="card fp-media"><h3>🏆 Troféus</h3><div class="tr-top">` +
+    (t.psn
+      ? `<div class="tr-box"><div class="tr-level"><b>Nível ${t.psn.level}</b><span class="meta">PlayStation · ${t.psn.progress}% para o próximo</span></div><div class="tr-bar"><i style="width:${t.psn.progress}%"></i></div><div class="tr-tiers">${TR_TIERS.map(([k, ic, n]) => `<span title="${n}">${ic} <b>${t.psn.earned[k]}</b></span>`).join("")}</div></div>`
+      : "") +
+    (t.steam
+      ? `<div class="tr-box"><b>Steam</b><div class="tr-tiers"><span>🎮 <b>${t.steam.games}</b> jogos</span><span>🏅 <b>${t.steam.ach}</b> conquistas</span><span>✅ <b>${t.steam.complete}</b> a 100%</span></div></div>`
+      : "") +
+    `</div>` +
+    (t.plats.length
+      ? `<div class="meta fp-lbl">Platinas e 100%</div><div class="tr-plats">${t.plats.map((x) => `<span class="tr-chip">${x.p === "psn" ? "🏆" : "✅"} ${esc(x.title)}</span>`).join("")}</div>`
+      : "") +
+    `</div>`
+  );
+}
+let trLastPush = 0,
+  trLastKey = "",
+  trPushing = false;
+async function trPush(force) {
+  if (!sb || !currentUser || trPushing) return;
+  if (!force && Date.now() - trLastPush < 3600000) return;
+  trPushing = true;
+  try {
+    if (pfStatus === "idle") await pfLoad();
+    if (typeof pfProfile === "undefined" || !pfProfile || pfProfile.share.trophies !== true) return;
+    const payload = trPayload(data.trophies, pfProfile.share);
+    if (!payload) return;
+    const key = JSON.stringify(payload);
+    if (!force && key === trLastKey) return;
+    const { error } = await sb.rpc("caverna_trophies_put", { payload });
+    if (!error) {
+      trLastPush = Date.now();
+      trLastKey = key;
+    }
+  } catch {
+    /* sem rede: tenta na próxima abertura */
+  } finally {
+    trPushing = false;
+  }
+}
+async function trAfterProfileSave() {
+  if (!sb || !currentUser || typeof pfProfile === "undefined" || !pfProfile) return;
+  try {
+    if (pfProfile.share.trophies !== true || pfProfile.visible === false) {
+      await sb.rpc("caverna_trophies_put", { payload: null });
+      trLastKey = "";
+    } else await trPush(true);
+  } catch {
+    /* ignora */
+  }
+}

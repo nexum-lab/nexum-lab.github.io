@@ -197,7 +197,7 @@ const MO_MODULES = [
     dp: [],
     quick: [],
     quests: [],
-    share: [],
+    share: ["trophies"],
   },
   {
     id: "finance",

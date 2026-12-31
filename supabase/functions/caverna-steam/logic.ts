@@ -88,3 +88,31 @@ export function shapeAch(appid: number, raw: unknown): SteamAch | null {
   const last = got.reduce((m, a) => Math.max(m, Number(a.unlocktime) || 0), 0);
   return { appid, earned: got.length, total: list.length, last: isoDay(last) };
 }
+
+// ---- Jogos da Família Steam ----
+// GetOwnedGames não traz jogos emprestados pela Família Steam. GetRecentlyPlayedGames traz os jogados nas últimas
+// duas semanas, inclusive os emprestados. Juntamos as duas listas (sem repetir).
+export function recentUrl(id64: string, key: string): string {
+  return `https://api.steampowered.com/IPlayerService/GetRecentlyPlayedGames/v1/?key=${KEY(key)}&steamid=${id64}&count=50&format=json`;
+}
+export function shapeRecent(raw: unknown): SteamGame[] {
+  const list = (raw as { response?: { games?: unknown } } | null)?.response?.games;
+  if (!Array.isArray(list)) return [];
+  return (list as Record<string, unknown>[])
+    .filter((g) => g && typeof g === "object" && Number.isInteger(g.appid) && String(g.name ?? "").trim())
+    .map((g) => ({
+      appid: g.appid as number,
+      name: String(g.name).trim().slice(0, 120),
+      hours: Math.max(0, Math.round((Number(g.playtime_forever) || 0) / 60)),
+      recent: Math.max(1, Math.round((Number(g.playtime_2weeks) || 0) / 60)),
+      last: "",
+      cover: coverUrl(g.appid as number),
+    }));
+}
+// Os da biblioteca própria vêm primeiro (com data); os emprestados entram no topo, pois foram jogados há pouco.
+export function mergeGames(owned: SteamGame[] | null, recent: SteamGame[], limit = 120): SteamGame[] | null {
+  if (!owned && !recent.length) return null;
+  const have = new Set((owned ?? []).map((g) => g.appid));
+  const extra = recent.filter((g) => !have.has(g.appid));
+  return [...extra, ...(owned ?? [])].slice(0, limit);
+}
