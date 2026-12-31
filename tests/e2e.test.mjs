@@ -61,7 +61,7 @@ window.supabase = { createClient() {
       window.__rpcs = (window.__rpcs || []).concat(n + (a && a.target ? ':' + a.target : ''));
       return { data: n === 'caverna_friend_request' ? 'pending_out' : null, error: null };
     },
-    functions: { invoke: async (name, o) => (window.__invokes = (window.__invokes || []).concat([name + ':' + ((o && o.body && (o.body.action || o.body.to)) || '')]), name === 'caverna-game-search' ? { data: window.__gmedia || { results: [] }, error: null } : name === 'caverna-psn' ? { data: window.__psn || { error: 'npsso_rejected' }, error: null } : name === 'caverna-steam' ? { data: (o && o.body && o.body.action === 'achievements' ? window.__ach : window.__steam) || { error: 'private_or_empty' }, error: null } : name === 'caverna-media-search' ? { data: window.__media || { results: [] }, error: null } : { data: null, error: null }) },
+    functions: { invoke: async (name, o) => (window.__invokes = (window.__invokes || []).concat([name + ':' + ((o && o.body && (o.body.action || o.body.to)) || '')]), name === 'caverna-game-search' ? { data: window.__gmedia || { results: [] }, error: null } : window.__steamNotCfg && name === 'caverna-steam' ? { data: null, error: { context: { json: async () => ({ error: 'not_configured' }) } } } : name === 'caverna-psn' ? { data: window.__psn || { error: 'npsso_rejected' }, error: null } : name === 'caverna-steam' ? { data: (o && o.body && o.body.action === 'achievements' ? window.__ach : window.__steam) || { error: 'private_or_empty' }, error: null } : name === 'caverna-media-search' ? { data: window.__media || { results: [] }, error: null } : { data: null, error: null }) },
   };
 } };`;
 
@@ -1345,5 +1345,17 @@ test('Troféus: importa a PlayStation, atualiza a Steam e não guarda o código 
   assert.match(t, /Hades/);
   assert.match(t, /Platina/);
   assert.doesNotMatch(JSON.stringify(await page.evaluate(() => data)), /aaaaaaaaaaaaaaaa/);
+  await ctx.close();
+});
+
+test('Games: função sem chave mostra «ainda não está ativada» (e não o erro genérico)', async () => {
+  const { ctx, page } = await openApp(true);
+  await page.waitForSelector('#appShell', { state: 'visible' });
+  await page.evaluate(() => { window.__steamNotCfg = true; showPage('games'); });
+  await page.click('#gmRoot [data-on-click="gmSteamToggle()"]');
+  await page.fill('#gmSteamId', 'diego');
+  await page.click('#gmRoot [data-on-click="gmSteamFetch()"]');
+  await page.waitForSelector('#gmRoot [role="status"]');
+  assert.match(await page.locator('#gmRoot [role="status"]').innerText(), /ainda não está ativada/);
   await ctx.close();
 });

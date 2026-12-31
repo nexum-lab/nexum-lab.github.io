@@ -328,8 +328,8 @@ function gmSteamHtml() {
   }
   return (
     `<div class="card"><h3>🎮 Importar da Steam</h3>` +
-    `<p class="meta">Traz os jogos e as horas jogadas. Seu perfil precisa estar com «Detalhes dos jogos» público (Steam → Perfil → Editar perfil → Privacidade). O app guarda só o ID público do perfil, nunca senha.</p>` +
-    `<label for="gmSteamId">Perfil da Steam (link, ID de 17 números ou nome do perfil)</label><div class="row" style="flex-wrap:wrap"><input id="gmSteamId" maxlength="200" autocomplete="off" placeholder="steamcommunity.com/id/seunome" value="${esc(saved)}" style="flex:1;min-width:180px"><button type="button" class="small primary" data-on-click="gmSteamFetch()"${st.busy ? " disabled" : ""}>Buscar jogos</button></div>` +
+    `<p class="meta">Traz os jogos e as horas jogadas. Seu perfil precisa estar com «Detalhes dos jogos» público (Steam → Perfil → Editar perfil → Privacidade). O app guarda só o ID público do perfil, nunca senha.</p><p class="meta">O nome de usuário é o final do endereço do seu perfil: steamcommunity.com/id/<b>nome</b>. Se o endereço terminar em /profiles/ e 17 números, digite esses números.</p>` +
+    `<label for="gmSteamId">Seu nome de usuário da Steam (ou o link do perfil)</label><div class="row" style="flex-wrap:wrap"><input id="gmSteamId" maxlength="200" autocomplete="off" placeholder="Ex.: diego" value="${esc(saved)}" style="flex:1;min-width:180px"><button type="button" class="small primary" data-on-click="gmSteamFetch()"${st.busy ? " disabled" : ""}>Buscar jogos</button></div>` +
     (st.msg ? `<p class="meta" role="status">${esc(st.msg)}</p>` : "") +
     list +
     `</div>`
@@ -361,8 +361,8 @@ window.gmSteamFetch = async () => {
   gmRender(true);
   let msg = "";
   try {
-    const { data: r, error } = await sb.functions.invoke("caverna-steam", { body: { id } });
-    if (error || !r) msg = "Não consegui buscar agora. Tente de novo em instantes.";
+    const r = await fnBody(await sb.functions.invoke("caverna-steam", { body: { id } }));
+    if (!r) msg = "Não consegui buscar agora. Tente de novo em instantes.";
     else if (r.error === "not_configured") msg = "A importação da Steam ainda não está ativada.";
     else if (r.error === "bad_id") msg = "Não entendi esse perfil. Cole o link do perfil ou o ID de 17 números.";
     else if (r.error === "not_found") msg = "Não achei esse perfil na Steam.";
@@ -445,8 +445,8 @@ window.gmSearch = async () => {
   gmRender(true);
   let msg = "";
   try {
-    const { data: r, error } = await sb.functions.invoke("caverna-game-search", { body: { q } });
-    if (error || !r || !Array.isArray(r.results)) {
+    const r = await fnBody(await sb.functions.invoke("caverna-game-search", { body: { q } }));
+    if (!r || !Array.isArray(r.results)) {
       msg =
         r && r.error === "not_configured"
           ? "A busca ainda não está ativada. Digite o título à mão."

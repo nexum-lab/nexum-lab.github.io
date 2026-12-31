@@ -220,8 +220,8 @@ window.trPsnImport = async () => {
   trRender();
   let msg = "";
   try {
-    const { data: r, error } = await sb.functions.invoke("caverna-psn", { body: { npsso } });
-    if (error || !r) msg = "Não consegui buscar agora. Tente de novo em instantes.";
+    const r = await fnBody(await sb.functions.invoke("caverna-psn", { body: { npsso } }));
+    if (!r) msg = "Não consegui buscar agora. Tente de novo em instantes.";
     else if (r.error)
       msg =
         trMsgPsn[r.error] ||
@@ -251,8 +251,8 @@ window.trSteamRefresh = async () => {
   trRender();
   let msg = "";
   try {
-    const { data: owned, error } = await sb.functions.invoke("caverna-steam", { body: { id } });
-    if (error || !owned) msg = "Não consegui buscar agora. Tente de novo em instantes.";
+    const owned = await fnBody(await sb.functions.invoke("caverna-steam", { body: { id } }));
+    if (!owned) msg = "Não consegui buscar agora. Tente de novo em instantes.";
     else if (owned.error === "not_configured") msg = "A leitura da Steam ainda não está ativada.";
     else if (owned.error === "private_or_empty")
       msg = "Não vi jogos nesse perfil. Deixe «Detalhes dos jogos» público na Steam.";
@@ -260,10 +260,12 @@ window.trSteamRefresh = async () => {
     else {
       const top = owned.games.filter((g) => g.hours > 0).slice(0, 40),
         info = Object.fromEntries(top.map((g) => [g.appid, { name: g.name, cover: g.cover }]));
-      const { data: ach, error: e2 } = await sb.functions.invoke("caverna-steam", {
-        body: { id, action: "achievements", appids: top.map((g) => g.appid) },
-      });
-      if (e2 || !ach || !Array.isArray(ach.achievements)) msg = "Não consegui ler as conquistas agora.";
+      const ach = await fnBody(
+        await sb.functions.invoke("caverna-steam", {
+          body: { id, action: "achievements", appids: top.map((g) => g.appid) },
+        }),
+      );
+      if (!ach || !Array.isArray(ach.achievements)) msg = "Não consegui ler as conquistas agora.";
       else {
         data.trophies = trMergeSteam(data.trophies, ach.achievements, info, today());
         save();
