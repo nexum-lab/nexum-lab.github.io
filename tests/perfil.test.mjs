@@ -28,14 +28,15 @@ test('pfNormalize: compartilhamento começa desligado e valores inválidos são 
   const p = J(s.pfNormalize({ username: '@Teste', display_name: 'x'.repeat(90), share: { streak: true, finance: true, study: 'sim' }, avatar_color: 'vermelho' }));
   assert.equal(p.username, 'teste');
   assert.equal(p.display_name.length, 40);
-  assert.deepEqual(p.share, { streak: true, workouts: false, study: false, habits: false, books: false, bookpct: false, booksdone: false, trainstreak: false, screens: false, screenreviews: false, games: false, gamereviews: false });
+  assert.deepEqual(p.share, { streak: true, workouts: false, study: false, habits: false, books: false, bookpct: false, booksdone: false, trainstreak: false, screens: false, screenreviews: false, games: false, gamereviews: false, trophies: false });
   assert.equal(p.avatar_color, '#7c3aed');
   assert.equal(p.visible, true);
-  assert.deepEqual(J(s.pfNormalize(null).share), { streak: false, workouts: false, study: false, habits: false, books: false, bookpct: false, booksdone: false, trainstreak: false, screens: false, screenreviews: false, games: false, gamereviews: false });
+  assert.deepEqual(J(s.pfNormalize(null).share), { streak: false, workouts: false, study: false, habits: false, books: false, bookpct: false, booksdone: false, trainstreak: false, screens: false, screenreviews: false, games: false, gamereviews: false, trophies: false });
 });
 
-test('pfDefaultShare: perfil novo começa com livros lendo, % de hábitos e dias treinados; nunca algo sensível', () => {
+test('pfDefaultShare: perfil novo começa com tudo ligado (inclusive troféus); nunca algo sensível', () => {
   const d = J(s.pfDefaultShare());
-  assert.deepEqual(Object.keys(d).filter((k) => d[k]).sort(), ['books', 'habits', 'trainstreak']);
+  assert.ok(Object.keys(d).every((k) => d[k] === true));
+  assert.ok(d.trophies && d.books && d.games && d.screens && d.gamereviews);
   assert.equal(Object.keys(d).some((k) => /financ|dream|mood|weight|mentor|note/i.test(k)), false);
 });

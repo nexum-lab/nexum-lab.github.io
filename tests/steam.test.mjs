@@ -51,3 +51,17 @@ test('conquistas: appids limpos, URL oficial e contagem', () => {
   assert.equal(shapeAch(10, { playerstats: { success: true, achievements: [] } }), null);
   assert.equal(shapeAch(10, null), null);
 });
+
+import { mergeGames, recentUrl, shapeRecent } from '../supabase/functions/caverna-steam/logic.ts';
+test('Família Steam: jogos emprestados entram pela lista de jogados recentemente', () => {
+  assert.match(recentUrl('76561198000000000', 'K'), /^https:\/\/api\.steampowered\.com\/IPlayerService\/GetRecentlyPlayedGames\/v1\/\?key=K&steamid=76561198000000000/);
+  const rec = shapeRecent({ response: { games: [{ appid: 1569580, name: 'Blue Prince', playtime_forever: 360, playtime_2weeks: 360 }, { appid: 2, name: 'Hades', playtime_forever: 60 }, { appid: 'x', name: 'ruim' }] } });
+  assert.deepEqual(rec.map((g) => [g.appid, g.hours, g.recent, g.last]), [[1569580, 6, 6, ''], [2, 1, 1, '']]);
+  const owned = shapeOwned({ response: { games: [{ appid: 2, name: 'Hades', playtime_forever: 120, rtime_last_played: 1767225600 }] } });
+  const all = mergeGames(owned, rec);
+  assert.deepEqual(all.map((g) => g.name), ['Blue Prince', 'Hades']);
+  assert.equal(all[1].hours, 2);
+  assert.equal(mergeGames(null, []), null);
+  assert.deepEqual(mergeGames(null, rec).map((g) => g.appid), [1569580, 2]);
+  assert.equal(shapeRecent(null).length, 0);
+});

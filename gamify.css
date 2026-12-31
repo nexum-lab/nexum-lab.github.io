@@ -2221,3 +2221,88 @@ html.mo-off-finance [data-mod="finance"] {
   opacity: 0.8;
   white-space: nowrap;
 }
+
+/* Perfil do amigo: destaque + fileiras + «Ver todos» */
+.fp-media .fp-lbl {
+  margin: 14px 0 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 0.72rem;
+}
+.fp-hero {
+  padding: 12px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(124, 92, 255, 0.18), rgba(192, 132, 252, 0.08));
+  border: 1px solid rgba(124, 92, 255, 0.35);
+}
+.fp-hero .fp-lbl {
+  margin-top: 0;
+}
+.fp-hero .sh-book {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 14px;
+  width: 100%;
+  max-width: none;
+}
+.fp-hero .tv-card {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  column-gap: 14px;
+  align-content: start;
+  width: 100%;
+  max-width: none;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+.fp-hero .tv-card > :first-child {
+  grid-row: 1 / span 4;
+}
+.fp-hero .tv-poster,
+.fp-hero .gm-cover,
+.fp-hero .sh-cover {
+  flex: 0 0 110px;
+  width: 110px;
+}
+.fp-hero strong {
+  font-size: 1.1rem;
+}
+.fp-row {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
+.fp-row .tv-card {
+  flex: 0 0 110px;
+}
+.fp-all {
+  margin-top: 12px;
+}
+.fp-all summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.fp-all .tv-grid,
+.fp-all .sh-row {
+  margin-top: 10px;
+}
+.tr-box {
+  padding: 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+}
+.tr-plats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tr-chip {
+  padding: 4px 10px;
+  border-radius: 99px;
+  font-size: 0.8rem;
+  background: rgba(250, 204, 21, 0.12);
+  border: 1px solid rgba(250, 204, 21, 0.35);
+}

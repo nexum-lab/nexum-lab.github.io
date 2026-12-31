@@ -380,15 +380,40 @@ async function tvAfterProfileSave() {
   }
 }
 // Grade dos itens de um amigo (perfil dele).
+function tvItemHtml(i) {
+  return `<div class="tv-card">${tvPosterHtml(i)}<strong>${esc(i.title)}</strong><span class="meta">${i.watching ? "Assistindo" : i.year || ""}${i.rating ? " · " + tvStars(i.rating) : ""}</span>${i.review ? `<span class="meta tv-rev">${esc(i.review)}</span>` : ""}</div>`;
+}
+// Perfil do amigo: filmes (último que assistiu em destaque) e séries (assistindo agora em destaque), um cartão cada.
+// A lista chega do servidor da mais recente para a mais antiga.
 function tvSharedHtml(raw) {
-  const list = tvSafeShared(raw);
-  if (!list.length) return "";
-  return `<div class="card"><h3>🎬 Filmes e séries</h3><div class="tv-grid">${list
-    .map(
-      (i) =>
-        `<div class="tv-card">${tvPosterHtml(i)}<strong>${esc(i.title)}</strong><span class="meta">${i.watching ? "Assistindo" : i.year || ""}${i.rating ? " · " + tvStars(i.rating) : ""}</span>${i.review ? `<span class="meta tv-rev">${esc(i.review)}</span>` : ""}</div>`,
-    )
-    .join("")}</div></div>`;
+  const list = tvSafeShared(raw),
+    movies = list.filter((i) => i.type === "m"),
+    series = list.filter((i) => i.type === "s"),
+    now = series.filter((i) => i.watching),
+    seen = series.filter((i) => !i.watching),
+    heroS = now[0] || seen[0] || null,
+    restSeen = now[0] ? seen : seen.slice(1);
+  let html = "";
+  if (movies.length)
+    html += fpMediaCard({
+      icon: "🎬",
+      title: "Filmes",
+      hero: { label: "Último filme que assisti", html: tvItemHtml(movies[0]) },
+      rows: [{ label: "Vistos recentemente", items: movies.slice(1, 9).map(tvItemHtml) }],
+      all: { label: "Ver todos os filmes", items: movies.slice(9).map(tvItemHtml) },
+    });
+  if (series.length)
+    html += fpMediaCard({
+      icon: "📺",
+      title: "Séries",
+      hero: { label: now[0] ? "Assistindo agora" : "Última série que assisti", html: tvItemHtml(heroS) },
+      rows: [
+        { label: "Assistindo também", items: now.slice(1).map(tvItemHtml) },
+        { label: "Já assisti", items: restSeen.slice(0, 8).map(tvItemHtml) },
+      ],
+      all: { label: "Ver todas as séries", items: restSeen.slice(8).map(tvItemHtml) },
+    });
+  return html;
 }
 
 /* ---------- Story do Instagram (imagem 9:16 pronta para compartilhar) ---------- */

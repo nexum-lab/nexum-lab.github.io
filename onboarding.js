@@ -221,7 +221,7 @@ function obRender() {
   } else if (key === "profile")
     body =
       `<div class="ob-emoji">🙂</div><h2>Seu perfil</h2>` +
-      `<p class="sub">Uma foto e um @ para seus amigos te encontrarem. Você escolhe depois o que compartilhar, e tudo começa desligado.</p>` +
+      `<p class="sub">Uma foto e um @ para seus amigos te encontrarem. Só amigos aceitos veem, e tudo começa ligado (menos finanças, sonhos, anotações, peso, humor, Mentor e remédios, que nunca são compartilhados). Dá para desligar quando quiser, em cada módulo.</p>` +
       `<div class="pf-head">${pfAvatarHtml({ avatar_path: ob.photoPath, avatar_emoji: ob.emoji, avatar_color: ob.color, display_name: ob.name }, 88)}<div class="pf-actions"><label class="st-upload">📷 Tirar foto<input type="file" accept="image/*" capture="user" data-on-change="obPhoto(this)"></label><label class="st-upload">🖼 Escolher da galeria<input type="file" accept="image/*" data-on-change="obPhoto(this)"></label></div></div>` +
       `<label>Ou use um avatar</label><div class="st-chips pf-emojis">${pfEmojis()
         .map(
